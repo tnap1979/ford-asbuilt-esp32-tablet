@@ -255,16 +255,14 @@ void plat_settings_changed() {
   if (sd_present()) sd_write("/settings.dat", (const char*)&st, sizeof(st));
   else s_prefs.putBytes("set", &st, sizeof(st));
   if (!g_app.set.autoRotate) display_set_rotation(g_app.set.rotation);
-  // Re-init WiFi ONLY when the credentials actually changed. Calling ota_begin_wifi()
-  // on every settings tweak (rotation, theme, sleep...) restarted the radio each time;
-  // the churn eventually crashed the device. Tie it to an actual SSID/password change.
-  static char s_lastSsid[33] = {0};
-  static char s_lastPass[65] = {0};
-  if (strcmp(s_lastSsid, g_app.set.wifiSsid) != 0 || strcmp(s_lastPass, g_app.set.wifiPass) != 0) {
-    snprintf(s_lastSsid, sizeof(s_lastSsid), "%s", g_app.set.wifiSsid);
-    snprintf(s_lastPass, sizeof(s_lastPass), "%s", g_app.set.wifiPass);
-    ota_begin_wifi();
-  }
+  // NOTE: no WiFi work here. Re-initialising WiFi while the OTA server is live corrupts
+  // the stack and panics - and it was firing on every settings change (rotation, theme...).
+  // WiFi is now re-applied only from plat_wifi_apply(), called when the SSID/password changes.
+}
+
+// Called only when the WiFi network name or password actually changes.
+void plat_wifi_apply() {
+  ota_begin_wifi();
 }
 
 // ------------------------------------------------------- online VIN lookup --

@@ -1399,11 +1399,13 @@ static void sleep_cb(lv_event_t* e) {
 static void ssid_done(const char* t, void*) {
   snprintf(g_app.set.wifiSsid, sizeof(g_app.set.wifiSsid), "%s", t);
   plat_settings_changed();
+  plat_wifi_apply();   // network changed - reconnect
   ui_refresh();
 }
 static void pass_done(const char* t, void*) {
   snprintf(g_app.set.wifiPass, sizeof(g_app.set.wifiPass), "%s", t);
   plat_settings_changed();
+  plat_wifi_apply();   // password changed - reconnect
   ui_refresh();
 }
 static void ssid_cb(lv_event_t*) { ui_text_modal("WiFi network name", g_app.set.wifiSsid, 32, nullptr, false, false, nullptr, ssid_done, nullptr); }

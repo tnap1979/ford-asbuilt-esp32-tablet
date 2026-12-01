@@ -90,6 +90,7 @@ void plat_settings_changed() {
   static const lv_disp_rot_t rots[] = {LV_DISP_ROT_NONE, LV_DISP_ROT_90, LV_DISP_ROT_180, LV_DISP_ROT_270};
   lv_disp_set_rotation(lv_disp_get_default(), rots[g_app.set.rotation & 3]);
 }
+void plat_wifi_apply() {}
 
 // ---- display ----
 static void flush_cb(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {

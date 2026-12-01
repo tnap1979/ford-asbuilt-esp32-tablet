@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1010
+#define FW_BUILD 1011
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -144,7 +144,8 @@ const char* plat_ota_ip();                     // tablet IP while the WiFi OTA s
 int plat_wifi_level();                         // WiFi signal as 0..4 bars, or -1 when not connected
 int plat_setup_version();                      // setup-wizard version already completed (0 if never)
 void plat_setup_mark_done();                   // record that the wizard finished for this firmware
-void plat_settings_changed();                // persist + apply (theme/rotation/sleep)
+void plat_settings_changed();                // persist settings (no WiFi side-effects)
+void plat_wifi_apply();                       // (re)connect WiFi - call only when SSID/password changes
 void plat_inhibit_sleep(bool on);
 void plat_fota_start();                       // bring up the firmware-update hotspot
 void plat_load_sd_extras();                   // merge SD themes + databases at startup

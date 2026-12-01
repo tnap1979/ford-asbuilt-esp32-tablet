@@ -84,10 +84,14 @@ void loop() {
     dbg_crumb(21);
   }
   if (g_app.pendingRotation >= 0) {
+    dbg_crumb(40);
     g_app.set.rotation = (uint8_t)g_app.pendingRotation;
     g_app.pendingRotation = -1;
-    plat_settings_changed();
+    dbg_crumb(41);
+    plat_settings_changed();                   // persist only (no WiFi side-effects now)
+    dbg_crumb(42);
     display_set_rotation(g_app.set.rotation);  // no-op in this display mode; real rotation is a follow-up
+    dbg_crumb(43);
     // No ui_rebuild: rotation doesn't change the layout yet, and a full rebuild here is what
     // was hanging the render. Nothing else to repaint.
   }
