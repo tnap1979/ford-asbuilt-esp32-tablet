@@ -178,6 +178,7 @@ void fake_car_build_demo(FakeCar& car, const char* vin) {
     e.dids[0xF188] = ascii(s.part);
     e.dids[0xF113] = ascii(s.part);
     if (s.addr == 0x7E0) e.dids[0xF190] = ascii(vin);
+    if (s.addr == 0x720) e.dids[0x404C] = {0x01, 0xE2, 0x40};  // C2 odometer DID = 123456 km
     for (int b = 0; b < s.blocks; b++) {
       int len = (b % 3 == 2) ? 6 : 10;
       std::vector<uint8_t> d(len);

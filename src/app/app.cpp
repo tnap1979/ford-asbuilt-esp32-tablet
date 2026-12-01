@@ -144,7 +144,8 @@ void app_request(JobKind kind, LinkKind link) {
   if (kind == JobKind::ClearDtcs)
     job.addr = (g_app.dtcSelMod >= 0 && g_app.dtcSelMod < g_app.dtcModCount) ? g_app.dtc[g_app.dtcSelMod].addr : 0;
   bool needLink = kind == JobKind::ReadVin || kind == JobKind::Scan || kind == JobKind::ReadAb ||
-                  kind == JobKind::WriteAb || kind == JobKind::ScanDtcs || kind == JobKind::ClearDtcs;
+                  kind == JobKind::WriteAb || kind == JobKind::ScanDtcs || kind == JobKind::ClearDtcs ||
+                  kind == JobKind::ReadOdo || kind == JobKind::WriteOdo;
   if (needLink && g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
   if ((kind == JobKind::ReadAb || kind == JobKind::WriteAb || kind == JobKind::SaveBackup) && !m) { ui_toast("Select a module first", true); return; }
   if (kind == JobKind::WriteAb) {
@@ -161,6 +162,22 @@ void app_request(JobKind kind, LinkKind link) {
     g_app.linkStatus = LinkStatus::Connecting;
     g_app.linkDetail[0] = 0;
   }
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Working...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
+void app_write_odometer(uint32_t km) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  Job job;
+  job.kind = JobKind::WriteOdo;
+  job.kbps = g_app.set.canKbps;
+  job.resetAfter = g_app.set.resetAfterWrite;
+  job.odoKm = km;
   g_app.busy = true;
   g_app.busyPct = 0;
   snprintf(g_app.busyText, sizeof(g_app.busyText), "Working...");
@@ -348,6 +365,52 @@ void app_run_job(const Job& job) {
         if (failed == 0) snprintf(msg, sizeof(msg), "Cleared codes on %d module%s - re-scan to confirm", cleared, cleared == 1 ? "" : "s");
         else snprintf(msg, sizeof(msg), "Cleared %d, %d module(s) refused", cleared, failed);
         ui_toast(msg, failed > 0 && cleared == 0);
+      });
+      break;
+    }
+    case JobKind::ReadOdo: {
+      if (!t) return fail("Read odometer", FAB_ERR_LINK);
+      post_progress(40, "Reading odometer...", nullptr);
+      uint16_t did = 0;
+      long km = uds_read_odometer_km(*t, &did);
+      if (km < 0) return fail("Read odometer", km == FAB_ERR_NRC ? FAB_ERR_NRC : (int)km);
+      finish([km, did]() {
+        g_app.odoKm = km;
+        g_app.odoDid = did;
+        char msg[56];
+        snprintf(msg, sizeof(msg), "Odometer: %ld km (%ld mi)", km, (long)(km * 0.621371f + 0.5f));
+        ui_toast(msg);
+      });
+      break;
+    }
+    case JobKind::WriteOdo: {
+      if (!t) return fail("Write odometer", FAB_ERR_LINK);
+      uint16_t did = g_app.odoDid;
+      if (!did) {  // not read yet: detect which DID the cluster uses
+        long km = uds_read_odometer_km(*t, &did);
+        if (km < 0 || !did) return fail("Write odometer", FAB_ERR_NRC);
+      }
+      post_progress(40, "Programming odometer...", nullptr);
+      UdsReply r = uds_write_odometer_km(*t, job.odoKm, did);
+      if (!r.ok()) {
+        int code = r.len;
+        uint8_t nrc = r.nrc;
+        finish([code, nrc]() {
+          const char* why = (code == FAB_ERR_NRC && nrc == 0x31) ? "Cluster allows increase only (value is not above the stored mileage)"
+                            : (code == FAB_ERR_NRC && nrc == 0x33) ? "Security access denied"
+                            : (code == FAB_ERR_NRC && nrc == 0x22) ? "Conditions not correct (ignition on, engine off, and try again)"
+                                                                   : "Odometer write was rejected";
+          ui_toast(why, true);
+        });
+        return;
+      }
+      if (job.resetAfter) { post_progress(80, "Resetting cluster...", nullptr); uds_ecu_reset(*t, 0x720); }
+      uint32_t wrote = job.odoKm;
+      finish([wrote]() {
+        g_app.odoKm = (long)wrote;
+        char msg[64];
+        snprintf(msg, sizeof(msg), "Programmed to %lu km (%lu mi)", (unsigned long)wrote, (unsigned long)(wrote * 0.621371f + 0.5f));
+        ui_toast(msg);
       });
       break;
     }

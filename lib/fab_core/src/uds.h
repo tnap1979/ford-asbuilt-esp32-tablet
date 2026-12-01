@@ -69,6 +69,16 @@ void dtc_format(const DtcCode& c, char* out, size_t cap);
 // otherwise a family description from the code structure. Never empty.
 const char* dtc_describe(const DtcCode& c);
 
+// Fuller explanation for the detail view. All fields are non-null; `causes` and
+// `fixes` are newline-separated bullet lists. Known codes get specific text; the
+// rest get general guidance derived from the code family.
+struct DtcDetail {
+  const char* summary;  // what the code means
+  const char* causes;   // common causes
+  const char* fixes;    // how to diagnose / fix
+};
+DtcDetail dtc_detail(const DtcCode& c);
+
 // ReadDTCInformation (0x19) sub-function 0x02 (reportDTCByStatusMask). Reads up to
 // `cap` codes whose status matches `statusMask` (0xFF = every stored/pending code).
 // Returns the number of codes (>= 0) or a FabErr (< 0). NRC 0x12/0x7F (service or
@@ -78,3 +88,13 @@ int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* 
                   uint32_t timeoutMs = 1500);
 // ClearDiagnosticInformation (0x14). group 0xFFFFFF clears all groups.
 UdsReply uds_clear_dtcs(IUdsTransport& t, uint16_t addr, uint32_t group = 0xFFFFFF, uint32_t timeoutMs = 3000);
+
+// --- Odometer (instrument cluster, 0x720) -----------------------------------
+// The IPC stores the master odometer as a 3-byte km value. C2 clusters use DID
+// 0x404C, CGEA clusters use 0x1E00. uds_read_odometer_km tries both and reports
+// which answered via *didUsed. Returns km (>= 0) or a FabErr (< 0).
+long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed = nullptr, uint32_t timeoutMs = 1000);
+// Writes the vehicle's TRUE mileage in km to `did`. The cluster firmware accepts
+// INCREASES ONLY (NRC 0x31 RequestOutOfRange on any decrease - its anti-rollback
+// guard). Opens an extended session and unlocks first; does not reset the cluster.
+UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint32_t timeoutMs = 3000);

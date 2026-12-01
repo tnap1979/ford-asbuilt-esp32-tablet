@@ -229,6 +229,82 @@ const char* dtc_describe(const DtcCode& c) {
   }
 }
 
+DtcDetail dtc_detail(const DtcCode& c) {
+  char code[12];
+  DtcCode bare = c;
+  bare.b[2] = 0;
+  dtc_format(bare, code, sizeof(code));
+
+  struct Entry { const char* code; DtcDetail d; };
+  static const Entry kDetails[] = {
+    {"P0171", {"The engine is running too lean on Bank 1 - too much air or too little fuel in the mixture, so the PCM has added all the fuel trim it can and still can't reach the target.",
+      "- Unmetered air (vacuum leak, torn intake boot, leaking intake manifold gasket)\n- Dirty or failing MAF sensor reading low airflow\n- Weak fuel delivery (failing pump, clogged filter, dirty injectors)\n- Leaking PCV or EVAP purge valve stuck open\n- Exhaust leak upstream of the O2 sensor",
+      "- Smoke-test the intake for vacuum/boost leaks\n- Clean the MAF sensor; compare airflow to a known-good value\n- Check fuel pressure and injector balance under load\n- Inspect the PCV and EVAP purge valve\n- Clear the code and watch long-term fuel trim return toward 0%"}},
+    {"P0174", {"Same as P0171 but on Bank 2 - the mixture is too lean on the second cylinder bank. A lean condition on both banks points to something shared (MAF, fuel supply, big vacuum leak) rather than one bank.",
+      "- Vacuum leak affecting both banks\n- Dirty/failing MAF sensor\n- Low fuel pressure (pump/filter)\n- PCV or EVAP purge fault",
+      "- Smoke-test for intake leaks\n- Clean/verify the MAF\n- Check fuel pressure under load\n- If only Bank 2, look for a bank-specific intake or injector issue"}},
+    {"P0300", {"Random or multiple-cylinder misfire detected - the PCM sees crankshaft speed variations across more than one cylinder.",
+      "- Worn spark plugs or failing coil(s)\n- Vacuum leak or low fuel pressure (lean misfire)\n- Low compression / timing issue\n- Contaminated fuel or failing injectors",
+      "- Read misfire counters per cylinder (live data) to see if it's truly random\n- Replace plugs if due; swap a coil to a different cylinder and see if the misfire follows\n- Check fuel pressure and for vacuum leaks\n- Compression / cam-timing check if it persists"}},
+    {"P0301", {"Cylinder 1 is misfiring specifically. Because it names one cylinder, the fault is usually that cylinder's ignition, injector, or mechanical condition.",
+      "- Failing coil or spark plug on cylinder 1\n- Clogged or dead injector on cylinder 1\n- Low compression on that cylinder (valve/ring)\n- Wiring fault to that coil/injector",
+      "- Swap the cylinder-1 coil and plug with a neighbour; see if the misfire moves\n- Test the injector (resistance / swap)\n- Compression and leak-down test on cylinder 1\n- Check the coil/injector connector and wiring"}},
+    {"P0420", {"Catalyst efficiency below threshold, Bank 1 - the downstream O2 sensor is mirroring the upstream one, so the catalytic converter isn't storing/converting oxygen as it should. It's often the cat, but confirm before replacing.",
+      "- Aged or failed catalytic converter\n- Failing downstream (or upstream) O2 sensor\n- Exhaust leak before/around the sensors\n- An untreated misfire or lean/rich condition that damaged the cat",
+      "- Fix any other codes first (misfire/lean codes can trip P0420)\n- Compare upstream vs downstream O2 waveforms in live data - the downstream should be lazy/steady\n- Check for exhaust leaks\n- Only then replace the catalyst; use an OE-grade unit to avoid a repeat"}},
+    {"P0430", {"Catalyst efficiency below threshold, Bank 2 - same as P0420 on the other bank.",
+      "- Aged/failed catalytic converter (Bank 2)\n- Failing O2 sensor\n- Exhaust leak near the sensors\n- Prior misfire/lean condition",
+      "- Resolve other codes first\n- Compare O2 sensor waveforms\n- Check for exhaust leaks\n- Replace the Bank 2 catalyst only after confirming"}},
+    {"P0455", {"Large leak detected in the evaporative emissions (EVAP) system - fuel vapour is escaping instead of being captured.",
+      "- Loose, damaged or missing fuel cap\n- Cracked or disconnected EVAP hose\n- Failed purge or vent valve stuck open\n- Damaged charcoal canister",
+      "- Check and reseat the fuel cap first; clear and retest\n- Inspect EVAP hoses and the canister for cracks/disconnects\n- Smoke-test the EVAP system to find the leak\n- Test the purge and vent valves"}},
+    {"P0456", {"Very small leak detected in the EVAP system - a tiny vapour leak, usually a seal or a hairline crack.",
+      "- Fuel cap seal not sealing\n- Small crack in an EVAP hose or the canister\n- Slightly leaking vent/purge valve",
+      "- Replace/reseat the fuel cap\n- Smoke-test the EVAP system at low pressure\n- Inspect valve seals"}},
+    {"P0234", {"Turbocharger/supercharger overboost - manifold pressure exceeded the commanded limit. On the 2.7 EcoBoost this is often a boost-control or wastegate issue.",
+      "- Stuck or sticking wastegate / actuator\n- Boost control solenoid fault\n- Blocked or kinked boost-control vacuum/pressure line\n- Aftermarket tune commanding too much boost",
+      "- Check wastegate actuator movement and the control solenoid\n- Inspect boost-control lines for blockage\n- Log actual vs commanded boost\n- Revert any tune to confirm"}},
+    {"P007E", {"Charge air cooler (intercooler) temperature sensor A, circuit low - the PCM sees an implausibly low signal voltage.",
+      "- Sensor or connector shorted to ground\n- Damaged wiring to the CAC temp sensor\n- Failed sensor",
+      "- Inspect the CAC temp sensor connector and wiring\n- Measure the sensor signal vs spec\n- Replace the sensor if out of range"}},
+    {"U0100", {"Lost communication with the Engine/Powertrain Control Module (ECM/PCM) - another module stopped hearing the PCM on the CAN bus.",
+      "- PCM unpowered (blown fuse) or failed\n- CAN wiring fault / connector corrosion between modules\n- Low battery voltage disturbing the bus\n- A module flooding or dropping the bus",
+      "- Check PCM power and ground, and its fuses\n- Verify battery voltage and charging\n- Inspect CAN wiring/connectors; look for other U-codes pointing to a common junction\n- Check the PCM responds to a scan at all"}},
+    {"U0140", {"Lost communication with the Body Control Module (BCM) - a module can no longer talk to the BCM.",
+      "- BCM power/ground or fuse fault\n- CAN wiring/connector problem near the BCM\n- Low system voltage\n- Failed BCM",
+      "- Check BCM power, grounds and fuses\n- Inspect CAN wiring to the BCM\n- Verify battery/charging voltage\n- Confirm the BCM answers a scan"}},
+    {"U0401", {"Invalid data received from the ECM/PCM - the PCM is communicating, but another module considers the data it sent implausible.",
+      "- PCM software/calibration issue\n- Sensor feeding the PCM out of range\n- Intermittent CAN corruption",
+      "- Check for other powertrain codes that explain bad data\n- Verify PCM calibration is correct for the vehicle\n- Inspect CAN wiring for intermittent faults"}},
+    {"C0051", {"Steering wheel angle sensor performance - the steering angle signal is implausible or out of calibration. Affects stability control and lane-keeping.",
+      "- Steering angle sensor needs calibration (after an alignment, clockspring or steering work)\n- Failing angle sensor / clockspring\n- Wiring fault to the sensor",
+      "- Perform a steering angle sensor reset/calibration (often a straight-ahead relearn)\n- Check the clockspring and sensor connector\n- Replace the sensor if it fails calibration"}},
+    {"B1342", {"The module reports itself as defective (ECU is defective) - its internal self-test failed.",
+      "- Internal module fault\n- Severe power/ground problem to the module\n- Water damage / corrosion",
+      "- Check the module's power and grounds first (a bad ground can mimic this)\n- Inspect for water intrusion/corrosion\n- If power is good and it still reports defective, the module likely needs replacement/repair"}},
+  };
+  for (const auto& e : kDetails)
+    if (strcmp(e.code, code) == 0) return e.d;
+
+  // Generic guidance by family.
+  uint8_t sys = (c.b[0] >> 6) & 0x03;
+  static const DtcDetail kGeneric[4] = {
+    {"A powertrain (engine/transmission) fault. See the specific code for the exact circuit or system involved.",
+     "- Faulty sensor or actuator in the named circuit\n- Wiring or connector problem\n- Mechanical fault (vacuum/fuel/compression)\n- Occasionally PCM software",
+     "- Note the exact code and failure-type byte\n- Check the named circuit's wiring and connector\n- Compare the sensor's live value to spec\n- Fix lean/misfire codes before chasing downstream effects"},
+    {"A chassis fault - usually ABS, traction/stability control, steering or suspension.",
+     "- Wheel speed or steering/yaw sensor fault\n- Wiring/connector corrosion (wheel sensors see a lot of weather)\n- Hydraulic or actuator fault\n- A calibration needed after a repair",
+     "- Check the named sensor and its wiring\n- Clean corroded connectors\n- Perform any required calibration/relearn\n- Confirm with live data before replacing parts"},
+    {"A body fault - interior, comfort, lighting or convenience systems.",
+     "- Faulty switch, motor or lamp in the circuit\n- Wiring/connector fault\n- Module configuration (as-built) mismatch after a part swap",
+     "- Check the named component and its circuit\n- Verify the module's as-built matches the fitted hardware\n- Inspect connectors for damage/corrosion"},
+    {"A network/communication fault - a module isn't getting the CAN data it expects.",
+     "- Power/ground or fuse fault at a module\n- CAN wiring/connector problem\n- Low battery voltage\n- A failed or flooding module",
+     "- Check power, grounds and fuses of the modules named in the U-codes\n- Verify battery and charging voltage\n- Inspect CAN wiring at common junctions\n- See which modules still answer a scan"},
+  };
+  return kGeneric[sys];
+}
+
 int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* out, size_t cap,
                   uint32_t timeoutMs) {
   uint8_t req[3] = {0x19, 0x02, statusMask};  // reportDTCByStatusMask
@@ -256,4 +332,27 @@ int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* 
 UdsReply uds_clear_dtcs(IUdsTransport& t, uint16_t addr, uint32_t group, uint32_t timeoutMs) {
   uint8_t req[4] = {0x14, (uint8_t)(group >> 16), (uint8_t)(group >> 8), (uint8_t)group};
   return transact(t, addr, uds_rx_id(addr), req, 4, 0, nullptr, 0, timeoutMs);
+}
+
+// --- Odometer --------------------------------------------------------------
+
+long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed, uint32_t timeoutMs) {
+  const uint16_t dids[2] = {0x404C, 0x1E00};  // C2, then CGEA
+  for (uint16_t did : dids) {
+    uint8_t buf[16];
+    UdsReply r = uds_read_did(t, 0x720, did, buf, sizeof(buf), timeoutMs);
+    if (r.ok() && r.len >= 3) {
+      if (didUsed) *didUsed = did;
+      return (long)(((uint32_t)buf[0] << 16) | ((uint32_t)buf[1] << 8) | buf[2]);
+    }
+    if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return r.len;
+  }
+  return FAB_ERR_NRC;  // neither DID returned a value
+}
+
+UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint32_t timeoutMs) {
+  uds_session(t, 0x720, 0x03);        // extended session
+  uds_unlock_for_write(t, 0x720);     // security access if the cluster wants it
+  uint8_t val[3] = {(uint8_t)(km >> 16), (uint8_t)(km >> 8), (uint8_t)km};
+  return uds_write_did(t, 0x720, did, val, 3, timeoutMs);
 }

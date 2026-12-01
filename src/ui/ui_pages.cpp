@@ -740,6 +740,39 @@ static void dtc_open_cb(lv_event_t* e) {
 }
 static void dtc_back_cb(lv_event_t*) { g_app.dtcSelMod = -1; s_dtcPage = 0; ui_refresh(); }
 
+// Tap a code to see what it means, why it happens, and how to fix it.
+static void dtc_code_cb(lv_event_t* e) {
+  const Pal& p = pal();
+  int idx = (int)(intptr_t)lv_event_get_user_data(e);
+  if (g_app.dtcSelMod < 0 || g_app.dtcSelMod >= g_app.dtcModCount) return;
+  const ModuleDtcs& md = g_app.dtc[g_app.dtcSelMod];
+  if (idx < 0 || idx >= md.count) return;
+  const DtcCode& c = md.codes[idx];
+  char code[16];
+  dtc_format(c, code, sizeof(code));
+  char title[72];
+  snprintf(title, sizeof(title), "%s  -  %s", code, md.tag);
+  lv_obj_t* body = ui_modal_open(title, false);
+  lv_obj_t* list = ui_col(body, 8);
+  lv_obj_set_flex_grow(list, 1);
+  lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  lv_obj_t* chips = ui_row(list, 8);
+  if (dtc_mil_on(c.status)) ui_chip(chips, "MIL on", p.redSoft, p.red);
+  if (dtc_confirmed(c.status)) ui_chip(chips, "Stored", p.redSoft, p.red);
+  else if (dtc_pending(c.status)) ui_chip(chips, "Pending", p.goldSoft, p.gold);
+  DtcDetail d = dtc_detail(c);
+  ui_wrap_label(list, d.summary, F16, p.text);
+  ui_label(list, "Common causes", F16, p.gold);
+  ui_wrap_label(list, d.causes, F14, p.text2);
+  ui_label(list, "How to diagnose / fix", F16, p.gold);
+  ui_wrap_label(list, d.fixes, F14, p.text2);
+  ui_wrap_label(list, "Guidance is general - always confirm with live data before replacing parts.", F12, p.text2);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Close", BTN_GOLD, modal_close_cb);
+}
+
 static void dtc_clear_go_cb(lv_event_t*) {
   ui_modal_close();
   app_request(JobKind::ClearDtcs);
@@ -881,9 +914,13 @@ static void dtc_page_module(lv_obj_t* parent) {
     lv_obj_set_style_pad_all(r, 12, 0);
     lv_obj_set_style_pad_row(r, 4, 0);
     lv_obj_set_flex_flow(r, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_bg_color(r, p.goldSoft, LV_STATE_PRESSED);
+    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(r, dtc_code_cb, LV_EVENT_CLICKED, (void*)(intptr_t)i);
 
     lv_obj_t* top = ui_row(r, 10);
     lv_obj_set_flex_align(top, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_clear_flag(top, LV_OBJ_FLAG_CLICKABLE);  // let taps fall through to the row
     char code[16];
     dtc_format(c, code, sizeof(code));
     lv_obj_t* cl = ui_label(top, code, F20, p.gold);
@@ -891,7 +928,13 @@ static void dtc_page_module(lv_obj_t* parent) {
     if (dtc_mil_on(c.status)) ui_chip(top, "MIL", p.redSoft, p.red);
     if (dtc_confirmed(c.status)) ui_chip(top, "STORED", p.redSoft, p.red);
     else if (dtc_pending(c.status)) ui_chip(top, "PENDING", p.goldSoft, p.gold);
-    ui_wrap_label(r, dtc_describe(c), F16, p.text);
+    lv_obj_t* sp = ui_box(top);
+    lv_obj_set_flex_grow(sp, 1);
+    lv_obj_set_height(sp, 1);
+    lv_obj_clear_flag(sp, LV_OBJ_FLAG_CLICKABLE);
+    ui_label(top, LV_SYMBOL_RIGHT, F16, p.text2);
+    lv_obj_t* desc = ui_wrap_label(r, dtc_describe(c), F16, p.text);
+    lv_obj_clear_flag(desc, LV_OBJ_FLAG_CLICKABLE);
   }
   dtc_pager(parent);
 }
@@ -904,6 +947,80 @@ void page_dtc(lv_obj_t* parent) {
     g_app.dtcSelMod = -1;
     dtc_page_summary(parent);
   }
+}
+
+// =================================================================== Tools ==
+static uint32_t s_odoPendingKm = 0;
+static void odo_read_cb(lv_event_t*) { app_request(JobKind::ReadOdo); }
+static void odo_write_go_cb(lv_event_t*) { ui_modal_close(); app_write_odometer(s_odoPendingKm); }
+static void odo_entry_done(const char* text, void*) {
+  uint32_t km = (uint32_t)strtoul(text, nullptr, 10);
+  if (km == 0 || km > 2000000U) { ui_toast("Enter 1 to 2,000,000 km", true); return; }
+  s_odoPendingKm = km;
+  const Pal& p = pal();
+  lv_obj_t* body = ui_modal_open("Program odometer?", false);  // text modal already closed
+  char line[96];
+  snprintf(line, sizeof(line), "Set the cluster to %lu km  (%lu mi).", (unsigned long)km,
+           (unsigned long)(km * 0.621371f + 0.5f));
+  ui_wrap_label(body, line, F20, p.gold);
+  ui_wrap_label(body,
+                "Enter the vehicle's TRUE mileage - normally the value carried over from the original cluster in a swap. "
+                "The cluster accepts increases only and cannot be lowered. Misrepresenting a vehicle's mileage is illegal; "
+                "this is for mileage-matching on a cluster you own.",
+                F14, p.text2);
+  ui_wrap_label(body, "Ignition ON, engine OFF. The cluster resets after programming.", F14, p.text2);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+  ui_button(btns, LV_SYMBOL_UPLOAD "  Program", BTN_RED, odo_write_go_cb);
+}
+static void odo_entry_live(const char* text, lv_obj_t* status, void*) {
+  uint32_t km = (uint32_t)strtoul(text, nullptr, 10);
+  char s[48];
+  if (km == 0) snprintf(s, sizeof(s), "Enter the true mileage in km");
+  else snprintf(s, sizeof(s), "%lu km  =  %lu mi", (unsigned long)km, (unsigned long)(km * 0.621371f + 0.5f));
+  lv_label_set_text(status, s);
+}
+static void odo_write_cb(lv_event_t*) {
+  char init[12] = "";
+  if (g_app.odoKm > 0) snprintf(init, sizeof(init), "%ld", g_app.odoKm);
+  ui_text_modal("Program odometer (km)", init, 7, "0123456789", false, false, odo_entry_live, odo_entry_done, nullptr);
+}
+
+void page_tools(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);
+  ui_label(parent, "Tools", F20, p.text);
+
+  // --- Odometer ---
+  lv_obj_t* card = ui_card(parent);
+  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(card, 8, 0);
+  lv_obj_t* h = ui_row(card);
+  lv_obj_set_flex_align(h, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_label(h, LV_SYMBOL_GPS "  Odometer", F20, p.gold);
+  if (g_app.odoDid) ui_chip(h, g_app.odoDid == 0x404C ? "C2 cluster" : "CGEA cluster", p.goldSoft, p.text2);
+
+  if (g_app.odoKm >= 0) {
+    char v[64];
+    snprintf(v, sizeof(v), "%ld km   (%ld mi)", g_app.odoKm, (long)(g_app.odoKm * 0.621371f + 0.5f));
+    ui_label(card, v, F28, p.text);
+  } else {
+    ui_wrap_label(card, "Read the cluster's stored mileage, or program it for a cluster swap.", F14, p.text2);
+  }
+
+  lv_obj_t* btns = ui_row(card);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, LV_SYMBOL_DOWNLOAD "  Read", BTN_GOLD, odo_read_cb);
+  ui_button(btns, LV_SYMBOL_UPLOAD "  Program...", BTN_OUTLINE, odo_write_cb);
+  ui_wrap_label(card,
+                "The cluster accepts increases only (anti-rollback). Use the vehicle's true mileage. "
+                "Misrepresenting mileage is illegal - for mileage-matching on a cluster you own.",
+                F12, p.text2);
+
+  // More service tools (BMS reset, cluster-swap wizard, live gauges) will appear here.
+  ui_wrap_label(parent, "More service tools coming here: battery (BMS) reset, cluster-swap wizard, live gauges.",
+                F12, p.text2);
 }
 
 void page_link(lv_obj_t* parent) {

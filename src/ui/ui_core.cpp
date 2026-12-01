@@ -251,7 +251,8 @@ struct NavItem { Page page; const char* icon; const char* text; };
 static const NavItem kNav[] = {
     {Page::Vehicle, LV_SYMBOL_HOME, "Vehicle"},   {Page::Modules, LV_SYMBOL_LIST, "Modules"},
     {Page::AsBuilt, LV_SYMBOL_EDIT, "As-Built"}, {Page::Dtc, LV_SYMBOL_WARNING, "DTCs"},
-    {Page::Link, LV_SYMBOL_SHUFFLE, "Link"},     {Page::Settings, LV_SYMBOL_SETTINGS, "Settings"},
+    {Page::Tools, LV_SYMBOL_GPS, "Tools"},       {Page::Link, LV_SYMBOL_SHUFFLE, "Link"},
+    {Page::Settings, LV_SYMBOL_SETTINGS, "Settings"},
 };
 
 static void nav_cb(lv_event_t* e) { ui_goto((Page)(intptr_t)lv_event_get_user_data(e)); }
@@ -277,10 +278,13 @@ static void build_nav(lv_obj_t* parent, bool rail) {
     lv_obj_set_flex_flow(nav, LV_FLEX_FLOW_ROW);
   }
   lv_obj_set_flex_align(nav, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  const int navCount = (int)(sizeof(kNav) / sizeof(kNav[0]));
   for (const NavItem& it : kNav) {
     bool active = g_app.page == it.page;
     lv_obj_t* b = ui_box(nav);
-    lv_obj_set_size(b, rail ? 84 : 86, rail ? 68 : 60);
+    // Shrink the rail buttons a little once there are many tabs, so they all fit the
+    // rail height without clipping (the nav never scrolls).
+    lv_obj_set_size(b, rail ? 84 : 86, rail ? (navCount > 6 ? 54 : 68) : 60);
     lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_radius(b, 12, 0);
     lv_obj_set_style_bg_color(b, p.goldSoft, 0);
@@ -449,6 +453,7 @@ static void build_page() {
     case Page::Modules: page_modules(s_content); break;
     case Page::AsBuilt: dbg_crumb(53); page_asbuilt(s_content); break;
     case Page::Dtc: page_dtc(s_content); break;
+    case Page::Tools: page_tools(s_content); break;
     case Page::Link: page_link(s_content); break;
     case Page::Settings: page_settings(s_content); break;
     case Page::Setup: page_setup(s_content); break;

@@ -57,6 +57,7 @@ void page_vehicle(lv_obj_t* parent);
 void page_modules(lv_obj_t* parent);
 void page_asbuilt(lv_obj_t* parent);
 void page_dtc(lv_obj_t* parent);
+void page_tools(lv_obj_t* parent);
 void page_link(lv_obj_t* parent);
 void page_settings(lv_obj_t* parent);
 void page_setup(lv_obj_t* parent);

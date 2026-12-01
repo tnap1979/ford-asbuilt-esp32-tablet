@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1006
+#define FW_BUILD 1007
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -26,7 +26,7 @@
 
 enum class LinkKind : uint8_t { None, DirectCan, WifiDongle, BleDongle, Demo };
 enum class LinkStatus : uint8_t { Disconnected, Connecting, Connected, Error };
-enum class Page : uint8_t { Vehicle, Modules, AsBuilt, Dtc, Link, Settings, Setup };
+enum class Page : uint8_t { Vehicle, Modules, AsBuilt, Dtc, Tools, Link, Settings, Setup };
 enum class VehSource : uint8_t { None, VinRead, VinTyped, Manual };
 
 struct ModuleEntry {
@@ -89,12 +89,16 @@ struct AppState {
   int dtcTotal = 0;          // total stored/pending codes across all modules
   bool dtcScanned = false;
   int dtcSelMod = -1;        // module whose codes are shown (-1 = the module summary)
+  // Odometer (instrument cluster)
+  long odoKm = -1;           // last reading in km, or -1 if not read
+  uint16_t odoDid = 0;       // the DID that answered (identifies the cluster family)
   Settings set;
 };
 extern AppState g_app;
 extern AbDb g_db;
 
-enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline, ScanDtcs, ClearDtcs };
+enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
+                               ScanDtcs, ClearDtcs, ReadOdo, WriteOdo };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -103,6 +107,7 @@ struct Job {
   bool resetAfter = true;
   bool needBackup = false;
   char vin[18] = "";
+  uint32_t odoKm = 0;             // target mileage for WriteOdo
   std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup
 };
 
@@ -113,6 +118,7 @@ void app_set_vehicle_vin(const char* vin, VehSource src);
 void app_set_vehicle_manual(const char* make, const char* model, uint16_t year, const char* trim);
 void app_select_module(int idx);
 void app_select_db(int idx);           // loads the feature database for the selected module
+void app_write_odometer(uint32_t km);  // program the cluster odometer to a true-mileage value (km)
 void dbg_crumb(uint32_t c);            // record a progress breadcrumb (RTC-backed on tablet)
 bool app_import_backup_text(const char* text, char* err, size_t cap);
 const ModuleEntry* app_sel_module();

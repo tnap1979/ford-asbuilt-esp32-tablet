@@ -160,6 +160,12 @@ static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
   CHECK(uds_clear_dtcs(t, 0x7E0).ok());                 // clear, then none remain
   CHECK(uds_read_dtcs(t, 0x7E0, 0xFF, dc, 32) == 0);
 
+  // Odometer: IPC seeded at 123456 km on the C2 DID; write a higher value and read back.
+  uint16_t odoDid = 0;
+  CHECK(uds_read_odometer_km(t, &odoDid) == 123456 && odoDid == 0x404C);
+  CHECK(uds_write_odometer_km(t, 200000, odoDid).ok());
+  CHECK(uds_read_odometer_km(t, nullptr) == 200000);
+
   AbModule* m = new AbModule();
   CHECK(ab_read_module(t, 0x726, *m, progress, nullptr) == 12);
   CHECK(m->blocks[0].len == 10 && m->blocks[2].len == 6 && m->dirtyCount() == 0);
