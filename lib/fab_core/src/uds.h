@@ -93,6 +93,11 @@ int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* 
 // ClearDiagnosticInformation (0x14). group 0xFFFFFF clears all groups.
 UdsReply uds_clear_dtcs(IUdsTransport& t, uint16_t addr, uint32_t group = 0xFFFFFF, uint32_t timeoutMs = 3000);
 
+// --- OBD-II live data -------------------------------------------------------
+// Mode 01 (show current data): sends [0x01, pid] to the PCM and returns the data
+// bytes (>= 0) or a FabErr (< 0). e.g. PID 0x0C = RPM, 0x0D = speed, 0x05 = coolant.
+int obd_read_pid(IUdsTransport& t, uint8_t pid, uint8_t* out, size_t cap, uint32_t timeoutMs = 500);
+
 // --- Odometer (instrument cluster, 0x720) -----------------------------------
 // The IPC stores the master odometer as a 3-byte km value. C2 clusters use DID
 // 0x404C, CGEA clusters use 0x1E00. uds_read_odometer_km tries both and reports

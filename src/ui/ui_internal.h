@@ -58,6 +58,7 @@ void page_modules(lv_obj_t* parent);
 void page_asbuilt(lv_obj_t* parent);
 void page_dtc(lv_obj_t* parent);
 void page_tools(lv_obj_t* parent);
+void ui_live_reset();   // null the live-gauge label pointers (called at the start of ui_rebuild)
 void page_link(lv_obj_t* parent);
 void page_settings(lv_obj_t* parent);
 void page_setup(lv_obj_t* parent);

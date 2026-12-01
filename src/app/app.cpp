@@ -170,6 +170,17 @@ void app_request(JobKind kind, LinkKind link) {
   plat_enqueue(job);
 }
 
+void app_start_live() {
+  if (g_app.liveActive) return;
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  g_app.live = LiveData();   // clear stale values
+  g_app.liveActive = true;
+  Job job;
+  job.kind = JobKind::LiveData;
+  plat_enqueue(job);         // runs on the worker; does not set the busy overlay
+}
+void app_stop_live() { g_app.liveActive = false; }
+
 void app_write_odometer(uint32_t km) {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
@@ -413,6 +424,25 @@ void app_run_job(const Job& job) {
         ui_toast(msg);
       });
       break;
+    }
+    case JobKind::LiveData: {
+      if (!t) { g_app.liveActive = false; return; }
+      while (g_app.liveActive) {
+        ::LiveData d;
+        uint8_t b[8];
+        int n;
+        n = obd_read_pid(*t, 0x0C, b, sizeof(b)); if (n >= 2) d.rpm = (b[0] * 256 + b[1]) / 4;
+        if (!g_app.liveActive) break;
+        n = obd_read_pid(*t, 0x0D, b, sizeof(b)); if (n >= 1) d.speedKph = b[0];
+        n = obd_read_pid(*t, 0x05, b, sizeof(b)); if (n >= 1) d.coolantC = (int)b[0] - 40;
+        n = obd_read_pid(*t, 0x0F, b, sizeof(b)); if (n >= 1) d.intakeC = (int)b[0] - 40;
+        n = obd_read_pid(*t, 0x0B, b, sizeof(b)); if (n >= 1) d.mapKpa = b[0];
+        n = obd_read_pid(*t, 0x11, b, sizeof(b)); if (n >= 1) d.throttlePct = (int)b[0] * 100 / 255;
+        d.valid = true;
+        plat_post_ui([d]() { g_app.live = d; ui_live_update(); });
+        for (int i = 0; i < 8 && g_app.liveActive; i++) fab_delay_ms(25);  // ~200 ms, quick to stop
+      }
+      return;  // live mode has no completion toast
     }
     case JobKind::ReadAb: {
       if (!t) return fail("Read", FAB_ERR_LINK);

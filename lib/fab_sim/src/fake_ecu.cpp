@@ -97,6 +97,18 @@ void FakeCar::handle(FakeEcu& e, const std::vector<uint8_t>& req) {
     respond(e, {0x54});
   } else if (sid == 0x31 && req.size() >= 4) {   // RoutineControl (start/stop/results)
     respond(e, {0x71, req[1], req[2], req[3]});
+  } else if (sid == 0x01 && req.size() == 2) {   // OBD-II Mode 01 (current data) - PCM only
+    static int tick = 0; tick++;
+    uint8_t pid = req[1];
+    switch (pid) {
+      case 0x0C: { int v = (820 + (tick % 7) * 11) * 4; respond(e, {0x41, 0x0C, (uint8_t)(v >> 8), (uint8_t)v}); break; }  // RPM
+      case 0x0D: respond(e, {0x41, 0x0D, 0x00}); break;                                   // speed 0 km/h
+      case 0x05: respond(e, {0x41, 0x05, (uint8_t)(90 + 40)}); break;                     // coolant 90 C
+      case 0x0F: respond(e, {0x41, 0x0F, (uint8_t)(28 + 40)}); break;                     // intake 28 C
+      case 0x0B: respond(e, {0x41, 0x0B, (uint8_t)(34 + (tick % 5))}); break;             // MAP ~34 kPa (idle vacuum)
+      case 0x11: respond(e, {0x41, 0x11, (uint8_t)(0x20 + (tick % 5))}); break;           // throttle ~13%
+      default: nrc(0x31); break;
+    }
   } else if (sid == 0x09 && req.size() == 2 && req[1] == 0x02) {
     auto it = e.dids.find(0xF190);
     if (it == e.dids.end()) return nrc(0x31);

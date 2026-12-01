@@ -35,7 +35,10 @@ bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap) {
   return true;
 }
 void plat_link_disconnect() { s_linked = false; }
-void plat_enqueue(const Job& job) { app_run_job(job); }
+void plat_enqueue(const Job& job) {
+  if (job.kind == JobKind::LiveData) { g_app.liveActive = false; return; }  // host sim runs jobs
+  app_run_job(job);                                                         // synchronously; no live loop
+}
 void plat_post_ui(std::function<void()> fn) { fn(); }
 bool plat_save_file(const char* name, const char* text, size_t len, char* pathOut, size_t cap) {
   std::string path = s_outdir + "/" + name + ".abt";

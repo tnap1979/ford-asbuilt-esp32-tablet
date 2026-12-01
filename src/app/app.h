@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1011
+#define FW_BUILD 1012
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -50,6 +50,17 @@ struct Settings {
   LinkKind lastLink = LinkKind::BleDongle;  // BLE keeps the WiFi radio free for OTA
   char wifiSsid[33] = "";
   char wifiPass[65] = "";
+};
+
+// Live OBD-II readings for the gauges tool. Sentinels mark "not read yet".
+struct LiveData {
+  int rpm = -1;
+  int speedKph = -1;
+  int coolantC = -1000;
+  int intakeC = -1000;
+  int mapKpa = -1;       // intake manifold absolute pressure
+  int throttlePct = -1;
+  bool valid = false;
 };
 
 // Trouble codes read from one module.
@@ -94,13 +105,15 @@ struct AppState {
   long odoKm = -1;           // last reading in km, or -1 if not read
   uint16_t odoDid = 0;       // the DID that answered (identifies the cluster family)
   int toolSel = -1;          // Tools tab: -1 = launcher menu, else the selected tool
+  LiveData live;             // latest OBD-II gauge readings
+  volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
   Settings set;
 };
 extern AppState g_app;
 extern AbDb g_db;
 
 enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
-                               ScanDtcs, ClearDtcs, ReadOdo, WriteOdo };
+                               ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -121,6 +134,8 @@ void app_set_vehicle_manual(const char* make, const char* model, uint16_t year, 
 void app_select_module(int idx);
 void app_select_db(int idx);           // loads the feature database for the selected module
 void app_write_odometer(uint32_t km);  // program the cluster odometer to a true-mileage value (km)
+void app_start_live();                 // begin polling OBD-II gauge data (while the gauges tool is open)
+void app_stop_live();                  // stop the gauge poll
 void dbg_crumb(uint32_t c);            // record a progress breadcrumb (RTC-backed on tablet)
 bool app_import_backup_text(const char* text, char* err, size_t cap);
 const ModuleEntry* app_sel_module();
@@ -156,3 +171,4 @@ bool plat_sd_present();                        // a usable SD card is mounted
 void ui_refresh();                           // state changed: rebuild the current page
 void ui_busy_changed();                      // only busy text / progress changed
 void ui_toast(const char* text, bool error = false);
+void ui_live_update();                       // refresh the live gauge tiles in place (no rebuild)

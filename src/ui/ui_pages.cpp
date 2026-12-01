@@ -1,5 +1,6 @@
 #include "ui_internal.h"
 #include "vin.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1173,6 +1174,79 @@ static void tool_cluster_wizard(lv_obj_t* parent) {
   else ui_button(pager, LV_SYMBOL_OK "  Done", BTN_GOLD, tool_back_cb);
 }
 
+// ---- Tool: Live gauges ----
+// Value-label pointers, updated in place by the live poll (no full rebuilds).
+static lv_obj_t* s_gRpm = nullptr;
+static lv_obj_t* s_gSpeed = nullptr;
+static lv_obj_t* s_gCoolant = nullptr;
+static lv_obj_t* s_gIntake = nullptr;
+static lv_obj_t* s_gBoost = nullptr;
+static lv_obj_t* s_gThrottle = nullptr;
+
+// Called at the top of every ui_rebuild so stale (freed) label pointers are never touched.
+void ui_live_reset() {
+  s_gRpm = s_gSpeed = s_gCoolant = s_gIntake = s_gBoost = s_gThrottle = nullptr;
+}
+
+static void set_gauge(lv_obj_t* lab, bool have, const char* fmt, int v) {
+  if (!lab) return;
+  if (!have) { lv_label_set_text(lab, "--"); return; }
+  char s[16];
+  snprintf(s, sizeof(s), fmt, v);
+  lv_label_set_text(lab, s);
+}
+void ui_live_update() {
+  const LiveData& d = g_app.live;
+  set_gauge(s_gRpm, d.rpm >= 0, "%d", d.rpm);
+  set_gauge(s_gSpeed, d.speedKph >= 0, "%d", d.speedKph);
+  set_gauge(s_gCoolant, d.coolantC > -500, "%d", d.coolantC);
+  set_gauge(s_gIntake, d.intakeC > -500, "%d", d.intakeC);
+  // Boost from MAP: psi above atmospheric (negative = vacuum).
+  set_gauge(s_gBoost, d.mapKpa >= 0, "%d", d.mapKpa >= 0 ? (int)lroundf((d.mapKpa - 101.3f) * 0.145038f) : 0);
+  set_gauge(s_gThrottle, d.throttlePct >= 0, "%d", d.throttlePct);
+}
+
+static lv_obj_t* gauge_tile(lv_obj_t* parent, const char* name, const char* unit, lv_obj_t** valOut) {
+  const Pal& p = pal();
+  lv_obj_t* t = ui_box(parent);
+  lv_obj_set_size(t, lv_pct(31), LV_SIZE_CONTENT);
+  lv_obj_set_style_bg_color(t, p.surf, 0);
+  lv_obj_set_style_bg_opa(t, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(t, 12, 0);
+  lv_obj_set_style_border_width(t, 1, 0);
+  lv_obj_set_style_border_color(t, p.border, 0);
+  lv_obj_set_style_pad_all(t, 10, 0);
+  lv_obj_set_style_pad_row(t, 2, 0);
+  lv_obj_set_flex_flow(t, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(t, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_label(t, name, F12, p.text2);
+  *valOut = ui_label(t, "--", F28, p.gold);
+  ui_label(t, unit, F12, p.text2);
+  return t;
+}
+
+static void tool_gauges(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_EYE_OPEN, "Live Gauges");
+  if (g_app.linkStatus != LinkStatus::Connected) {
+    empty_state(parent, "Not connected",
+                "Connect to the vehicle on the Link tab (or use the Demo link) to see live data.");
+    return;
+  }
+  lv_obj_t* grid = ui_row(parent, 10);
+  lv_obj_set_width(grid, lv_pct(100));
+  lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
+  gauge_tile(grid, "ENGINE", "rpm", &s_gRpm);
+  gauge_tile(grid, "SPEED", "km/h", &s_gSpeed);
+  gauge_tile(grid, "COOLANT", "\xC2\xB0""C", &s_gCoolant);
+  gauge_tile(grid, "INTAKE AIR", "\xC2\xB0""C", &s_gIntake);
+  gauge_tile(grid, "BOOST", "psi", &s_gBoost);
+  gauge_tile(grid, "THROTTLE", "%", &s_gThrottle);
+  ui_live_update();  // paint whatever we have immediately
+  app_start_live();  // begin / continue polling (no-op if already running)
+}
+
 // Launcher card
 static void tool_card(lv_obj_t* parent, int idx, const char* icon, const char* title, const char* desc,
                       bool enabled) {
@@ -1210,18 +1284,19 @@ static void tool_card(lv_obj_t* parent, int idx, const char* icon, const char* t
 
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
+  if (g_app.toolSel != 3) app_stop_live();            // any non-gauge view stops the live poll
   if (g_app.toolSel == 0) { tool_odometer(parent); return; }
   if (g_app.toolSel == 1) { tool_bms(parent); return; }
   if (g_app.toolSel == 2) { if (s_wizStep < 0 || s_wizStep >= kWizSteps) s_wizStep = 0; tool_cluster_wizard(parent); return; }
+  if (g_app.toolSel == 3) { tool_gauges(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
-  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);
   ui_label(parent, "Tools", F20, p.text);
   tool_card(parent, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
   tool_card(parent, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
-  tool_card(parent, 2, LV_SYMBOL_LIST, "Cluster-Swap Wizard", "Guided Fusion Sport digital-cluster retrofit.", true);
-  tool_card(parent, 3, LV_SYMBOL_EYE_OPEN, "Live Gauges", "Real-time boost, temps and more.", false);
+  tool_card(parent, 2, LV_SYMBOL_LIST, "Cluster-Swap Wizard", "Guided CGEA digital-cluster retrofit.", true);
+  tool_card(parent, 3, LV_SYMBOL_EYE_OPEN, "Live Gauges", "Real-time RPM, boost, temps and throttle.", true);
 }
 
 void page_link(lv_obj_t* parent) {

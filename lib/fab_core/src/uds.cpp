@@ -369,3 +369,17 @@ UdsReply uds_routine_control(IUdsTransport& t, uint16_t addr, uint8_t sub, uint1
   // A positive RoutineControl response echoes the sub-function and the 2-byte routine id.
   return transact(t, addr, uds_rx_id(addr), req, 4 + len, 3, nullptr, 0, timeoutMs);
 }
+
+int obd_read_pid(IUdsTransport& t, uint8_t pid, uint8_t* out, size_t cap, uint32_t timeoutMs) {
+  uint8_t req[2] = {0x01, pid};
+  uint8_t buf[32];
+  int n = t.request(0x7E0, uds_rx_id(0x7E0), req, 2, buf, sizeof(buf), timeoutMs);
+  if (n < 0) return n;
+  if (n >= 3 && buf[0] == 0x41 && buf[1] == pid) {
+    int plen = n - 2;
+    if ((size_t)plen > cap) plen = (int)cap;
+    if (out && plen > 0) memcpy(out, buf + 2, plen);
+    return plen;
+  }
+  return FAB_ERR_PROTOCOL;
+}

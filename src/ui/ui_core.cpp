@@ -462,6 +462,8 @@ static void build_page() {
 }
 
 void ui_rebuild() {
+  ui_live_reset();   // the old gauge labels are about to be freed; drop their pointers first
+  if (g_app.page != Page::Tools) app_stop_live();  // leaving Tools entirely stops the live poll
   const Pal& p = pal();
   lv_disp_t* d = lv_disp_get_default();
   lv_theme_t* th = lv_theme_default_init(d, p.gold, p.red, ui_theme_dark(g_app.set.themeId), F16);
