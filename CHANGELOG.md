@@ -32,6 +32,19 @@ Waveshare ESP32-S3-Touch-LCD-7.
   complete fast (~9 s) instead of stalling partway.
 - `/stat` reports `fw=<build>` and the compile timestamp for verification.
 
+## [Unreleased]
+- **DTCs tab** (v1.1.0): read/decode/clear trouble codes across all modules, a
+  vehicle-wide module map, and tap-a-code detail (meaning, causes, fixes).
+- **Tools tab** as a launcher:
+  - **Odometer** — read and (guarded) program the cluster odometer; auto-detects
+    C2 (DID 0x404C) vs CGEA (0x1E00).
+  - **Battery (BMS) reset** — manual procedure; module-reset pending a verified
+    FORScan capture (RoutineControl helper is in place).
+  - **CGEA cluster-swap wizard** — guided Mondeo/MKZ (LP5T-10849) digital-cluster
+    retrofit for any CGEA 1.3 car, with a worked Fusion Sport AWD example and the
+    saddle-tank fuel-doubling firmware note. (C2 clusters are out of scope here.)
+- `uds_routine_control` (0x31) added to the core.
+
 ## [build 1005] — 2026-12-01
 - Boot logo and splash each held ~0.5 s longer; needle sweep slowed to match.
 

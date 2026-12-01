@@ -46,6 +46,10 @@ UdsReply uds_security_access(IUdsTransport& t, uint16_t addr, uint8_t level);
 // Returns true on the first that unlocks.
 bool uds_unlock_for_write(IUdsTransport& t, uint16_t addr);
 UdsReply uds_ecu_reset(IUdsTransport& t, uint16_t addr);                 // hard reset (0x11 0x01)
+// RoutineControl (0x31): sub 0x01 start / 0x02 stop / 0x03 requestResults, with a 2-byte
+// routine identifier and optional data. Used for module service functions.
+UdsReply uds_routine_control(IUdsTransport& t, uint16_t addr, uint8_t sub, uint16_t routineId,
+                             const uint8_t* data = nullptr, size_t len = 0, uint32_t timeoutMs = 3000);
 // VIN via UDS DID F190 on the PCM, falling back to OBD-II mode 09 PID 02.
 bool uds_read_vin(IUdsTransport& t, char vin[18]);
 // Reads an ASCII identification DID (F188 strategy, F113 assembly part number ...).

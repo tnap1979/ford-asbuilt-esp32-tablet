@@ -356,3 +356,16 @@ UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint
   uint8_t val[3] = {(uint8_t)(km >> 16), (uint8_t)(km >> 8), (uint8_t)km};
   return uds_write_did(t, 0x720, did, val, 3, timeoutMs);
 }
+
+UdsReply uds_routine_control(IUdsTransport& t, uint16_t addr, uint8_t sub, uint16_t routineId,
+                             const uint8_t* data, size_t len, uint32_t timeoutMs) {
+  uint8_t req[4 + 64];
+  UdsReply bad;
+  bad.len = FAB_ERR_OVERFLOW;
+  if (len > 64) return bad;
+  req[0] = 0x31; req[1] = sub;
+  req[2] = (uint8_t)(routineId >> 8); req[3] = (uint8_t)routineId;
+  if (data && len) memcpy(req + 4, data, len);
+  // A positive RoutineControl response echoes the sub-function and the 2-byte routine id.
+  return transact(t, addr, uds_rx_id(addr), req, 4 + len, 3, nullptr, 0, timeoutMs);
+}

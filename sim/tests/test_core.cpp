@@ -166,6 +166,9 @@ static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
   CHECK(uds_write_odometer_km(t, 200000, odoDid).ok());
   CHECK(uds_read_odometer_km(t, nullptr) == 200000);
 
+  // RoutineControl helper
+  CHECK(uds_routine_control(t, 0x726, 0x01, 0x0203).ok());
+
   AbModule* m = new AbModule();
   CHECK(ab_read_module(t, 0x726, *m, progress, nullptr) == 12);
   CHECK(m->blocks[0].len == 10 && m->blocks[2].len == 6 && m->dirtyCount() == 0);

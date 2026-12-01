@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1007
+#define FW_BUILD 1008
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -92,6 +92,7 @@ struct AppState {
   // Odometer (instrument cluster)
   long odoKm = -1;           // last reading in km, or -1 if not read
   uint16_t odoDid = 0;       // the DID that answered (identifies the cluster family)
+  int toolSel = -1;          // Tools tab: -1 = launcher menu, else the selected tool
   Settings set;
 };
 extern AppState g_app;

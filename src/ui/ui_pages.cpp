@@ -987,40 +987,241 @@ static void odo_write_cb(lv_event_t*) {
   ui_text_modal("Program odometer (km)", init, 7, "0123456789", false, false, odo_entry_live, odo_entry_done, nullptr);
 }
 
-void page_tools(lv_obj_t* parent) {
+// Tool launcher: -1 = menu; 0 = Odometer, 1 = BMS reset, 2 = Cluster-swap wizard.
+static void tool_open_cb(lv_event_t* e) { g_app.toolSel = (int)(intptr_t)lv_event_get_user_data(e); ui_refresh(); }
+static void tool_back_cb(lv_event_t*) { g_app.toolSel = -1; ui_refresh(); }
+
+static lv_obj_t* tool_header(lv_obj_t* parent, const char* icon, const char* title) {
   const Pal& p = pal();
-  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);
-  ui_label(parent, "Tools", F20, p.text);
+  lv_obj_t* head = ui_row(parent);
+  lv_obj_set_flex_align(head, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(head, LV_SYMBOL_LEFT "  Tools", BTN_GHOST, tool_back_cb);
+  char t[48];
+  snprintf(t, sizeof(t), "%s  %s", icon, title);
+  ui_label(head, t, F20, p.gold);
+  return head;
+}
 
-  // --- Odometer ---
-  lv_obj_t* card = ui_card(parent);
-  lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
-  lv_obj_set_style_pad_row(card, 8, 0);
-  lv_obj_t* h = ui_row(card);
-  lv_obj_set_flex_align(h, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  ui_label(h, LV_SYMBOL_GPS "  Odometer", F20, p.gold);
-  if (g_app.odoDid) ui_chip(h, g_app.odoDid == 0x404C ? "C2 cluster" : "CGEA cluster", p.goldSoft, p.text2);
+// Scrollable body column for text-heavy tools.
+static lv_obj_t* tool_body(lv_obj_t* parent) {
+  lv_obj_t* col = ui_col(parent, 10);
+  lv_obj_set_flex_grow(col, 1);
+  lv_obj_add_flag(col, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(col, LV_DIR_VER);
+  return col;
+}
 
+// ---- Tool: Odometer ----
+static void tool_odometer(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_t* head = tool_header(parent, LV_SYMBOL_GPS, "Odometer");
+  if (g_app.odoDid) ui_chip(head, g_app.odoDid == 0x404C ? "C2" : "CGEA", p.goldSoft, p.text2);
+  lv_obj_t* body = tool_body(parent);
   if (g_app.odoKm >= 0) {
     char v[64];
     snprintf(v, sizeof(v), "%ld km   (%ld mi)", g_app.odoKm, (long)(g_app.odoKm * 0.621371f + 0.5f));
-    ui_label(card, v, F28, p.text);
+    ui_label(body, v, F28, p.text);
   } else {
-    ui_wrap_label(card, "Read the cluster's stored mileage, or program it for a cluster swap.", F14, p.text2);
+    ui_wrap_label(body, "Read the cluster's stored mileage, or program it for a cluster swap.", F16, p.text2);
   }
-
-  lv_obj_t* btns = ui_row(card);
+  lv_obj_t* btns = ui_row(body);
   lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   ui_button(btns, LV_SYMBOL_DOWNLOAD "  Read", BTN_GOLD, odo_read_cb);
   ui_button(btns, LV_SYMBOL_UPLOAD "  Program...", BTN_OUTLINE, odo_write_cb);
-  ui_wrap_label(card,
-                "The cluster accepts increases only (anti-rollback). Use the vehicle's true mileage. "
+  ui_wrap_label(body,
+                "The cluster accepts increases only (anti-rollback). Use the vehicle's TRUE mileage. "
                 "Misrepresenting mileage is illegal - for mileage-matching on a cluster you own.",
                 F12, p.text2);
+}
 
-  // More service tools (BMS reset, cluster-swap wizard, live gauges) will appear here.
-  ui_wrap_label(parent, "More service tools coming here: battery (BMS) reset, cluster-swap wizard, live gauges.",
-                F12, p.text2);
+// ---- Tool: BMS (battery monitoring) reset ----
+static void tool_bms(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_CHARGE, "Battery (BMS) Reset");
+  lv_obj_t* body = tool_body(parent);
+  ui_wrap_label(body,
+                "After replacing or long-disconnecting the battery, the Body Control Module must be told a "
+                "new battery is fitted so it resets the time-in-service counter and relearns state of charge. "
+                "Skip it and the BCM keeps the old battery's parameters and may undercharge the new one.",
+                F16, p.text);
+  ui_label(body, "Manual procedure (works on many Fords built 2011+)", F16, p.gold);
+  ui_wrap_label(body,
+                "Within 10 seconds, with everything off:\n"
+                "1.  Ignition ON, engine OFF.\n"
+                "2.  Flash the high beams 5 times.\n"
+                "3.  Press the brake pedal 3 times.\n"
+                "The battery warning light blinks rapidly to confirm the reset.",
+                F14, p.text2);
+  ui_label(body, "One-tap module reset", F16, p.gold);
+  ui_wrap_label(body,
+                "Resetting the BMS over the bus is a Ford service routine whose exact command FORScan/IDS "
+                "don't publish. Rather than send an unverified command to your BCM, I've left this for a "
+                "confirmed capture: run a BMS reset in FORScan with logging on, send me the CAN trace, and "
+                "I'll wire a verified one-tap reset for your model. The RoutineControl plumbing is already in.",
+                F14, p.text2);
+}
+
+// ---- Tool: Cluster-swap wizard (Fusion Sport -> Mondeo/MKZ digital cluster) ----
+static int s_wizStep = 0;
+static const int kWizSteps = 6;
+static void wiz_prev_cb(lv_event_t*) { if (s_wizStep > 0) { s_wizStep--; ui_refresh(); } }
+static void wiz_next_cb(lv_event_t*) { if (s_wizStep + 1 < kWizSteps) { s_wizStep++; ui_refresh(); } }
+
+static void tool_cluster_wizard(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_t* head = tool_header(parent, LV_SYMBOL_LIST, "Cluster-Swap Wizard");
+  char sp[16];
+  snprintf(sp, sizeof(sp), "Step %d / %d", s_wizStep + 1, kWizSteps);
+  ui_chip(head, sp, p.goldSoft, p.gold);
+  lv_obj_t* body = tool_body(parent);
+
+  switch (s_wizStep) {
+    case 0:
+      ui_label(body, "CGEA digital cluster retrofit", F20, p.text);
+      ui_wrap_label(body,
+                    "Guides fitting the Mondeo / Lincoln MKZ full-digital cluster (LP5T-10849-CA) to any CGEA 1.3 "
+                    "vehicle - Fusion and Fusion Sport, MKZ, MKC, Edge, Explorer, Mondeo. It carries your true "
+                    "mileage across and sets the IPC as-built so the theme works and the fuel gauge reads right "
+                    "for YOUR car. For a cluster you own.",
+                    F16, p.text2);
+      ui_wrap_label(body, "The method is the same for every model; the exact as-built values differ by car "
+                          "(fuel tank, drive, options) - step 5 shows how to get yours. Not for C2 clusters.",
+                    F14, p.text2);
+      ui_wrap_label(body, "You'll need: the donor digital cluster, this tablet connected to the car, and (for "
+                          "the fuel-sender firmware fix on saddle-tank cars) FORScan on a PC.", F14, p.text2);
+      break;
+    case 1:
+      ui_label(body, "1. Back up the original cluster", F20, p.text);
+      ui_wrap_label(body,
+                    "With the ORIGINAL cluster still fitted: open the As-Built tab, read module 720 (IPC), and "
+                    "press Backup. This saves the factory configuration so you can always return to it.",
+                    F16, p.text2);
+      break;
+    case 2: {
+      ui_label(body, "2. Record the true mileage", F20, p.text);
+      ui_wrap_label(body, "Read the original cluster's odometer now and write the number down - this is the "
+                          "value you'll program into the new cluster.", F16, p.text2);
+      if (g_app.odoKm >= 0) {
+        char v[64];
+        snprintf(v, sizeof(v), "%ld km   (%ld mi)", g_app.odoKm, (long)(g_app.odoKm * 0.621371f + 0.5f));
+        ui_label(body, v, F28, p.gold);
+      }
+      ui_button(body, LV_SYMBOL_DOWNLOAD "  Read odometer", BTN_GOLD, odo_read_cb);
+      break;
+    }
+    case 3:
+      ui_label(body, "3. Fit the donor cluster", F20, p.text);
+      ui_wrap_label(body,
+                    "Ignition off. Swap in the LP5T-10849-CA digital cluster. Seat both connectors fully and "
+                    "refit any screws/trim. Then turn the ignition on (engine off) and reconnect the tablet.",
+                    F16, p.text2);
+      ui_wrap_label(body, "The new cluster may show a wrong mileage, double fuel, or MKZ/Mondeo theming at this "
+                          "point - the next steps fix that.", F14, p.text2);
+      break;
+    case 4:
+      ui_label(body, "4. Program the mileage", F20, p.text);
+      ui_wrap_label(body,
+                    "Program the new cluster's odometer to the value you recorded in step 2. Remember it accepts "
+                    "increases only - if the donor already reads higher, it cannot be lowered.",
+                    F16, p.text2);
+      ui_button(body, LV_SYMBOL_UPLOAD "  Program odometer...", BTN_GOLD, odo_write_cb);
+      break;
+    case 5: {
+      ui_label(body, "5. As-Built + firmware", F20, p.text);
+      ui_wrap_label(body,
+                    "Set the new cluster's module-720 as-built for YOUR car. The reliable way: open the As-Built "
+                    "tab, read 720, and compare it against your step-1 backup of the original cluster. Keep the "
+                    "bits that are specific to your car and change only what the digital cluster needs:",
+                    F16, p.text2);
+      ui_wrap_label(body,
+                    "- Fuel sender / tank type - must match your car. Single-tank (FWD) vs dual-sender saddle "
+                    "tank (AWD) is what causes a doubled fuel reading if it's wrong.\n"
+                    "- Country / units (e.g. 4341 = Canada, metric).\n"
+                    "- Theme & speedometer scaling for the digital layout.\n"
+                    "- Enable only the driver-assist / digital features your car actually has.",
+                    F14, p.text2);
+      ui_label(body, "Worked example - 2017 Fusion Sport AWD", F16, p.gold);
+      ui_wrap_label(body, "For this specific car these 720 values are verified. Use them as a template; your "
+                          "model's correct values will differ where the options above differ.", F12, p.text2);
+      static const char* kTargets[] = {
+        "720-01-01  CF27 7E68 F6FB", "720-01-02  0E1F 99F0",
+        "720-02-01  79B4 3C55 1E0C", "720-02-02  2A80 FFD4",
+        "720-03-01  E002 AA00 00B7", "720-03-02  888C 2868",
+        "720-04-01  E280 03C0 0051", "720-04-02  4341 02B3",
+        "720-05-01  C038 0100 0026", "720-05-02  7000 009E",
+        "720-06-01  69B7 8000 A06E", "720-06-02  4C00 007B",
+        "720-07-01  0001 0054 40C4", "720-07-02  B100 8364",
+      };
+      for (auto* s : kTargets) ui_label(body, s, F14, p.text);
+      ui_label(body, "Firmware (saddle-tank / AWD cars)", F16, p.gold);
+      ui_wrap_label(body,
+                    "If your car has a dual-sender saddle tank (most AWD), the donor's FWD strategy "
+                    "(JS7T-14C026-AJA) sums both senders and doubles the fuel reading. Flash the AWD strategy "
+                    "JS7T-14C026-BJA + calibration JS7T-14C088-BJB with FORScan on a PC to fix it. Single-tank "
+                    "(FWD) cars generally don't have this issue.",
+                    F14, p.text2);
+      break;
+    }
+  }
+
+  lv_obj_t* pager = ui_row(body);
+  lv_obj_set_flex_align(pager, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_top(pager, 6, 0);
+  lv_obj_t* prev = ui_button(pager, LV_SYMBOL_LEFT "  Back", BTN_OUTLINE, wiz_prev_cb);
+  ui_set_enabled(prev, s_wizStep > 0);
+  if (s_wizStep + 1 < kWizSteps) ui_button(pager, "Next  " LV_SYMBOL_RIGHT, BTN_GOLD, wiz_next_cb);
+  else ui_button(pager, LV_SYMBOL_OK "  Done", BTN_GOLD, tool_back_cb);
+}
+
+// Launcher card
+static void tool_card(lv_obj_t* parent, int idx, const char* icon, const char* title, const char* desc,
+                      bool enabled) {
+  const Pal& p = pal();
+  lv_obj_t* r = ui_box(parent);
+  lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_style_bg_color(r, p.surf, 0);
+  lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+  if (enabled) lv_obj_set_style_bg_color(r, p.goldSoft, LV_STATE_PRESSED);
+  lv_obj_set_style_radius(r, 12, 0);
+  lv_obj_set_style_border_width(r, 1, 0);
+  lv_obj_set_style_border_color(r, p.border, 0);
+  lv_obj_set_style_pad_hor(r, 14, 0);
+  lv_obj_set_style_pad_ver(r, 12, 0);
+  lv_obj_set_style_pad_column(r, 12, 0);
+  lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  if (enabled) {
+    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(r, tool_open_cb, LV_EVENT_CLICKED, (void*)(intptr_t)idx);
+  }
+  ui_label(r, icon, F24, enabled ? p.gold : p.text2);
+  lv_obj_t* mid = ui_box(r);
+  lv_obj_set_height(mid, LV_SIZE_CONTENT);
+  lv_obj_set_flex_grow(mid, 1);
+  lv_obj_set_flex_flow(mid, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(mid, 2, 0);
+  lv_obj_clear_flag(mid, LV_OBJ_FLAG_CLICKABLE);
+  ui_label(mid, title, F20, enabled ? p.text : p.text2);
+  lv_obj_t* d = ui_wrap_label(mid, desc, F12, p.text2);
+  lv_obj_set_width(d, lv_pct(100));
+  if (enabled) ui_label(r, LV_SYMBOL_RIGHT, F16, p.text2);
+  else ui_chip(r, "soon", p.goldSoft, p.text2);
+}
+
+void page_tools(lv_obj_t* parent) {
+  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
+  if (g_app.toolSel == 0) { tool_odometer(parent); return; }
+  if (g_app.toolSel == 1) { tool_bms(parent); return; }
+  if (g_app.toolSel == 2) { if (s_wizStep < 0 || s_wizStep >= kWizSteps) s_wizStep = 0; tool_cluster_wizard(parent); return; }
+  g_app.toolSel = -1;
+
+  const Pal& p = pal();
+  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);
+  ui_label(parent, "Tools", F20, p.text);
+  tool_card(parent, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
+  tool_card(parent, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
+  tool_card(parent, 2, LV_SYMBOL_LIST, "Cluster-Swap Wizard", "Guided Fusion Sport digital-cluster retrofit.", true);
+  tool_card(parent, 3, LV_SYMBOL_EYE_OPEN, "Live Gauges", "Real-time boost, temps and more.", false);
 }
 
 void page_link(lv_obj_t* parent) {

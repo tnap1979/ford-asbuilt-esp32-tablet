@@ -95,6 +95,8 @@ void FakeCar::handle(FakeEcu& e, const std::vector<uint8_t>& req) {
   } else if (sid == 0x14) {                      // ClearDiagnosticInformation
     e.dtcs.clear();
     respond(e, {0x54});
+  } else if (sid == 0x31 && req.size() >= 4) {   // RoutineControl (start/stop/results)
+    respond(e, {0x71, req[1], req[2], req[3]});
   } else if (sid == 0x09 && req.size() == 2 && req[1] == 0x02) {
     auto it = e.dids.find(0xF190);
     if (it == e.dids.end()) return nrc(0x31);
