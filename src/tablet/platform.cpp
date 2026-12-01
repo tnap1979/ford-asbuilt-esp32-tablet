@@ -255,7 +255,16 @@ void plat_settings_changed() {
   if (sd_present()) sd_write("/settings.dat", (const char*)&st, sizeof(st));
   else s_prefs.putBytes("set", &st, sizeof(st));
   if (!g_app.set.autoRotate) display_set_rotation(g_app.set.rotation);
-  ota_begin_wifi();  // pick up newly-entered WiFi credentials without a reboot
+  // Re-init WiFi ONLY when the credentials actually changed. Calling ota_begin_wifi()
+  // on every settings tweak (rotation, theme, sleep...) restarted the radio each time;
+  // the churn eventually crashed the device. Tie it to an actual SSID/password change.
+  static char s_lastSsid[33] = {0};
+  static char s_lastPass[65] = {0};
+  if (strcmp(s_lastSsid, g_app.set.wifiSsid) != 0 || strcmp(s_lastPass, g_app.set.wifiPass) != 0) {
+    snprintf(s_lastSsid, sizeof(s_lastSsid), "%s", g_app.set.wifiSsid);
+    snprintf(s_lastPass, sizeof(s_lastPass), "%s", g_app.set.wifiPass);
+    ota_begin_wifi();
+  }
 }
 
 // ------------------------------------------------------- online VIN lookup --
@@ -299,10 +308,15 @@ static void title_case(char* s) {
 bool plat_vin_online(const char* vin, VehicleId& out, char* err, size_t cap) {
   if (link_wifi_in_use()) { snprintf(err, cap, "Disconnect the WiFi dongle first"); return false; }
   if (!g_app.set.wifiSsid[0]) { snprintf(err, cap, "Set a WiFi network in Settings first"); return false; }
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(g_app.set.wifiSsid, g_app.set.wifiPass);
-  uint32_t start = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) delay(100);
+  // The OTA service normally keeps WiFi connected already; reuse that link. Only bring the
+  // radio up ourselves if it's down. Never tear it down afterwards - the OTA server (running
+  // on the main loop) shares this radio, and turning it off here crashed the device.
+  if (WiFi.status() != WL_CONNECTED) {
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(g_app.set.wifiSsid, g_app.set.wifiPass);
+    uint32_t start = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) delay(100);
+  }
   bool ok = false;
   if (WiFi.status() != WL_CONNECTED) {
     snprintf(err, cap, "Could not join WiFi \"%s\"", g_app.set.wifiSsid);
@@ -343,8 +357,8 @@ bool plat_vin_online(const char* vin, VehicleId& out, char* err, size_t cap) {
     if (c) esp_http_client_cleanup(c);
     free(buf.data);
   }
-  WiFi.disconnect(true);
-  WiFi.mode(WIFI_OFF);
+  // Leave WiFi up - the OTA server shares it. (Previously this turned the radio off,
+  // which killed the OTA connection and could crash the WebServer mid-request.)
   return ok;
 }
 
