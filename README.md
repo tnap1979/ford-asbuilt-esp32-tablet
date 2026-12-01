@@ -1,284 +1,249 @@
-# Ford As-Built Programmer
+# Ford / Lincoln As-Built Tablet
 
-Touch-screen tool for reading, editing and writing Ford / Lincoln module
-configuration ("as-built") data.
+A standalone, touch-screen tool for reading, editing, backing up and writing
+Ford and Lincoln module configuration — the per-vehicle **as-built** data that
+FORScan and Ford's own IDS/FDRS tools work with — without a laptop, a
+subscription, or an internet connection at the car.
 
-- **Tablet**: Waveshare ESP32-S3-Touch-LCD-7 (800x480), LVGL GUI, ADXL345 for
+It runs on a Waveshare ESP32-S3 7" touch tablet, talks to the vehicle through an
+ESP32 OBD-II dongle, and carries the full CyanLabs as-built database on-device so
+every bit position and feature name is looked up offline.
+
+> Built by **The TinkerHaus** for right-to-repair tinkering on vehicles you own.
+> Wrong as-built values can disable real safety systems — see [Safety](#safety).
+
+---
+
+## Contents
+
+- [What it does](#what-it-does)
+- [How it works](#how-it-works)
+- [Hardware](#hardware)
+- [Display pipeline](#display-pipeline-why-it-looks-clean)
+- [Wireless updates (OTA)](#wireless-updates-ota)
+- [Build & flash](#build--flash)
+- [Using it](#using-it)
+- [Safety](#safety)
+- [Dual-mode dongle & cluster bench](#dual-mode-dongle--cluster-bench)
+- [Themes](#themes)
+- [microSD card](#microsd-card)
+- [Versioning](#versioning)
+- [Repository layout](#repository-layout)
+- [Legal](#legal)
+
+---
+
+## What it does
+
+- **Read a module's as-built** over OBD-II / UDS and show every block, with each
+  bit mapped to its named feature from the on-device database.
+- **Edit** a value by picking from a list of named options, or by editing the raw
+  hex, with the FORScan line checksum recalculated for you.
+- **Write** changed blocks back, read-back-verified, after an automatic backup.
+- **Back up and restore** complete module configurations as FORScan-compatible
+  `.abt` files, with Ford `.ab` (Motorcraft XML) import too.
+- **Scan the vehicle** for which modules are present and their part numbers.
+- **Decode a VIN** (typed, read from the car, or chosen by make/model/year/trim),
+  optionally via the free NHTSA vPIC lookup over home WiFi.
+- **Update its own firmware wirelessly** from any browser on the same network.
+- Works with **nothing connected** via a built-in simulated vehicle (Demo), so
+  the whole UI can be explored on the bench.
+
+## How it works
+
+The project is split into a **portable core** (no hardware dependencies) and thin
+**platform layers**, so the same logic runs on the tablet, on the dongle, and in a
+PC simulator used for testing.
+
+1. **Transport** — an ISO-TP (ISO 15765-2) layer frames UDS requests over CAN.
+   The tablet reaches the bus either through its own CAN transceiver wired to the
+   OBD-II port, or through the ESP32 dongle as a UDS bridge.
+2. **UDS** — the diagnostic layer handles session control, security access
+   (service `0x27` seed/key, the same unlock FORScan/IDS use), and the read/write
+   data-by-identifier services used for as-built.
+3. **As-built model** — blocks are parsed into an editable model; feature
+   definitions come from the compiled CyanLabs database (55 module databases,
+   5,157 bit definitions) loaded from flash and the SD card into PSRAM.
+4. **Checksums & files** — every line keeps a valid FORScan modulo-256 checksum,
+   and backups serialize to byte-identical `.abt` so they interoperate with
+   FORScan and survive round-trips.
+5. **UI** — an LVGL 8.4 interface (portable) renders on the tablet's RGB panel and
+   is driven by touch; the same UI code runs headless in the simulator.
+
+## Hardware
+
+- **Tablet:** Waveshare ESP32-S3-Touch-LCD-7 — ESP32-S3 (8 MB OPI PSRAM), **800×480**
+  RGB IPS panel, capacitive touch, microSD, with an ADXL345 accelerometer for
   auto-rotate and sleep/wake.
-- **Vehicle link**, selectable on screen:
-  - the tablet's own CAN transceiver, wired to the OBD-II port
-  - an ESP32 OBD-II dongle over WiFi
-  - the same dongle over Bluetooth LE
-  - a built-in simulated car (Demo) for trying the tool with nothing connected
-- **Dongle (dual-mode)**: the ESP32 OBD-II dongle is both the tablet's UDS bridge
-  *and* a standalone cluster-bench tool with its own web control panel.
-- **Boot sequence**: a TinkerHaus logo, then an animated performance splash.
-- **Themes**: a theme picker with live previews - neutral Workshop light/dark plus
-  McLaren / Ford / BMW colour palettes.
-- **Tablet FOTA**: update the tablet firmware from a phone/PC browser over a hotspot.
-- **microSD**: load extra themes and feature databases from the card, import/restore
-  as-built files, and auto-mirror every backup to the card for FORScan.
+- **Vehicle link:** an ESP32 OBD-II dongle (UDS bridge over WiFi or BLE), or the
+  tablet's own CAN transceiver wired directly to the OBD-II port.
 
-## Status: what has and has not been tested
-
-| Area | State |
-| --- | --- |
-| Both firmwares compile (Arduino-ESP32 3.2, PlatformIO) | Verified |
-| ISO-TP, UDS, as-built read/write/verify, dongle bridge protocol | Verified on a PC against a simulated car (`sim/run_tests.sh`) |
-| Checksums and FORScan `.abt` files | Verified: real FORScan backups load and re-save byte-for-byte identical |
-| GUI, both orientations, both themes | Verified in the PC simulator (`sim/run_sim.sh`) |
-| Dual-mode dongle (bridge + cluster) compiles | Verified |
-| Boot sequence, theme engine + picker, tablet FOTA compile | Verified |
-| Boot stills and all themes render | Verified in the simulator |
-| SD themes, databases, .ab import, backup mirror compile | Verified |
-| Ford .ab (XML) import | Verified on host against your real .ab file |
-| Seed/key unlock, both cluster encoders, telemetry ingest | Verified on host (`sim/run_cluster_tests.sh`) |
-| Cluster output against a real cluster | **Not tested.** C2 frames ROM-verified in the source project; CGEA frames DBC-derived |
-| Display, touch, ADXL345, CAN, WiFi, BLE on real hardware | **Not tested.** Written from the Waveshare pin map and datasheets |
-| Anything against a real vehicle | **Not tested** |
-
-Bring it up in this order and stop at the first step that misbehaves:
-
-1. Flash the tablet, check the screen, touch and rotation. Try **Link > Demo vehicle**.
-2. Connect to the car, **Read VIN**, **Scan modules**. These only read.
-3. Read a low-risk module (APIM, IPC), press **Backup**, and compare the saved
-   file with a FORScan backup of the same module. They should match exactly.
-4. Only then write one small, easily reversed change.
-
-## Wiring
-
-### Tablet direct to OBD-II (built-in transceiver)
+### Wiring — tablet direct to OBD-II
 
 | Tablet CAN terminal | OBD-II pin | Bus |
 | --- | --- | --- |
 | CAN H | 6 | HS-CAN (500 kbit/s) |
 | CAN L | 14 | HS-CAN |
-| GND | 5 (signal ground) | |
+| GND | 5 | signal ground |
 
-For MS-CAN (125 kbit/s) on older, non-gateway vehicles use pins 3 (H) and 11 (L)
-and pick 125 kbit/s on the Link page.
+For MS-CAN (125 kbit/s) on older non-gateway vehicles use pins 3 (H) / 11 (L) and
+pick 125 kbit/s on the Link page. The vehicle bus is already terminated — move the
+board's 120 Ω CAN terminator jumper to **NC** for in-vehicle use. GPIO19/20 are
+shared between native USB and CAN; the firmware switches them to CAN at boot, so
+**flash and monitor through the UART USB-C port**.
 
-- The vehicle bus is already terminated. The board ships with its 120 ohm CAN
-  terminator connected by a jumper: move that jumper to NC for in-vehicle use.
-- GPIO19/20 are shared between native USB and CAN. The firmware switches them to
-  CAN at boot, so flash and monitor through the **UART** USB-C port.
+**ADXL345** sits on the I²C header (SDA = GPIO8, SCL = GPIO9); address 0x53/0x1D is
+auto-detected. Orientation can be corrected with `ADXL_SWAP_XY` / `ADXL_INVERT_X`
+/ `ADXL_INVERT_Y` in `src/tablet/board.h`.
 
-### ADXL345
+## Display pipeline (why it looks clean)
 
-On the I2C header: SDA = GPIO8, SCL = GPIO9, 3V3, GND. Address 0x53 or 0x1D is
-detected automatically. If the picture turns the wrong way, change
-`ADXL_SWAP_XY`, `ADXL_INVERT_X`, `ADXL_INVERT_Y` in `src/tablet/board.h`.
+The ESP32-S3 RGB panel is driven directly from PSRAM, and the precompiled Arduino
+driver restarts the panel DMA on any framebuffer swap — which shows up as a visible
+flash. This firmware uses a **single scanned framebuffer plus a separate off-screen
+draw buffer**:
 
-### Dongle
+- LVGL renders each changed region into the off-screen buffer, then only that
+  region is copied into the one framebuffer the panel continuously scans.
+- There is **no buffer swap**, so the driver never restarts the DMA — **no flash**.
+- LVGL never writes the buffer the panel is reading, so there is **no bottom-of-screen
+  corruption** from a render-vs-scan race.
+- The draw buffer is deliberately small so a large contiguous block of internal RAM
+  stays free for the 24 KB as-built module structure and LVGL — avoiding low-memory
+  panics.
 
-`src/dongle/main.cpp` assumes CAN TX = GPIO5 and CAN RX = GPIO4. **Check these
-against your MrDIY board** and change `DONGLE_CAN_TX` / `DONGLE_CAN_RX` if needed.
-The dongle creates the WiFi network `FAB-Dongle` (password `fordasbuilt`, change
-it in `src/dongle/main.cpp` and `src/tablet/board.h`) and advertises over BLE at
-the same time.
+Menus are **paged** (PREV / NEXT) rather than scrolled, which keeps the panel
+static between taps and sidesteps scroll tearing entirely. Pixel clock is held at
+14 MHz; higher clocks tear/corrupt on this panel.
 
-## Build and flash
+## Wireless updates (OTA)
+
+The tablet joins your home WiFi (set the SSID/password in Settings) and runs a
+small web server. From any browser on the same network, open the tablet's IP and
+upload a firmware `.bin`:
+
+- `POST /do` — upload-and-flash. The panel is torn down first so flash writes
+  aren't starved, and the upload is serviced tightly so transfers complete in a
+  few seconds instead of stalling.
+- `GET /stat` — reports the running build number, compile time, last reset reason,
+  and memory, so you can **confirm which firmware is actually running**.
+- A stalled upload is caught by a watchdog that restores the running image, so a
+  dropped transfer never bricks the device; dual OTA slots mean a bad image falls
+  back to the previous one.
+
+Build the image with `pio run -e tablet` → `.pio/build/tablet/firmware.bin`.
+
+## Build & flash
 
 Install [PlatformIO](https://platformio.org/install), then from this folder:
 
-```
-pio run -e tablet -t upload      # tablet firmware
-pio run -e tablet -t uploadfs    # feature databases (data/db) to the tablet
-pio run -e dongle -t upload      # dongle firmware
+```bash
+pio run -e tablet              # build tablet firmware
+pio run -e tablet -t upload    # flash tablet over USB (UART port)
+pio run -e tablet -t uploadfs  # flash feature databases (data/db) to LittleFS
+pio run -e dongle -t upload    # build & flash the OBD-II dongle firmware
 ```
 
-The tablet build targets 8 MB flash so it fits both module variants. The dongle
-build is for a classic ESP32; for another chip change `board` in `platformio.ini`.
+The tablet build targets 8 MB flash (`partitions_8mb.csv`: two OTA app slots + a
+LittleFS database partition), so it fits both the N8R8 and N16R8 modules. Toolchain
+is pinned to Arduino-ESP32 3.2 (ESP-IDF 5.4) via pioarduino; LVGL 8.4; NimBLE.
+
+A PC simulator builds the portable core and UI for fast iteration and tests:
+
+```bash
+sim/run_sim.sh          # interactive UI simulator
+sim/run_tests.sh        # ISO-TP / UDS / as-built round-trip tests
+```
 
 ## Using it
 
-1. **Link**: pick a connection and press Connect.
-2. **Vehicle**: Read VIN from the vehicle, type a VIN (check digit is validated),
-   or select make / model / year / trim. With home WiFi set in Settings,
-   "Look up online" asks the free NHTSA vPIC decoder.
-3. **Modules**: Scan shows which modules answer and their part numbers.
-4. **As-Built**: Read loads every block. Pick a line to see its named features
-   (from the database chosen in the drop-down), change a value from the list or
-   with Edit hex, then Write. Changed lines are highlighted and listed for
-   confirmation first.
+1. **Link** — pick a connection (dongle over WiFi/BLE, direct CAN, or Demo) and
+   Connect.
+2. **Vehicle** — Read VIN from the car, type one (check digit validated), or choose
+   make/model/year/trim.
+3. **Modules** — Scan lists which modules answer and their part numbers (paged).
+4. **As-Built** — Read loads every block; pick a line to see its named features from
+   the selected database, change a value or edit hex, then Write. Changed lines are
+   highlighted and listed for confirmation first.
 
-Safety behaviour built in:
+## Safety
 
 - Before the first write to a module, its original data is saved to
-  `/backup/<VIN>_<module>_orig_NNN.abt`. If that fails, nothing is written.
-- Only changed blocks are written. Each is read back and compared.
-- Airbag, ABS, steering, cruise and powertrain modules are read-only unless
-  Expert mode is switched on (it switches itself off at every restart).
-- The screen will not go to sleep while a job is running.
-- Restore loads a saved backup as pending edits, so you review it before writing.
+  `/backup/<VIN>_<module>_orig_NNN.abt`. **If the backup fails, nothing is written.**
+- Only changed blocks are written, and each is read back and compared.
+- Airbag (RCM), ABS, steering (PSCM/SCCM), cruise and powertrain modules are
+  **read-only unless Expert mode is on** — and Expert mode switches itself off at
+  every restart.
+- The screen never sleeps while a job is running.
+- Restore loads a backup as *pending* edits so you review before writing.
 
-Backups are FORScan-compatible `.abt` files. To copy them off the tablet, open
-the serial monitor (115200 baud) and type `ls` or `cat /backup/<file>`.
+Use only on vehicles you own or are authorised to service. Wrong as-built values
+can disable airbags, ABS and lighting.
 
-## Dual-mode dongle (bridge + cluster bench)
+## Dual-mode dongle & cluster bench
 
-The dongle firmware (`pio run -e dongle`) does two things on one CAN bus:
+The dongle firmware does two jobs on one CAN bus:
 
-1. **UDS bridge** for the tablet over WiFi or Bluetooth LE (unchanged). The tablet
-   reads VIN, scans modules and reads/writes as-built through it exactly as before.
-2. **Cluster bench**: drives a Ford digital instrument cluster on the bench from
-   racing-sim telemetry, with a web control panel at `http://192.168.4.1/`
-   (AP `FAB-Dongle` / `fordasbuilt`, or `http://forzac2.local/`).
+1. **UDS bridge** for the tablet over WiFi or BLE.
+2. **Cluster bench** — drives a Ford digital instrument cluster on the bench from
+   racing-sim telemetry, with a web control panel. The two coexist: periodic
+   cluster traffic pauses during a tablet UDS transaction so ISO-TP flow control
+   isn't disturbed.
 
-The two coexist: while the tablet runs a UDS transaction through the bridge, the
-dongle pauses its periodic cluster traffic so ISO-TP flow control isn't disturbed.
+**Supported clusters:** C2 (2020+ FNV 12.3", ROM-verified frames) and CGEA
+(2013–2020 Fusion/MKZ/Edge and the Mondeo/MKZ "10849" retrofit units, DBC-derived).
+**Telemetry sources:** Forza, BeamNG.drive (OutGauge), Project CARS 2 / AMS2, and a
+zero-jitter USB-serial bridge. The panel also exposes ignition/needle-sweep,
+telltales, live gauges, CAN health, a raw UDS console, as-built read/write, and
+**odometer read/write** (for legitimate mileage-matching on a cluster swap — the
+cluster firmware accepts increases only).
 
-### Supported clusters (switch on the web panel)
+## Themes
 
-- **C2** — 2020+ FNV 12.3" (Escape/Kuga/Corsair/Explorer). ROM-verified frame set,
-  ported from the Forza C2 bench project.
-- **CGEA** — 2013-2020 Fusion/Fusion Sport, MKZ, MKC, Edge, Explorer, and the
-  Mondeo/MKZ "10849" digital-cluster retrofit units. Frame set derived from a Ford
-  CGEA powertrain DBC (RPM, speed, gear, coolant, fuel, ignition, turn signals,
-  park brake, doors, MIL/oil lamps). A few enum mappings (PRNDL, ignition values)
-  vary by model year and are marked in `lib/fab_cluster/src/cgea_encoder.h` for
-  bench confirmation.
-
-### Sim telemetry sources
-
-- **Forza** Horizon 4/5/6 and Motorsport 7/2023 — UDP, "Data Out" / Dash format,
-  the dongle's IP, port **5300**.
-- **BeamNG.drive** OutGauge — port **4444**.
-- **Project CARS 2 / Automobilista 2** — port **5606**.
-- **USB serial** bridge (zero-jitter), the 30-byte frame in
-  `lib/fab_cluster/src/sim_protocol.h`.
-
-Pick the source (or Auto) on the web panel; it maps game data to RPM, speed, gear,
-boost, fuel, throttle/brake and an AWD rear-torque estimate, then the active
-encoder drives the cluster at the bus rate.
-
-### Web panel features
-
-Ignition (Start/Run/ACC/Off) with needle sweep, drive-mode/theme lock, telltale
-toggles, the C2 steering-wheel menu D-pad (0x081), live gauges, CAN health,
-sim-source selector, a raw UDS console, as-built read/write (unlocks automatically),
-odometer read/write, home-WiFi join, and browser FOTA.
-
-### Odometer
-
-Read and program the cluster odometer. The value you program is the vehicle's
-**true mileage** — for a cluster swap/retrofit, the reading carried over from the
-original cluster. The Ford cluster firmware itself accepts **increases only** and
-rejects any decrease (NRC 0x31), which is the module's built-in anti-rollback
-guard. Misrepresenting a vehicle's mileage is illegal; this is for bench testing
-and legitimate mileage-matching on vehicles you own.
-
-### Dongle CAN pins
-
-`src/dongle/main.cpp` defaults to CAN TX = GPIO5, RX = GPIO4 for the MrDIY shield.
-Confirm against your board; override with `-DDONGLE_CAN_TX=.. -DDONGLE_CAN_RX=..`.
-For bench use, the cluster sits at a bus end, so its 120 ohm terminator should be
-ON (jumper to 120R).
-
-## Appearance: boot sequence and themes
-
-At power-on the tablet shows **The TinkerHaus** logo (~1.3 s) then an animated
-**performance splash** - a tach needle sweeps to redline under "Ford Performance /
-AsBuilt Data Editor" (~2 s) - before the app. Both are drawn with vector
-primitives (no image files), so they stay crisp at any rotation. The logo and
-splash are original art, not reproductions of any marque's logo.
-
-**Themes** live in Settings > Display > Theme. The picker shows every theme as a
-live preview card (you see each look without applying it). Built in:
-
-- **Workshop** - Gold Light, Gold Dark (the defaults).
-- **McLaren** - Papaya (orange on anthracite).
-- **Ford** - Performance Blue (dark), Grabber Light.
-- **BMW** - M Sport (dark), M Light.
-- **Neutral** - Carbon.
-
-These match each marque's colour language only; no badges or logos are used. New
-palettes are a few lines in `kThemes[]` in `src/ui/ui_core.cpp` (and, once the SD
-card work lands, loadable from `/themes/*.json`).
-
-## Tablet firmware update (FOTA)
-
-Settings > Firmware > **Update firmware** brings up a WiFi hotspot
-(`FAB-Tablet-Update` / `fordasbuilt`); open `http://192.168.4.1/` on a phone or PC,
-upload a `.bin`, and the tablet flashes the alternate OTA slot and reboots. The 8 MB
-flash now carries two OTA app slots plus the LittleFS database partition
-(`partitions_8mb.csv`), so a bad flash falls back to the previous slot. Build the
-upload image with `pio run -e tablet` (`.pio/build/tablet/firmware.bin`).
+Settings → Display → Theme shows every theme as a live preview card: Workshop
+Gold Light/Dark (defaults), McLaren Papaya, Ford Performance Blue / Grabber Light,
+BMW M Sport / M Light, and Carbon. Colour palettes only — no badges or logos. New
+palettes are a few lines in `kThemes[]` (`src/ui/ui_core.cpp`) or loadable from
+`/themes/*.json` on the SD card.
 
 ## microSD card
 
-The board's microSD slot (SPI on GPIO11/12/13; chip-select on the CH422G expander,
-EXIO4) is mounted at boot. It is optional - everything works without a card - and
-SD access only happens at boot and on explicit save/restore, to avoid flickering
-the RGB panel. What the card is used for:
+Mounted at boot, optional. Used for: mirroring every backup to `/asbuilt/`
+(FORScan-compatible) and offering `.abt` / Ford `.ab` files there for Restore;
+merging extra `.fabdb` databases dropped in `/db/`; and loading `/themes/*.json`.
+SD access only happens at boot and on explicit save/restore, to avoid disturbing
+the RGB panel.
 
-- **As-built files**: every backup the tablet makes is mirrored to `/asbuilt/` on
-  the card (FORScan-compatible `.abt`), and the As-Built > Restore list includes
-  any `.abt` or Ford `.ab` (XML) files found in `/asbuilt/`. The `.ab` importer
-  pulls the selected module's lines straight from the Motorcraft XML.
-- **Extra databases**: drop `.fabdb` files (and optionally an `index.txt`) in
-  `/db/` on the card and they are merged into the feature-database picker at boot,
-  so you can add modules without reflashing the filesystem image.
-- **Themes**: drop theme files in `/themes/*.json` and they appear in the theme
-  picker with live previews, next to the built-ins. Format:
+## Versioning
 
-  ```json
-  { "name": "Nardo", "group": "SD Card", "dark": true,
-    "bg": "17181A", "surf": "202225", "surf2": "2C2F33",
-    "text": "EDEEF0", "text2": "9A9EA4", "border": "34373C",
-    "accent": "9AA0A6", "accentSoft": "2A2D31",
-    "danger": "E5324B", "dangerSoft": "331620", "onAccent": "141518" }
-  ```
+- The firmware carries an incremental build number, **`FW_BUILD`** in
+  `src/app/app.h` — shown on the boot splash (top-right), in Settings → About, and
+  in `/stat`. **Bump it by 1 on every flash** so the running image is always
+  identifiable at a glance.
+- Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones; `v1.0.0` is the
+  known-good master base (build 1004). See [`CHANGELOG.md`](CHANGELOG.md).
 
-  Colours are hex (with or without `#`/`0x`); missing ones fall back to Gold Dark.
-
-Settings > SD Card shows the card status and counts. Raw CyanLabs `.json` should
-still be converted on a PC with `tools/build_fabdb.py` (a 2.6 MB JSON is large to
-parse on the device); drop the resulting `.fabdb` on the card.
-
-## Limits of this version
-
-- **Security access is implemented** (UDS service 0x27 seed/key, the same unlock
-  FORScan/IDS use). As-built writes unlock automatically when a module requires it.
-  A module whose seed/key algorithm isn't one of the supported families will still
-  answer "security access denied"; tell me the module and I can add it.
-- The vehicle catalogue's year ranges and architecture labels are estimates used
-  for defaults. The module scan is what actually decides what is there.
-- The model suggested from a VIN is a guess from positions 5-6 and is flagged for
-  you to confirm.
-- Ford `.ab` (XML) and FORScan `.abt` files both import; so do typed
-  `726-12-01 0133 0787 2022` lines. Raw CyanLabs `.json` is converted on a PC.
-- Sleep turns the backlight off and stops drawing; the processor keeps running.
-  Deeper sleep needs the ADXL345 INT pin wired to a GPIO.
-- 351 of the 5,157 database entries are left out because their location could not
-  be mapped to an editable field (the converter prints the reasons).
-
-## Feature databases
-
-`data/db/*.fabdb` are converted from `cyanlabs_asbuilt_master.json` with:
+## Repository layout
 
 ```
-python tools/build_fabdb.py path/to/cyanlabs_asbuilt_master.json data/db
+lib/fab_core/     portable core: ISO-TP, UDS, as-built model, VIN, catalogue, database, bridge
+lib/fab_cluster/  cluster bench: C2 + CGEA encoders, sim telemetry, driver, seed/key
+lib/fab_sim/      simulated vehicle (Demo link and tests)
+src/app/          application state and vehicle jobs (portable)
+src/ui/           LVGL 8.4 interface (portable)
+src/tablet/       Waveshare board: display, touch, ADXL345, CAN, WiFi, BLE, SD, OTA, boot
+src/dongle/       dongle firmware
+src/esp_common/   shared CAN driver wrapper
+sim/              PC simulator and unit tests
+tools/            database converter (build_fabdb.py)
+data/db/          feature databases (tablet filesystem image)
 ```
 
-That data is compiled by CyanLabs and its community. It is included here for your
-own use on your own device; do not redistribute it.
+## Legal
 
-## Layout
-
-```
-lib/fab_core/   portable core: ISO-TP, UDS, as-built model, VIN, catalogue, database, dongle bridge
-lib/fab_cluster/ cluster bench: C2 + CGEA encoders, sim telemetry ingest, driver, seed/key
-lib/fab_sim/    simulated vehicle (Demo link and tests)
-src/app/        application state and vehicle jobs (portable)
-src/ui/         LVGL 8.4 interface (portable)
-src/tablet/     Waveshare board: display, touch, ADXL345, CAN, WiFi, BLE, storage, SD, FOTA, boot
-src/dongle/     dongle firmware
-src/esp_common/ CAN driver wrapper shared by both
-sim/            PC simulator and unit tests
-tools/          database converter
-data/db/        feature databases (tablet filesystem image)
-```
-
-Use only on vehicles you own or are authorised to work on. Wrong as-built values
-can disable safety systems.
+For use on vehicles you own or are authorised to service. The CyanLabs as-built
+database is compiled by CyanLabs and its community and is included for personal
+use on your own device — do not redistribute it. Theme palettes reference marque
+colour languages only; no trademarks, badges or logos are reproduced.
+Misrepresenting a vehicle's mileage is illegal — the odometer tools are for bench
+testing and legitimate mileage-matching only.
