@@ -8,6 +8,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Needed so the release step can create a Release with the GITHUB_TOKEN.
+# (GitHub defaults Actions to read-only, which makes releases fail with 403.)
+permissions:
+  contents: write
+
 jobs:
   host-tests:
     runs-on: ubuntu-latest
@@ -30,25 +35,31 @@ jobs:
             ~/.platformio
             ~/.cache/pip
           key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
-      - name: Install PlatformIO
-        run: pip install --upgrade platformio
+      - name: Install PlatformIO + esptool
+        run: pip install --upgrade platformio esptool
       - name: Build tablet firmware
         run: pio run -e tablet
 
       - name: Assemble release images
         run: |
-          set -euo pipefail
+          set -eo pipefail
           mkdir -p dist
           cp .pio/build/tablet/firmware.bin dist/fab_tablet_OTA.bin
-          ESPTOOL=$(find ~/.platformio -name esptool.py | head -1)
-          BOOTAPP0=$(find ~/.platformio -name boot_app0.bin | head -1)
-          python "$ESPTOOL" --chip esp32s3 merge_bin \
-            -o dist/fab_tablet_app_0x0.bin \
-            --flash_mode dio --flash_freq 80m --flash_size 8MB \
-            0x0 .pio/build/tablet/bootloader.bin \
-            0x8000 .pio/build/tablet/partitions.bin \
-            0xe000 "$BOOTAPP0" \
-            0x10000 .pio/build/tablet/firmware.bin
+          # Merged single-file USB recovery image. esptool is pip-installed above, so
+          # invoke it as a module (robust across versions). If boot_app0 can't be found,
+          # skip the merge rather than failing the whole release.
+          BOOTAPP0=$(find ~/.platformio -name boot_app0.bin | head -1 || true)
+          if [ -n "$BOOTAPP0" ]; then
+            python -m esptool --chip esp32s3 merge_bin \
+              -o dist/fab_tablet_app_0x0.bin \
+              --flash_mode dio --flash_freq 80m --flash_size 8MB \
+              0x0 .pio/build/tablet/bootloader.bin \
+              0x8000 .pio/build/tablet/partitions.bin \
+              0xe000 "$BOOTAPP0" \
+              0x10000 .pio/build/tablet/firmware.bin || echo "merge_bin failed; OTA bin still published"
+          else
+            echo "boot_app0.bin not found; skipping merged image"
+          fi
           ls -l dist
 
       - name: Upload build artifacts
