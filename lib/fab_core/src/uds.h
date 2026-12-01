@@ -50,3 +50,31 @@ UdsReply uds_ecu_reset(IUdsTransport& t, uint16_t addr);                 // hard
 bool uds_read_vin(IUdsTransport& t, char vin[18]);
 // Reads an ASCII identification DID (F188 strategy, F113 assembly part number ...).
 bool uds_read_ascii(IUdsTransport& t, uint16_t addr, uint16_t did, char* out, size_t cap);
+
+// --- Diagnostic Trouble Codes (DTCs) ---------------------------------------
+// A DTC as reported by ReadDTCInformation (0x19): a 3-byte code in SAE J2012 /
+// ISO 14229 form (a 2-byte DTC plus a failure-type byte) and the 1-byte status.
+struct DtcCode {
+  uint8_t b[3] = {0, 0, 0};
+  uint8_t status = 0;  // ISO 14229-1 DTC status byte (see bit helpers below)
+};
+// Status byte bits worth surfacing.
+inline bool dtc_test_failed(uint8_t st) { return st & 0x01; }
+inline bool dtc_pending(uint8_t st)     { return st & 0x04; }  // pendingDTC
+inline bool dtc_confirmed(uint8_t st)   { return st & 0x08; }  // confirmedDTC (stored)
+inline bool dtc_mil_on(uint8_t st)      { return st & 0x80; }  // warningIndicatorRequested (MIL)
+// Format the code as "P0420-00" (letter + 4 hex digits + failure-type byte).
+void dtc_format(const DtcCode& c, char* out, size_t cap);
+// Short human description. Known common Ford/generic codes get a real text;
+// otherwise a family description from the code structure. Never empty.
+const char* dtc_describe(const DtcCode& c);
+
+// ReadDTCInformation (0x19) sub-function 0x02 (reportDTCByStatusMask). Reads up to
+// `cap` codes whose status matches `statusMask` (0xFF = every stored/pending code).
+// Returns the number of codes (>= 0) or a FabErr (< 0). NRC 0x12/0x7F (service or
+// sub-function unsupported) is returned as 0 codes, since many body modules simply
+// don't implement 0x19 and that isn't an error worth failing the whole scan over.
+int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* out, size_t cap,
+                  uint32_t timeoutMs = 1500);
+// ClearDiagnosticInformation (0x14). group 0xFFFFFF clears all groups.
+UdsReply uds_clear_dtcs(IUdsTransport& t, uint16_t addr, uint32_t group = 0xFFFFFF, uint32_t timeoutMs = 3000);

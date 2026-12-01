@@ -145,6 +145,21 @@ static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
   r = uds_read_did(t, 0x7C4, 0xF188, buf, sizeof(buf), 100);
   CHECK(r.len == FAB_ERR_TIMEOUT);  // no such module
 
+  // Trouble codes: ReadDTCInformation (0x19) + ClearDiagnosticInformation (0x14).
+  DtcCode dc[32];
+  int ndtc = uds_read_dtcs(t, 0x7E0, 0xFF, dc, 32);  // PCM has two seeded codes
+  CHECK(ndtc == 2);
+  char cs[16];
+  dtc_format(dc[0], cs, sizeof(cs));
+  CHECK(!strcmp(cs, "P0420"));
+  CHECK(dtc_confirmed(dc[0].status) && dtc_mil_on(dc[0].status));
+  CHECK(!strcmp(dtc_describe(dc[0]), "Catalyst efficiency below threshold (Bank 1)"));
+  dtc_format(dc[1], cs, sizeof(cs));
+  CHECK(!strcmp(cs, "P0171") && dtc_confirmed(dc[1].status));
+  CHECK(uds_read_dtcs(t, 0x720, 0xFF, dc, 32) == 0);   // IPC: no codes
+  CHECK(uds_clear_dtcs(t, 0x7E0).ok());                 // clear, then none remain
+  CHECK(uds_read_dtcs(t, 0x7E0, 0xFF, dc, 32) == 0);
+
   AbModule* m = new AbModule();
   CHECK(ab_read_module(t, 0x726, *m, progress, nullptr) == 12);
   CHECK(m->blocks[0].len == 10 && m->blocks[2].len == 6 && m->dirtyCount() == 0);

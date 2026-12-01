@@ -3,6 +3,7 @@
 // is written independently of lib/fab_core/isotp.cpp so the two check each other.
 #pragma once
 #include "can_bus.h"
+#include <array>
 #include <deque>
 #include <map>
 #include <vector>
@@ -10,6 +11,7 @@
 struct FakeEcu {
   uint16_t addr = 0;
   std::map<uint16_t, std::vector<uint8_t>> dids;  // readable DIDs
+  std::vector<std::array<uint8_t, 4>> dtcs;       // trouble codes: {b0, b1, b2, status}
   bool needExtendedForWrite = true;
   bool denyWrites = false;        // answer 0x33 securityAccessDenied until unlocked
   bool needSecurityForWrite = false;  // writes need a completed 0x27 seed/key first

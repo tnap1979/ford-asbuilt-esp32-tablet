@@ -162,3 +162,98 @@ bool uds_read_vin(IUdsTransport& t, char vin[18]) {
   vin[0] = 0;
   return false;
 }
+
+// --- Diagnostic Trouble Codes (DTCs) ---------------------------------------
+
+void dtc_format(const DtcCode& c, char* out, size_t cap) {
+  static const char kLetter[4] = {'P', 'C', 'B', 'U'};
+  char letter = kLetter[(c.b[0] >> 6) & 0x03];
+  uint8_t d1 = (c.b[0] >> 4) & 0x03;   // first digit 0..3
+  uint8_t d2 = c.b[0] & 0x0F;          // second digit (hex)
+  uint8_t d3 = (c.b[1] >> 4) & 0x0F;
+  uint8_t d4 = c.b[1] & 0x0F;
+  // b[2] is the failure-type byte (FTB). Show it when non-zero, as FORScan does.
+  if (c.b[2])
+    snprintf(out, cap, "%c%u%X%X%X-%02X", letter, d1, d2, d3, d4, c.b[2]);
+  else
+    snprintf(out, cap, "%c%u%X%X%X", letter, d1, d2, d3, d4);
+}
+
+const char* dtc_describe(const DtcCode& c) {
+  char code[12];
+  DtcCode bare = c;
+  bare.b[2] = 0;  // match on the 4-char code, ignore the failure-type byte
+  dtc_format(bare, code, sizeof(code));
+
+  // A small table of common Ford/generic codes. This is deliberately short; a full
+  // J2012 text set lives in the on-SD DTC database when present (see data/dtc).
+  struct Known { const char* code; const char* text; };
+  static const Known kKnown[] = {
+    {"P0171", "System too lean (Bank 1)"},
+    {"P0174", "System too lean (Bank 2)"},
+    {"P0300", "Random/multiple cylinder misfire"},
+    {"P0301", "Cylinder 1 misfire"},
+    {"P0420", "Catalyst efficiency below threshold (Bank 1)"},
+    {"P0430", "Catalyst efficiency below threshold (Bank 2)"},
+    {"P0455", "Evaporative emission system leak (large)"},
+    {"P0456", "Evaporative emission system leak (very small)"},
+    {"P007E", "Charge air cooler temperature sensor A low"},
+    {"P0234", "Turbocharger overboost condition"},
+    {"U0100", "Lost communication with ECM/PCM"},
+    {"U0140", "Lost communication with Body Control Module"},
+    {"U0401", "Invalid data received from ECM/PCM"},
+    {"C0051", "Steering wheel angle sensor performance"},
+    {"B1342", "ECU is defective"},
+  };
+  for (const auto& k : kKnown)
+    if (strcmp(k.code, code) == 0) return k.text;
+
+  // Fall back to a family description from the code's structure.
+  uint8_t sys = (c.b[0] >> 6) & 0x03;
+  uint8_t d2 = c.b[0] & 0x0F;
+  switch (sys) {
+    case 0:  // Powertrain
+      switch (d2) {
+        case 0: case 1: return "Powertrain: fuel & air metering";
+        case 2: return "Powertrain: fuel & air metering (injector circuit)";
+        case 3: return "Powertrain: ignition / misfire";
+        case 4: return "Powertrain: emission controls";
+        case 5: return "Powertrain: speed/idle/aux inputs";
+        case 6: return "Powertrain: computer / output circuit";
+        case 7: case 8: case 9: return "Powertrain: transmission";
+        default: return "Powertrain fault";
+      }
+    case 1: return "Chassis fault (ABS / steering / suspension)";
+    case 2: return "Body fault (interior / comfort / lighting)";
+    default: return "Network / communication fault";
+  }
+}
+
+int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* out, size_t cap,
+                  uint32_t timeoutMs) {
+  uint8_t req[3] = {0x19, 0x02, statusMask};  // reportDTCByStatusMask
+  uint8_t buf[512];
+  // echo = 1 (the sub-function 0x02 is echoed; the status mask is not).
+  UdsReply r = transact(t, addr, uds_rx_id(addr), req, 3, 1, buf, sizeof(buf), timeoutMs);
+  if (r.len == FAB_ERR_NRC) {
+    // Module doesn't implement 0x19, or not in this session: treat as "no codes".
+    if (r.nrc == 0x11 || r.nrc == 0x12 || r.nrc == 0x7E || r.nrc == 0x7F || r.nrc == 0x31) return 0;
+    return FAB_ERR_NRC;
+  }
+  if (!r.ok()) return r.len;
+  // payload: [statusAvailabilityMask(1)] then N * [DTC(3) + status(1)]
+  if (r.len < 1) return 0;
+  int n = 0;
+  for (size_t i = 1; i + 4 <= (size_t)r.len && (size_t)n < cap; i += 4) {
+    DtcCode c;
+    c.b[0] = buf[i]; c.b[1] = buf[i + 1]; c.b[2] = buf[i + 2];
+    c.status = buf[i + 3];
+    out[n++] = c;
+  }
+  return n;
+}
+
+UdsReply uds_clear_dtcs(IUdsTransport& t, uint16_t addr, uint32_t group, uint32_t timeoutMs) {
+  uint8_t req[4] = {0x14, (uint8_t)(group >> 16), (uint8_t)(group >> 8), (uint8_t)group};
+  return transact(t, addr, uds_rx_id(addr), req, 4, 0, nullptr, 0, timeoutMs);
+}

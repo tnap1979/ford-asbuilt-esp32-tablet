@@ -3,6 +3,7 @@
 #pragma once
 #include "asbuilt.h"
 #include "fabdb.h"
+#include "uds.h"
 #include "vehicle_db.h"
 #include <functional>
 #include <memory>
@@ -13,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1005
+#define FW_BUILD 1006
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -21,10 +22,11 @@
 #define FW_SETUP_VERSION 1   // bump to re-run the first-boot setup wizard after a firmware change
 #define MAX_MODULES 32
 #define MAX_DBS 80
+#define MAX_DTC_PER_MOD 20
 
 enum class LinkKind : uint8_t { None, DirectCan, WifiDongle, BleDongle, Demo };
 enum class LinkStatus : uint8_t { Disconnected, Connecting, Connected, Error };
-enum class Page : uint8_t { Vehicle, Modules, AsBuilt, Link, Settings, Setup };
+enum class Page : uint8_t { Vehicle, Modules, AsBuilt, Dtc, Link, Settings, Setup };
 enum class VehSource : uint8_t { None, VinRead, VinTyped, Manual };
 
 struct ModuleEntry {
@@ -50,6 +52,16 @@ struct Settings {
   char wifiPass[65] = "";
 };
 
+// Trouble codes read from one module.
+struct ModuleDtcs {
+  uint16_t addr = 0;
+  const char* tag = "";
+  const char* name = "";
+  bool supported = false;   // module answered ReadDTCInformation (0x19)
+  uint8_t count = 0;        // codes stored (capped at MAX_DTC_PER_MOD)
+  DtcCode codes[MAX_DTC_PER_MOD];
+};
+
 struct AppState {
   Page page = Page::Vehicle;
   LinkKind linkKind = LinkKind::None;
@@ -71,12 +83,18 @@ struct AppState {
   bool busy = false;
   char busyText[64] = "";
   int busyPct = 0;
+  // Diagnostic trouble codes
+  ModuleDtcs dtc[MAX_MODULES];
+  int dtcModCount = 0;        // modules that answered 0x19 during the last DTC scan
+  int dtcTotal = 0;          // total stored/pending codes across all modules
+  bool dtcScanned = false;
+  int dtcSelMod = -1;        // module whose codes are shown (-1 = the module summary)
   Settings set;
 };
 extern AppState g_app;
 extern AbDb g_db;
 
-enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline };
+enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline, ScanDtcs, ClearDtcs };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;

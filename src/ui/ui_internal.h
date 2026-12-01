@@ -56,6 +56,7 @@ void ui_hex_modal(const char* title, const char* initial, int digits, TextLiveFn
 void page_vehicle(lv_obj_t* parent);
 void page_modules(lv_obj_t* parent);
 void page_asbuilt(lv_obj_t* parent);
+void page_dtc(lv_obj_t* parent);
 void page_link(lv_obj_t* parent);
 void page_settings(lv_obj_t* parent);
 void page_setup(lv_obj_t* parent);

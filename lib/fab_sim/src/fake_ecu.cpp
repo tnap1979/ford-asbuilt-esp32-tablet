@@ -82,6 +82,19 @@ void FakeCar::handle(FakeEcu& e, const std::vector<uint8_t>& req) {
     it->second.assign(req.begin() + 3, req.end());
     if (e.corruptWrites) it->second[0] ^= 0x01;
     respond(e, {0x6E, req[1], req[2]});
+  } else if (sid == 0x19 && req.size() >= 2) {   // ReadDTCInformation
+    if (req[1] == 0x02) {                        // reportDTCByStatusMask
+      uint8_t mask = req.size() >= 3 ? req[2] : 0xFF;
+      std::vector<uint8_t> r = {0x59, 0x02, 0xFF};  // 0xFF = statusAvailabilityMask
+      for (auto& d : e.dtcs)
+        if (d[3] & mask) { r.push_back(d[0]); r.push_back(d[1]); r.push_back(d[2]); r.push_back(d[3]); }
+      respond(e, r);
+    } else {
+      nrc(0x12);  // sub-function not supported
+    }
+  } else if (sid == 0x14) {                      // ClearDiagnosticInformation
+    e.dtcs.clear();
+    respond(e, {0x54});
   } else if (sid == 0x09 && req.size() == 2 && req[1] == 0x02) {
     auto it = e.dids.find(0xF190);
     if (it == e.dids.end()) return nrc(0x31);
@@ -177,4 +190,15 @@ void fake_car_build_demo(FakeCar& car, const char* vin) {
     if (s.addr == 0x737) e.denyWrites = true;
     car.ecus.push_back(e);
   }
+
+  // Seed a spread of demo trouble codes so the DTC tab has something to show on Demo.
+  // Each entry is {b0, b1, FTB, status}. Status bits: 0x01 testFailed, 0x04 pending,
+  // 0x08 confirmed, 0x80 MIL/warning requested.
+  auto addDtc = [&car](uint16_t addr, std::array<uint8_t, 4> d) {
+    if (FakeEcu* e = car.find(addr)) e->dtcs.push_back(d);
+  };
+  addDtc(0x7E0, {0x04, 0x20, 0x00, 0x89});  // P0420 catalyst efficiency - confirmed + MIL
+  addDtc(0x7E0, {0x01, 0x71, 0x00, 0x08});  // P0171 system too lean      - confirmed
+  addDtc(0x726, {0xC1, 0x00, 0x00, 0x08});  // U0100 lost comms with PCM  - confirmed
+  addDtc(0x760, {0x40, 0x51, 0x00, 0x04});  // C0051 steering angle sensor - pending
 }

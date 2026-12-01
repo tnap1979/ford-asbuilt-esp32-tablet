@@ -729,6 +729,183 @@ static void kbps_cb(lv_event_t* e) {
   plat_settings_changed();
 }
 
+// ==================================================================== DTCs ==
+static int s_dtcPage = 0, s_dtcPages = 1;
+static void dtc_prev_cb(lv_event_t*) { if (s_dtcPage > 0) { s_dtcPage--; ui_refresh(); } }
+static void dtc_next_cb(lv_event_t*) { if (s_dtcPage + 1 < s_dtcPages) { s_dtcPage++; ui_refresh(); } }
+static void dtc_open_cb(lv_event_t* e) {
+  g_app.dtcSelMod = (int)(intptr_t)lv_event_get_user_data(e);
+  s_dtcPage = 0;
+  ui_refresh();
+}
+static void dtc_back_cb(lv_event_t*) { g_app.dtcSelMod = -1; s_dtcPage = 0; ui_refresh(); }
+
+static void dtc_clear_go_cb(lv_event_t*) {
+  ui_modal_close();
+  app_request(JobKind::ClearDtcs);
+}
+static void dtc_clear_cb(lv_event_t*) {
+  const Pal& p = pal();
+  bool one = g_app.dtcSelMod >= 0 && g_app.dtcSelMod < g_app.dtcModCount;
+  char title[64];
+  if (one) snprintf(title, sizeof(title), "Clear codes on %s?", g_app.dtc[g_app.dtcSelMod].tag);
+  else snprintf(title, sizeof(title), "Clear all trouble codes?");
+  lv_obj_t* body = ui_modal_open(title, false);
+  ui_wrap_label(body,
+                one ? "This erases stored and pending codes from this module."
+                    : "This erases stored and pending codes from every module that answers.",
+                F16, p.text);
+  ui_wrap_label(body,
+                "Clearing codes does not fix the underlying fault - if the condition is still present, "
+                "the code returns. Emissions readiness monitors reset and must re-run before an emissions test.",
+                F14, p.text2);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+  ui_button(btns, LV_SYMBOL_TRASH "  Clear codes", BTN_RED, dtc_clear_go_cb);
+}
+
+// footer pager shared by both DTC views
+static void dtc_pager(lv_obj_t* parent) {
+  if (s_dtcPages <= 1) return;
+  const Pal& p = pal();
+  lv_obj_t* pager = ui_row(parent);
+  lv_obj_set_flex_align(pager, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_top(pager, 6, 0);
+  lv_obj_t* prev = ui_button(pager, LV_SYMBOL_LEFT "   PREV", BTN_GOLD, dtc_prev_cb);
+  ui_set_enabled(prev, s_dtcPage > 0);
+  char pg[24];
+  snprintf(pg, sizeof(pg), "Page %d / %d", s_dtcPage + 1, s_dtcPages);
+  ui_label(pager, pg, F20, p.gold);
+  lv_obj_t* next = ui_button(pager, "NEXT   " LV_SYMBOL_RIGHT, BTN_GOLD, dtc_next_cb);
+  ui_set_enabled(next, s_dtcPage + 1 < s_dtcPages);
+}
+
+static void dtc_page_summary(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_t* head = ui_row(parent);
+  lv_obj_set_flex_align(head, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  char t[64];
+  if (!g_app.dtcScanned) snprintf(t, sizeof(t), "Trouble Codes");
+  else snprintf(t, sizeof(t), "%d code%s on %d module%s", g_app.dtcTotal, g_app.dtcTotal == 1 ? "" : "s",
+                g_app.dtcModCount, g_app.dtcModCount == 1 ? "" : "s");
+  ui_label(head, t, F20, p.text);
+  ui_button(head, LV_SYMBOL_REFRESH "  Scan all", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::ScanDtcs);
+
+  if (!g_app.dtcScanned) {
+    empty_state(parent, "Scan for trouble codes",
+                "Connect to the vehicle (Link tab), then Scan all. Every module that answers is checked for "
+                "stored and pending codes. Use the Demo link to see it with sample codes.");
+    return;
+  }
+  if (g_app.dtcTotal == 0) {
+    empty_state(parent, "No codes - all clear",
+                "No stored or pending trouble codes on any module that answered.");
+    return;
+  }
+
+  // page the module list
+  const int perPage = ui_landscape() ? 4 : 7;
+  s_dtcPages = (g_app.dtcModCount + perPage - 1) / perPage;
+  if (s_dtcPages < 1) s_dtcPages = 1;
+  if (s_dtcPage >= s_dtcPages) s_dtcPage = s_dtcPages - 1;
+  if (s_dtcPage < 0) s_dtcPage = 0;
+  int start = s_dtcPage * perPage, end = start + perPage;
+  if (end > g_app.dtcModCount) end = g_app.dtcModCount;
+
+  for (int i = start; i < end; i++) {
+    const ModuleDtcs& md = g_app.dtc[i];
+    lv_obj_t* r = ui_box(parent);
+    lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(r, p.surf, 0);
+    lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+    if (md.count) lv_obj_set_style_bg_color(r, p.goldSoft, LV_STATE_PRESSED);
+    lv_obj_set_style_radius(r, 12, 0);
+    lv_obj_set_style_border_width(r, 1, 0);
+    lv_obj_set_style_border_color(r, md.count ? p.red : p.border, 0);
+    lv_obj_set_style_pad_hor(r, 14, 0);
+    lv_obj_set_style_pad_ver(r, 10, 0);
+    lv_obj_set_style_pad_column(r, 12, 0);
+    lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    if (md.count) {
+      lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_add_event_cb(r, dtc_open_cb, LV_EVENT_CLICKED, (void*)(intptr_t)i);
+    }
+    lv_obj_t* tag = ui_label(r, md.tag, F20, md.count ? p.gold : p.text2);
+    lv_obj_set_width(tag, 72);
+    lv_obj_t* nm = ui_label(r, md.name, F16, p.text);
+    lv_obj_set_flex_grow(nm, 1);
+    lv_label_set_long_mode(nm, LV_LABEL_LONG_DOT);
+    char c[20];
+    if (md.count) { snprintf(c, sizeof(c), "%d", md.count); ui_chip(r, c, p.redSoft, p.red); ui_label(r, LV_SYMBOL_RIGHT, F16, p.text2); }
+    else ui_chip(r, "OK", p.goldSoft, p.text2);
+  }
+
+  lv_obj_t* foot = ui_row(parent);
+  lv_obj_set_flex_align(foot, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(foot, LV_SYMBOL_TRASH "  Clear all codes", BTN_RED, dtc_clear_cb);
+  dtc_pager(parent);
+}
+
+static void dtc_page_module(lv_obj_t* parent) {
+  const Pal& p = pal();
+  const ModuleDtcs& md = g_app.dtc[g_app.dtcSelMod];
+  lv_obj_t* head = ui_row(parent);
+  lv_obj_set_flex_align(head, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_t* left = ui_row(head, 10);
+  lv_obj_set_flex_align(left, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(left, LV_SYMBOL_LEFT "  Back", BTN_GHOST, dtc_back_cb);
+  char t[64];
+  snprintf(t, sizeof(t), "%s - %d code%s", md.tag, md.count, md.count == 1 ? "" : "s");
+  ui_label(left, t, F20, p.gold);
+  ui_button(head, LV_SYMBOL_TRASH "  Clear", BTN_RED, dtc_clear_cb);
+
+  const int perPage = ui_landscape() ? 3 : 5;
+  s_dtcPages = (md.count + perPage - 1) / perPage;
+  if (s_dtcPages < 1) s_dtcPages = 1;
+  if (s_dtcPage >= s_dtcPages) s_dtcPage = s_dtcPages - 1;
+  if (s_dtcPage < 0) s_dtcPage = 0;
+  int start = s_dtcPage * perPage, end = start + perPage;
+  if (end > md.count) end = md.count;
+
+  for (int i = start; i < end; i++) {
+    const DtcCode& c = md.codes[i];
+    lv_obj_t* r = ui_box(parent);
+    lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(r, p.surf, 0);
+    lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(r, 12, 0);
+    lv_obj_set_style_border_width(r, 1, 0);
+    lv_obj_set_style_border_color(r, p.border, 0);
+    lv_obj_set_style_pad_all(r, 12, 0);
+    lv_obj_set_style_pad_row(r, 4, 0);
+    lv_obj_set_flex_flow(r, LV_FLEX_FLOW_COLUMN);
+
+    lv_obj_t* top = ui_row(r, 10);
+    lv_obj_set_flex_align(top, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    char code[16];
+    dtc_format(c, code, sizeof(code));
+    lv_obj_t* cl = ui_label(top, code, F20, p.gold);
+    lv_obj_set_width(cl, 110);
+    if (dtc_mil_on(c.status)) ui_chip(top, "MIL", p.redSoft, p.red);
+    if (dtc_confirmed(c.status)) ui_chip(top, "STORED", p.redSoft, p.red);
+    else if (dtc_pending(c.status)) ui_chip(top, "PENDING", p.goldSoft, p.gold);
+    ui_wrap_label(r, dtc_describe(c), F16, p.text);
+  }
+  dtc_pager(parent);
+}
+
+void page_dtc(lv_obj_t* parent) {
+  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // paged, never scrolls
+  if (g_app.dtcSelMod >= 0 && g_app.dtcSelMod < g_app.dtcModCount && g_app.dtc[g_app.dtcSelMod].count > 0)
+    dtc_page_module(parent);
+  else {
+    g_app.dtcSelMod = -1;
+    dtc_page_summary(parent);
+  }
+}
+
 void page_link(lv_obj_t* parent) {
   const Pal& p = pal();
   if (s_linkSel == LinkKind::None) s_linkSel = g_app.linkKind != LinkKind::None ? g_app.linkKind : g_app.set.lastLink;

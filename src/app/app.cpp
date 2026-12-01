@@ -140,7 +140,11 @@ void app_request(JobKind kind, LinkKind link) {
   snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
   const ModuleEntry* m = app_sel_module();
   if (m) job.addr = m->addr;
-  bool needLink = kind == JobKind::ReadVin || kind == JobKind::Scan || kind == JobKind::ReadAb || kind == JobKind::WriteAb;
+  // Clear DTCs targets the module being viewed (0 = every module, from the summary view).
+  if (kind == JobKind::ClearDtcs)
+    job.addr = (g_app.dtcSelMod >= 0 && g_app.dtcSelMod < g_app.dtcModCount) ? g_app.dtc[g_app.dtcSelMod].addr : 0;
+  bool needLink = kind == JobKind::ReadVin || kind == JobKind::Scan || kind == JobKind::ReadAb ||
+                  kind == JobKind::WriteAb || kind == JobKind::ScanDtcs || kind == JobKind::ClearDtcs;
   if (needLink && g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
   if ((kind == JobKind::ReadAb || kind == JobKind::WriteAb || kind == JobKind::SaveBackup) && !m) { ui_toast("Select a module first", true); return; }
   if (kind == JobKind::WriteAb) {
@@ -275,6 +279,75 @@ void app_run_job(const Job& job) {
         char msg[48];
         snprintf(msg, sizeof(msg), "%d modules answered", (int)found->size());
         ui_toast(msg, found->empty());
+      });
+      break;
+    }
+    case JobKind::ScanDtcs: {
+      if (!t) return fail("Scan DTCs", FAB_ERR_LINK);
+      auto results = std::make_shared<std::vector<ModuleDtcs>>();
+      int total = 0;
+      for (int i = 0; i < kModuleDefCount; i++) {
+        const ModuleDef& d = kModuleDefs[i];
+        char msg[48];
+        snprintf(msg, sizeof(msg), "Reading codes: %s (%03X)", d.tag, d.addr);
+        post_progress(i * 100 / kModuleDefCount, msg, nullptr);
+        UdsReply pr = uds_tester_present(*t, d.addr, 150);
+        if (pr.len == FAB_ERR_LINK || pr.len == FAB_ERR_BUS) return fail("Scan DTCs", pr.len);
+        if (!pr.ok() && pr.len != FAB_ERR_NRC) continue;  // module not present / not on this bus
+        ModuleDtcs md;
+        md.addr = d.addr; md.tag = d.tag; md.name = d.name;
+        DtcCode codes[MAX_DTC_PER_MOD];
+        int n = uds_read_dtcs(*t, d.addr, 0xFF, codes, MAX_DTC_PER_MOD);  // 0xFF: any status bit
+        if (n < 0) { md.supported = false; md.count = 0; }  // present but 0x19 errored; still list it
+        else {
+          md.supported = true;
+          md.count = (uint8_t)n;
+          for (int k = 0; k < n; k++) md.codes[k] = codes[k];
+          total += n;
+        }
+        results->push_back(md);
+      }
+      finish([results, total]() {
+        g_app.dtcModCount = 0;
+        g_app.dtcTotal = total;
+        for (auto& md : *results)
+          if (g_app.dtcModCount < MAX_MODULES) g_app.dtc[g_app.dtcModCount++] = md;
+        g_app.dtcScanned = true;
+        g_app.dtcSelMod = -1;
+        char msg[64];
+        snprintf(msg, sizeof(msg), "%d code%s across %d module%s", total, total == 1 ? "" : "s",
+                 g_app.dtcModCount, g_app.dtcModCount == 1 ? "" : "s");
+        ui_toast(msg, false);
+      });
+      break;
+    }
+    case JobKind::ClearDtcs: {
+      if (!t) return fail("Clear DTCs", FAB_ERR_LINK);
+      uint16_t only = job.addr;  // 0 = every present module
+      int cleared = 0, failed = 0;
+      for (int i = 0; i < kModuleDefCount; i++) {
+        const ModuleDef& d = kModuleDefs[i];
+        if (only && d.addr != only) continue;
+        if (!only) {
+          UdsReply pr = uds_tester_present(*t, d.addr, 150);
+          if (pr.len == FAB_ERR_LINK || pr.len == FAB_ERR_BUS) return fail("Clear DTCs", pr.len);
+          if (!pr.ok() && pr.len != FAB_ERR_NRC) continue;
+        }
+        char msg[48];
+        snprintf(msg, sizeof(msg), "Clearing %s (%03X)", d.tag, d.addr);
+        post_progress(50, msg, nullptr);
+        UdsReply r = uds_clear_dtcs(*t, d.addr);
+        if (r.ok()) cleared++; else failed++;
+        if (only) break;
+      }
+      finish([cleared, failed]() {
+        for (int i = 0; i < g_app.dtcModCount; i++) g_app.dtc[i].count = 0;
+        g_app.dtcTotal = 0;
+        g_app.dtcSelMod = -1;
+        char msg[72];
+        if (failed == 0) snprintf(msg, sizeof(msg), "Cleared codes on %d module%s - re-scan to confirm", cleared, cleared == 1 ? "" : "s");
+        else snprintf(msg, sizeof(msg), "Cleared %d, %d module(s) refused", cleared, failed);
+        ui_toast(msg, failed > 0 && cleared == 0);
       });
       break;
     }

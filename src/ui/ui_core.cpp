@@ -250,8 +250,8 @@ static lv_obj_t* s_toast = nullptr;
 struct NavItem { Page page; const char* icon; const char* text; };
 static const NavItem kNav[] = {
     {Page::Vehicle, LV_SYMBOL_HOME, "Vehicle"},   {Page::Modules, LV_SYMBOL_LIST, "Modules"},
-    {Page::AsBuilt, LV_SYMBOL_EDIT, "As-Built"}, {Page::Link, LV_SYMBOL_SHUFFLE, "Link"},
-    {Page::Settings, LV_SYMBOL_SETTINGS, "Settings"},
+    {Page::AsBuilt, LV_SYMBOL_EDIT, "As-Built"}, {Page::Dtc, LV_SYMBOL_WARNING, "DTCs"},
+    {Page::Link, LV_SYMBOL_SHUFFLE, "Link"},     {Page::Settings, LV_SYMBOL_SETTINGS, "Settings"},
 };
 
 static void nav_cb(lv_event_t* e) { ui_goto((Page)(intptr_t)lv_event_get_user_data(e)); }
@@ -448,6 +448,7 @@ static void build_page() {
     case Page::Vehicle: page_vehicle(s_content); break;
     case Page::Modules: page_modules(s_content); break;
     case Page::AsBuilt: dbg_crumb(53); page_asbuilt(s_content); break;
+    case Page::Dtc: page_dtc(s_content); break;
     case Page::Link: page_link(s_content); break;
     case Page::Settings: page_settings(s_content); break;
     case Page::Setup: page_setup(s_content); break;
