@@ -1387,9 +1387,9 @@ static void switch_cb(lv_event_t* e) {
   ui_refresh();
 }
 static void rot_cb(lv_event_t* e) {
-  g_app.set.rotation = (uint8_t)lv_dropdown_get_selected(lv_event_get_target(e));
-  plat_settings_changed();
-  ui_refresh();
+  // Just record the choice. Saving + rebuilding here, inside the dropdown's own event
+  // dispatch, hangs the render (interrupt-watchdog reset). loop() applies it safely.
+  g_app.pendingRotation = (int)lv_dropdown_get_selected(lv_event_get_target(e));
 }
 static const uint16_t kSleep[] = {120, 180, 300, 0};
 static void sleep_cb(lv_event_t* e) {

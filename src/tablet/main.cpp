@@ -83,6 +83,14 @@ void loop() {
     else ui_refresh();
     dbg_crumb(21);
   }
+  if (g_app.pendingRotation >= 0) {
+    g_app.set.rotation = (uint8_t)g_app.pendingRotation;
+    g_app.pendingRotation = -1;
+    plat_settings_changed();
+    display_set_rotation(g_app.set.rotation);  // no-op in this display mode; real rotation is a follow-up
+    // No ui_rebuild: rotation doesn't change the layout yet, and a full rebuild here is what
+    // was hanging the render. Nothing else to repaint.
+  }
   dbg_crumb(30); platform_drain_ui();
   dbg_crumb(31); motion_poll();
   dbg_crumb(32); platform_console_poll();

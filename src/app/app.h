@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1009
+#define FW_BUILD 1010
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -75,6 +75,7 @@ struct AppState {
   bool scanned = false;
   int selModule = -1;
   int pendingModule = -1;      // a module tap to process in loop() (deep DB load must not run in the LVGL event stack)
+  int pendingRotation = -1;    // a rotation pick to apply in loop() (rebuilding inside the dropdown event hangs)
   AbModule ab;                 // as-built of the selected module
   bool backedUp = false;       // original of `ab` saved since it was read
   AbDbIndexRow dbIndex[MAX_DBS];
