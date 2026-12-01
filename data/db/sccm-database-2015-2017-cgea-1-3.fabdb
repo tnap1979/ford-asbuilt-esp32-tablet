@@ -1,0 +1,252 @@
+D|sccm-database-2015-2017-cgea-1-3|SCCM (2015-2017) Database|724
+F|1|1|0|1||Rear Wiper Switch Present (RWS) / Lane Departure Enabled (LD) / Driver Side (DS)
+V|0|RWS Disabled, LD Disabled, DS Left
+V|1|RWS Disabled, LD Disabled, DS Right-Lateralized
+V|2|RWS Disabled, LD Disabled, DS Right- Non-Lateralized
+V|3|RWS Disabled, LD Disabled, DS Reserved
+V|4|RWS Disabled, LD Enabled, DS Left
+V|5|RWS Disabled, LD Enabled, DS Right-Lateralized
+V|6|RWS Disabled, LD Enabled, DS Right- Non-Lateralized
+V|7|RWS Disabled, LD Enabled, DS Reserved
+V|8|RWS Enabled, LD Disabled, DS Left
+V|9|RWS Enabled, LD Disabled, DS Right-Lateralized
+V|A|RWS Enabled, LD Disabled, DS Right- Non-Lateralized
+V|B|RWS Enabled, LD Disabled, DS Reserved
+V|C|RWS Enabled, LD Enabled, DS Left
+V|D|RWS Enabled, LD Enabled, DS Right-Lateralized
+V|E|RWS Enabled, LD Enabled, DS Right- Non-Lateralized
+V|F|RWS Enabled, LD Enabled, DS Reserved
+F|1|1|1|1||Parklamp Feature
+V|0|Disabled
+V|1|Enabled
+V|2|Reserved
+V|3|Reserved
+F|1|1|2|1||RSAS Present Config (RS) / ASAS Present Config (AS) / No SAS Present Config (NS)
+V|0|RS Disabled, AS Disabled, NS Disabled
+V|2|RS Disabled, AS Disabled, NS Enabled
+V|4|RS Disabled, AS Enabled, NS Disabled
+V|6|RS Disabled, AS Enabled, NS Enabled
+V|8|RS Enabled, AS Disabled, NS Disabled
+V|A|RS Enabled, AS Disabled, NS Enabled
+V|C|RS Enabled, AS Enabled, NS Disabled
+V|E|RS Enabled, AS Enabled, NS Enabled
+N|SAS = Steering Angle Sensor
+F|1|1|3|1||Tilt Config / Tele Config / AFS System
+V|0|Tilt Disabled, Tele Disabled, AFS Disabled
+V|2|Tilt Disabled, Tele Disabled, AFS Enabled
+V|4|Tilt Disabled, Tele Enabled, AFS Disabled
+V|6|Tilt Disabled, Tele Enabled, AFS Enabled
+V|8|Tilt Enabled, Tele Disabled, AFS Disabled
+V|A|Tilt Enabled, Tele Disabled, AFS Enabled
+V|C|Tilt Enabled, Tele Enabled, AFS Disabled
+V|E|Tilt Enabled, Tele Enabled, AFS Enabled
+N|AFS = Adaptive Front-Lighting System
+F|1|1|4|1||Cluster Crossover Config (CC)
+V|0|Disabled
+V|8|Enabled
+N|Cluster Crossover Cfg is only for the Up, Down, Right, Left, Center buttons. Not the lower set for cruise control, voice commands, etc.
+F|1|1|5|1||Cancel Blink Number / Electronic Turn Signal Cancel Config (On Until Cancelled (OUC))
+V|0|0 Flash, OUC False
+V|1|0 Flash, OUC True
+V|2|1 Flash, OUC False
+V|3|1 Flash, OUC True
+V|4|2 Flashes, OUC False
+V|5|2 Flashes, OUC True
+V|6|3 Flashes, OUC False
+V|7|3 Flashes, OUC True
+V|8|4 Flashes, OUC False
+V|9|4 Flashes, OUC True
+V|A|5 Flashes, OUC False
+V|B|5 Flashes, OUC True
+V|C|6 Flashes, OUC False
+V|D|6 Flashes, OUC True
+V|E|7 Flashes, OUC False
+V|F|7 Flashes, OUC True
+N|Trailer will add 2 additional flashes when attached.
+F|1|1|6|2||AHBC Prevention Time
+N|AHB = Auto HighBeam / AHBC Prevention Time (sec)
+F|2|1|0|1||HaveBeenLIN Config (HBL) / SCM Speed Dependant Enabled (SD) / SCM Neutral Disabled AutoWipe (NDAW) / SCM Init AutoWipe on Reset (AWR)
+V|0|HBL False, SD False, NDAW False, AWR False
+V|1|HBL False, SD False, NDAW False, AWR True
+V|2|HBL False, SD False, NDAW True, AWR False
+V|3|HBL False, SD False, NDAW True, AWR True
+V|4|HBL False, SD True, NDAW False, AWR False
+V|5|HBL False, SD True, NDAW False, AWR True
+V|6|HBL False, SD True, NDAW True, AWR False
+V|7|HBL False, SD True, NDAW True, AWR True
+V|8|HBL True, SD False, NDAW False, AWR False
+V|9|HBL True, SD False, NDAW False, AWR True
+V|A|HBL True, SD False, NDAW True, AWR False
+V|B|HBL True, SD False, NDAW True, AWR True
+V|C|HBL True, SD True, NDAW False, AWR False
+V|D|HBL True, SD True, NDAW False, AWR True
+V|E|HBL True, SD True, NDAW True, AWR False
+V|F|HBL True, SD True, NDAW True, AWR True
+F|2|1|1|1||SCM Init Off To AutoWipe (OTAW) / SCM Rear Wipe Liftgate Ajar Enabled (WLA) / SCM Rear Wipe Pos1 (WP1) / SCM Rear Wipe Pos2 (WP2)
+V|0|OTAW False, WLA False, WP1 8 sec, WP2 0 sec
+V|1|OTAW False, WLA False, WP1 8 sec, WP2 5 sec
+V|2|OTAW False, WLA False, WP1 10 sec, WP2 0 sec
+V|3|OTAW False, WLA False, WP1 10 sec, WP2 5 sec
+V|4|OTAW False, WLA True, WP1 8 sec, WP2 0 sec
+V|5|OTAW False, WLA True, WP1 8 sec, WP2 5 sec
+V|6|OTAW False, WLA True, WP1 10 sec, WP2 0 sec
+V|7|OTAW False, WLA True, WP1 10 sec, WP2 5 sec
+V|8|OTAW True, WLA False, WP1 8 sec, WP2 0 sec
+V|9|OTAW True, WLA False, WP1 8 sec, WP2 5 sec
+V|A|OTAW True, WLA False, WP1 10 sec, WP2 0 sec
+V|B|OTAW True, WLA False, WP1 10 sec, WP2 5 sec
+V|C|OTWA True, WLA True, WP1 8 sec, WP2 0 sec
+V|D|OTWA True, WLA True, WP1 8 sec, WP2 5 sec
+V|E|OTWA True, WLA True, WP1 10 sec, WP2 0 sec
+V|F|OTWA True, WLA True, WP1 10 sec, WP2 5 sec
+F|2|1|2|1||SCM Rear Wipe Time
+V|0|1500ms
+V|1|1750ms
+V|2|2000ms
+V|3|2250ms
+V|4|2500ms
+V|5|2750ms
+V|6|3000ms
+V|7|3250ms
+V|8|3500ms
+V|9|3750ms
+V|A|4000ms
+V|B|4250ms
+V|C|4500ms
+V|D|4750ms
+V|E|5000ms
+V|F|5250ms
+F|2|1|3|1||SCM Rain Sensor ID
+N|SCM Rain Sensor ID
+F|2|1|4|1||SCM Courtesy Wipe Time (CWT) / SCM Wash Before Wipe Time (WBWT)
+V|0|CWT 1 sec, WBWT 100ms
+V|1|CWT 1 sec, WBWT 250ms
+V|2|CWT 1 sec, WBWT 400ms
+V|3|CWT 1 sec, WBWT 550ms
+V|4|CWT 2 sec, WBWT 100ms
+V|5|CWT 2 sec, WBWT 250ms
+V|6|CWT 2 sec, WBWT 400ms
+V|7|CWT 2 sec, WBWT 550ms
+V|8|CWT 3 sec, WBWT 100ms
+V|9|CWT 3 sec, WBWT 250ms
+V|A|CWT 3 sec, WBWT 400ms
+V|B|CWT 3 sec, WBWT 550ms
+V|C|CWT 4 sec, WBWT 100ms
+V|D|CWT 4 sec, WBWT 250ms
+V|E|CWT 4 sec, WBWT 400ms
+V|F|CWT 4 sec, WBWT 550ms
+F|2|1|5|1||SFWM Present / RSM Present / SCM Windshield Type Config (WT)
+V|0|SFWM Disabled, RSM Disabled, WT 0
+V|1|SFWM Disabled, RSM Disabled, WT 1
+V|2|SFWM Disabled, RSM Disabled, WT 2
+V|3|SFWM Disabled, RSM Disabled, WT 3
+V|4|SFWM Disabled, RSM Enabled, WT 0
+V|5|SFWM Disabled, RSM Enabled, WT 1
+V|6|SFWM Disabled, RSM Enabled, WT 2
+V|7|SFWM Disabled, RSM Enabled, WT 3
+V|8|SFWM Enabled, RSM Disabled, WT 0
+V|9|SFWM Enabled, RSM Disabled, WT 1
+V|A|SFWM Enabled, RSM Disabled, WT 2
+V|B|SFWM Enabled, RSM Disabled, WT 3
+V|C|SFWM Enabled, RSM Enabled, WT 0
+V|D|SFWM Enabled, RSM Enabled, WT 1
+V|E|SFWM Enabled, RSM Enabled, WT 2
+V|F|SFWM Enabled, RSM Enabled, WT 3
+F|2|1|6|1||SCM Rear Wipe Reverse Wipe (WRW) / SCM Rain Sensing Enabled (RS) / SCM Courtesy Wipe Enabled (CW)
+V|0|WRW Disabled, RS Disabled, CW Disabled
+V|2|WRW Disabled, RS Disabled, CW Enabled
+V|4|WRW Disabled, RS Enabled, CW Disabled
+V|6|WRW Disabled, RS Enabled, CW Enabled
+V|8|WRW Enabled, RS Disabled, CW Disabled
+V|A|WRW Enabled, RS Disabled, CW Enabled
+V|C|WRW Enabled, RS Enabled, CW Disabled
+V|E|WRW Enabled, RS Enabled, CW Enabled
+F|2|1|7|1||SCM Headlamp Wash on Time (WON) / SCM Headlamp Wash off Time (WOFF)
+V|0|WON 600ms, WOFF 1 sec
+V|1|WON 600ms, WOFF 2 secs
+V|2|WON 600ms, WOFF 3 secs
+V|3|WON 600ms, WOFF 4 secs
+V|4|WON 800ms, WOFF 1 sec
+V|5|WON 800ms, WOFF 2 secs
+V|6|WON 800ms, WOFF 3 secs
+V|7|WON 800ms, WOFF 4 secs
+V|8|WON 1000ms, WOFF 1 sec
+V|9|WON 1000ms, WOFF 2 secs
+V|A|WON 1000ms, WOFF 3 secs
+V|B|WON 1000ms, WOFF 4 secs
+V|C|WON 1200ms, WOFF 1 sec
+V|D|WON 1200ms, WOFF 2 secs
+V|E|WON 1200ms, WOFF 3 secs
+V|F|WON 1200ms, WOFF 4 secs
+F|3|1|0|2||Steering Wheel Switch Left Hand Config
+V|00|Analog Config/Unknown/Not Used
+V|10|Ford Sway only
+V|11|Ford Base Cruise
+V|12|Ford ACC Cruise
+V|13|Ford ASLD Cruise
+V|14|Ford ASLD ACC Cruise
+V|15|Ford EU ASLD Cruise
+V|20|Ford Audio
+V|21|Ford Sync
+V|22|Ford Home Sync
+V|23|Ford LOL1 Sync Audio
+V|30|Lincoln Base Cruise
+V|31|Lincoln ACC Cruise
+F|3|1|2|2||Steering Wheel Switch Right Hand Config
+V|00|Analog Config/Unknown/Not Used
+V|10|Ford Sway only
+V|11|Ford Base Cruise
+V|12|Ford ACC Cruise
+V|13|Ford ASLD Cruise
+V|14|Ford ASLD ACC Cruise
+V|15|Ford EU ASLD Cruise
+V|20|Ford Audio
+V|21|Ford Sync
+V|22|Ford Home Sync
+V|23|Ford LOL1 Sync Audio
+V|30|Lincoln Base Cruise
+V|31|Lincoln ACC Cruise
+F|3|1|4|4||ASAS Cal Vehicle Speed
+N|ASAS Cal Vehicle Speed (kph)
+F|4|1|0|1||Stalk Non-Off Sleep Timeout
+N|Stalk Non-Off Sleep Timeout (sec)
+F|4|1|1|1||Not Used
+N|Not Used
+F|4|1|2|2||Beam Switch Stasis time
+N|Beam Switch Stasis time
+F|4|1|4|4||Low Speed Response Gain
+N|Low Speed Response Gain
+F|5|1|0|1||FOH Timeout Data
+N|FOH Timeout Data
+F|5|1|1|1||Not Used
+N|Not Used
+F|5|1|2|2||ASAS Cal MinDiff
+N|ASAS Cal MinDiff (deg)
+F|5|1|5|3||ASAS Cal MaxDiff
+N|ASAS Cal MaxDiff (deg)
+F|6|1|0|4||ASAS Cal ASP ABS
+N|ASAS Cal ASP ABS (deg)
+F|6|1|4|4||ASAS Cal Steering Speed
+N|ASAS Cal Steering Speed (deg)
+F|7|1|0|4||ASAS Cal VehStabilityTime
+N|ASAS Cal VehStabilityTime (ms)
+F|7|1|4|2||DTC Mask Byte 0 (mask)
+N|DTC Mask Byte 0 (mask)
+F|7|1|6|2||DTC Mask Byte 1 (mask)
+N|DTC Mask Byte 1 (mask)
+F|8|1|0|2||DTC Mask Byte 2 (mask)
+N|DTC Mask Byte 2 (mask)
+F|8|1|2|2||DTC Mask Byte 3 (mask)
+N|DTC Mask Byte 3 (mask)
+F|8|1|4|2||DTC Mask Byte 4 (mask)
+N|DTC Mask Byte 4 (mask)
+F|8|1|6|2||DTC Mask Byte 5 (mask)
+N|DTC Mask Byte 5 (mask)
+F|9|1|0|2||DTC Mask Byte 6 (mask)
+N|DTC Mask Byte 6 (mask)
+F|9|1|2|2||DTC Mask Byte 7 (mask)
+N|DTC Mask Byte 7 (mask)
+F|9|1|4|2||DTC Mask Byte 8 (mask)
+N|DTC Mask Byte 8 (mask)
+F|9|1|6|2||DTC Mask Byte 9 (mask)
+N|DTC Mask Byte 9 (mask)

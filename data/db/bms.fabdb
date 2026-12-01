@@ -1,0 +1,100 @@
+D|bms|BMS Database|726
+F|4|1|0|2||BMS Battery Type Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / Battery Type is specific to vehicle model and year. See Battery Type Selection in FORScan.
+F|4|1|2|2||BMS InCar Configuration
+V|00|Disabled
+V|01|LIN Output
+V|02|PWM Output
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|4|1|5|1||BMS Transport Sleep Configuration
+V|0|Disable
+V|1|Enable
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|4|1|6|2||BMS Capacity Clip Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (Ah)
+F|4|1|8|2||BMS Climate Fan Speed Limit Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (Detents)
+F|4|2|0|2||BMS Climate Fan Speed Limit Rear Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (Detents)
+F|4|2|2|2||BMS Climate Fan Speed Power Limit Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (Detents)
+F|4|2|4|2||BMS Climate Fan Speed Power Limit Rear Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (Detents)
+F|4|2|6|2||BMS Coolant Fan Step Limit Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (NA)
+F|5|1|0|4||BMS Drain LSoff Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|5|1|5|1||BMS EPAS Load Shed In Car Configuration
+V|0|Disable
+V|1|Enable
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|5|1|7|1||BMS Feature Max Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (counts)
+F|5|1|9|1||BMS Load Shed Vehicle Type Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (NA)
+F|5|2|1|1||BMS Refresh Function Active Configuration
+V|0|False
+V|1|True
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|5|2|3|1||BMS Shed Timer Enable Configuration
+V|0|Disable
+V|1|Enable
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|5|2|5|1||BMS IVT Sensor Configuration
+V|0|ACC
+V|1|BMS
+V|2|None
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|6|1|0|4||BMS SOC Critical Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|6|1|4|4||BMS SOC LSoff Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|6|1|8|2||BMS SOC Max Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|6|2|0|2||BMS SOC Max Configuration (cont.)
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|6|2|2|4||BMS SOC Off Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|6|2|7|1||BMS SOCQF Check Enable
+V|0|Disable
+V|1|Enable
+V|2|Disable2
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|7|1|4|4||BMS Start Delay Time Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (ms)
+F|7|1|8|2||BMS Target SOC Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|7|2|0|2||BMS Target SOC Configuration (cont.)
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (percent)
+F|7|2|6|4||BMS Time LSoff Configuration
+N|BCM Models: / DG9T-*, FU5T-*, FG9T-* / GU5T/HU5T-BA*, CA*, DA*, GU5T-AA*, HU5T-HA* / BCM HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (sec)
+F|64|1|1|1||DBR Customer Selection Cfg
+N|BCM Models: / HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (NA)
+F|64|1|3|1||DBR Selection Cfg
+N|BCM Models: / HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA* / (NA)
+F|64|1|5|1||DBR In Car Cfg
+V|0|False
+V|1|True
+N|BCM Models: / HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|64|1|7|1||ECO PIN Cfg
+V|0|ECO_AllowFullSRC
+V|1|ECO_Speed_LIM_NoDisch
+V|2|ECO_Speed_LIM_ConvChg
+V|3|ECO_ForceConvChg
+N|BCM Models: / HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|64|1|9|1||EngRunRly Enable Cfg
+V|0|Disabled
+V|1|Enabled
+N|BCM Models: / HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|64|2|1|1||HW PIN Cfg
+V|0|AllowFullSRC_AllowSS
+V|1|SRCNoDischarge_AllowSS
+V|2|ForceConvChg_AllowSS
+V|3|AllowFullSRC_SSOff
+V|4|SRCNoDischarge_SSOff
+V|5|ForceConvChg_SSOff
+N|BCM Models: / HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*
+F|64|2|3|1||Battery WCC Duration Crank Enable Cfg
+V|0|False
+V|1|True
+N|BCM Models: / HU5T-AA*, EA*, FA*, GA*, HA* / JU5T-AA*, BA*, CA*, DA*, EA*, FA, GA*, GG*, HA*

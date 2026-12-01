@@ -1,0 +1,223 @@
+D|steering-column-control-module-cgea-1-2|SCCM (2011-2019) Database|724
+F|1|1|0|1||Rear Wiper Switch Present (RWS) / Lane Departure Enabled (LD) / Stalk Heated Wash Present Config (SHW) / Headlamp Switch Config (HS)
+V|0|RWS Disabled, LD Disabled, SHW Disabled, HS Disabled
+V|1|RWS Disabled, LD Disabled, SHW Disabled, HS Enabled
+V|2|RWS Disabled, LD Disabled, SHW Enabled, HS Disabled
+V|3|RWS Disabled, LD Disabled, SHW Enabled, HS Enabled
+V|4|RWS Disabled, LD Enabled, SHW Disabled, HS Disabled
+V|5|RWS Disabled, LD Enabled, SHW Disabled, HS Enabled
+V|6|RWS Disabled, LD Enabled, SHW Enabled, HS Disabled
+V|7|RWS Disabled, LD Enabled, SHW Enabled, HS Enabled
+V|8|RWS Enabled, LD Disabled, SHW Disabled, HS Disabled
+V|9|RWS Enabled, LD Disabled, SHW Disabled, HS Enabled
+V|A|RWS Enabled, LD Disabled, SHW Enabled, HS Disabled
+V|B|RWS Enabled, LD Disabled, SHW Enabled, HS Enabled
+V|C|RWS Enabled, LD Enabled, SHW Disabled, HS Disabled
+V|D|RWS Enabled, LD Enabled, SHW Disabled, HS Enabled
+V|E|RWS Enabled, LD Enabled, SHW Enabled, HS Disabled
+V|F|RWS Enabled, LD Enabled, SHW Enabled, HS Enabled
+F|1|1|1|1||Dim Switch Config
+V|0|Disabled
+V|8|Enabled
+F|1|1|2|1||RSAS Present Config (RS) / ASAS Present Config (AS) / No SAS Present Config (NS) / Power Pedal Config (PP)
+V|0|RS Disabled, AS Disabled, NS Disabled, PP Disabled
+V|1|RS Disabled, AS Disabled, NS Disabled, PP Enabled
+V|2|RS Disabled, AS Disabled, NS Enabled, PP Disabled
+V|3|RS Disabled, AS Disabled, NS Enabled, PP Enabled
+V|4|RS Disabled, AS Enabled, NS Disabled, PP Disabled
+V|5|RS Disabled, AS Enabled, NS Disabled, PP Enabled
+V|6|RS Disabled, AS Enabled, NS Enabled, PP Disabled
+V|7|RS Disabled, AS Enabled, NS Enabled, PP Enabled
+V|8|RS Enabled, AS Disabled, NS Disabled, PP Disabled
+V|9|RS Enabled, AS Disabled, NS Disabled, PP Enabled
+V|A|RS Enabled, AS Disabled, NS Enabled, PP Disabled
+V|B|RS Enabled, AS Disabled, NS Enabled, PP Enabled
+V|C|RS Enabled, AS Enabled, NS Disabled, PP Disabled
+V|D|RS Enabled, AS Enabled, NS Disabled, PP Enabled
+V|E|RS Enabled, AS Enabled, NS Enabled, PP Disabled
+V|F|RS Enabled, AS Enabled, NS Enabled, PP Enabled
+N|SAS = Steering Angle Sensor
+F|1|1|3|1||Tilt Config / Tele Config / Hall Sensors Present (HS)
+V|0|Tilt Disabled, Tele Disabled, HS Disabled
+V|2|Tilt Disabled, Tele Disabled, HS Enabled
+V|4|Tilt Disabled, Tele Enabled, HS Disabled
+V|6|Tilt Disabled, Tele Enabled, HS Enabled
+V|8|Tilt Enabled, Tele Disabled, HS Disabled
+V|A|Tilt Enabled, Tele Disabled, HS Enabled
+V|C|Tilt Enabled, Tele Enabled, HS Disabled
+V|E|Tilt Enabled, Tele Enabled, HS Enabled
+F|1|1|4|1||EE Tilt Enable Config / EE Tele Enable Config / EE Pedal Enable Config
+V|0|EE Tilt Disabled, EE Tele Disabled, EE Pedal Disabled
+V|2|EE Tilt Disabled, EE Tele Disabled, EE Pedal Enabled
+V|4|EE Tilt Disabled, EE Tele Enabled, EE Pedal Disabled
+V|6|EE Tilt Disabled, EE Tele Enabled, EE Pedal Enabled
+V|8|EE Tilt Enabled, EE Tele Disabled, EE Pedal Disabled
+V|A|EE Tilt Enabled, EE Tele Disabled, EE Pedal Enabled
+V|C|EE Tilt Enabled, EE Tele Enabled, EE Pedal Disabled
+V|E|EE Tilt Enabled, EE Tele Enabled, EE Pedal Enabled
+F|1|1|5|1||Cancel Blink Number / Electronic Turn Signal Cancel Config (On Until Cancelled (OUC))
+V|0|0 Flash, OUC False
+V|1|0 Flash, OUC True
+V|2|1 Flash, OUC False
+V|3|1 Flash, OUC True
+V|4|2 Flashes, OUC False
+V|5|2 Flashes, OUC True
+V|6|3 Flashes, OUC False
+V|7|3 Flashes, OUC True
+V|8|4 Flashes, OUC False
+V|9|4 Flashes, OUC True
+V|A|5 Flashes, OUC False
+V|B|5 Flashes, OUC True
+V|C|6 Flashes, OUC False
+V|D|6 Flashes, OUC True
+V|E|7 Flashes, OUC False
+V|F|7 Flashes, OUC True
+N|Trailer will add 2 additional flashes when attached.
+F|1|1|6|2||Cancel Yaw Rate Config
+N|Cancel Yaw Rate Cfg
+F|2|1|0|1||HaveBeenLIN Config (HBL) / SCM Speed Dependant Enabled (SD) / SCM Neutral Disabled AutoWipe (NDAW) / SCM Init AutoWipe on Reset (AWR)
+V|0|HBL False, SD False, NDAW False, AWR False
+V|1|HBL False, SD False, NDAW False, AWR True
+V|2|HBL False, SD False, NDAW True, AWR False
+V|3|HBL False, SD False, NDAW True, AWR True
+V|4|HBL False, SD True, NDAW False, AWR False
+V|5|HBL False, SD True, NDAW False, AWR True
+V|6|HBL False, SD True, NDAW True, AWR False
+V|7|HBL False, SD True, NDAW True, AWR True
+V|8|HBL True, SD False, NDAW False, AWR False
+V|9|HBL True, SD False, NDAW False, AWR True
+V|A|HBL True, SD False, NDAW True, AWR False
+V|B|HBL True, SD False, NDAW True, AWR True
+V|C|HBL True, SD True, NDAW False, AWR False
+V|D|HBL True, SD True, NDAW False, AWR True
+V|E|HBL True, SD True, NDAW True, AWR False
+V|F|HBL True, SD True, NDAW True, AWR True
+F|2|1|1|1||SCM Init Off To AutoWipe (OTAW) / SCM Rear Wipe Liftgate Ajar Enabled (WLA) / SCM Load Shed Heat Wash (LSHW) / SCM Load Shed Volt Heat Wash (LSVHW)
+V|0|OTAW False, WLA False, LSHW False, LSVHW False
+V|1|OTAW False, WLA False, LSHW False LSVHW True
+V|2|OTAW False, WLA False, LSHW True LSVHW False
+V|3|OTAW False, WLA False, LSHW True LSVHW True
+V|4|OTAW False, WLA True, LSHW False LSVHW False
+V|5|OTAW False, WLA True, LSHW False LSVHW True
+V|6|OTAW False, WLA True, LSHW True LSVHW False
+V|7|OTAW False, WLA True, LSHW True LSVHW True
+V|8|OTAW True, WLA False, LSHW False LSVHW False
+V|9|OTAW True, WLA False, LSHW False LSVHW True
+V|A|OTAW True, WLA False, LSHW True LSVHW False
+V|B|OTAW True, WLA False, LSHW True LSVHW True
+V|C|OTWA True, WLA True, LSHW False LSVHW False
+V|D|OTWA True, WLA True, LSHW False LSVHW True
+V|E|OTWA True, WLA True, LSHW True LSVHW False
+V|F|OTWA True, WLA True, LSHW True LSVHW True
+F|2|1|2|1||SCM Rear Wipe Time
+V|0|1500ms
+V|1|1750ms
+V|2|2000ms
+V|3|2250ms
+V|4|2500ms
+V|5|2750ms
+V|6|3000ms
+V|7|3250ms
+V|8|3500ms
+V|9|3750ms
+V|A|4000ms
+V|B|4250ms
+V|C|4500ms
+V|D|4750ms
+V|E|5000ms
+V|F|5250ms
+F|2|1|3|1||SCM Rain Sensor ID
+N|SCM Rain Sensor ID
+F|2|1|4|1||SCM Courtesy Wipe Time (CWT) / SCM Wash Before Wipe Time (WBWT)
+V|0|CWT 1 sec, WBWT 100ms
+V|1|CWT 1 sec, WBWT 250ms
+V|2|CWT 1 sec, WBWT 400ms
+V|3|CWT 1 sec, WBWT 550ms
+V|4|CWT 2 sec, WBWT 100ms
+V|5|CWT 2 sec, WBWT 250ms
+V|6|CWT 2 sec, WBWT 400ms
+V|7|CWT 2 sec, WBWT 550ms
+V|8|CWT 3 sec, WBWT 100ms
+V|9|CWT 3 sec, WBWT 250ms
+V|A|CWT 3 sec, WBWT 400ms
+V|B|CWT 3 sec, WBWT 550ms
+V|C|CWT 4 sec, WBWT 100ms
+V|D|CWT 4 sec, WBWT 250ms
+V|E|CWT 4 sec, WBWT 400ms
+V|F|CWT 4 sec, WBWT 550ms
+F|2|1|5|1||SFWM Present / RSM Present / HWM Present
+V|0|SFWM Disabled, RSM Disabled, HWM Disabled
+V|2|SFWM Disabled, RSM Disabled, HWM Enabled
+V|4|SFWM Disabled, RSM Enabled, HWM Disabled
+V|6|SFWM Disabled, RSM Enabled, HWM Enabled
+V|8|SFWM Enabled, RSM Disabled, HWM Disabled
+V|A|SFWM Enabled, RSM Disabled, HWM Enabled
+V|C|SFWM Enabled, RSM Enabled, HWM Disabled
+V|E|SFWM Enabled, RSM Enabled, HWM Enabled
+F|2|1|6|1||SCM Rear Wipe Reverse Wipe (WRW) / SCM Rain Sensing Enabled (RS) / SCM Courtesy Wipe Enabled (CW)
+V|0|WRW Disabled, RS Disabled, CW Disabled
+V|2|WRW Disabled, RS Disabled, CW Enabled
+V|4|WRW Disabled, RS Enabled, CW Disabled
+V|6|WRW Disabled, RS Enabled, CW Enabled
+V|8|WRW Enabled, RS Disabled, CW Disabled
+V|A|WRW Enabled, RS Disabled, CW Enabled
+V|C|WRW Enabled, RS Enabled, CW Disabled
+V|E|WRW Enabled, RS Enabled, CW Enabled
+F|2|1|7|1||Not Used
+N|Not Used
+F|3|1|0|2||Steering Wheel Switch Left Hand Config
+V|00|Analog Config/Unknown/Not Used
+V|01|Ford High
+V|02|Ford Base
+V|03|Lincoln High
+V|04|Lincoln Base
+V|05|Legacy With OK
+V|06|Legacy Phone Only
+V|07|Legacy No MGM
+F|3|1|2|2||Steering Wheel Switch Right Hand Config
+V|00|Analog Config/Unknown/Not Used
+V|01|Ford High
+V|02|Ford Base
+V|03|Lincoln High
+V|04|Lincoln Base
+V|05|Legacy With OK
+V|06|Legacy Phone Only
+V|07|Legacy No MGM
+F|3|1|4|2||AHBC Status Timer
+N|AHBC Status Timer
+F|3|1|6|2||Encoder Tolerance
+N|Encoder Tolerance
+F|4|1|0|4||Motor Delay Timer Config
+N|Motor Delay Timer Cfg (ms)
+F|4|1|4|4||Tilt Motor Stall Time Limit Config
+N|Tilt Motor Stall Time Limit Cfg (ms)
+F|5|1|0|4||Tele Motor Stall Time Limit Config
+N|Tele Motor Stall Time Limit Cfg (ms)
+F|5|1|4|4||Pedal Motor Stall Time Limit Config
+N|Pedal Motor Stall Time Limit Cfg (ms)
+F|6|1|0|4||Pedal Motor Stall Current Config
+N|Pedal Motor Stall Current Cfg
+F|6|1|4|4||Tilt Motor Stall Current Config
+N|Tilt Motor Stall Current Cfg
+F|7|1|0|4||Tele Motor Stall Current Config
+N|Tele Motor Stall Current Cfg
+F|7|1|4|2||DTC Mask Byte 0 (mask)
+N|DTC Mask Byte 0 (mask)
+F|7|1|6|2||DTC Mask Byte 1 (mask)
+N|DTC Mask Byte 1 (mask)
+F|8|1|0|2||DTC Mask Byte 2 (mask)
+N|DTC Mask Byte 2 (mask)
+F|8|1|2|2||DTC Mask Byte 3 (mask)
+N|DTC Mask Byte 3 (mask)
+F|8|1|4|2||DTC Mask Byte 4 (mask)
+N|DTC Mask Byte 4 (mask)
+F|8|1|6|2||DTC Mask Byte 5 (mask)
+N|DTC Mask Byte 5 (mask)
+F|9|1|0|2||DTC Mask Byte 6 (mask)
+N|DTC Mask Byte 6 (mask)
+F|9|1|2|2||DTC Mask Byte 7 (mask)
+N|DTC Mask Byte 7 (mask)
+F|9|1|4|2||DTC Mask Byte 8 (mask)
+N|DTC Mask Byte 8 (mask)
+F|9|1|6|2||DTC Mask Byte 9 (mask)
+N|DTC Mask Byte 9 (mask)

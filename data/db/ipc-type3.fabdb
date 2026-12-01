@@ -1,0 +1,47 @@
+D|ipc-type3|IPC Type 3 Database|720
+F|1|1|5|1||Average Speed
+V|6|Enabled Fuel Economy > Average Speed.
+F|1|1|7|1||Sound for vehicle chime
+V|4|Forward to ACM (16-19MY Default)
+V|0|Sound on IPC only
+F|1|2|2|1||Door Ajar Chime
+V|1|Enabled (16-19MY Default)
+V|0|Disabled
+F|1|2|5|1||Diesel Park Heater
+V|4|Enables Vehicle > Park Heater menu.
+N|Non-functional (UK Mondeo Feature)
+F|2|1|0|1||Windows' menu (for remote global open/close)
+V|4|Disabled (16MY Default)
+V|6|Enabled Open (17-19MY Default)
+V|7|Enabled Close & Open
+F|2|1|4|1||Mirror Reverse Tilt
+V|B|Disabled (16-19MY Default)
+V|F|Enabled.  May require newer firmware. May interfere with autofold settings. Not recommended at this time.
+F|2|2|2|2||Seatbelt Monitor
+V|84|Disabled (16-19MY Default)
+V|B4|Blank counter and grey IPC icon
+V|F4|Blank counter and grey IPC icon+splash display
+V|C4|Graphical version(0FC4 FDFB) for 2+2 seating bucket seats.
+F|2|2|4|2||Remote Start Controls
+V|00|Disabled
+V|AA|Enabled
+V|FD|Enabled w/Climate Control (16-19MY Default)
+V|FE|Enabled w/Climate Control & Heated Steering Wheel
+F|3|2|3|1||Welcome Screen
+V|C|Enabled (16-19MY Default)
+V|4|Disabled
+F|4|1|6|1||Chime Menu
+V|8|Enables Vehicle > Chimes menu.
+N|Non-functional
+F|6|1|4|1||Locks Feedback Menu
+V|6|Enables Locks > Feedback menu.
+N|Non-functional
+F|7|1|3|1||Digital Speedometer
+V|1|Enabled (16-17MY Default)
+V|0|Disabled 16MY speedometer is on the right-lane keeping & cruise control must be off. 17-19MY speedometer is in the center (Requires newer IPC firmware)
+F|1|2|5|1||Frost Telltale
+V|8|Shows Frost Warning Sign below 32°F.
+N|Doesn't work on Explorer firmware
+F|7|2|5|1||Frost Telltale
+V|0|Sync 2 Vehicles
+V|8|Sync 3 Vehicles-unknown function

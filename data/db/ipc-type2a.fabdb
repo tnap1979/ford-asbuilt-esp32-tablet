@@ -1,0 +1,987 @@
+D|ipc-type2a|IPC Type 2 (2012-2015) Database|720
+F|1|1|0|1||Autolamp Delay (AD) / Autolock Control (AC) / Auto Unlock Control (AUC) / Side Detect (SD)
+V|0|AD Disabled, AC Disabled, AUC Disabled, SD Disabled
+V|1|AD Disabled, AC Disabled, AUC Disabled, SD Enabled
+V|2|AD Disabled, AC Disabled, AUC Enabled, SD Disabled
+V|3|AD Disabled, AC Disabled, AUC Enabled, SD Enabled
+V|4|AD Disabled, AC Enabled, AUC Disabled, SD Disabled
+V|5|AD Disabled, AC Enabled, AUC Disabled, SD Enabled
+V|6|AD Disabled, AC Enabled, AUC Enabled, SD Disabled
+V|7|AD Disabled, AC Enabled, AUC Enabled, SD Enabled
+V|8|AD Enabled, AC Disabled, AUC Disabled, SD Disabled
+V|9|AD Enabled, AC Disabled, AUC Disabled, SD Enabled
+V|A|AD Enabled, AC Disabled, AUC Enabled, SD Disabled
+V|B|AD Enabled, AC Disabled, AUC Enabled, SD Enabled
+V|C|AD Enabled, AC Enabled, AUC Disabled, SD Disabled
+V|D|AD Enabled, AC Enabled, AUC Disabled, SD Enabled
+V|E|AD Enabled, AC Enabled, AUC Enabled, SD Disabled
+V|F|AD Enabled, AC Enabled, AUC Enabled, SD Enabled
+F|1|1|1|1||Cross Traffic (CT) / Key In Ignition Warning Chime (KIWC) / GCC Overspeed Warning (GCC) / ESC RSC Chime Warning (ESC)
+V|0|CT Disabled, KIWC Disabled, GCC Disabled, ESC Disabled
+V|1|CT Disabled, KIWC Disabled, GCC Disabled, ESC Enabled
+V|2|CT Disabled, KIWC Disabled, GCC Enabled, ESC Disabled
+V|3|CT Disabled, KIWC Disabled, GCC Enabled, ESC Enabled
+V|4|CT Disabled, KIWC Enabled, GCC Disabled, ESC Disabled
+V|5|CT Disabled, KIWC Enabled, GCC Disabled, ESC Enabled
+V|6|CT Disabled, KIWC Enabled, GCC Enabled, ESC Disabled
+V|7|CT Disabled, KIWC Enabled, GCC Enabled, ESC Enabled
+V|8|CT Enabled, KIWC Disabled, GCC Disabled, ESC Disabled
+V|9|CT Enabled, KIWC Disabled, GCC Disabled, ESC Enabled
+V|A|CT Enabled, KIWC Disabled, GCC Enabled, ESC Disabled
+V|B|CT Enabled, KIWC Disabled, GCC Enabled, ESC Enabled
+V|C|CT Enabled, KIWC Enabled, GCC Disabled, ESC Disabled
+V|D|CT Enabled, KIWC Enabled, GCC Disabled, ESC Enabled
+V|E|CT Enabled, KIWC Enabled, GCC Enabled, ESC Disabled
+V|F|CT Enabled, KIWC Enabled, GCC Enabled, ESC Enabled
+F|1|1|2|1||Beltminder / # of Fuel Senders / # of Fuel Tanks / Spare
+V|0|Beltminder Disabled, 1 Sender, 1 Tank, Spare Disabled
+V|1|Beltminder Disabled, 1 Sender, 1 Tank, Spare Enabled
+V|2|Beltminder Disabled, 1 Sender, 2 Tanks, Spare Disabled
+V|3|Beltminder Disabled, 1 Sender, 2 Tanks, Spare Enabled
+V|4|Beltminder Disabled, 2 Senders, 1 Tank, Spare Disabled
+V|5|Beltminder Disabled, 2 Senders, 1 Tank, Spare Enabled
+V|6|Beltminder Disabled, 2 Senders, 2 Tanks, Spare Disabled
+V|7|Beltminder Disabled, 2 Senders, 2 Tanks, Spare Enabled
+V|8|Beltminder Enabled, 1 Sender, 1 Tank, Spare Disabled
+V|9|Beltminder Enabled, 1 Sender, 1 Tank, Spare Enabled
+V|A|Beltminder Enabled, 1 Sender, 2 Tanks, Spare Disabled
+V|B|Beltminder Enabled, 1 Sender, 2 Tanks, Spare Enabled
+V|C|Beltminder Enabled, 2 Senders, 1 Tank, Spare Disabled
+V|D|Beltminder Enabled, 2 Senders, 1 Tank, Spare Enabled
+V|E|Beltminder Enabled, 2 Senders, 2 Tanks, Spare Disabled
+V|F|Beltminder Enabled, 2 Senders, 2 Tanks, Spare Enabled
+F|1|1|3|1||Gallon Display Type (GDT) / AFE Metric Display Type (AFE) / Navigation (NAV) / Transmission Type (TT)
+V|0|GDT US, AFE L/100km, NAV Not Present, TT Automatic
+V|1|GDT US, AFE L/100km, NAV Not Present, TT Manual
+V|2|GDT US, AFE L/100km, NAV Present, TT Automatic
+V|3|GDT US, AFE L/100km, NAV Present, TT Manual
+V|4|GDT US, AFE km/L, NAV Not Present, TT Automatic
+V|5|GDT US, AFE km/L, NAV Not Present, TT Manual
+V|6|GDT US, AFE km/L, NAV Present, TT Automatic
+V|7|GDT US, AFE km/L, NAV Present, TT Manual
+V|8|GDT UK, AFE L/100km, NAV Not Present, TT Automatic
+V|9|GDT UK, AFE L/100km, NAV Not Present, TT Manual
+V|A|GDT UK, AFE L/100km, NAV Present, TT Automatic
+V|B|GDT UK, AFE L/100km, NAV Present, TT Manual
+V|C|GDT UK, AFE km/L, NAV Not Present, TT Automatic
+V|D|GDT UK, AFE km/L, NAV Not Present, TT Manual
+V|E|GDT UK, AFE km/L, NAV Present, TT Automatic
+V|F|GDT UK, AFE km/L, NAV Present, TT Manual
+F|1|1|4|1||AutoPark (AP) / Flex Fuel Vehicle (FFV) / Door Content (DC)
+V|0|AP Disabled, FFV Disabled, DC Doors Only
+V|1|AP Disabled, FFV Disabled, DC Doors/Liftgate/Liftglass
+V|2|AP Disabled, FFV Disabled, DC Doors/Liftgate
+V|3|AP Disabled, FFV Disabled, DC Doors/Trunk
+V|4|AP Disabled, FFV Enabled, DC Doors Only
+V|5|AP Disabled, FFV Enabled, DC Doors/Liftgate/Liftglass
+V|6|AP Disabled, FFV Enabled, DC Doors/Liftgate
+V|7|AP Disabled, FFV Enabled, DC Doors/Trunk
+V|8|AP Enabled, FFV Disabled, DC Doors Only
+V|9|AP Enabled, FFV Disabled, DC Doors/Liftgate/Liftglass
+V|A|AP Enabled, FFV Disabled, DC Doors/Liftgate
+V|B|AP Enabled, FFV Disabled, DC Doors/Trunk
+V|C|AP Enabled, FFV Enabled, DC Doors Only
+V|D|AP Enabled, FFV Enabled, DC Doors/Liftgate/Liftglass
+V|E|AP Enabled, FFV Enabled, DC Doors/Liftgate
+V|F|AP Enabled, FFV Enabled, DC Doors/Trunk
+F|1|1|5|1||One/Two Stage Unlocking (OTSU) / Terrain Management System (TMS) / Power Liftgate Control (PLC) Function / Oil Minder 10K (OM)
+V|0|OYSU Disabled, TMS Disabled, PLC Disabled, OM Disabled
+V|1|OYSU Disabled, TMS Disabled, PLC Disabled, OM Enabled
+V|2|OYSU Disabled, TMS Disabled, PLC Enabled, OM Disabled
+V|3|OYSU Disabled, TMS Disabled, PLC Enabled, OM Enabled
+V|4|OYSU Disabled, TMS Enabled, PLC Disabled, OM Disabled
+V|5|OYSU Disabled, TMS Enabled, PLC Disabled, OM Enabled
+V|6|OYSU Disabled, TMS Enabled, PLC Enabled, OM Disabled
+V|7|OYSU Disabled, TMS Enabled, PLC Enabled, OM Enabled
+V|8|OYSU Enabled, TMS Disabled, PLC Disabled, OM Disabled
+V|9|OYSU Enabled, TMS Disabled, PLC Disabled, OM Enabled
+V|A|OYSU Enabled, TMS Disabled, PLC Enabled, OM Disabled
+V|B|OYSU Enabled, TMS Disabled, PLC Enabled, OM Enabled
+V|C|OYSU Enabled, TMS Enabled, PLC Disabled, OM Disabled
+V|D|OYSU Enabled, TMS Enabled, PLC Disabled, OM Enabled
+V|E|OYSU Enabled, TMS Enabled, PLC Enabled, OM Disabled
+V|F|OYSU Enabled, TMS Enabled, PLC Enabled, OM Enabled
+F|1|1|6|1||IKT Enabled (IKT) / Speedometer Cal (SC) / TPMS Configuration (TPMS) / ABS Configuration (ABS)
+V|0|IKT Disabled, SC North America, TPMS Disabled, ABS Disabled
+V|1|IKT Disabled, SC North America, TPMS Disabled, ABS Enabled
+V|2|IKT Disabled, SC North America, TPMS Enabled, ABS Disabled
+V|3|IKT Disabled, SC North America, TPMS Enabled, ABS Enabled
+V|4|IKT Disabled, SC ECC (EU), TPMS Disabled, ABS Disabled
+V|5|IKT Disabled, SC ECC (EU), TPMS Disabled, ABS Enabled
+V|6|IKT Disabled, SC ECC (EU), TPMS Enabled, ABS Disabled
+V|7|IKT Disabled, SC ECC (EU), TPMS Enabled, ABS Enabled
+V|8|IKT Enabled, SC North America, TPMS Disabled, ABS Disabled
+V|9|IKT Enabled, SC North America, TPMS Disabled, ABS Enabled
+V|A|IKT Enabled, SC North America, TPMS Enabled, ABS Disabled
+V|B|IKT Enabled, SC North America, TPMS Enabled, ABS Enabled
+V|C|IKT Enabled, SC ECC (EU), TPMS Disabled, ABS Disabled
+V|D|IKT Enabled, SC ECC (EU), TPMS Disabled, ABS Enabled
+V|E|IKT Enabled, SC ECC (EU), TPMS Enabled, ABS Disabled
+V|F|IKT Enabled, SC ECC (EU), TPMS Enabled, ABS Enabled
+F|1|1|7|1||TC/IVD/RSC / 2WD/4WD/AWD
+V|0|TC Disabled, 2WD, Compass Not Present
+V|1|TC Disabled, 2WD, Compass Present
+V|2|TC Disabled, 4WD, Compass Not Present
+V|3|TC Disabled, 4WD, Compass Present
+V|4|TC, AWD, Compass Not Present
+V|5|TC, AWD, Compass Present
+V|6|TC, Not Used, Compass Not Present
+V|7|TC, Not Used, Compass Present
+V|8|IVD, 2WD, Compass Not Present
+V|9|IVD, 2WD, Compass Present
+V|A|IVD, 4WD, Compass Not Present
+V|B|IVD, 4WD, Compass Present
+V|C|RSC, AWD, Compass Not Present
+V|D|RSC, AWD, Compass Present
+V|E|RSC, Not Used, Compass Not Present
+V|F|RSC, Not Used, Compass Present
+F|1|1|8|2||Compass / TCM Present / Daytime Illumination / Default Language (DL) / Park Aid Ctrl Rear (PACR) / Park Aid Ctrl Front (PACF) / Spare
+V|00|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|01|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|02|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|03|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|04|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|05|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|06|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|07|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|08|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|09|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|0A|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|0B|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|0C|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|0D|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|0E|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|0F|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|10|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|11|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|12|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|13|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|14|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|15|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|16|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|17|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|18|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|19|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|1A|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|1B|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|1C|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|1D|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|1E|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|1F|Compass Not Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+V|20|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|21|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|22|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|23|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|24|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|25|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|26|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|27|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|28|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|29|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|2A|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|2B|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|2C|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|2D|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|2E|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|2F|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|30|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|31|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|32|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|33|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|34|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|35|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|36|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|37|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|38|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|39|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|3A|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|3B|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|3C|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|3D|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|3E|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|3F|Compass Not Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+V|40|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|41|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|42|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|43|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|44|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|45|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|46|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|47|Compass Not Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|48|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|49|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|4A|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|4B|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|4C|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|4D|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|4E|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|4F|Compass Not Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|50|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|51|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|52|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|53|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|54|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|55|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|56|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|57|Compass Not Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|58|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|59|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|5A|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|5B|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|5C|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|5D|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|5E|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|5F|Compass Not Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+V|60|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|61|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|62|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|63|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|64|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|65|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|66|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|67|Compass Not Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|68|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|69|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|6A|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|6B|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|6C|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|6D|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|6E|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|6F|Compass Not Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|70|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|71|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|72|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|73|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|74|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|75|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|76|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|77|Compass Not Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|78|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|79|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|7A|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|7B|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|7C|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|7D|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|7E|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|7F|Compass Not Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+V|80|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|81|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|82|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|83|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|84|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|85|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|86|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|87|Compass Present, TCM Not Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|88|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|89|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|8A|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|8B|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|8C|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|8D|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|8E|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|8F|Compass Present, TCM Not Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|90|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|91|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|92|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|93|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|94|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|95|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|96|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|97|Compass Present, TCM Not Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|98|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|99|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|9A|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|9B|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|9C|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|9D|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|9E|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|9F|Compass Present, TCM Not Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+V|A0|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|A1|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|A2|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|A3|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|A4|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|A5|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|A6|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|A7|Compass Present, TCM Not Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|A8|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|A9|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|AA|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|AB|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|AC|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|AD|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|AE|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|AF|Compass Present, TCM Not Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|B0|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|B1|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|B2|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|B3|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|B4|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|B5|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|B6|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|B7|Compass Present, TCM Not Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|B8|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|B9|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|BA|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|BB|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|BC|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|BD|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|BE|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|BF|Compass Present, TCM Not Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+V|C0|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|C1|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|C2|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|C3|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|C4|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|C5|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|C6|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|C7|Compass Present, TCM Present, Day Illum Disabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|C8|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|C9|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|CA|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|CB|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|CC|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|CD|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|CE|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|CF|Compass Present, TCM Present, Day Illum Disabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|D0|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|D1|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|D2|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|D3|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|D4|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|D5|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|D6|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|D7|Compass Present, TCM Present, Day Illum Disabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|D8|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|D9|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|DA|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|DB|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|DC|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|DD|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|DE|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|DF|Compass Present, TCM Present, Day Illum Disabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+V|E0|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Disabled
+V|E1|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Disabled, Spare Enabled
+V|E2|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Disabled
+V|E3|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Disabled, PACF Enabled, Spare Enabled
+V|E4|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Disabled
+V|E5|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Disabled, Spare Enabled
+V|E6|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Disabled
+V|E7|Compass Present, TCM Present, Day Illum Enabled, DL=1, PACR Enabled, PACF Enabled, Spare Enabled
+V|E8|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Disabled
+V|E9|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Disabled, Spare Enabled
+V|EA|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Disabled
+V|EB|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Disabled, PACF Enabled, Spare Enabled
+V|EC|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Disabled
+V|ED|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Disabled, Spare Enabled
+V|EE|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Disabled
+V|EF|Compass Present, TCM Present, Day Illum Enabled, DL=2, PACR Enabled, PACF Enabled, Spare Enabled
+V|F0|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Disabled
+V|F1|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Disabled, Spare Enabled
+V|F2|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Disabled
+V|F3|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Disabled, PACF Enabled, Spare Enabled
+V|F4|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Disabled
+V|F5|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Disabled, Spare Enabled
+V|F6|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Disabled
+V|F7|Compass Present, TCM Present, Day Illum Enabled, DL=3, PACR Enabled, PACF Enabled, Spare Enabled
+V|F8|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Disabled
+V|F9|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Disabled, Spare Enabled
+V|FA|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Disabled
+V|FB|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Disabled, PACF Enabled, Spare Enabled
+V|FC|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Disabled
+V|FD|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Disabled, Spare Enabled
+V|FE|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Disabled
+V|FF|Compass Present, TCM Present, Day Illum Enabled, DL=4, PACR Enabled, PACF Enabled, Spare Enabled
+F|1|2|0|1||Compass Sync (CS) / Advanced Traction Control (ATC) Function / Trailer Sway (TS) / Electric Power Assist Steering (EPAS)
+V|0|CS Disabled, ATC Disabled, TS Disabled, EPAS Disabled
+V|1|CS Disabled, ATC Disabled, TS Disabled, EPAS Enabled
+V|2|CS Disabled, ATC Disabled, TS Enabled, EPAS Disabled
+V|3|CS Disabled, ATC Disabled, TS Enabled, EPAS Enabled
+V|4|CS Disabled, ATC Enabled, TS Disabled, EPAS Disabled
+V|5|CS Disabled, ATC Enabled, TS Disabled, EPAS Enabled
+V|6|CS Disabled, ATC Enabled, TS Enabled, EPAS Disabled
+V|7|CS Disabled, ATC Enabled, TS Enabled, EPAS Enabled
+V|8|CS Enabled, ATC Disabled, TS Disabled, EPAS Disabled
+V|9|CS Enabled, ATC Disabled, TS Disabled, EPAS Enabled
+V|A|CS Enabled, ATC Disabled, TS Enabled, EPAS Disabled
+V|B|CS Enabled, ATC Disabled, TS Enabled, EPAS Enabled
+V|C|CS Enabled, ATC Enabled, TS Disabled, EPAS Disabled
+V|D|CS Enabled, ATC Enabled, TS Disabled, EPAS Enabled
+V|E|CS Enabled, ATC Enabled, TS Enabled, EPAS Disabled
+V|F|CS Enabled, ATC Enabled, TS Enabled, EPAS Enabled
+F|1|2|1|1||Passive Entry/Passive Start (PEPS) / MyKey Feature Supported (MFS)
+V|0|PEPS Disabled, MFS Disabled
+V|4|PEPS Disabled, MFS Enabled
+V|8|PEPS Enabled, MFS Disabled
+V|C|PEPS Enabled, MFS Enabled
+F|1|2|2|3||Fuel Tank Size A (Litres)
+N|HEX=DEC/10=Litres/3.785=US Gallons / Fuel Tank Size A (Litres)
+F|1|2|5|1||Front Fog Lamp Indicator (FF) / Rear Fog Lamp Indicator (RF) / Global Window Open (GWO) / Global Window Close (GWC)
+V|0|FF Disabled, RF Disabled, GWO Disabled, GWC Disabled
+V|1|FF Disabled, RF Disabled, GWO Disabled, GWC Enabled
+V|2|FF Disabled, RF Disabled, GWO Enabled, GWC Disabled
+V|3|FF Disabled, RF Disabled, GWO Enabled, GWC Enabled
+V|4|FF Disabled, RF Enabled, GWO Disabled, GWC Disabled
+V|5|FF Disabled, RF Enabled, GWO Disabled, GWC Enabled
+V|6|FF Disabled, RF Enabled, GWO Enabled, GWC Disabled
+V|7|FF Disabled, RF Enabled, GWO Enabled, GWC Enabled
+V|8|FF Enabled, RF Disabled, GWO Disabled, GWC Disabled
+V|9|FF Enabled, RF Disabled, GWO Disabled, GWC Enabled
+V|A|FF Enabled, RF Disabled, GWO Enabled, GWC Disabled
+V|B|FF Enabled, RF Disabled, GWO Enabled, GWC Enabled
+V|C|FF Enabled, RF Enabled, GWO Disabled, GWC Disabled
+V|D|FF Enabled, RF Enabled, GWO Disabled, GWC Enabled
+V|E|FF Enabled, RF Enabled, GWO Enabled, GWC Disabled
+V|F|FF Enabled, RF Enabled, GWO Enabled, GWC Enabled
+F|1|3|0|2||Rain Sensing Wipers (RSW) / Outside Air Temp (OAT) / Audio System DSP / Chime Generator (CG) / Forward Collision Warning (FCW) / Courtesy Wipe After Wash (CWAW) / ACC Menu Configuration (ACC)
+V|00|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|01|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|02|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|03|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|04|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|05|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|06|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|07|RSW Disabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|08|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|09|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|0A|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|0B|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|0C|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|0D|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|0E|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|0F|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|10|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|11|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|12|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|13|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|14|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|15|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|16|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|17|RSW Disabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|18|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|19|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|1A|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|1B|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|1C|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|1D|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|1E|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|1F|RSW Disabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+V|20|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|21|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|22|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|23|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|24|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|25|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|26|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|27|RSW Disabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|28|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|29|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|2A|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|2B|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|2C|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|2D|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|2E|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|2F|RSW Disabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|30|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|31|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|32|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|33|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|34|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|35|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|36|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|37|RSW Disabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|38|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|39|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|3A|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|3B|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|3C|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|3D|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|3E|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|3F|RSW Disabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+V|40|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|41|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|42|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|43|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|44|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|45|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|46|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|47|RSW Disabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|48|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|49|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|4A|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|4B|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|4C|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|4D|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|4E|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|4F|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|50|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|51|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|52|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|53|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|54|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|55|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|56|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|57|RSW Disabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|58|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|59|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|5A|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|5B|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|5C|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|5D|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|5E|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|5F|RSW Disabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+V|60|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|61|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|62|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|63|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|64|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|65|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|66|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|67|RSW Disabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|68|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|69|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|6A|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|6B|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|6C|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|6D|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|6E|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|6F|RSW Disabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|70|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|71|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|72|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|73|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|74|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|75|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|76|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|77|RSW Disabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|78|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|79|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|7A|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|7B|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|7C|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|7D|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|7E|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|7F|RSW Disabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+V|80|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|81|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|82|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|83|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|84|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|85|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|86|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|87|RSW Enabled, OAT Disabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|88|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|89|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|8A|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|8B|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|8C|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|8D|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|8E|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|8F|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|90|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|91|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|92|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|93|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|94|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|95|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|96|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|97|RSW Enabled, OAT Disabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|98|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|99|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|9A|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|9B|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|9C|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|9D|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|9E|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|9F|RSW Enabled, OAT Disabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+V|A0|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|A1|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|A2|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|A3|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|A4|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|A5|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|A6|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|A7|RSW Enabled, OAT Disabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|A8|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|A9|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|AA|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|AB|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|AC|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|AD|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|AE|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|AF|RSW Enabled, OAT Disabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|B0|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|B1|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|B2|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|B3|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|B4|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|B5|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|B6|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|B7|RSW Enabled, OAT Disabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|B8|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|B9|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|BA|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|BB|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|BC|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|BD|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|BE|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|BF|RSW Enabled, OAT Disabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+V|C0|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|C1|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|C2|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|C3|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|C4|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|C5|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|C6|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|C7|RSW Enabled, OAT Enabled, DSP Not Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|C8|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|C9|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|CA|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|CB|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|CC|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|CD|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|CE|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|CF|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|D0|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|D1|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|D2|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|D3|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|D4|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|D5|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|D6|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|D7|RSW Enabled, OAT Enabled, DSP Not Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|D8|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|D9|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|DA|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|DB|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|DC|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|DD|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|DE|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|DF|RSW Enabled, OAT Enabled, DSP Not Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+V|E0|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Disabled
+V|E1|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Disabled, ACC Enabled
+V|E2|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Disabled
+V|E3|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Disabled, CWAW Enabled, ACC Enabled
+V|E4|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Disabled
+V|E5|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Disabled, ACC Enabled
+V|E6|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Disabled
+V|E7|RSW Enabled, OAT Enabled, DSP Present, CG Instrument Cluster, FCW Enabled, CWAW Enabled, ACC Enabled
+V|E8|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|E9|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|EA|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|EB|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|EC|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|ED|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|EE|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|EF|RSW Enabled, OAT Enabled, DSP Present, CG Audio Dual Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|F0|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Disabled
+V|F1|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Disabled, ACC Enabled
+V|F2|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Disabled
+V|F3|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Disabled, CWAW Enabled, ACC Enabled
+V|F4|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Disabled
+V|F5|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Disabled, ACC Enabled
+V|F6|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Disabled
+V|F7|RSW Enabled, OAT Enabled, DSP Present, CG Audio Single Chime, FCW Enabled, CWAW Enabled, ACC Enabled
+V|F8|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Disabled
+V|F9|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Disabled, ACC Enabled
+V|FA|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Disabled
+V|FB|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Disabled, CWAW Enabled, ACC Enabled
+V|FC|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Disabled
+V|FD|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Disabled, ACC Enabled
+V|FE|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Disabled
+V|FF|RSW Enabled, OAT Enabled, DSP Present, CG Not Used, FCW Enabled, CWAW Enabled, ACC Enabled
+F|1|3|2|1||Rear Reverse Gear Wipe (RGW) / Adaptive Headlamps (AH) / Backup Warning Chime (BWC) / Gear Select (GS) w/Select Shift Tech (SST)
+V|0|RGW Disabled, AH Disabled, BWC Disabled, GS Non-SST
+V|1|RGW Disabled, AH Disabled, BWC Disabled, GS SST
+V|2|RGW Disabled, AH Disabled, BWC Enabled, GS Non-SST
+V|3|RGW Disabled, AH Disabled, BWC Enabled, GS SST
+V|4|RGW Disabled, AH Enabled, BWC Disabled, GS Non-SST
+V|5|RGW Disabled, AH Enabled, BWC Disabled, GS SST
+V|6|RGW Disabled, AH Enabled, BWC Enabled, GS Non-SST
+V|7|RGW Disabled, AH Enabled, BWC Enabled, GS SST
+V|8|RGW Enabled, AH Disabled, BWC Disabled, GS Non-SST
+V|9|RGW Enabled, AH Disabled, BWC Disabled, GS SST
+V|A|RGW Enabled, AH Disabled, BWC Enabled, GS Non-SST
+V|B|RGW Enabled, AH Disabled, BWC Enabled, GS SST
+V|C|RGW Enabled, AH Enabled, BWC Disabled, GS Non-SST
+V|D|RGW Enabled, AH Enabled, BWC Disabled, GS SST
+V|E|RGW Enabled, AH Enabled, BWC Enabled, GS Non-SST
+V|F|RGW Enabled, AH Enabled, BWC Enabled, GS SST
+F|1|3|3|1||AWD Gauge Feature (AGF) / Adaptive Cruise (AC) / Spare / Easy Entry/Exit (EE)
+V|0|AGF Disabled, AC Disabled, Spare Disabled, EE Disabled
+V|1|AGF Disabled, AC Disabled, Spare Disabled, EE Enabled
+V|2|AGF Disabled, AC Disabled, Spare Enabled, EE Disabled
+V|3|AGF Disabled, AC Disabled, Spare Enabled, EE Enabled
+V|4|AGF Disabled, AC Enabled, Spare Disabled, EE Disabled
+V|5|AGF Disabled, AC Enabled, Spare Disabled, EE Enabled
+V|6|AGF Disabled, AC Enabled, Spare Enabled, EE Disabled
+V|7|AGF Disabled, AC Enabled, Spare Enabled, EE Enabled
+V|8|AGF Enabled, AC Disabled, Spare Disabled, EE Disabled
+V|9|AGF Enabled, AC Disabled, Spare Disabled, EE Enabled
+V|A|AGF Enabled, AC Disabled, Spare Enabled, EE Disabled
+V|B|AGF Enabled, AC Disabled, Spare Enabled, EE Enabled
+V|C|AGF Enabled, AC Enabled, Spare Disabled, EE Disabled
+V|D|AGF Enabled, AC Enabled, Spare Disabled, EE Enabled
+V|E|AGF Enabled, AC Enabled, Spare Enabled, EE Disabled
+V|F|AGF Enabled, AC Enabled, Spare Enabled, EE Enabled
+F|1|3|4|1||Remote Start Feature (RSF) / Remote Start Climate Settings (RSCS) / Remote Start Driver Seat (RSDS) / Remote Start Passenger Seat (RSPS)
+V|0|RSF Disabled, RSCS Disabled, RSDS Disabled, RSPS Disabled
+V|1|RSF Disabled, RSCS Disabled, RSDS Disabled, RSPS Enabled
+V|2|RSF Disabled, RSCS Disabled, RSDS Enabled, RSPS Disabled
+V|3|RSF Disabled, RSCS Disabled, RSDS Enabled, RSPS Enabled
+V|4|RSF Disabled, RSCS Enabled, RSDS Disabled, RSPS Disabled
+V|5|RSF Disabled, RSCS Enabled, RSDS Disabled, RSPS Enabled
+V|6|RSF Disabled, RSCS Enabled, RSDS Enabled, RSPS Disabled
+V|7|RSF Disabled, RSCS Enabled, RSDS Enabled, RSPS Enabled
+V|8|RSF Enabled, RSCS Disabled, RSDS Disabled, RSPS Disabled
+V|9|RSF Enabled, RSCS Disabled, RSDS Disabled, RSPS Enabled
+V|A|RSF Enabled, RSCS Disabled, RSDS Enabled, RSPS Disabled
+V|B|RSF Enabled, RSCS Disabled, RSDS Enabled, RSPS Enabled
+V|C|RSF Enabled, RSCS Enabled, RSDS Disabled, RSPS Disabled
+V|D|RSF Enabled, RSCS Enabled, RSDS Disabled, RSPS Enabled
+V|E|RSF Enabled, RSCS Enabled, RSDS Enabled, RSPS Disabled
+V|F|RSF Enabled, RSCS Enabled, RSDS Enabled, RSPS Enabled
+F|1|3|5|1||Remote Start Rear Defrost (RSRD) / Remote Start Steering Wheel (RSSW)
+V|0|RSRD Disabled, RSSW Disabled
+V|4|RSRD Disabled, RSSW Enabled
+V|8|RSRD Enabled, RSSW Disabled
+V|C|RSRD Enabled, RSSW Enabled
+F|2|1|0|2||Language 1
+V|00|Invalid
+V|01|Unknown
+V|02|UK English
+V|03|US English
+V|04|German
+V|05|Italian
+V|06|EU French
+V|07|Canadian French
+V|08|EU Spanish
+V|09|Mexican Spanish
+V|0A|Turkish
+V|0B|Russian
+V|0C|Dutch
+V|0D|NA English
+V|0E|Polish
+V|0F|NA English
+V|10|NA English
+V|11|NA English
+V|12|Swedish
+V|13|NA English
+V|14|NA English
+V|15|NA English
+V|16|EU Portuguese
+V|17|Brazilian Portuguese
+V|18|NA English
+V|19|Japanese Kanji
+V|1A|Korean
+V|1B|Mandarin Chinese
+V|1C|NA English
+V|1D|Arabic
+V|1E|NA English
+V|1F|Not Used
+F|2|1|2|2||Language 2
+V|00|Invalid
+V|01|Unknown
+V|02|UK English
+V|03|US English
+V|04|German
+V|05|Italian
+V|06|EU French
+V|07|Canadian French
+V|08|EU Spanish
+V|09|Mexican Spanish
+V|0A|Turkish
+V|0B|Russian
+V|0C|Dutch
+V|0D|NA English
+V|0E|Polish
+V|0F|NA English
+V|10|NA English
+V|11|NA English
+V|12|Swedish
+V|13|NA English
+V|14|NA English
+V|15|NA English
+V|16|EU Portuguese
+V|17|Brazilian Portuguese
+V|18|NA English
+V|19|Japanese Kanji
+V|1A|Korean
+V|1B|Mandarin Chinese
+V|1C|NA English
+V|1D|Arabic
+V|1E|NA English
+V|1F|Not Used
+F|2|1|4|2||Language 3
+V|00|Invalid
+V|01|Unknown
+V|02|UK English
+V|03|US English
+V|04|German
+V|05|Italian
+V|06|EU French
+V|07|Canadian French
+V|08|EU Spanish
+V|09|Mexican Spanish
+V|0A|Turkish
+V|0B|Russian
+V|0C|Dutch
+V|0D|NA English
+V|0E|Polish
+V|0F|NA English
+V|10|NA English
+V|11|NA English
+V|12|Swedish
+V|13|NA English
+V|14|NA English
+V|15|NA English
+V|16|EU Portuguese
+V|17|Brazilian Portuguese
+V|18|NA English
+V|19|Japanese Kanji
+V|1A|Korean
+V|1B|Mandarin Chinese
+V|1C|NA English
+V|1D|Arabic
+V|1E|NA English
+V|1F|Not Used
+F|2|1|6|2||Language 4
+V|00|Invalid
+V|01|Unknown
+V|02|UK English
+V|03|US English
+V|04|German
+V|05|Italian
+V|06|EU French
+V|07|Canadian French
+V|08|EU Spanish
+V|09|Mexican Spanish
+V|0A|Turkish
+V|0B|Russian
+V|0C|Dutch
+V|0D|NA English
+V|0E|Polish
+V|0F|NA English
+V|10|NA English
+V|11|NA English
+V|12|Swedish
+V|13|NA English
+V|14|NA English
+V|15|NA English
+V|16|EU Portuguese
+V|17|Brazilian Portuguese
+V|18|NA English
+V|19|Japanese Kanji
+V|1A|Korean
+V|1B|Mandarin Chinese
+V|1C|NA English
+V|1D|Arabic
+V|1E|NA English
+V|1F|Not Used
+F|3|1|0|4||Country Code
+F|4|1|0|1||Auto Highbeam (AHB) / Multiple Chime (MC) / No Gauge Sweep on Welcome (NGS) / SDARS
+V|0|AHB Disabled, MC Single, NGS Disabled, SDARS Not Present
+V|1|AHB Disabled, MC Single, NGS Disabled, SDARS Present
+V|2|AHB Disabled, MC Single, NGS Enabled, SDARS Not Present
+V|3|AHB Disabled, MC Single, NGS Enabled, SDARS Present
+V|4|AHB Disabled, MC Dual, NGS Disabled, SDARS Not Present
+V|5|AHB Disabled, MC Dual, NGS Disabled, SDARS Present
+V|6|AHB Disabled, MC Dual, NGS Enabled, SDARS Not Present
+V|7|AHB Disabled, MC Dual, NGS Enabled, SDARS Present
+V|8|AHB Enabled, MC Single, NGS Disabled, SDARS Not Present
+V|9|AHB Enabled, MC Single, NGS Disabled, SDARS Present
+V|A|AHB Enabled, MC Single, NGS Enabled, SDARS Not Present
+V|B|AHB Enabled, MC Single, NGS Enabled, SDARS Present
+V|C|AHB Enabled, MC Dual, NGS Disabled, SDARS Not Present
+V|D|AHB Enabled, MC Dual, NGS Disabled, SDARS Present
+V|E|AHB Enabled, MC Dual, NGS Enabled, SDARS Not Present
+V|F|AHB Enabled, MC Dual, NGS Enabled, SDARS Present
+F|4|1|1|1||Neutral Tow (NT) / Lane Departure Warning (LDW) OFF TT / Lane Assist (LA)
+V|0|NT Disabled, LDW Disabled, LA LDW Disabled
+V|1|NT Disabled, LDW Disabled, LA LDW
+V|2|NT Disabled, LDW Disabled, LA Full LDW/LKA
+V|3|NT Disabled, LDW Disabled, Not Used
+V|4|NT Disabled, LDW Enabled, LA LDW Disabled
+V|5|NT Disabled, LDW Enabled, LA LDW
+V|6|NT Disabled, LDW Enabled, LA Full LDW/LKA
+V|7|NT Disabled, LDW Enabled, Not Used
+V|8|NT Enabled, LDW Disabled, LA LDW Disabled
+V|9|NT Enabled, LDW Disabled, LA LDW
+V|A|NT Enabled, LDW Disabled, LA Full LDW/LKA
+V|B|NT Enabled, LDW Disabled, Not Used
+V|C|NT Enabled, LDW Enabled, LA LDW Disabled
+V|D|NT Enabled, LDW Enabled, LA LDW
+V|E|NT Enabled, LDW Enabled, LA Full LDW/LKA
+V|F|NT Enabled, LDW Enabled, Not Used
+F|4|1|2|1||Emergency Assistance (EA) / MyKey Speed Limit Major Market (MyKeySL)
+V|0|EA Disabled, MyKeySL Disabled
+V|1|EA Disabled, MyKeySL USA
+V|2|EA Disabled, MyKeySL Canada/Mexico/South America
+V|3|EA Disabled, MyKeySL UK
+V|4|EA Disabled, MyKeySL All Other
+V|5|EA Disabled, MyKeySL Not Used
+V|6|EA Disabled, MyKeySL Not Used
+V|7|EA Disabled, MyKeySL Not Used
+V|8|EA Enabled, MyKeySL Disabled
+V|9|EA Enabled, MyKeySL USA
+V|A|EA Enabled, MyKeySL Canada/Mexico/South America
+V|B|EA Enabled, MyKeySL UK
+V|C|EA Enabled, MyKeySL All Other
+V|D|EA Enabled, MyKeySL Not Used
+V|E|EA Enabled, MyKeySL Not Used
+V|F|EA Enabled, MyKeySL Not Used
+F|4|1|3|1||Do Not Disturb (DND) / MyKey Report Enabled (MyKeyR) / Date/Time Strategy (DTS)
+V|0|DND Disabled, MyKeyR Disabled, DTS Julian Day
+V|1|DND Disabled, MyKeyR Disabled, DTS Day of Month
+V|2|DND Disabled, MyKeyR Disabled, DTS Other
+V|3|DND Disabled, MyKeyR Disabled, DTS Not Used
+V|4|DND Disabled, MyKeyR Enabled, DTS Julian Day
+V|5|DND Disabled, MyKeyR Enabled, DTS Day of Month
+V|6|DND Disabled, MyKeyR Enabled, DTS Other
+V|7|DND Disabled, MyKeyR Enabled, DTS Not Used
+V|8|DND Enabled, MyKeyR Disabled, DTS Julian Day
+V|9|DND Enabled, MyKeyR Disabled, DTS Day of Month
+V|A|DND Enabled, MyKeyR Disabled, DTS Other
+V|B|DND Enabled, MyKeyR Disabled, DTS Not Used
+V|C|DND Enabled, MyKeyR Enabled, DTS Julian Day
+V|D|DND Enabled, MyKeyR Enabled, DTS Day of Month
+V|E|DND Enabled, MyKeyR Enabled, DTS Other
+V|F|DND Enabled, MyKeyR Enabled, DTS Not Used
+F|4|1|4|1||Driver Alert System (DAS) / PRNDS / Sidemarker Position Lamp (SPL) / IFE Display (IFE)
+V|0|DAS Disabled, PRNDS Disabled, SPL Disabled, IFE Disabled
+V|1|DAS Disabled, PRNDS Disabled, SPL Disabled, IFE Enabled
+V|2|DAS Disabled, PRNDS Disabled, SPL Enabled, IFE Disabled
+V|3|DAS Disabled, PRNDS Disabled, SPL Enabled, IFE Enabled
+V|4|DAS Disabled, PRNDS Enabled, SPL Disabled, IFE Disabled
+V|5|DAS Disabled, PRNDS Enabled, SPL Disabled, IFE Enabled
+V|6|DAS Disabled, PRNDS Enabled, SPL Enabled, IFE Disabled
+V|7|DAS Disabled, PRNDS Enabled, SPL Enabled, IFE Enabled
+V|8|DAS Enabled, PRNDS Disabled, SPL Disabled, IFE Disabled
+V|9|DAS Enabled, PRNDS Disabled, SPL Disabled, IFE Enabled
+V|A|DAS Enabled, PRNDS Disabled, SPL Enabled, IFE Disabled
+V|B|DAS Enabled, PRNDS Disabled, SPL Enabled, IFE Enabled
+V|C|DAS Enabled, PRNDS Enabled, SPL Disabled, IFE Disabled
+V|D|DAS Enabled, PRNDS Enabled, SPL Disabled, IFE Enabled
+V|E|DAS Enabled, PRNDS Enabled, SPL Enabled, IFE Disabled
+V|F|DAS Enabled, PRNDS Enabled, SPL Enabled, IFE Enabled
+F|4|1|5|1||FE Histogram Display (FEH) / DTE Sensitivity Menu (DTE) / Average Speed Display (ASD) / Average Speed RPM (RPM)
+V|0|FEH Disabled, DTE Disabled, ASD Disabled, RPM Disabled
+V|1|FEH Disabled, DTE Disabled, ASD Disabled, RPM Enabled
+V|2|FEH Disabled, DTE Disabled, ASD Enabled, RPM Disabled
+V|3|FEH Disabled, DTE Disabled, ASD Enabled, RPM Enabled
+V|4|FEH Disabled, DTE Enabled, ASD Disabled, RPM Disabled
+V|5|FEH Disabled, DTE Enabled, ASD Disabled, RPM Enabled
+V|6|FEH Disabled, DTE Enabled, ASD Enabled, RPM Disabled
+V|7|FEH Disabled, DTE Enabled, ASD Enabled, RPM Enabled
+V|8|FEH Enabled, DTE Disabled, ASD Disabled, RPM Disabled
+V|9|FEH Enabled, DTE Disabled, ASD Disabled, RPM Enabled
+V|A|FEH Enabled, DTE Disabled, ASD Enabled, RPM Disabled
+V|B|FEH Enabled, DTE Disabled, ASD Enabled, RPM Enabled
+V|C|FEH Enabled, DTE Enabled, ASD Disabled, RPM Disabled
+V|D|FEH Enabled, DTE Enabled, ASD Disabled, RPM Enabled
+V|E|FEH Enabled, DTE Enabled, ASD Enabled, RPM Disabled
+V|F|FEH Enabled, DTE Enabled, ASD Enabled, RPM Enabled
+F|4|1|6|1||ENSS AV-LI
+V|0|AV-In Enabled
+V|8|Sync Line-In Enabled
+F|4|1|7|3||Spare

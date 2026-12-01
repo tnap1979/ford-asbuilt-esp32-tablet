@@ -1,0 +1,1455 @@
+D|bcm-gu5t|BCM (2016) Database|726
+F|1|1|1|1|Alarms|Alarm Sound Cfg
+V|0|Vehicle Horn
+V|1|Vehicle Horn BBS
+V|2|Vehicle Horn Security Horn
+F|1|1|3|1|Alarms|Crash Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|1|1|5|1|Alarms|Crash Spinout Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|1|1|7|1|Alarms|Horn Sound Cfg
+V|0|Off
+V|1|On
+F|1|1|9|1|Alarms|PA Trailer Connect Cfg
+V|0|Disabled
+V|1|Enabled
+F|1|2|0|2|Alarms|PA Max Activation Cfg
+N|(count)
+F|1|2|3|1|Alarms|Panic Alarm
+V|0|Lights & Horn
+V|1|Lights Only
+F|1|2|5|1|Alarms|Panic Timeout Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|1|2|7|1|Alarms|Perimeter Alarm Cfg
+V|0|Disabled
+V|1|Enabled
+F|1|2|9|1|Alarms|BBS Vehicle Horn Sound Cfg
+V|0|BBS Only
+V|1|Both
+F|2|1|1|1|Alarms|Retrigger Cfg
+V|0|Disabled
+V|1|Enabled
+F|2|1|2|2|Alarms|Retrigger Time Cfg
+N|(sec)
+F|2|1|5|1|Alarms|Security Cfg
+V|0|None
+V|1|Both
+V|2|Inclination
+V|3|Intrusion
+F|2|1|7|1|Alarms|Vehicle Top Cfg
+V|0|Convertible
+V|1|Coupe
+F|2|1|9|1|Alarms|Piezo SounderHw Cfg
+V|0|Absent
+V|1|Present
+F|2|2|1|1|Alarms|Rear Trim Switch Cfg
+V|0|Absent
+V|1|Present
+F|2|2|3|1|Alarms|OBDProtech Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|3|1|1|1|Body_Manufacture_Mode|Body Manufacture Mode Cfg
+V|0|Build
+V|1|Normal
+V|2|Transport
+F|4|1|0|2|Battery_Management_System|BMS Battery Type Cfg
+N|Battery Type is specific to vehicle model and year. See Battery Type Selection in FORScan.
+F|4|1|3|1|Battery_Management_System|BMS InCar Cfg
+V|0|none
+V|1|LIN
+V|2|PWM
+F|4|1|5|1|Battery_Management_System|BMS Transport Sleep Cfg
+V|0|Disabled
+V|1|Enabled
+F|4|1|6|2|Battery_Management_System|BMS Capacity Clip Cfg
+N|(Ah)
+F|4|1|8|2|Battery_Management_System|BMS Climate Fan Speed Limit Cfg
+N|(Detents)
+F|4|2|0|2|Battery_Management_System|BMS Climate Fan Speed Limit Rear Cfg
+N|(Detents)
+F|4|2|2|2|Battery_Management_System|BMS Climate Fan Speed Power Limit Cfg
+N|(Detents)
+F|4|2|4|2|Battery_Management_System|BMS Climate Fan Speed Power Limit Rear Cfg
+N|(Detents)
+F|4|2|6|2|Battery_Management_System|BMS Coolant Fan Step Limit Cfg
+N|(NA)
+F|5|1|0|4|Battery_Management_System|BMS Drain LSoff Cfg
+N|(percent)
+F|5|1|5|1|Battery_Management_System|BMS EPAS Load Shed In Car Cfg
+V|0|Disabled
+V|1|Enabled
+F|5|1|7|1|Battery_Management_System|BMS Feature Max Cfg
+N|(counts)
+F|5|1|9|1|Battery_Management_System|BMS Load Shed Vehicle Type Cfg
+N|(NA)
+F|5|2|1|1|Battery_Management_System|BMS Refresh Function Active Cfg
+V|0|False
+V|1|True
+F|5|2|3|1|Battery_Management_System|BMS Shed Timer Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|5|2|5|1|Battery_Management_System|BMS IVT Sensor Cfg
+V|0|ACC
+V|1|BMS
+V|2|None
+F|6|1|0|4|Battery_Management_System|BMS SOC Critical Cfg
+N|(percent)
+F|6|1|4|4|Battery_Management_System|BMS SOC LSoff Cfg
+N|(percent)
+F|6|1|8|2|Battery_Management_System|BMS SOC Max Cfg
+N|(percent)
+F|6|2|0|2|Battery_Management_System|BMS SOC Max Cfg (cont.)
+N|(percent)
+F|6|2|2|4|Battery_Management_System|BMS SOC Off Cfg
+N|(percent)
+F|6|2|7|1|Battery_Management_System|BMS SOCQF Check Enable
+V|0|Disable
+V|1|Enable
+V|2|Disable2
+F|7|1|4|4|Battery_Management_System|BMS Start Delay Time Cfg
+N|(ms)
+F|7|1|8|2|Battery_Management_System|BMS Target SOC Cfg
+N|(percent)
+F|7|2|0|2|Battery_Management_System|BMS Target SOC Cfg (cont.)
+N|(percent)
+F|7|2|6|4|Battery_Management_System|BMS Time LSoff Cfg
+N|(sec)
+F|8|1|1|1|Interface_to_RTM|Tire Pressure Monitor
+V|0|Disabled
+V|1|Enabled
+F|8|1|3|1|Interface_to_RTM|RF Transceiver Type
+V|0|None
+V|1|External
+V|2|Internal
+F|8|1|5|1|Interface_to_RTM|Police Silent Mode DRL
+V|0|Null
+V|1|Disable DRL
+F|8|1|6|4|Interface_to_RTM|Noit Defined
+N|Noit Defined
+F|9|2|0|2|Body_Features|VIN #
+N|VIN #: (character 6 of VIN in ASCII converted to Hex)
+F|10|2|0|2|Body_Features|VIN #
+N|VIN #: (character 12 of VIN in ASCII converted to Hex)
+F|12|1|0|4|Body_Features|Axle Ratio
+N|(hex)
+F|12|1|4|4|Body_Features|Tire Circumference (hex)
+N|HEX=DECx1+100=Value (cm)x0.393701=Value (in)
+F|12|1|8|2|Body_Features|RCM Aux ID
+N|(value)
+F|12|2|0|2|Body_Features|RCM Aux ID (cont.)
+N|(value)
+F|13|1|0|1|Body_Features|Forward Collision Warning
+N|(NA)
+F|13|1|1|2|Body_Features|Engine Fuel Capability
+V|08|Gas
+V|10|Diesel
+V|18|Gas Elec HEV
+V|20|Hydro Cell
+V|28|Diesel Elec HEV
+V|30|Comp Natural Gas
+V|38|Electric
+F|13|1|3|1|Body_Features|Cruise Control
+V|8|Normal CC
+V|C|Adaptive CC
+F|13|1|4|1|Body_Features|Collision Mitigation By Braking
+N|(NA)
+F|13|1|5|1|Body_Features|Keyless Entry And Start
+N|(NA)
+F|13|1|6|1|Body_Features|Four Wheel Drive Type
+V|4|Standard 4x4
+V|8|4x4 Auto
+F|13|1|7|2|Body_Features|Steering Wheel Location & Gearbox Type
+N|0=Manual / 1=Auto
+F|14|1|0|4|Body_Features|Electrical System Delay Time Cfg
+N|(sec)
+F|14|1|5|1|Body_Features|Electric Charge Port Present Cfg
+V|0|Not Present
+V|1|Present
+F|14|1|7|1|Body_Features|ESCL Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|14|1|9|1|Body_Features|ESCL Factory Lock Cfg
+V|1|Lock
+V|2|Unlock
+F|14|2|0|2|Body_Features|Feature Cfg Auto Lamps Delay [person1]
+N|(seconds converted to hex)
+F|14|2|2|2|Body_Features|Feature Cfg Auto Lamps Delay [person2]
+N|(seconds converted to hex)
+F|14|2|4|2|Body_Features|Feature Cfg Auto Lamps Delay [person3]
+N|(seconds converted to hex)
+F|14|2|6|2|Body_Features|Feature Cfg Auto Lamps Delay [person4]
+N|(seconds converted to hex)
+F|14|2|8|2|Body_Features|Feature Cfg Auto Lamps Delay [vehicle]
+N|(seconds converted to hex)
+F|15|1|1|1|Body_Features|Feature Cfg Auto Lock [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|1|3|1|Body_Features|Feature Cfg Auto Lock [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|1|5|1|Body_Features|Feature Cfg Auto Lock [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|1|7|1|Body_Features|Feature Cfg Auto Lock [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|1|9|1|Body_Features|Feature Cfg Auto Lock [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|2|1|1|Body_Features|Feature Cfg Auto Relock [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|2|3|1|Body_Features|Feature Cfg Auto Relock [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|2|5|1|Body_Features|Feature Cfg Auto Relock [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|2|7|1|Body_Features|Feature Cfg Auto Relock [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|15|2|9|1|Body_Features|Feature Cfg Auto Relock [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|1|1|1|Body_Features|Feature Cfg Auto Unlock [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|1|3|1|Body_Features|Feature Cfg Auto Unlock [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|1|5|1|Body_Features|Feature Cfg Auto Unlock [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|1|7|1|Body_Features|Feature Cfg Auto Unlock [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|1|9|1|Body_Features|Feature Cfg Auto Unlock [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|2|1|1|Body_Features|Feature Cfg DRL by Auto Lamps [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|2|3|1|Body_Features|Feature Cfg DRL by Auto Lamps [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|2|5|1|Body_Features|Feature Cfg DRL by Auto Lamps [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|2|7|1|Body_Features|Feature Cfg DRL by Auto Lamps [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|16|2|9|1|Body_Features|Feature Cfg DRL by Auto Lamps [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|1|1|1|Body_Features|Feature Cfg Global Close [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|1|3|1|Body_Features|Feature Cfg Global Close [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|1|5|1|Body_Features|Feature Cfg Global Close [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|1|7|1|Body_Features|Feature Cfg Global Close [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|1|9|1|Body_Features|Feature Cfg Global Close [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|2|1|1|Body_Features|Feature Cfg Global Open [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|2|3|1|Body_Features|Feature Cfg Global Open [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|2|5|1|Body_Features|Feature Cfg Global Open [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|2|7|1|Body_Features|Feature Cfg Global Open [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|17|2|9|1|Body_Features|Feature Cfg Global Open [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|18|1|1|1|Body_Features|Feature Cfg Mislock Horn [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|18|1|3|1|Body_Features|Feature Cfg Mislock Horn [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|18|1|5|1|Body_Features|Feature Cfg Mislock Horn [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|18|1|7|1|Body_Features|Feature Cfg Mislock Horn [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|18|1|9|1|Body_Features|Feature Cfg Mislock Horn [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|18|2|1|1|Body_Features|Feature Cfg OneTwo Stage Unlock [person1]
+V|0|One Stage
+V|1|Two Stage
+F|18|2|3|1|Body_Features|Feature Cfg OneTwo Stage Unlock [person2]
+V|0|One Stage
+V|1|Two Stage
+F|18|2|5|1|Body_Features|Feature Cfg OneTwo Stage Unlock [person3]
+V|0|One Stage
+V|1|Two Stage
+F|18|2|7|1|Body_Features|Feature Cfg OneTwo Stage Unlock [person4]
+V|0|One Stage
+V|1|Two Stage
+F|18|2|9|1|Body_Features|Feature Cfg OneTwo Stage Unlock [vehicle]
+V|0|One Stage
+V|1|Two Stage
+F|19|1|1|1|Body_Features|Feature Cfg Park Lock Control [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|1|3|1|Body_Features|Feature Cfg Park Lock Control [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|1|5|1|Body_Features|Feature Cfg Park Lock Control [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|1|7|1|Body_Features|Feature Cfg Park Lock Control [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|1|9|1|Body_Features|Feature Cfg Park Lock Control [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|2|1|1|Body_Features|Feature Cfg PASE [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|2|3|1|Body_Features|Feature Cfg PASE [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|2|5|1|Body_Features|Feature Cfg PASE [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|2|7|1|Body_Features|Feature Cfg PASE [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|19|2|9|1|Body_Features|Feature Cfg PASE [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|20|1|1|1|Body_Features|Feat Cfg Remote Start Duration 1
+V|0|Off
+V|1|5min
+V|2|10min
+V|3|15min
+F|20|1|3|1|Body_Features|Feat Cfg Remote Start Duration 2
+V|0|Off
+V|1|5min
+V|2|10min
+V|3|15min
+F|20|1|5|1|Body_Features|Feat Cfg Remote Start Duration 3
+V|0|Off
+V|1|5min
+V|2|10min
+V|3|15min
+F|20|1|7|1|Body_Features|Feat Cfg Remote Start Duration 4
+V|0|Off
+V|1|5min
+V|2|10min
+V|3|15min
+F|20|1|9|1|Body_Features|Feat Cfg Remote Start Duration 5
+V|0|Off
+V|1|5min
+V|2|10min
+V|3|15min
+F|20|2|1|1|Body_Features|Feature Cfg Trim Switch Inhibit [person1]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|20|2|3|1|Body_Features|Feature Cfg Trim Switch Inhibit [person2]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|20|2|5|1|Body_Features|Feature Cfg Trim Switch Inhibit [person3]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|20|2|7|1|Body_Features|Feature Cfg Trim Switch Inhibit [person4]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|20|2|9|1|Body_Features|Feature Cfg Trim Switch Inhibit [vehicle]
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|21|1|0|2|Body_Features|FeatLst to BCM Auto Lamps Delay Initial Value
+N|(sec)
+F|21|1|3|1|Body_Features|FeatLst to BCM Auto Lock Initital Value
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|21|1|5|1|Body_Features|FeatLst to BCM Auto Relock Initial Value
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|21|1|7|1|Body_Features|FeatLst to BCM Auto Unlock Initial Value
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|21|1|9|1|Body_Features|FeatLst to BCM DRL by Autolamps Initial Value
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|21|2|1|1|Body_Features|FeatLst to BCM Global Close Initial Value
+V|0|Disabled
+V|1|Enabled
+F|21|2|3|1|Body_Features|FeatLst to BCM Global Open Initial Value
+V|0|Disabled
+V|1|Enabled
+F|21|2|5|1|Body_Features|FeatLst to BCM Mislock Horn Initial Value
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|21|2|7|1|Body_Features|FeatLst to BCM One/Two Stage Unlock InitVal
+V|0|One Stage
+V|1|Two Stage
+F|21|2|9|1|Body_Features|FeatLst to BCM Park Lock Control Initial Value
+V|0|Disabled
+V|1|Enabled
+F|22|1|1|1|Body_Features|FeatLst to BCM PASE Initital Value
+V|0|Disabled
+V|1|Enabled
+V|2|Inop
+F|22|1|3|1|Body_Features|FeatLst to BCM Remote Start Duration Initial Value
+V|0|Off
+V|1|5min
+V|2|10min
+V|3|15min
+F|22|1|5|1|Body_Features|FeatLst to BCM Trim Switch Inhibit InitVal
+V|0|Disabled
+V|1|Enabled
+F|22|1|7|1|Body_Features|Ignition Power Shutdown Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|22|1|9|1|Body_Features|Park Lock Control D Allow Cfg
+V|0|Less Park Lock Control
+V|1|Allow Sust enable for parking
+V|2|Allow Temp enable for towing
+V|3|Allow for either parking or towing
+F|22|2|1|1|Body_Features|Rear Fold Cfg
+V|0|Disabled
+V|1|Enabled
+F|22|2|3|1|Body_Features|Remote Start Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|22|2|5|1|Body_Features|Slave Exists SCL (Steering Column Lock) Cfg / DO NOT CHANGE THIS or your courtesy lights may not function correctly.
+V|0|Disabled
+V|1|Enabled
+F|22|2|7|1|Body_Features|Transmission Shift Type
+V|0|Button
+V|1|Lever
+V|2|Rotary
+F|22|2|8|2|Body_Features|Passenger Transit Lock Cfg
+V|55|Transit
+V|AA|Normal
+F|23|1|1|1|Body_Features|Key Source Cfg - Special Requirement
+V|0|Null
+V|1|Key Cyl
+V|2|Passive
+V|3|Pushbutton
+F|24|1|1|1|Closure_Interfaces|Decklid Type Cfg
+V|0|Manual
+V|1|Power
+F|24|1|3|1|Closure_Interfaces|Fob Liftgate First Press Cfg
+V|0|Disabled
+V|1|Enabled
+F|24|1|5|1|Closure_Interfaces|Liftgate Type Cfg
+V|0|Manual
+V|1|Power
+F|24|1|6|1|DTC_Suppression|RF DRL (RFD) / LF DRL (LFD) / RF Position Lamp (RFP) / LF Position Lamp (LFP) - Circuit DTC (Normal/Inhibit)
+V|0|RFD Normal, LFD Normal, RFP Normal, LFP Normal
+V|1|RFD Normal, LFD Normal, RFP Normal, LFP Inhibit
+V|2|RFD Normal, LFD Normal, RFP Inhibit, LFP Normal
+V|3|RFD Normal, LFD Normal, RFP Inhibit, LFP Inhibit
+V|4|RFD Normal, LFD Inhibit, RFP Normal, LFP Normal
+V|5|RFD Normal, LFD Inhibit, RFP Normal, LFP Inhibit
+V|6|RFD Normal, LFD Inhibit, RFP Inhibit, LFP Normal
+V|7|RFD Normal, LFD Inhibit, RFP Inhibit, LFP Inhibit
+V|8|RDD Inhibit, LFD Normal, RFP Normal, LFP Normal
+V|9|RFD Inhibit, LFD Normal, RFP Normal, LFP Inhibit
+V|A|RFD Inhibit, LFD Normal, RFP Inhibit, LFP Normal
+V|B|RFD Inhibit, LFD Normal, RFP Inhibit, LFP Inhibit
+V|C|RFD Inhibit, LFD Inhibit, RFP Normal, LFP Normal
+V|D|RFD Inhibit, LFD Inhibit, RFP Normal, LFP Inhibit
+V|E|RFD Inhibit, LFD Inhibit, RFP Inhibit, LFP Normal
+V|F|RFD Inhibit, LFD Inhibit, RFP Inhibit, LFP Inhibit
+F|24|1|7|1|DTC_Suppression|RR Turn (RRT) / LR Turn (LRT) / RF Turn (RFT) / LF Turn (LFT) - Circuit DTC (Normal/Inhibit)
+V|0|RRT Normal, LRT Normal, RFT Normal, LFT Normal
+V|1|RRT Normal, LRT Normal, RFT Normal, LFT Inhibit
+V|2|RRT Normal, LRT Normal, RFT Inhibit, LFT Normal
+V|3|RRT Normal, LRT Normal, RFT Inhibit, LFT Inhibit
+V|4|RRT Normal, LRT Inhibit, RFT Normal, LFT Normal
+V|5|RRT Normal, LRT Inhibit, RFT Normal, LFT Inhibit
+V|6|RRT Normal, LRT Inhibit, RFT Inhibit, LFT Normal
+V|7|RRT Normal, LRT Inhibit, RFT Inhibit, LFT Inhibit
+V|8|RRT Inhibit, LRT Normal, RFT Normal, LFT Normal
+V|9|RRT Inhibit, LRT Normal, RFT Normal, LFT Inhibit
+V|A|RRT Inhibit, LRT Normal, RFT Inhibit, LFT Normal
+V|B|RRT Inhibit, LRT Normal, RFT Inhibit, LFT Inhibit
+V|C|RRT Inhibit, LRT Inhibit, RFT Normal, LFT Normal
+V|D|RRT Inhibit, LRT Inhibit, RFT Normal, LFT Inhibit
+V|E|RRT Inhibit, LRT Inhibit, RFT Inhibit, LFT Normal
+V|F|RRT Inhibit, LRT Inhibit, RFT Inhibit, LFT Inhibit
+F|24|1|8|1|DTC_Suppression|Interior Lighting (IL) / White Lighting (WL) / Backlighting LED (BL) / Rear Fog Lamp (RFL) - Circuit DTC (Normal/Inhibit)
+V|0|IL Normal, WL Normal, BL Normal, RFL Normal
+V|1|IL Normal, WL Normal, BL Normal, RFL Inhibit
+V|2|IL Normal, WL Normal, BL Inhibit, RFL Normal
+V|3|IL Normal, WL Normal, BL Inhibit, RFL Inhibit
+V|4|IL Normal, WL Inhibit, BL Normal, RFL Normal
+V|5|IL Normal, WL Inhibit, BL Normal, RFL Inhibit
+V|6|IL Normal, WL Inhibit, BL Inhibit, RFL Normal
+V|7|IL Normal, WL Inhibit, BL Inhibit, RFL Inhibit
+V|8|IL Inhibit, WL Normal, BL Normal, RFL Normal
+V|9|IL Inhibit, WL Normal, BL Normal, RFL Inhibit
+V|A|IL Inhibit, WL Normal, BL Inhibit, RFL Normal
+V|B|IL Inhibit, WL Normal, BL Inhibit, RFL Inhibit
+V|C|IL Inhibit, WL Inhibit, BL Normal, RFL Normal
+V|D|IL Inhibit, WL Inhibit, BL Normal, RFL Inhibit
+V|E|IL Inhibit, WL Inhibit, BL Inhibit, RFL Normal
+V|F|IL Inhibit, WL Inhibit, BL Inhibit, RFL Inhibit
+F|24|1|9|1|DTC_Suppression|Reverse Lamp (RL) / Park Lamps Engine (PLE) / Park Lamps Body (PLB) / Stop Lamps CHMSL (SLC) - Circuit DTC (Normal/Inhibit)
+V|0|RL Normal, PLE Normal, PLB Normal, SLC Normal
+V|1|RL Normal, PLE Normal, PLB Normal, SLC Inhibit
+V|2|RL Normal, PLE Normal, PLB Inhibit, SLC Normal
+V|3|RL Normal, PLE Normal, PLB Inhibit, SLC Normal
+V|4|RL Normal, PLE Inhibit, PLB Normal, SLC Normal
+V|5|RL Normal, PLE Inhibit, PLB Normal, SLC Inhibit
+V|6|RL Normal, PLE Inhibit, PLB Inhibit, SLC Normal
+V|7|RL Normal, PLE Inhibit, PLB Inhibit, SLC Inhibit
+V|8|RL Inhibit, PLE Normal, PLB Normal, SLC Normal
+V|9|RL Inhibit, PLE Normal, PLB Normal, SLC Inhibit
+V|A|RL Inhibit, PLE Normal, PLB Inhibit, SLC Normal
+V|B|RL Inhibit, PLE Normal, PLB Inhibit, SLC Inhibit
+V|C|RL Inhibit, PLE Inhibit, PLB Normal, SLC Normal
+V|D|RL Inhibit, PLE Inhibit, PLB Normal, SLC Inhibit
+V|E|RL Inhibit, PLE Inhibit, PLB Inhibit, SLC Normal
+V|F|RL Inhibit, PLE Inhibit, PLB Inhibit, SLC Inhibit
+F|24|2|1|1|DTC_Suppression|Puddle Lamp Cirtuit DTC
+V|0|Normal
+V|1|Inhibited
+F|25|1|1|1|Common_Input_Processes|Deck Lid Key Switch Cfg
+V|0|Disabled
+V|1|Enabled
+F|25|1|3|1|Common_Input_Processes|DF Door Key Cfg
+V|0|Disabled
+V|1|Enabled
+F|25|1|5|1|Common_Input_Processes|Liftgate Trunk Cfg
+V|0|None
+V|1|Liftgate
+V|2|Trunk
+F|25|1|7|1|Common_Input_Processes|Number of Side Doors
+V|0|Four
+V|1|Two
+F|25|1|9|1|Common_Input_Processes|Double Lock Cfg
+V|0|Double
+V|1|Single
+F|25|2|1|1|Common_Input_Processes|Transit Vehicle Rear Cfg
+V|0|Liftgate
+V|1|RHCD (Rear Hinged Cargo Door)
+F|25|2|3|1|Common_Input_Processes|Headlamp Style Cfg
+V|0|BI_FUNC Halogen
+V|1|BI_FUNC HID
+V|2|Dual
+V|3|Quad
+F|25|2|5|1|Common_Input_Processes|Parking with License Lamps Cfg
+V|0|Disabled
+V|1|Enabled
+F|26|1|1|1|Exterior_Lighting|Ambient Light Sensor Present Cfg
+V|0|Not Present
+V|1|Present
+F|26|1|3|1|Exterior_Lighting|Ambient Light Sensor Type Cfg
+V|0|Slow_FNA (Autolamp Only)
+V|1|Fast_ROW (Autolamp Sunload)
+N|Slow_FNA=15 seconds delay turning on headlamps when dark. / Fast_ROW=2 seconds delay turning on headlamps when dark.
+F|26|1|5|1|Exterior_Lighting|Cornering Present Cfg
+V|0|Disabled
+V|1|Enabled
+F|26|1|7|1|Exterior_Lighting|Ctrl Stop Position Cfg
+V|0|Duty_Duty
+V|1|Duty_VRMS
+V|2|VRMS_Duty
+V|3|VRMS_VRMS
+F|26|1|9|1|Exterior_Lighting|DRL Conditions Cfg
+V|0|Option A
+V|1|Option B
+N|Option A=headlamp switch must be in Auto position for DRLs. / Option B=headlamp switch can be in any position for DRLs.
+F|26|2|1|1|Exterior_Lighting|DRL Include Park Lamps
+V|0|Disabled
+V|1|Enabled
+F|26|2|3|1|Exterior_Lighting|DRL Switchback w/Turn Signal
+V|0|Disabled
+V|1|Enabled
+F|26|2|5|1|Exterior_Lighting|Emergency Brake Light Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|26|2|7|1|Exterior_Lighting|Frequency Select Cfg
+V|0|Type 0 (LED)
+V|1|Type 1 (Halogen)
+V|2|Type 2
+V|3|Type 3
+F|26|2|9|1|Exterior_Lighting|Headlamps Outage Cfg
+V|0|None
+V|1|Both
+V|2|High
+V|3|Low
+F|27|1|1|1|Exterior_Lighting|Front Bulb Turn Outage Cfg
+V|0|No Outage
+V|1|Outage
+F|27|1|3|1|Exterior_Lighting|Front LED Turn Outage Cfg
+V|0|No Outage
+V|1|Outage
+F|27|1|5|1|Exterior_Lighting|Front Fog Auto Cancel Cfg
+V|0|No Cancel
+V|1|Cancel
+F|27|1|7|1|Exterior_Lighting|Front Fog with High Beams Cfg
+V|0|Allow
+V|1|inhibit
+F|27|1|8|1|Exterior_Lighting|High Beam Mode Cfg
+V|0|Auto Cancel
+V|1|Persistent
+F|27|2|1|1|Exterior_Lighting|ABM Outage Cfg
+V|0|No Outage
+V|1|Outage
+F|27|2|3|1|Exterior_Lighting|Low Beam Outage Cfg
+V|0|No Outage
+V|1|Outage
+F|27|2|5|1|Exterior_Lighting|Trailer Outage Cfg
+V|0|No Outage
+V|1|Outage
+F|27|2|7|1|Exterior_Lighting|Rain Light Sensor Present Cfg
+V|0|Not Present
+V|1|Present
+F|27|2|9|1|Exterior_Lighting|Rear Bulb Turn Outage Cfg
+V|0|No Outage
+V|1|Outage
+F|28|1|1|1|Exterior_Lighting|Rear LED Turn Outage Cfg
+V|0|No Outage
+V|1|Outage
+F|28|1|3|1|Exterior_Lighting|Rear LED Turn Outage Circuit Used Cfg
+V|0|Stop_Position Lamp
+V|1|Turn_Lamp
+F|28|1|5|1|Exterior_Lighting|Rear Fog Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|28|1|7|1|Exterior_Lighting|Rear Fog with Trailer Cfg
+V|0|Allow
+V|1|inhibit
+F|28|1|9|1|Exterior_Lighting|Stop Position Lamp Cfg
+V|0|Position_Only
+V|1|Stop_Only
+V|2|Stop_Position
+V|3|Stop_Position_Turn
+V|4|Stop_Turn
+F|28|2|1|1|Exterior_Lighting|Lincoln Experience Cfg
+V|0|Null
+V|1|Lincoln Experience
+F|28|2|3|1|Exterior_Lighting|Rear LED Turn Outage Liftgate Cfg
+V|0|Null
+V|1|No Outage
+F|28|2|5|1|Exterior_Lighting|Front Fog Circuit with Turn Cfg
+V|0|Allow
+V|1|Inhibit
+F|28|2|7|1|Exterior_Lighting|Park Lamps Engine Cfg
+V|0|Position_Only
+V|1|Stop_Only
+F|28|2|9|1|Exterior_Lighting|Rear Turn Lamp Cfg
+V|0|Stop_Turn
+V|1|Turn_Only
+F|29|1|0|2|Exterior_Lighting|Vrms Reduce Fog Lamp Cfg
+N|(volts)
+F|29|1|3|1|Exterior_Lighting|Vrms Reduce Fog Lamp Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|29|1|4|2|Exterior_Lighting|Vrms Reduce Low Beam Cfg
+N|(volts)
+F|29|1|7|1|Exterior_Lighting|Vrms Reduce Low Beam Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|29|1|9|1|Exterior_Lighting|Vrms Target Sel Cfg
+V|0|Type 0
+V|1|Type 1
+V|2|Type 2
+V|3|Type 3
+F|29|2|1|1|Exterior_Lighting|DRL Position Lamp Cfg
+V|0|DRL_Only
+V|1|DRL_Position
+V|2|Fixed DRL Position
+V|3|Stop Turn
+F|29|2|3|1|Exterior_Lighting|Front Turn Position Lamps Cfg
+V|0|Turn_Only
+V|1|Turn_Position
+F|29|2|5|1|Exterior_Lighting|Park Lamps Body Cfg
+V|0|Position_Only
+V|1|Stop_Only
+F|29|2|7|1|Exterior_Lighting|Hazard Switch Type
+V|0|Latching
+V|1|Momentary
+F|29|2|9|1|Exterior_Lighting|Turn Signal Switch Cfg
+V|0|Latching
+V|1|Momentary
+F|30|1|1|1|Global_Windows|Global Close Cfg
+V|0|Disable
+V|1|Both Key and Remote
+V|2|Key
+V|3|Remote
+F|30|1|3|1|Global_Windows|Global Open Cfg
+V|0|Disable
+V|1|Both Key and Remote
+V|2|Key
+V|3|Remote
+F|31|1|1|1|Interior_Lighting|Door Ajar Color Cfg
+V|0|Ice Blue
+V|1|Orange
+V|2|Soft Blue
+V|3|Red
+V|4|Green
+V|5|Blue
+V|6|Purple
+V|7|White
+V|8|Amber
+V|9|Teal
+V|A|Red
+V|B|Blue
+V|C|Green
+V|D|Lilac
+V|E|Yellow
+V|F|Ice Blue
+N|Ambient Lighting Door Ajar Color: Sets the color of the open door ambient lighting with the door open. / Ford: / Lincoln: / Non-Standard:
+F|31|1|3|1|Interior_Lighting|Ambient Lighting Cfg
+V|0|Ambient Only
+V|1|Disabled
+V|2|Welcome/Farewell and Ambient
+V|3|Welcome/Farewell Only
+F|31|1|5|1|Interior_Lighting|Courtesy Lamps Cfg
+V|0|Immediate
+V|1|Theater Dimming
+F|31|1|7|1|Interior_Lighting|Dim Day Level Cfg
+V|C|Day1
+V|D|Day2
+V|E|Day3
+V|F|Day4
+N|10=Day5 / 11=Day6 / 12=From SW
+F|31|2|1|1|Interior_Lighting|Dim User Day Level Cfg
+V|D|Day1
+V|E|Day2
+V|F|Day3
+V|C|Night12
+N|10=Day4 / 11=Day5 / 12=Day6
+F|31|2|3|1|Interior_Lighting|Door Lock Indication Cfg
+V|0|Null
+V|1|Common
+V|2|Individual
+F|31|2|5|1|Interior_Lighting|Entry Color Cfg
+V|0|Ice Blue
+V|1|Orange
+V|2|Soft Blue
+V|3|Red
+V|4|Green
+V|5|Blue
+V|6|Purple
+V|7|White
+V|8|Amber
+V|9|Teal
+V|A|Red
+V|B|Blue
+V|C|Green
+V|D|Lilac
+V|E|Yellow
+V|F|Ice Blue
+N|Ambient Lighting Entry Color: Sets the color when you enter/exit vehicle - independent of color selected on APIM screen. / Note: Using E or F for entry color will set ambient lighting to Ice Blue and render APIM color selection irrelevent. / Ford: / Lincoln: / Non-Standard:
+F|31|2|7|1|Interior_Lighting|Entry Intial Cfg
+N|(value)
+F|31|2|8|2|Interior_Lighting|NLI DayTime Cfg
+N|(percent)
+F|32|1|0|2|Interior_Lighting|NLI NightTime Cfg
+N|(percent)
+F|32|1|3|1|Interior_Lighting|NLI Inferred Switch Cfg
+V|0|Inferred
+V|1|Switched
+F|32|1|5|1|Interior_Lighting|Police Dark Car
+V|0|Null
+V|1|Dark
+F|32|1|7|1|Interior_Lighting|Switch Type Cfg
+V|0|None
+V|1|1 Button
+V|2|2 Button
+V|3|3 Button
+F|32|1|8|2|Interior_Lighting|Approach Light Show Max Time
+N|(seconds converted to hex)
+F|32|2|0|4|Interior_Lighting|Courtesy Lamp Ramp Down Duration
+N|(seconds converted to hex)
+F|32|2|4|4|Interior_Lighting|Courtesy Lamp Ramp Up Duration
+N|(seconds converted to hex)
+F|32|2|8|2|Interior_Lighting|Puddle Ramp Max PWM Cfg
+N|(percent)
+F|33|1|1|1|LIN_Network|Courtesy Wipe Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|33|1|3|1|LIN_Network|Courtesy Wipe Time Cfg:
+V|0|1 sec
+V|1|2 sec
+V|2|3 sec
+V|3|4 sec
+F|33|1|5|1|LIN_Network|Initial Auto Wipe on Reset Cfg
+V|0|Disabled
+V|1|Enabled
+F|33|1|7|1|LIN_Network|Initial Off to Auto Wipe Cfg
+V|0|Disabled
+V|1|Enabled
+F|34|1|1|1|LIN_Network|LINsel CSM Cfg
+N|(value)
+F|34|1|2|2|LIN_Network|LINsel RVC Cfg
+N|(value)
+F|34|1|5|1|LIN_Network|Rain Sensing Windshield Wipers
+V|0|Disabled
+V|1|Enabled
+F|34|1|7|1|LIN_Network|Rain Sensor ID Cfg
+N|(value)
+F|34|1|9|1|LIN_Network|Rear Wipe Liftgate Ajar Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|34|2|1|1|LIN_Network|Rear Wipe Pos1 Cfg
+V|0|10 Seconds
+V|1|8 Seconds
+F|34|2|3|1|LIN_Network|Rear Wipe Pos2 Cfg
+V|0|5 Seconds
+V|1|Continuous
+F|34|2|5|1|LIN_Network|Rear Wipe Reverse Wipe Cfg
+V|0|Disabled
+V|1|Enabled
+F|34|2|7|1|LIN_Network|Rear Wipe Time Cfg: (msec)
+V|0|1500
+V|1|1750
+V|2|2000
+V|3|2250
+V|4|2500
+V|5|2750
+V|6|3000
+V|7|3250
+V|8|3500
+V|9|3750
+V|A|4000
+V|B|4250
+V|C|4500
+V|D|4750
+V|E|5000
+V|F|5250
+F|34|2|9|1|LIN_Network|Speed Dependent Wipers
+V|0|Disabled
+V|1|Enabled
+F|35|1|1|1|LIN_Network|Wash Before Wipe Time Cfg
+V|0|100ms
+V|1|250ms
+V|2|400ms
+V|3|550ms
+F|35|1|3|1|LIN_Network|Windshield Type Cfg
+N|(value)
+F|35|1|5|1|LIN_Network|CSM WinStat Cfg
+V|0|Disabled
+V|1|Enabled
+F|35|1|7|1|LIN_Network|LINsel EXEEL Cfg
+N|(value)
+F|35|1|9|1|LIN_Network|LINsel FEEL Cfg
+N|(value)
+F|35|2|0|2|LIN_Network|Static Seq Time Cfg (msec)
+N|(msec)
+F|35|2|3|1|LIN_Network|Static Seq Cfg
+V|0|Disabled
+V|1|Enabled
+F|36|1|1|1|Locking|Child Lock Cfg
+V|0|Disabled
+V|1|Enabled
+F|36|1|3|1|Locking|Child Lock DCU Enable Cfg
+N|(value)
+F|36|1|5|1|Locking|Console Lock Cfg
+V|0|Disabled
+V|1|Enabled
+F|36|1|7|1|Locking|Crash Unlock Inhibit Cfg
+N|(sec)
+F|36|1|9|1|Locking|DCU Rollcode Invalid Time Cfg
+N|(msec)
+F|36|2|3|1|Locking|FOB Cargo Button Cfg
+V|0|Cargo
+V|1|Rear Door
+V|2|Side Doors
+F|36|2|5|1|Locking|FOB LG Glass First Press Cfg
+V|0|Disabled
+V|1|Enabled
+F|36|2|7|1|Locking|Glove Box Release Cfg
+V|0|Disabled
+V|1|Enabled
+F|36|2|9|1|Locking|Hands Free LGDL Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|37|1|1|1|Locking|Keypad Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|37|1|3|1|Locking|LGG DL Enable Cfg
+V|0|Disable
+V|1|Decklid
+V|2|Liftglass
+F|37|1|7|1|Locking|Panic Activate Cfg
+V|0|Disabed
+V|1|Double Press
+V|2|Pulse
+F|37|1|9|1|Locking|PK Enable/Disable Cfg
+V|0|Disabled
+V|1|Enabled
+F|37|2|1|1|Locking|Police Rear Door Cfg
+V|0|Normal
+V|1|Police
+F|37|2|3|1|Locking|Power Lock Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|37|2|5|1|Locking|Remote07 Cfg
+V|0|No Action
+V|1|Glass
+V|2|Manual
+V|3|PDL
+V|4|Power
+V|5|Trunk
+F|37|2|7|1|Locking|Remote08 Cfg
+V|2|No Action
+V|3|RPSD Double
+F|37|2|9|1|Locking|Remote08 Cfg
+V|2|No Action
+V|3|LPSD Double
+F|38|1|1|1|Locking|RKE Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|38|1|3|1|Locking|Smart Unlock Cfg
+V|0|Disabled
+V|1|Enabled
+F|38|1|5|1|Locking|Tailgate Operation Type Cfg
+V|0|Release
+V|1|Unlock
+F|38|1|7|1|Locking|Valet Mode Cfg
+V|0|Disabled
+V|1|Enabled
+F|38|1|8|2|Locking|Valet Rollcode Invalid Time Cfg
+N|(msec)
+F|38|2|0|2|Locking|Valet Rollcode Invalid Time Cfg (cont.)
+N|(msec)
+F|38|2|3|1|Locking|Lock Feedback Horn Cfg
+V|0|Disabled
+V|1|Enabled
+F|38|2|5|1|Locking|Trim Lock Unlock Sequence Cfg
+V|0|One Stage
+V|1|Two Stage
+F|38|2|7|1|Locking|Auto Relock Time Duration
+V|0|Null
+V|1|30 seconds
+V|2|45 seconds
+F|38|2|9|1|Locking|Number Valid SLD LockSmplThrshld Cfg
+N|(counts)
+F|39|1|0|4|Power_and_Energy|Power Point MaxTime Cfg
+N|Power Point Timeout must be Enabled. / 1194=Default, 1 Hour, 15 Minutes / 001E=30 Seconds / 003C=1 Minute / 012C=5 Minutes / 0258=10 Minutes / 0384=15 Minutes / 0708=30 Minutes / 0E10=1 Hour / 1C30=2 Hours / 2A50=3 Hours / 54B0=6 Hours / A960=12 Hours / FE10=18 Hours / FFFF=Max, 18 Hours, 8 Minutes, 15 Seconds / (seconds converted to hex)
+F|39|1|5|1|Power_and_Energy|Power Point Timeout Cfg
+V|0|Disabled
+V|1|Enabled
+F|39|1|7|1|Body_Features|Slave Exists AmbLM Cfg
+V|0|Absent
+V|1|Present
+F|39|1|9|1|Body_Features|Slave Exists BBS Cfg
+V|0|Absent
+V|1|Present
+F|39|2|1|1|Body_Features|Slave Exists CSM Cfg
+V|0|Absent
+V|1|Present
+F|39|2|3|1|Body_Features|Slave Exists ICM Cfg
+V|0|Absent
+V|1|Present
+F|39|2|5|1|Body_Features|Slave Exists RVC Cfg
+V|0|Absent
+V|1|Present
+F|39|2|7|1|Body_Features|TwoWay RKE Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|40|1|1|1|TPMS|TPMS Federal Regulation Cfg
+V|0|Europe
+V|1|North America
+F|40|1|3|1|TPMS|TPMS Number of Tires Cfg
+V|4|4 tires
+V|6|6 tires
+F|40|1|4|2|TPMS|TPMS Placard Front Tire Pressure
+N|(psi in hex)
+F|40|1|6|2|TPMS|TPMS Placard Rear Tire Pressure
+N|(psi in hex)
+F|40|1|9|1|TPMS|TPMS Reassignment Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|40|2|1|1|TPMS|TPMS Sensor AutoRange Cfg
+V|0|Off
+V|1|On
+F|40|2|3|1|TPMS|TPMS Sensor LoHi Cfg
+V|0|High
+V|1|Low
+F|40|2|5|1|TPMS|TPMS Sensor Type Cfg
+V|0|MY06
+V|1|MY09
+V|2|MY15
+F|40|2|7|1|TPMS|TPMS Auto Learn Enable Cfg
+V|0|Off
+V|1|On
+F|40|2|9|1|TPMS|TPMS Auto Locate Cfg
+V|0|Disabled
+V|1|Enabled
+F|41|1|1|1|Vehicle_Starting_Control|Expected RKE Frequency Cfg
+N|(value)
+F|41|1|3|1|Vehicle_Starting_Control|Expected RKE ManID Cfg
+N|(value)
+F|41|1|5|1|Vehicle_Starting_Control|Fuel Prime on Door Ajar Cfg
+V|0|No Prime
+V|1|Prime
+F|41|1|7|1|Vehicle_Starting_Control|HEV Reset Fix Cfg
+V|0|Force Off
+V|1|Ignore
+F|41|1|9|1|Vehicle_Starting_Control|Immobilizer Transceiver Type Cfg
+V|0|Null
+V|1|ABIC2
+V|2|ATIC164
+F|41|2|1|1|Vehicle_Starting_Control|Integrated Key Cfg
+V|0|Disabled
+V|1|Enabled
+F|41|2|3|1|Vehicle_Starting_Control|LostPK Exterior Notification Enable Cfg (Double Horn Honk)
+V|0|Disabled
+V|1|Enabled
+F|41|2|5|1|Vehicle_Starting_Control|PCM Wake on Door Ajar Cfg
+V|0|No Wake
+V|1|Wake
+F|41|2|7|1|Vehicle_Starting_Control|Remote Start Lighting (Parking Lights) Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|41|2|9|1|Vehicle_Starting_Control|Remote Start SBW Ignition Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|42|1|1|1|Vehicle_Starting_Control|Secure Idle Enable Cfg
+V|0|Disabled
+V|1|Enabled
+F|42|1|3|1|Vehicle_Starting_Control|Target2 Active Cfg
+V|0|Inactive
+V|1|Active
+F|42|1|5|1|Vehicle_Starting_Control|Key Charging Cfg
+V|0|Disabled
+V|1|Enabled
+F|42|1|7|1|Vehicle_Starting_Control|Oil Level Wakeup Cfg
+V|0|Disabled
+V|1|Enabled
+F|42|1|9|1|Vehicle_Starting_Control|Engine Location Cfg
+V|0|Front
+V|1|Rear
+F|43|1|1|1|Warning_and_Chimes|Park Brake Chime Cfg
+V|0|PRNDL
+V|1|Speed
+F|43|1|3|1|Warning_and_Chimes|Park Brake Type Cfg
+V|0|Electric
+V|1|Mechanical
+F|43|1|5|1|Warning_and_Chimes|Cornering Time Cfg
+N|(sec)
+F|44|1|1|1|Diagnostics|ABS Avail Cfg
+V|0|Absent
+V|1|Present
+F|44|1|3|1|Diagnostics|ACM Avail Cfg
+V|0|Absent
+V|1|Present
+F|44|1|5|1|Diagnostics|AHCM Avail Cfg
+V|0|Absent
+V|1|Present
+F|44|1|7|1|Diagnostics|ALM Conditioned Power Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|44|1|9|1|Diagnostics|APIM Avail Cfg
+V|0|Disabled
+V|1|Enabled
+F|44|2|1|1|Diagnostics|Backlight Dim Open DTC Cfg
+V|0|Not Used
+V|1|Used
+F|44|2|3|1|Diagnostics|Backlighting LED Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|44|2|5|1|Diagnostics|BSI Open DTC Cfg
+V|0|Not Used
+V|1|Used
+F|44|2|7|1|Diagnostics|DDM Avail Cfg
+V|0|Absent
+V|1|Present
+F|44|2|9|1|Diagnostics|Diag CEI Mode Cfg
+V|0|Unknown
+V|1|No Read Keys
+V|2|Read Keys
+F|45|1|0|2|Diagnostics|Diag Reset Delay Cfg
+N|(msec)
+F|45|1|3|1|Diagnostics|Discrete VSPD Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|45|1|4|2|Diagnostics|DRL Lamp Mask Cfg
+N|(value)
+F|45|1|7|1|Diagnostics|DRL Relay Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|45|1|9|1|Diagnostics|DSM Avail Cfg
+V|0|Absent
+V|1|Present
+F|45|2|1|1|Diagnostics|ECU Drive Circuit Open DTC Cfg
+V|0|Unused
+V|1|Used
+F|45|2|3|1|Diagnostics|FCIM Avail Cfg
+V|0|Absent
+V|1|Present
+F|45|2|5|1|Diagnostics|Fog Lamp Circuit Cfg
+V|0|Unused
+V|1|Used
+F|45|2|7|1|Diagnostics|BCMB Avail Cfg
+V|0|Absent
+V|1|Present
+F|45|2|9|1|Diagnostics|Park Lamps Engine Circuit Cfg
+V|0|Unused
+V|1|Used
+F|46|1|1|1|Diagnostics|HID Shutter Circuit Cfg
+V|0|Unused
+V|1|Used
+F|46|1|3|1|Diagnostics|High Beam Open DTC Cfg
+V|0|Unused
+V|1|Used
+F|46|1|5|1|Diagnostics|High Beam Circuit Cfg
+V|0|Unused
+V|1|Used
+F|46|1|7|1|Diagnostics|IP Release Switch Circuit Cfg
+V|0|Unused
+V|1|Used
+F|46|1|9|1|Diagnostics|Lift Glass Switch Circuit Cfg
+V|0|Unused
+V|1|Used
+F|46|2|1|1|Diagnostics|Low Beam Open DTC Cfg
+V|0|Unused
+V|1|Used
+F|46|2|3|1|Diagnostics|LPDM Avail Cfg
+V|0|Absent
+V|1|Present
+F|46|2|5|1|Diagnostics|NLI LED Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|46|2|7|1|Diagnostics|Park Aid Feature Present Cfg
+V|0|Not Present
+V|1|Present
+F|47|1|1|1|Diagnostics|Park Lamps Open DTC Cfg
+V|0|Not Used
+V|1|Used
+F|47|1|3|1|Diagnostics|PDM Avail Cfg
+V|0|Absent
+V|1|Present
+F|47|1|5|1|Diagnostics|Position Lamp Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|47|1|6|1|Diagnostics|Position Lamp Open DTC Cfg
+V|0|Not Used
+V|1|Used
+F|47|1|9|1|Diagnostics|Power Point Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|47|2|1|1|Diagnostics|PSCM Avail Cfg
+V|0|Absent
+V|1|Present
+F|47|2|3|1|Diagnostics|Puddle Lamp Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|47|2|5|1|Diagnostics|Pulse Train Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|47|2|7|1|Diagnostics|Rear Turn Lamp Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|47|2|9|1|Diagnostics|Reverse Lamp2 Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|48|1|1|1|Diagnostics|Reverse Lamp Open DTC Cfg
+V|0|Not Used
+V|1|Used
+F|48|1|3|1|Diagnostics|RGTM Avail Cfg
+V|0|Absent
+V|1|Present
+F|48|1|5|1|Diagnostics|RPDM Avail Cfg
+V|0|Absent
+V|1|Present
+F|48|1|7|1|Diagnostics|RTM Avail Cfg
+V|0|Absent
+V|1|Present
+F|48|1|9|1|Diagnostics|SCCM Avail Cfg
+V|0|Absent
+V|1|Present
+F|48|2|1|1|Diagnostics|Slave Exists BMS Cfg
+V|0|Absent
+V|1|Present
+F|48|2|3|1|Diagnostics|Slave Exists RSM Cfg
+V|0|Absent
+V|1|Present
+F|48|2|5|1|Diagnostics|Slave Exists SFWM Cfg
+V|0|Absent
+V|1|Present
+F|48|2|9|1|Diagnostics|Stop Position Lamp Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|49|1|1|1|Diagnostics|TBM Avail Cfg
+V|0|Absent
+V|1|Present
+F|49|1|3|1|Diagnostics|TCM Avail Cfg
+V|0|Absent
+V|1|Present
+F|49|1|5|1|Diagnostics|Trailer Tow Cfg:
+V|0|No Relays
+V|1|Relays
+F|49|1|7|1|Diagnostics|TRM Avail Cfg
+V|0|Absent
+V|1|Present
+F|49|1|9|1|Diagnostics|White Light Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|49|2|1|1|Diagnostics|White Light Open DTC Cfg
+V|0|Not Used
+V|1|Used
+F|49|2|2|2|Diagnostics|Expected ALM Nodes Count Cfg1
+N|(count)
+F|49|2|4|2|Diagnostics|Expected ALM Nodes Count Cfg2
+N|(count)
+F|49|2|6|2|Diagnostics|Expected ALM Nodes Count Cfg3
+N|(count)
+F|49|2|9|1|Diagnostics|Park Lamps Body Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|55|1|1|1|Body_Features|Feature Cfg Approach Detection 1
+V|0|Disabled
+V|1|Enabled
+F|55|1|3|1|Body_Features|Feature Cfg Approach Detection 2
+V|0|Disabled
+V|1|Enabled
+F|55|1|5|1|Body_Features|Feature Cfg Approach Detection 3
+V|0|Disabled
+V|1|Enabled
+F|55|1|7|1|Body_Features|Feature Cfg Approach Detection 4
+V|0|Disabled
+V|1|Enabled
+F|55|1|9|1|Body_Features|Feature Cfg Approach Detection 5
+V|0|Disabled
+V|1|Enabled
+F|55|2|1|1|Body_Features|Feature Cfg Welcome Mat 1
+V|0|Disabled
+V|1|Enabled
+F|55|2|3|1|Body_Features|Feature Cfg Welcome Mat 2
+V|0|Disabled
+V|1|Enabled
+F|55|2|5|1|Body_Features|Feature Cfg Welcome Mat 3
+V|0|Disabled
+V|1|Enabled
+F|55|2|7|1|Body_Features|Feature Cfg Welcome Mat 4
+V|0|Disabled
+V|1|Enabled
+F|55|2|9|1|Body_Features|Feature Cfg Welcome Mat 5
+V|0|Disabled
+V|1|Enabled
+F|56|1|1|1|Body_Features|FeatLst to BCM ApproachDetection InitVal
+V|0|Disabled
+V|1|Enabled
+F|56|1|3|1|Body_Features|FeatLst to BCM Welcome Mat InitVal
+V|0|Disabled
+V|1|Enabled
+F|56|1|5|1|Body_Features|Spotlight Cfg
+V|0|Disabled
+V|1|Enabled
+F|56|1|7|1|Body_Features|Ext Courtesty Lamp Cfg
+V|0|Null
+V|1|ECE Regulation
+F|56|1|9|1|Body_Features|Feat Cfg Lock Feedback 1
+V|0|Disabled
+V|1|Enabled
+F|56|2|1|1|Body_Features|Feat Cfg Lock Feedback 2
+V|0|Disabled
+V|1|Enabled
+F|56|2|3|1|Body_Features|Feat Cfg Lock Feedback 3
+V|0|Disabled
+V|1|Enabled
+F|56|2|5|1|Body_Features|Feat Cfg Lock Feedback 4
+V|0|Disabled
+V|1|Enabled
+F|56|2|7|1|Body_Features|Feat Cfg Lock Feedback 5
+V|0|Disabled
+V|1|Enabled
+F|57|1|1|1|Interior_Lighting|Dome Puddle Selection Cfg
+V|0|Disable Both
+V|1|Enable Both
+V|2|Enable Dome Only
+V|3|Enable Puddle Only
+F|57|1|3|1|Interior_Lighting|Headlamp Switch Backlight Cfg
+V|0|Null
+V|1|Unique
+F|57|1|5|1|Interior_Lighting|NLI Lamp Present Cfg
+V|0|Not Present
+V|1|Present
+F|57|1|7|1|Interior_Lighting|Bed Lamp Cfg
+V|0|Disabled
+V|1|Enabled
+F|57|1|9|1|Interior_Lighting|EEL Module Cfg
+V|0|Not Present
+V|1|Present
+F|57|2|0|4|Interior_Lighting|Engine PBRamp Down Duration Cfg
+N|(msec)
+F|57|2|4|4|Interior_Lighting|Engine PBRamp Up Duration Cfg
+N|(msec)
+F|57|2|9|1|Interior_Lighting|Engine Start/Stop Illumination Cfg
+V|0|Immedite On
+V|1|Pulsing
+F|58|1|1|1|Body_Features|Feat Cfg Piezo Sounder Feedback 1
+V|0|Disabled
+V|1|Enabled
+F|58|1|3|1|Body_Features|Feat Cfg Piezo Sounder Feedback 2
+V|0|Disabled
+V|1|Enabled
+F|58|1|5|1|Body_Features|Feat Cfg Piezo Sounder Feedback 3
+V|0|Disabled
+V|1|Enabled
+F|58|1|7|1|Body_Features|Feat Cfg Piezo Sounder Feedback 4
+V|0|Disabled
+V|1|Enabled
+F|58|1|9|1|Body_Features|Feat Cfg Piezo Sounder Feedback 5
+V|0|Disabled
+V|1|Enabled
+F|58|2|1|1|Body_Features|Feat Cfg Silent Mode 1
+V|0|Disabled
+V|1|Enabled
+F|58|2|3|1|Body_Features|Feat Cfg Silent Mode 2
+V|0|Disabled
+V|1|Enabled
+F|58|2|5|1|Body_Features|Feat Cfg Silent Mode 3
+V|0|Disabled
+V|1|Enabled
+F|58|2|7|1|Body_Features|Feat Cfg Silent Mode 4
+V|0|Disabled
+V|1|Enabled
+F|58|2|9|1|Body_Features|Feat Cfg Silent Mode 5
+V|0|Disabled
+V|1|Enabled
+F|59|1|1|1|Body_Features|Snow Plow Mode Cfg
+V|0|Disabled
+V|1|Enabled
+F|59|1|3|1|Body_Features|FeatLst to BCM Lock Feedback Light InitVal
+V|0|Disabled
+V|1|Enabled
+F|59|1|5|1|Body_Features|FeatLst to BCM Piezo Sounder Feedback InitVal
+V|0|Disabled
+V|1|Enabled
+F|59|1|7|1|Body_Features|FeatLst to BCM Silent Mode InitVal
+V|0|Disabled
+V|1|Enabled
+F|59|1|9|1|Body_Features|TracKey Cfg
+V|0|Disabled
+V|1|Enabled
+F|60|1|1|1|Diagnostics|Courtesy Lighting Cfg
+V|0|Incandescent
+V|1|LED
+F|60|1|3|1|Diagnostics|Fuel Pump Relay Connection Cfg
+V|0|Not Connected
+V|1|Connected
+F|60|1|5|1|Diagnostics|PU Column Shifter Key Out Inhibit Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|60|1|7|1|Diagnostics|RunStart Relay Ext Circuit Cfg
+V|0|Not Used
+V|1|Used
+F|60|1|9|1|Diagnostics|Manual LG Release Type Cfg
+V|0|Manual Cinch
+V|1|Manual Only
+F|61|1|1|1|Exterior_Lighting|EL Ckt Power Usage Cfg
+V|0|Null
+V|1|Fog_High_Beam
+V|2|Fog_Low_Beam
+V|3|Fog_Only
+V|4|High Beam Only
+V|5|Low Beam Only
+F|61|1|3|1|Exterior_Lighting|LF RF Position Lamp Ckt Usage Cfg
+V|0|Front
+V|1|Rear
+F|61|1|6|2|Exterior_Lighting|Signature Ramp Down Duration Cfg
+N|(msec)
+F|61|2|0|2|Exterior_Lighting|Signature Ramp Up Duration Cfg
+N|(msec)
+F|61|2|3|1|Exterior_Lighting|LF DRL Lamp Ckt Cfg
+V|0|Not Used
+V|1|Used
+F|61|2|5|1|Exterior_Lighting|RF DRL Lamp Ckt Cfg
+V|0|Not Used
+V|1|Used
+F|61|2|6|4|Exterior_Lighting|Not Defined
+N|Not Defined
+F|62|1|0|2|Interior_Lighting|FadeActive Timeout Cfg
+N|(sec)
+F|62|1|2|2|Interior_Lighting|LDM Init Cfg
+N|(msec)
+F|62|1|6|2|Interior_Lighting|Puddle Ramp Down Duration Cfg
+N|(msec)
+F|62|2|0|2|Interior_Lighting|Puddle Ramp Up Duration Cfg
+N|(msec)
+F|62|2|2|2|Interior_Lighting|Puddle Lamp Max Intensity Cfg
+N|(percent)
+F|62|2|4|2|Interior_Lighting|Ambient Delay Cfg
+N|(msec)
+F|62|2|6|4|Interior_Lighting|Not Defined
+N|Not Defined
+F|63|1|1|1|Sleep/Wake_Processing|Slave Exists EXEEL Cfg
+V|0|Absent
+V|1|Present
+F|63|1|3|1|Sleep/Wake_Processing|Slave Exists FEEL Cfg
+V|0|Absent
+V|1|Present
+F|63|1|4|6|Sleep/Wake_Processing|Not Defined
+N|Not Defined

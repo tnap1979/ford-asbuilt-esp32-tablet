@@ -1,0 +1,280 @@
+// Host simulator: runs the real UI and application code against a simulated car
+// and writes screenshots (PPM) of a scripted walk-through.
+//   sim/run_sim.sh <outdir> [real .abt files to load into the simulated car]
+#include "../src/app/app.h"
+#include "../src/ui/ui.h"
+#include "../src/ui/ui_internal.h"
+#include "bridge.h"
+#include "fab_platform.h"
+#include "fake_ecu.h"
+#include "lvgl.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include <vector>
+
+#define W 800
+#define H 480
+static lv_color_t s_fb[W * H];
+static uint32_t s_tick = 0;
+extern "C" uint32_t fab_lv_tick(void) { return s_tick; }
+
+static FakeCar s_car;
+static IsoTpUds s_uds(s_car);
+static bool s_linked = false;
+static std::string s_outdir = ".";
+static std::vector<std::string> s_saved;
+static bool g_noToast = true;  // wait for toasts to expire before each screenshot
+
+// ---- platform hooks ----
+IUdsTransport* plat_transport() { return s_linked ? &s_uds : nullptr; }
+bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap) {
+  s_linked = true;
+  snprintf(detail, cap, "%s, %d kbit/s", kind == LinkKind::Demo ? "Simulated vehicle" : "Simulator link", kbps);
+  return true;
+}
+void plat_link_disconnect() { s_linked = false; }
+void plat_enqueue(const Job& job) { app_run_job(job); }
+void plat_post_ui(std::function<void()> fn) { fn(); }
+bool plat_save_file(const char* name, const char* text, size_t len, char* pathOut, size_t cap) {
+  std::string path = s_outdir + "/" + name + ".abt";
+  FILE* f = fopen(path.c_str(), "wb");
+  if (!f) return false;
+  fwrite(text, 1, len, f);
+  fclose(f);
+  snprintf(pathOut, cap, "/backup/%s.abt", name);
+  s_saved.push_back(path);
+  return true;
+}
+char* plat_read_file(const char* path) {
+  std::string p = strncmp(path, "/db/", 4) == 0 ? std::string("data") + path : std::string(path);
+  FILE* f = fopen(p.c_str(), "rb");
+  if (!f) return nullptr;
+  fseek(f, 0, SEEK_END);
+  long n = ftell(f);
+  fseek(f, 0, SEEK_SET);
+  char* b = (char*)malloc(n + 1);
+  if (fread(b, 1, n, f) != (size_t)n) n = 0;
+  b[n] = 0;
+  fclose(f);
+  return b;
+}
+int plat_list_backups(uint16_t, char* out, size_t cap) {
+  size_t o = 0;
+  out[0] = 0;
+  for (auto& s : s_saved) o += snprintf(out + o, cap - o, "%s%s", o ? "\n" : "", s.c_str());
+  return (int)s_saved.size();
+}
+bool plat_vin_online(const char*, VehicleId&, char* err, size_t cap) { snprintf(err, cap, "No internet in the simulator"); return false; }
+void plat_inhibit_sleep(bool) {}
+void dbg_crumb(uint32_t) {}
+void plat_fota_start() { ui_toast("FOTA hotspot would start on the tablet", false); }
+void plat_sd_status(char* out, size_t cap) { snprintf(out, cap, "Simulated card - 2 themes from /themes"); }
+bool plat_sd_present() { return false; }  // sim uses the bundled internal databases
+int plat_wifi_scan(char* out, size_t cap) { snprintf(out, cap, "HomeNet\nShopFloor\nTinkerHaus-5G"); return 3; }
+const char* plat_ota_ip() { return ""; }
+int plat_wifi_level() { return -1; }
+int plat_setup_version() { return 999; }  // never show the wizard in the sim
+void plat_setup_mark_done() {}
+void plat_load_sd_extras() {
+  // Demo SD themes so the gallery shows the card-loaded path.
+  ui_theme_add_json("{\"name\":\"Nardo\",\"group\":\"SD Card\",\"dark\":true,"
+    "\"bg\":\"17181A\",\"surf\":\"202225\",\"surf2\":\"2C2F33\",\"text\":\"EDEEF0\",\"text2\":\"9A9EA4\","
+    "\"border\":\"34373C\",\"accent\":\"9AA0A6\",\"accentSoft\":\"2A2D31\",\"danger\":\"E5324B\",\"dangerSoft\":\"331620\",\"onAccent\":\"141518\"}");
+  ui_theme_add_json("{\"name\":\"Lime Night\",\"group\":\"SD Card\",\"dark\":true,"
+    "\"bg\":\"0D1110\",\"surf\":\"141A18\",\"surf2\":\"1E2622\",\"text\":\"EAF3EE\",\"text2\":\"8DA69A\","
+    "\"border\":\"26322C\",\"accent\":\"9BE600\",\"accentSoft\":\"1C2A12\",\"danger\":\"E5324B\",\"dangerSoft\":\"331620\",\"onAccent\":\"0D1110\"}");
+}
+void plat_settings_changed() {
+  static const lv_disp_rot_t rots[] = {LV_DISP_ROT_NONE, LV_DISP_ROT_90, LV_DISP_ROT_180, LV_DISP_ROT_270};
+  lv_disp_set_rotation(lv_disp_get_default(), rots[g_app.set.rotation & 3]);
+}
+
+// ---- display ----
+static void flush_cb(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {
+  for (int y = a->y1; y <= a->y2; y++)
+    for (int x = a->x1; x <= a->x2; x++) s_fb[y * W + x] = *px++;
+  lv_disp_flush_ready(drv);
+}
+
+static void pump(int ms) {
+  for (int i = 0; i < ms; i += 5) {
+    s_tick += 5;
+    lv_timer_handler();
+  }
+}
+
+// Writes the framebuffer as the user would see it (un-rotated back to upright).
+static void shot(const char* name) {
+  pump(g_noToast ? 6500 : 400);
+  lv_obj_invalidate(lv_scr_act());
+  lv_refr_now(NULL);
+  int rot = g_app.set.rotation & 3;
+  int ow = (rot & 1) ? H : W, oh = (rot & 1) ? W : H;
+  std::string path = s_outdir + "/" + name + ".ppm";
+  FILE* f = fopen(path.c_str(), "wb");
+  fprintf(f, "P6\n%d %d\n255\n", ow, oh);
+  for (int y = 0; y < oh; y++)
+    for (int x = 0; x < ow; x++) {
+      int px, py;  // physical panel coordinates of logical pixel (x, y)
+      switch (rot) {
+        case 1: px = y; py = H - 1 - x; break;
+        case 2: px = W - 1 - x; py = H - 1 - y; break;
+        case 3: px = W - 1 - y; py = x; break;
+        default: px = x; py = y;
+      }
+      lv_color32_t c;
+      c.full = lv_color_to32(s_fb[py * W + px]);
+      fputc(c.ch.red, f); fputc(c.ch.green, f); fputc(c.ch.blue, f);
+    }
+  fclose(f);
+  printf("  wrote %s (%dx%d)\n", path.c_str(), ow, oh);
+}
+
+// Finds a visible label containing `text` and clicks its nearest clickable ancestor.
+static lv_obj_t* find_label(lv_obj_t* root, const char* text) {
+  if (lv_obj_has_flag(root, LV_OBJ_FLAG_HIDDEN)) return nullptr;
+  if (lv_obj_check_type(root, &lv_label_class) && strstr(lv_label_get_text(root), text)) return root;
+  for (uint32_t i = 0; i < lv_obj_get_child_cnt(root); i++) {
+    lv_obj_t* r = find_label(lv_obj_get_child(root, i), text);
+    if (r) return r;
+  }
+  return nullptr;
+}
+static bool click(const char* text) {
+  lv_obj_t* l = find_label(lv_layer_top(), text);
+  if (!l) l = find_label(lv_scr_act(), text);
+  if (!l) { printf("  !! no widget with text '%s'\n", text); return false; }
+  lv_obj_t* o = l;
+  while (o && !lv_obj_has_flag(o, LV_OBJ_FLAG_CLICKABLE)) o = lv_obj_get_parent(o);
+  if (!o) return false;
+  lv_event_send(o, LV_EVENT_CLICKED, nullptr);
+  pump(100);
+  return true;
+}
+
+static void load_abt_into_car(const char* path) {
+  char* text = plat_read_file(path);
+  if (!text) return;
+  AbModule* m = new AbModule();
+  if (ab_import(text, *m, false) > 0) {
+    FakeEcu* e = s_car.find(m->addr);
+    if (e) {
+      for (auto it = e->dids.begin(); it != e->dids.end();) it = ((it->first & 0xFF00) == 0xDE00) ? e->dids.erase(it) : std::next(it);
+      for (int i = 0; i < m->count; i++)
+        e->dids[ab_did_for_block(m->blocks[i].block)] = std::vector<uint8_t>(m->blocks[i].data, m->blocks[i].data + m->blocks[i].len);
+      printf("  simulated %03X now holds %d blocks from %s\n", m->addr, m->count, path);
+    }
+  }
+  delete m;
+  free(text);
+}
+
+int main(int argc, char** argv) {
+  if (argc > 1) s_outdir = argv[1];
+  const char* vin = argc > 2 ? argv[2] : "3FA6P0VP8HR345192";
+  fake_car_build_demo(s_car, vin);
+  for (int i = 3; i < argc; i++) load_abt_into_car(argv[i]);
+
+  lv_init();
+  static lv_disp_draw_buf_t db;
+  static lv_color_t buf[W * 60];
+  lv_disp_draw_buf_init(&db, buf, nullptr, W * 60);
+  static lv_disp_drv_t drv;
+  lv_disp_drv_init(&drv);
+  drv.hor_res = W;
+  drv.ver_res = H;
+  drv.flush_cb = flush_cb;
+  drv.draw_buf = &db;
+  drv.sw_rotate = 1;
+  lv_disp_drv_register(&drv);
+
+  app_init();
+  ui_init();
+  printf("%d feature databases indexed\n", g_app.dbCount);
+
+  // Boot sequence stills
+  ui_boot_draw_logo();     shot("00a_boot_logo");
+  ui_boot_draw_splash(100); shot("00b_boot_splash");
+  ui_rebuild();
+
+  shot("01_vehicle_empty");
+  g_app.page = Page::Link;
+  ui_refresh();
+  shot("02_link");
+  app_request(JobKind::Connect, LinkKind::Demo);
+  g_app.page = Page::Vehicle;
+  app_request(JobKind::ReadVin);
+  shot("03_vehicle_identified");
+  click("Enter VIN");
+  shot("04_vin_entry");
+  ui_rebuild();  // closes the dialog
+  click("Select manually");
+  shot("05_manual_select");
+  click("Cancel");
+
+  g_app.page = Page::Modules;
+  app_request(JobKind::Scan);
+  shot("06_modules");
+  click("Body Control Module");
+  shot("07_asbuilt_bcm");
+
+  // change the first feature of the selected line through the real value dialog
+  if (g_db.loaded() && !g_db.features().empty()) {
+    const AbFeature& f = g_db.features()[0];
+    printf("  first feature: %s @ block %d line %d\n", f.title, f.block, f.line);
+    click(f.title);
+    shot("08_value_picker");
+    if (f.valCount > 1) {
+      AbBlock* b = g_app.ab.find(f.block);
+      const char* cur = g_db.currentLabel(f, *b);
+      for (int i = 0; i < f.valCount; i++)
+        if (!cur || strcmp(g_db.value(f, i).label, cur)) { click(g_db.value(f, i).label); break; }
+    }
+  }
+  shot("09_asbuilt_changed");
+  click("Edit hex");
+  shot("10_hex_edit");
+  click("Cancel");
+  click("Write 1 block");
+  shot("11_write_confirm");
+  click("Write to module");
+  shot("12_after_write");
+  printf("  pending after write: %d, backups saved: %d\n", g_app.ab.dirtyCount(), (int)s_saved.size());
+
+  // dark theme + portrait
+  g_app.set.dark = true;
+  ui_rebuild();
+  shot("13_asbuilt_dark");
+  g_app.page = Page::Settings;
+  ui_rebuild();
+  shot("14_settings_dark");
+  g_app.set.autoRotate = false;
+  g_app.set.rotation = 1;
+  plat_settings_changed();
+  g_app.page = Page::AsBuilt;
+  ui_rebuild();
+  shot("15_asbuilt_portrait_dark");
+  g_app.set.dark = false;
+  g_app.page = Page::Vehicle;
+  ui_rebuild();
+  shot("16_vehicle_portrait");
+  g_app.page = Page::Modules;
+  ui_rebuild();
+  shot("17_modules_portrait");
+  g_app.page = Page::Settings;
+  ui_rebuild();
+  shot("18_settings_portrait");
+  // Theme gallery: open picker, then apply a few brand palettes.
+  g_app.set.themeId = 1; g_app.set.autoRotate = true; g_app.set.rotation = 0;
+  g_app.page = Page::Settings; ui_rebuild();
+  ui_open_theme_picker(); shot("19_theme_picker");
+  struct { int id; const char* nm; Page pg; } picks[] = {
+    {2,"20_mclaren_papaya",Page::AsBuilt},{3,"21_ford_perf_blue",Page::Modules},
+    {5,"22_bmw_msport",Page::Vehicle},{7,"23_carbon",Page::Settings},
+    {8,"24_sd_nardo",Page::Modules},{9,"25_sd_lime",Page::Settings}};
+  for (auto& pk : picks) { g_app.set.themeId=pk.id; g_app.set.dark=ui_theme_dark(pk.id); g_app.page=pk.pg; ui_rebuild(); shot(pk.nm); }
+
+  return 0;
+}

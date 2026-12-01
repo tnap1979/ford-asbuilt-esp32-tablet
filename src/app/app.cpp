@@ -1,0 +1,358 @@
+#include "app.h"
+#include "fab_platform.h"
+#include "vin.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+AppState g_app;
+AbDb g_db;
+
+void app_init() {
+  g_app.moduleCount = 0;
+  for (int i = 0; i < kModuleDefCount && i < MAX_MODULES; i++) {
+    ModuleEntry& m = g_app.modules[g_app.moduleCount++];
+    m.addr = kModuleDefs[i].addr;
+    m.tag = kModuleDefs[i].tag;
+    m.name = kModuleDefs[i].name;
+    m.part[0] = 0;
+    m.present = false;
+    m.critical = kModuleDefs[i].critical;
+  }
+  // With an SD card present, read every database (and theme) FROM the card and mark
+  // them SD-resident, so all runtime storage stays off internal flash -- that is what
+  // lets the display run its smooth, buffered mode without faulting the shared cache.
+  // Without a card, fall back to the databases baked into internal flash.
+  if (plat_sd_present()) {
+    plat_load_sd_extras();  // SD themes + all SD databases (marked source = SD)
+  } else {
+    char* idx = plat_read_file("/db/index.txt");
+    g_app.dbCount = idx ? fabdb_parse_index(idx, g_app.dbIndex, MAX_DBS) : 0;
+    free(idx);
+  }
+}
+
+const ModuleEntry* app_sel_module() {
+  return (g_app.selModule >= 0 && g_app.selModule < g_app.moduleCount) ? &g_app.modules[g_app.selModule] : nullptr;
+}
+
+const char* app_write_blocker() {
+  const ModuleEntry* m = app_sel_module();
+  if (!m || !g_app.ab.loaded) return "Read the module first.";
+  if (g_app.ab.dirtyCount() == 0) return "No changes to write.";
+  if (g_app.linkStatus != LinkStatus::Connected) return "Not connected to the vehicle.";
+  if (m->critical && !g_app.set.expert) return "This is a safety or powertrain module. Enable Expert mode in Settings to write to it.";
+  return nullptr;
+}
+
+void app_set_vehicle_vin(const char* vin, VehSource src) {
+  VehicleId id;
+  if (!vehicle_from_vin(vin, id)) return;
+  snprintf(g_app.vin, sizeof(g_app.vin), "%s", vin);
+  g_app.veh = id;
+  g_app.vehSource = src;
+}
+
+void app_set_vehicle_manual(const char* make, const char* model, uint16_t year, const char* trim) {
+  VehicleId id;
+  snprintf(id.make, sizeof(id.make), "%s", make);
+  snprintf(id.model, sizeof(id.model), "%s", model);
+  snprintf(id.trim, sizeof(id.trim), "%s", trim);
+  id.year = year;
+  const ModelDef* def = vehicle_find(make, model, year);
+  id.arch = def ? def->arch : Arch::Unknown;
+  // Keep a VIN that was already read/typed if it does not contradict the choice.
+  VinInfo vi = vin_decode(g_app.vin);
+  if (!(vi.lengthOk && vi.year == year && !strcmp(vi.make, make))) g_app.vin[0] = 0;
+  g_app.veh = id;
+  g_app.vehSource = g_app.vin[0] ? g_app.vehSource : VehSource::Manual;
+}
+
+void app_select_db(int idx) {
+  dbg_crumb(10);
+  g_db.clear();
+  g_app.selDb = -1;
+  if (idx < 0 || idx >= g_app.dbCount) { dbg_crumb(15); return; }
+  char path[96];
+  dbg_crumb(1000u + (uint32_t)idx);   // encode idx so a crash here reveals which entry
+  const char* slug = g_app.dbIndex[idx].slug;
+  dbg_crumb(2000u + (uint32_t)(slug ? strnlen(slug, 200) : 9999));  // encode slug length (runaway if huge)
+  snprintf(path, sizeof(path), "%s/db/%s.fabdb", g_app.dbIndex[idx].source ? "/sd" : "", slug);
+  dbg_crumb(11);
+  char* blob = plat_read_file(path);
+  dbg_crumb(12);
+  if (blob && g_db.load(blob)) g_app.selDb = idx;
+  else if (!blob) ui_toast("Feature database file missing", true);
+  dbg_crumb(13);
+}
+
+void app_select_module(int idx) {
+  if (idx < 0 || idx >= g_app.moduleCount) return;
+  bool changed = idx != g_app.selModule;
+  g_app.selModule = idx;
+  if (changed) {
+    // Reset in place. `g_app.ab = AbModule()` built a ~23.4 KB temporary on the stack
+    // (AbModule is 99 blocks), which overflowed the loop task stack and crashed module
+    // selection. AbModule is plain data, so zeroing it is an equivalent reset.
+    memset(&g_app.ab, 0, sizeof(g_app.ab));
+    g_app.ab.addr = g_app.modules[idx].addr;
+    g_app.backedUp = false;
+    app_select_db(fabdb_pick(g_app.dbIndex, g_app.dbCount, g_app.modules[idx].addr, g_app.veh.year));
+  }
+}
+
+bool app_import_backup_text(const char* text, char* err, size_t cap) {
+  if (!g_app.ab.loaded) { snprintf(err, cap, "Read the module first"); return false; }
+  // A Ford .ab (XML) file: convert this module's lines to FORScan form first, so
+  // the same checksum-validating, keep-original import path handles both formats.
+  const char* p = text;
+  while (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t') p++;
+  std::unique_ptr<char[]> converted;
+  if (*p == '<' || strstr(text, "AS_BUILT_DATA")) {
+    std::unique_ptr<AbModule> x(new AbModule());
+    x->addr = g_app.ab.addr;
+    if (ab_import_ford_xml(text, *x, g_app.ab.addr) <= 0) {
+      snprintf(err, cap, "No %03X lines in this .ab file", g_app.ab.addr);
+      return false;
+    }
+    converted.reset(new char[AB_MAX_BLOCKS * 64]);
+    ab_export(*x, converted.get(), AB_MAX_BLOCKS * 64);
+    text = converted.get();
+  }
+  AbModule* tmp = new AbModule(g_app.ab);
+  int r = ab_import(text, *tmp, true);
+  if (r > 0) g_app.ab = *tmp;
+  delete tmp;
+  if (r == -2) snprintf(err, cap, "Backup has a bad checksum");
+  else if (r == -3) snprintf(err, cap, "Backup is for a different module");
+  else if (r == -4) snprintf(err, cap, "Backup layout does not match this module");
+  else if (r <= 0) snprintf(err, cap, "No as-built lines found");
+  return r > 0;
+}
+
+void app_request(JobKind kind, LinkKind link) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  Job job;
+  job.kind = kind;
+  job.link = link;
+  job.kbps = g_app.set.canKbps;
+  job.resetAfter = g_app.set.resetAfterWrite;
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
+  const ModuleEntry* m = app_sel_module();
+  if (m) job.addr = m->addr;
+  bool needLink = kind == JobKind::ReadVin || kind == JobKind::Scan || kind == JobKind::ReadAb || kind == JobKind::WriteAb;
+  if (needLink && g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  if ((kind == JobKind::ReadAb || kind == JobKind::WriteAb || kind == JobKind::SaveBackup) && !m) { ui_toast("Select a module first", true); return; }
+  if (kind == JobKind::WriteAb) {
+    const char* why = app_write_blocker();
+    if (why) { ui_toast(why, true); return; }
+  }
+  if (kind == JobKind::WriteAb || kind == JobKind::SaveBackup) {
+    if (!g_app.ab.loaded) { ui_toast("Read the module first", true); return; }
+    job.ab = std::make_shared<AbModule>(g_app.ab);
+    job.needBackup = !g_app.backedUp;
+  }
+  if (kind == JobKind::Connect) {
+    g_app.linkKind = link;
+    g_app.linkStatus = LinkStatus::Connecting;
+    g_app.linkDetail[0] = 0;
+  }
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Working...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
+// ---------------------------------------------------------------------------------
+// Worker side. Nothing below touches g_app directly: results are posted to the UI.
+// ---------------------------------------------------------------------------------
+static void post_progress(int pct, const char* text, void*) {
+  std::string t = text;
+  plat_post_ui([pct, t]() {
+    g_app.busyPct = pct;
+    snprintf(g_app.busyText, sizeof(g_app.busyText), "%s", t.c_str());
+    ui_busy_changed();
+  });
+}
+
+static void finish(std::function<void()> fn) {
+  plat_post_ui([fn]() {
+    g_app.busy = false;
+    plat_inhibit_sleep(false);
+    if (fn) fn();
+    ui_refresh();
+  });
+}
+
+static void fail(const char* what, int err) {
+  char msg[96];
+  snprintf(msg, sizeof(msg), "%s: %s", what, fab_err_text(err));
+  std::string m = msg;
+  finish([m]() { ui_toast(m.c_str(), true); });
+}
+
+// Saves the module's *original* data (what was read) as a FORScan-compatible file.
+static bool save_backup(const Job& job, bool original, char* pathOut, size_t cap) {
+  std::unique_ptr<AbModule> copy(new AbModule(*job.ab));
+  if (original) copy->revert();
+  static char text[AB_MAX_BLOCKS * 64];
+  size_t n = ab_export(*copy, text, sizeof(text));
+  char name[64];
+  snprintf(name, sizeof(name), "%s_%03X_%s", job.vin[0] ? job.vin : "NOVIN", job.addr, original ? "orig" : "edit");
+  return plat_save_file(name, text, n, pathOut, cap);
+}
+
+void app_run_job(const Job& job) {
+  IUdsTransport* t = plat_transport();
+  switch (job.kind) {
+    case JobKind::Connect: {
+      char detail[64] = "";
+      post_progress(10, "Connecting...", nullptr);
+      bool ok = plat_link_connect(job.link, job.kbps, detail, sizeof(detail));
+      std::string d = detail;
+      LinkKind kind = job.link;
+      finish([ok, d, kind]() {
+        g_app.linkKind = kind;
+        g_app.linkStatus = ok ? LinkStatus::Connected : LinkStatus::Error;
+        snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "%s", d.c_str());
+        if (ok) g_app.set.lastLink = kind;
+        ui_toast(ok ? "Link ready" : "Connection failed", !ok);
+      });
+      break;
+    }
+    case JobKind::Disconnect:
+      plat_link_disconnect();
+      finish([]() {
+        g_app.linkStatus = LinkStatus::Disconnected;
+        g_app.linkKind = LinkKind::None;
+        g_app.linkDetail[0] = 0;
+      });
+      break;
+    case JobKind::ReadVin: {
+      if (!t) return fail("Read VIN", FAB_ERR_LINK);
+      post_progress(30, "Reading VIN...", nullptr);
+      char vin[18];
+      if (!uds_read_vin(*t, vin)) return fail("Read VIN", FAB_ERR_TIMEOUT);
+      std::string v = vin;
+      finish([v]() {
+        app_set_vehicle_vin(v.c_str(), VehSource::VinRead);
+        ui_toast("VIN read from vehicle");
+      });
+      break;
+    }
+    case JobKind::Scan: {
+      if (!t) return fail("Scan", FAB_ERR_LINK);
+      struct Found { uint16_t addr; char part[26]; };
+      auto found = std::make_shared<std::vector<Found>>();
+      for (int i = 0; i < kModuleDefCount; i++) {
+        const ModuleDef& d = kModuleDefs[i];
+        char msg[48];
+        snprintf(msg, sizeof(msg), "Looking for %s (%03X)", d.tag, d.addr);
+        post_progress(i * 100 / kModuleDefCount, msg, nullptr);
+        UdsReply r = uds_tester_present(*t, d.addr, 150);
+        if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return fail("Scan", r.len);
+        if (!r.ok() && r.len != FAB_ERR_NRC) continue;  // silent: not fitted / not on this bus
+        Found f;
+        f.addr = d.addr;
+        f.part[0] = 0;
+        if (!uds_read_ascii(*t, d.addr, 0xF188, f.part, sizeof(f.part))) uds_read_ascii(*t, d.addr, 0xF113, f.part, sizeof(f.part));
+        found->push_back(f);
+      }
+      finish([found]() {
+        for (int i = 0; i < g_app.moduleCount; i++) {
+          ModuleEntry& m = g_app.modules[i];
+          m.present = false;
+          m.part[0] = 0;
+          for (auto& f : *found)
+            if (f.addr == m.addr) {
+              m.present = true;
+              snprintf(m.part, sizeof(m.part), "%s", f.part);
+            }
+        }
+        g_app.scanned = true;
+        char msg[48];
+        snprintf(msg, sizeof(msg), "%d modules answered", (int)found->size());
+        ui_toast(msg, found->empty());
+      });
+      break;
+    }
+    case JobKind::ReadAb: {
+      if (!t) return fail("Read", FAB_ERR_LINK);
+      auto m = std::make_shared<AbModule>();
+      int r = ab_read_module(*t, job.addr, *m, post_progress, nullptr);
+      if (r < 0) return fail(r == FAB_ERR_NRC ? "Module has no readable as-built blocks" : "Read as-built", r);
+      uint16_t addr = job.addr;
+      finish([m, addr]() {
+        const ModuleEntry* sel = app_sel_module();
+        if (!sel || sel->addr != addr) return;  // user moved on
+        g_app.ab = *m;
+        g_app.backedUp = false;
+        char msg[48];
+        snprintf(msg, sizeof(msg), "Read %d blocks", m->count);
+        ui_toast(msg);
+      });
+      break;
+    }
+    case JobKind::SaveBackup: {
+      char path[96] = "";
+      bool ok = save_backup(job, job.ab->dirtyCount() == 0, path, sizeof(path));
+      std::string p = path;
+      finish([ok, p]() {
+        if (ok) g_app.backedUp = g_app.backedUp || g_app.ab.dirtyCount() == 0;
+        ui_toast(ok ? (std::string("Saved ") + p).c_str() : "Could not save backup", !ok);
+      });
+      break;
+    }
+    case JobKind::WriteAb: {
+      if (!t) return fail("Write", FAB_ERR_LINK);
+      if (job.needBackup) {  // never write before the original is safely stored
+        char path[96];
+        post_progress(0, "Saving backup of original...", nullptr);
+        if (!save_backup(job, true, path, sizeof(path))) {
+          finish([]() { ui_toast("Backup failed - nothing was written", true); });
+          return;
+        }
+      }
+      AbWriteResult res = ab_write_module(*t, *job.ab, job.resetAfter, post_progress, nullptr);
+      auto m = job.ab;
+      uint16_t addr = job.addr;
+      finish([res, m, addr]() {
+        const ModuleEntry* sel = app_sel_module();
+        if (sel && sel->addr == addr) {
+          g_app.ab = *m;
+          g_app.backedUp = true;
+        }
+        char msg[128];
+        if (res.failedBlock == 0) {
+          snprintf(msg, sizeof(msg), "Wrote and verified %d block%s", res.written, res.written == 1 ? "" : "s");
+          ui_toast(msg);
+        } else {
+          char why[64];
+          uds_describe(res.error, why, sizeof(why));
+          if (res.failedBlock < 0) snprintf(msg, sizeof(msg), "Module refused programming session: %s", why);
+          else snprintf(msg, sizeof(msg), "Block %02d failed: %s. %d block%s written before it.", res.failedBlock, why, res.written, res.written == 1 ? "" : "s");
+          ui_toast(msg, true);
+        }
+      });
+      break;
+    }
+    case JobKind::VinOnline: {
+      VehicleId id;
+      char err[64] = "";
+      post_progress(30, "Asking NHTSA vPIC...", nullptr);
+      bool ok = plat_vin_online(job.vin, id, err, sizeof(err));
+      std::string e = err;
+      finish([ok, id, e]() {
+        if (!ok) { ui_toast(e.empty() ? "Online lookup failed" : e.c_str(), true); return; }
+        VehicleId merged = id;
+        const ModelDef* def = vehicle_find(merged.make, merged.model, merged.year);
+        merged.arch = def ? def->arch : g_app.veh.arch;
+        g_app.veh = merged;
+        ui_toast("Vehicle details updated from NHTSA");
+      });
+      break;
+    }
+  }
+}

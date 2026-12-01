@@ -1,0 +1,91 @@
+D|dsp3|DSP (2021+) Database|783
+F|1|1|0|1|Chimes|Chime Diagnostics (CD) / APIM (APIM) / Enhanced Memory (EM) / Active Noise Control (ANC)
+V|0|CD Not Enabled, APIM Do not log missing messages, EM Disabled, ANC Disabled
+V|1|CD Not Enabled, APIM Do not log missing messages, EM Disabled, ANC Enabled
+V|2|CD Not Enabled, APIM Do not log missing messages, EM Enabled, ANC Disabled
+V|3|CD Not Enabled, APIM Do not log missing messages, EM Enabled, ANC Enabled
+V|4|CD Not Enabled, APIM Log missing messages, EM Disabled, ANC Disabled
+V|5|CD Not Enabled, APIM Log missing messages, EM Disabled, ANC Enabled
+V|6|CD Not Enabled, APIM Log missing messages, EM Enabled, ANC Disabled
+V|7|CD Not Enabled, APIM Log missing messages, EM Enabled, ANC Enabled
+V|8|CD Enabled, APIM Do not log missing messages, EM Disabled, ANC Disabled
+V|9|CD Enabled, APIM Do not log missing messages, EM Disabled, ANC Enabled
+V|A|CD Enabled, APIM Do not log missing messages, EM Enabled, ANC Disabled
+V|B|CD Enabled, APIM Do not log missing messages, EM Enabled, ANC Enabled
+V|C|CD Enabled, APIM Log missing messages, EM Disabled, ANC Disabled
+V|D|CD Enabled, APIM Log missing messages, EM Disabled, ANC Enabled
+V|E|CD Enabled, APIM Log missing messages, EM Enabled, ANC Disabled
+V|F|CD Enabled, APIM Log missing messages, EM Enabled, ANC Enabled
+F|1|1|1|1|Chimes|Chimes (North America/CIMCA Strategy) / Rear Center Speaker (RCS) / Start/Stop Vehicle (SSV) / Digital Chimes (DC)
+V|0|C NA Strategy, RCS Present, SSV Non Start/Stop Vehicle, DC Disabled
+V|1|C NA Strategy, RCS Present, SSV Non Start/Stop Vehicle, DC Enabled
+V|2|C NA Strategy, RCS Present, SSV Start/Stop Vehicle, DC Disabled
+V|3|C NA Strategy, RCS Present, SSV Start/Stop Vehicle, DC Enabled
+V|4|C NA Strategy, RCS Not Present, SSV Non Start/Stop Vehicle, DC Disabled
+V|5|C NA Strategy, RCS Not Present, SSV Non Start/Stop Vehicle, DC Enabled
+V|6|C NA Strategy, RCS Not Present, SSV Start/Stop Vehicle, DC Disabled
+V|7|C NA Strategy, RCS Not Present, SSV Start/Stop Vehicle, DC Enabled
+V|8|C C1MCA Strategy, RCS Present, SSV Non Start/Stop Vehicle, DC Disabled
+V|9|C C1MCA Strategy, RCS Present, SSV Non Start/Stop Vehicle, DC Enabled
+V|A|C C1MCA Strategy, RCS Present, SSV Start/Stop Vehicle, DC Disabled
+V|B|C C1MCA Strategy, RCS Present, SSV Start/Stop Vehicle, DC Enabled
+V|C|C C1MCA Strategy, RCS Not Present, SSV Non Start/Stop Vehicle, DC Disabled
+V|D|C C1MCA Strategy, RCS Not Present, SSV Non Start/Stop Vehicle, DC Enabled
+V|E|C C1MCA Strategy, RCS Not Present, SSV Start/Stop Vehicle, DC Disabled
+V|F|C C1MCA Strategy, RCS Not Present, SSV Start/Stop Vehicle, DC Enabled
+F|1|1|2|1|Chimes|VSS Default (VSSD) / Turn Signal Chimes (TSC) / Convertible / Reserved
+V|0|VSS NA Markets, TSC Disabled, C Not Present, R Reserved
+V|1|VSS NA Markets, TSC Disabled, C Not Present, R Reserved
+V|2|VSS NA Markets, TSC Disabled, C Present, R Reserved
+V|3|VSS NA Markets, TSC Disabled, C Present, R Reserved
+V|4|VSS NA Markets, TSC Enabled, C Not Present, R Reserved
+V|5|VSS NA Markets, TSC Enabled, C Not Present, R Reserved
+V|6|VSS NA Markets, TSC Enabled, C Present, R Reserved
+V|7|VSS NA Markets, TSC Enabled, C Present, R Reserved
+V|8|VSS EU Markets, TSC Disabled, C Not Present, R Reserved
+V|9|VSS EU Markets, TSC Disabled, C Not Present, R Reserved
+V|A|VSS EU Markets, TSC Disabled, C Present, R Reserved
+V|B|VSS EU Markets, TSC Disabled, C Present, R Reserved
+V|C|VSS EU Markets, TSC Enabled, C Not Present, R Reserved
+V|D|VSS EU Markets, TSC Enabled, C Not Present, R Reserved
+V|E|VSS EU Markets, TSC Enabled, C Present, R Reserved
+V|F|VSS EU Markets, TSC Enabled, C Present, R Reserved
+F|1|1|3|1|Speakers|Front Mid Range (FMR) / Rear Tweeter (RT) / Reserved / TCU
+V|0|FMR Present, RT Present, R Reserved, TCU Not Present
+V|1|FMR Present, RT Present, R Reserved, TCU Present
+V|2|FMR Present, RT Present, R Reserved, TCU Not Present
+V|3|FMR Present, RT Present, R Reserved, TCU Present
+V|4|FMR Present, RT Not Present, R Reserved, TCU Not Present
+V|5|FMR Present, RT Not Present, R Reserved, TCU Present
+V|6|FMR Present, RT Not Present, R Reserved, TCU Not Present
+V|7|FMR Present, RT Not Present, R Reserved, TCU Present
+V|8|FMR Not Present, RT Present, R Reserved, TCU Not Present
+V|9|FMR Not Present, RT Present, R Reserved, TCU Present
+V|A|FMR Not Present, RT Present, R Reserved, TCU Not Present
+V|B|FMR Not Present, RT Present, R Reserved, TCU Present
+V|C|FMR Not Present, RT Not Present, R Reserved, TCU Not Present
+V|D|FMR Not Present, RT Not Present, R Reserved, TCU Present
+V|E|FMR Not Present, RT Not Present, R Reserved, TCU Not Present
+V|F|FMR Not Present, RT Not Present, R Reserved, TCU Present
+F|1|1|4|1|EFP|EFP (EFP) / Reserved
+V|0|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|1|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|2|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|3|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|4|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|5|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|6|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|7|EFP EFP (Log missing messages), R Reserved, R Reserved, R Reserved
+V|8|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+V|9|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+V|A|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+V|B|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+V|C|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+V|D|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+V|E|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+V|F|EFP ICP (Do not log missing messages), R Reserved, R Reserved, R Reserved
+F|1|1|5|1||Reserved
+N|Reserved
+F|2|1|0|1|EQ|Vehicle EQ Selection (VEQS) (Vehicle Specific)
+N|00=VEQS Unconfigured (Default EQ with Protection Filtering) / 01=VEQS U553 SWB (Expedition) / 02=VEQS U553 LWB (Expedition) / 03=VEQS D568C (D568 China Market) / 04=VEQS U625 IDBAQ (Explorer) / 05=VEQS U625 IDBAK (Explorer) / 06=VEQS P702 SC IDBBQ (2021+ F-150) / 07=VEQS P702 CC IDBBQ (2021+ F-150) / 08=VEQS U553 LWB MY22 (Expedition) / 09=VEQS U553 SWB MY22 (Expedition) / FF=VEQS Reserved
+F|3|1|1|1|A2B|Audio A2B Configuration (AABC)

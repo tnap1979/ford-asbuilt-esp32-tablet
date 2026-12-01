@@ -1,0 +1,314 @@
+D|rcm-2015-2017-database|RCM (2015-2017) Database|737
+F|1|4|0|4||VIN #: (Character 16-17 of VIN in ASCII converted to Hex)
+F|2|1|0|1||Emergency Call Present (ECP) / Restraints System Passenger Disable Indicator Present (RSPDIP) / Restraints System Passenger Disable Indicator on CAN (RSPDIC) / Passenger Restraints Disable Switch Present (PRDS)
+V|0|ECP No, RSPDIP No, RSPDIC No, PRDS No
+V|1|ECP No, RSPDIP No, RSPDIC No, PRDS Yes
+V|2|ECP No, RSPDIP No, RSPDIC Yes, PRDS No
+V|3|ECP No, RSPDIP No, RSPDIC Yes, PRDS Yes
+V|4|ECP No, RSPDIP Yes, RSPDIC No, PRDS No
+V|5|ECP No, RSPDIP Yes, RSPDIC No, PRDS Yes
+V|6|ECP No, RSPDIP Yes, RSPDIC Yes, PRDS No
+V|7|ECP No, RSPDIP Yes, RSPDIC Yes, PRDS Yes
+V|8|ECP Yes, RSPDIP No, RSPDIC No, PRDS No
+V|9|ECP Yes, RSPDIP No, RSPDIC No, PRDS Yes
+V|A|ECP Yes, RSPDIP No, RSPDIC Yes, PRDS No
+V|B|ECP Yes, RSPDIP No, RSPDIC Yes, PRDS Yes
+V|C|ECP Yes, RSPDIP Yes, RSPDIC No, PRDS No
+V|D|ECP Yes, RSPDIP Yes, RSPDIC No, PRDS Yes
+V|E|ECP Yes, RSPDIP Yes, RSPDIC Yes, PRDS No
+V|F|ECP Yes, RSPDIP Yes, RSPDIC Yes, PRDS Yes
+N|Note: The Emergency Call Present (ECP) value must be enabled for automated 911 services thru Sync.
+F|2|1|1|1||Passenger Seatbelt Buckle Pretensioner Present (PSBP) / Passenger Seatbelt Sensor Present (PSS) / Passenger Frontal Airbag Present (PFA) / Event Notification Signal Enable (ENS)
+V|0|PSBP No, PSS No, PFA No, ENS No
+V|1|PSBP No, PSS No, PFA No, ENS Yes
+V|2|PSBP No, PSS No, PFA Yes, ENS No
+V|3|PSBP No, PSS No, PFA Yes, ENS Yes
+V|4|PSBP No, PSS Yes, PFA No, ENS No
+V|5|PSBP No, PSS Yes, PFA No, ENS Yes
+V|6|PSBP No, PSS Yes, PFA Yes, ENS No
+V|7|PSBP No, PSS Yes, PFA Yes, ENS Yes
+V|8|PSBP Yes, PSS No, PFA No, ENS No
+V|9|PSBP Yes, PSS No, PFA No, ENS Yes
+V|A|PSBP Yes, PSS No, PFA Yes, ENS No
+V|B|PSBP Yes, PSS No, PFA Yes, ENS Yes
+V|C|PSBP Yes, PSS Yes, PFA No, ENS No
+V|D|PSBP Yes, PSS Yes, PFA No, ENS Yes
+V|E|PSBP Yes, PSS Yes, PFA Yes, ENS No
+V|F|PSBP Yes, PSS Yes, PFA Yes, ENS Yes
+N|Note: In reference to the ENS, if the RCM module is locked due to a crash event, it will need to be unlocked before it will function.
+F|2|1|2|1||Second Row Middle Seatbelt Sensor Present (SRMS) / Passenger Seatbelt Retractor Pretensioner Present (PSRP) / Driver Seatbelt Retractor Pretensioner Present (DSRP) / UNUSED 3 (U3)
+V|0|SRMS No, PSRP No, DSRP No, U3 No
+V|1|SRMS No, PSRP No, DSRP No, U3 Yes
+V|2|SRMS No, PSRP No, DSRP Yes, U3 No
+V|3|SRMS No, PSRP No, DSRP Yes, U3 Yes
+V|4|SRMS No, PSRP Yes, DSRP No, U3 No
+V|5|SRMS No, PSRP Yes, DSRP No, U3 Yes
+V|6|SRMS No, PSRP Yes, DSRP Yes, U3 No
+V|7|SRMS No, PSRP Yes, DSRP Yes, U3 Yes
+V|8|SRMS Yes, PSRP No, DSRP No, U3 No
+V|9|SRMS Yes, PSRP No, DSRP No, U3 Yes
+V|A|SRMS Yes, PSRP No, DSRP Yes, U3 No
+V|B|SRMS Yes, PSRP No, DSRP Yes, U3 Yes
+V|C|SRMS Yes, PSRP Yes, DSRP No, U3 No
+V|D|SRMS Yes, PSRP Yes, DSRP No, U3 Yes
+V|E|SRMS Yes, PSRP Yes, DSRP Yes, U3 No
+V|F|SRMS Yes, PSRP Yes, DSRP Yes, U3 Yes
+F|2|1|3|1||Driver Frontal Airbag Present (DFA) / UNUSED 2 (U2) / UNUSED 1 (U1) / Second Row Inflatable Seatbelts Present (SRIS)
+V|0|DFA No, U2 No, U1 No, SRIS No
+V|1|DFA No, U2 No, U1 No, SRIS Yes
+V|2|DFA No, U2 No, U1 Yes, SRIS No
+V|3|DFA No, U2 No, U1 Yes, SRIS Yes
+V|4|DFA No, U2 Yes, U1 No, SRIS No
+V|5|DFA No, U2 Yes, U1 No, SRIS Yes
+V|6|DFA No, U2 Yes, U1 Yes, SRIS No
+V|7|DFA No, U2 Yes, U1 Yes, SRIS Yes
+V|8|DFA Yes, U2 No, U1 No, SRIS No
+V|9|DFA Yes, U2 No, U1 No, SRIS Yes
+V|A|DFA Yes, U2 No, U1 Yes, SRIS No
+V|B|DFA Yes, U2 No, U1 Yes, SRIS Yes
+V|C|DFA Yes, U2 Yes, U1 No, SRIS No
+V|D|DFA Yes, U2 Yes, U1 No, SRIS Yes
+V|E|DFA Yes, U2 Yes, U1 Yes, SRIS No
+V|F|DFA Yes, U2 Yes, U1 Yes, SRIS Yes
+F|2|1|4|1||Driver Side Thorax Bag Present (DSTB) / Passenger Side Thorax Bag Present (PSTB) / Extended Power Module Present (EPM) / Driver Seatbelt Buckle Pretensioner Present (DSBP)
+V|0|DSTB No, PSTB No, EPM No, DSBP No
+V|1|DSTB No, PSTB No, EPM No, DSBP Yes
+V|2|DSTB No, PSTB No, EPM Yes, DSBP No
+V|3|DSTB No, PSTB No, EPM Yes, DSBP Yes
+V|4|DSTB No, PSTB Yes, EPM No, DSBP No
+V|5|DSTB No, PSTB Yes, EPM No, DSBP Yes
+V|6|DSTB No, PSTB Yes, EPM Yes, DSBP No
+V|7|DSTB No, PSTB Yes, EPM Yes, DSBP Yes
+V|8|DSTB Yes, PSTB No, EPM No, DSBP No
+V|9|DSTB Yes, PSTB No, EPM No, DSBP Yes
+V|A|DSTB Yes, PSTB No, EPM Yes, DSBP No
+V|B|DSTB Yes, PSTB No, EPM Yes, DSBP Yes
+V|C|DSTB Yes, PSTB Yes, EPM No, DSBP No
+V|D|DSTB Yes, PSTB Yes, EPM No, DSBP Yes
+V|E|DSTB Yes, PSTB Yes, EPM Yes, DSBP No
+V|F|DSTB Yes, PSTB Yes, EPM Yes, DSBP Yes
+F|2|1|5|1||Passenger Seat Track Position Sensor Present (PSTP) / Driver Seat Track Position Sensor Present (DSTP) / Passenger Seatbelt Load Limiter Present (PSLL) / Driver Knee Airbag Present (DKA)
+V|0|PSTP No, DSTP No, PSLL No, DKA No
+V|1|PSTP No, DSTP No, PSLL No, DKA Yes
+V|2|PSTP No, DSTP No, PSLL Yes, DKA No
+V|3|PSTP No, DSTP No, PSLL Yes, DKA Yes
+V|4|PSTP No, DSTP Yes, PSLL No, DKA No
+V|5|PSTP No, DSTP Yes, PSLL No, DKA Yes
+V|6|PSTP No, DSTP Yes, PSLL Yes, DKA No
+V|7|PSTP No, DSTP Yes, PSLL Yes, DKA Yes
+V|8|PSTP Yes, DSTP No, PSLL No, DKA No
+V|9|PSTP Yes, DSTP No, PSLL No, DKA Yes
+V|A|PSTP Yes, DSTP No, PSLL Yes, DKA No
+V|B|PSTP Yes, DSTP No, PSLL Yes, DKA Yes
+V|C|PSTP Yes, DSTP Yes, PSLL No, DKA No
+V|D|PSTP Yes, DSTP Yes, PSLL No, DKA Yes
+V|E|PSTP Yes, DSTP Yes, PSLL Yes, DKA No
+V|F|PSTP Yes, DSTP Yes, PSLL Yes, DKA Yes
+F|2|1|6|1||Passenger Side Curtain Airbag 2 Present (PSCA2) / Driver Side Curtain Airbag 2 Present (DSCA2) / Passenger Side Curtain Airbag 1 Present (PSCA1) / Driver Side Curtain Airbag 1 Present (DSCA1)
+V|0|PSCA2 No, DSCA2 No, PSCA1 No, DSCA1 No
+V|1|PSCA2 No, DSCA2 No, PSCA1 No, DSCA1 Yes
+V|2|PSCA2 No, DSCA2 No, PSCA1 Yes, DSCA1 No
+V|3|PSCA2 No, DSCA2 No, PSCA1 Yes, DSCA1 Yes
+V|4|PSCA2 No, DSCA2 Yes, PSCA1 No, DSCA1 No
+V|5|PSCA2 No, DSCA2 Yes, PSCA1 No, DSCA1 Yes
+V|6|PSCA2 No, DSCA2 Yes, PSCA1 Yes, DSCA1 No
+V|7|PSCA2 No, DSCA2 Yes, PSCA1 Yes, DSCA1 Yes
+V|8|PSCA2 Yes, DSCA2 No, PSCA1 No, DSCA1 No
+V|9|PSCA2 Yes, DSCA2 No, PSCA1 No, DSCA1 Yes
+V|A|PSCA2 Yes, DSCA2 No, PSCA1 Yes, DSCA1 No
+V|B|PSCA2 Yes, DSCA2 No, PSCA1 Yes, DSCA1 Yes
+V|C|PSCA2 Yes, DSCA2 Yes, PSCA1 No, DSCA1 No
+V|D|PSCA2 Yes, DSCA2 Yes, PSCA1 No, DSCA1 Yes
+V|E|PSCA2 Yes, DSCA2 Yes, PSCA1 Yes, DSCA1 No
+V|F|PSCA2 Yes, DSCA2 Yes, PSCA1 Yes, DSCA1 Yes
+F|2|1|7|1||Collapsible Steering Column Present (CSC) / Driver Seatbelt Load Limiter Present (DSLL) / Passenger Seatbelt Anchor Pretensioner Present (PSAP) / Driver Seatbelt Anchor Pretensioner Present (DSAP)
+V|0|CSC No, DSLL No, PSAP No, DSAP No
+V|1|CSC No, DSLL No, PSAP No, DSAP Yes
+V|2|CSC No, DSLL No, PSAP Yes, DSAP No
+V|3|CSC No, DSLL No, PSAP Yes, DSAP Yes
+V|4|CSC No, DSLL Yes, PSAP No, DSAP No
+V|5|CSC No, DSLL Yes, PSAP No, DSAP Yes
+V|6|CSC No, DSLL Yes, PSAP Yes, DSAP No
+V|7|CSC No, DSLL Yes, PSAP Yes, DSAP Yes
+V|8|CSC Yes, DSLL No, PSAP No, DSAP No
+V|9|CSC Yes, DSLL No, PSAP No, DSAP Yes
+V|A|CSC Yes, DSLL No, PSAP Yes, DSAP No
+V|B|CSC Yes, DSLL No, PSAP Yes, DSAP Yes
+V|C|CSC Yes, DSLL Yes, PSAP No, DSAP No
+V|D|CSC Yes, DSLL Yes, PSAP No, DSAP Yes
+V|E|CSC Yes, DSLL Yes, PSAP Yes, DSAP No
+V|F|CSC Yes, DSLL Yes, PSAP Yes, DSAP Yes
+F|2|1|8|1||Third Row Driver Side Seatbelt Sensor Present (TRDSS) / Second Row Passenger Side Seatbelt Sensor Present (SRPSS) / Second Row Driver Side Seatbelt Sensor Present (SRDSS) / Driver Seatbelt Sensor Present (DSS)
+V|0|TRDSS No, SRPSS No, SRDSS No, DSS No
+V|1|TRDSS No, SRPSS No, SRDSS No, DSS Yes
+V|2|TRDSS No, SRPSS No, SRDSS Yes, DSS No
+V|3|TRDSS No, SRPSS No, SRDSS Yes, DSS Yes
+V|4|TRDSS No, SRPSS Yes, SRDSS No, DSS No
+V|5|TRDSS No, SRPSS Yes, SRDSS No, DSS Yes
+V|6|TRDSS No, SRPSS Yes, SRDSS Yes, DSS No
+V|7|TRDSS No, SRPSS Yes, SRDSS Yes, DSS Yes
+V|8|TRDSS Yes, SRPSS No, SRDSS No, DSS No
+V|9|TRDSS Yes, SRPSS No, SRDSS No, DSS Yes
+V|A|TRDSS Yes, SRPSS No, SRDSS Yes, DSS No
+V|B|TRDSS Yes, SRPSS No, SRDSS Yes, DSS Yes
+V|C|TRDSS Yes, SRPSS Yes, SRDSS No, DSS No
+V|D|TRDSS Yes, SRPSS Yes, SRDSS No, DSS Yes
+V|E|TRDSS Yes, SRPSS Yes, SRDSS Yes, DSS No
+V|F|TRDSS Yes, SRPSS Yes, SRDSS Yes, DSS Yes
+F|2|1|9|1||First Row Middle Seatbelt Sensor Present (FRMS) / UNUSED 4 (U4) / Passenger Side Curtain Airbag 3 Present (PSCA3) / Driver Side Curtain Airbag 3 Present (DSCA3)
+V|0|FRMS No, U4 No, PSCA3 No, DSCA3 No
+V|1|FRMS No, U4 No, PSCA3 No, DSCA3 Yes
+V|2|FRMS No, U4 No, PSCA3 Yes, DSCA3 No
+V|3|FRMS No, U4 No, PSCA3 Yes, DSCA3 Yes
+V|4|FRMS No, U4 Yes, PSCA3 No, DSCA3 No
+V|5|FRMS No, U4 Yes, PSCA3 No, DSCA3 Yes
+V|6|FRMS No, U4 Yes, PSCA3 Yes, DSCA3 No
+V|7|FRMS No, U4 Yes, PSCA3 Yes, DSCA3 Yes
+V|8|FRMS Yes, U4 No, PSCA3 No, DSCA3 No
+V|9|FRMS Yes, U4 No, PSCA3 No, DSCA3 Yes
+V|A|FRMS Yes, U4 No, PSCA3 Yes, DSCA3 No
+V|B|FRMS Yes, U4 No, PSCA3 Yes, DSCA3 Yes
+V|C|FRMS Yes, U4 Yes, PSCA3 No, DSCA3 No
+V|D|FRMS Yes, U4 Yes, PSCA3 No, DSCA3 Yes
+V|E|FRMS Yes, U4 Yes, PSCA3 Yes, DSCA3 No
+V|F|FRMS Yes, U4 Yes, PSCA3 Yes, DSCA3 Yes
+F|2|2|0|1||Fourth Row Passenger Side Satellite Sensor Present (FRPSS) / Fourth Row Driver Side Satellite Sensor Present (FRDSS) / Third Row Passenger Side Satellite Sensor Present (TRPSS) / Third Row Driver Side Satellite Sensor Present (TRDSS)
+V|0|FRPSS No, FRDSS No, TRPSS No, TRDSS No
+V|1|FRPSS No, FRDSS No, TRPSS No, TRDSS Yes
+V|2|FRPSS No, FRDSS No, TRPSS Yes, TRDSS No
+V|3|FRPSS No, FRDSS No, TRPSS Yes, TRDSS Yes
+V|4|FRPSS No, FRDSS Yes, TRPSS No, TRDSS No
+V|5|FRPSS No, FRDSS Yes, TRPSS No, TRDSS Yes
+V|6|FRPSS No, FRDSS Yes, TRPSS Yes, TRDSS No
+V|7|FRPSS No, FRDSS Yes, TRPSS Yes, TRDSS Yes
+V|8|FRPSS Yes, FRDSS No, TRPSS No, TRDSS No
+V|9|FRPSS Yes, FRDSS No, TRPSS No, TRDSS Yes
+V|A|FRPSS Yes, FRDSS No, TRPSS Yes, TRDSS No
+V|B|FRPSS Yes, FRDSS No, TRPSS Yes, TRDSS Yes
+V|C|FRPSS Yes, FRDSS Yes, TRPSS No, TRDSS No
+V|D|FRPSS Yes, FRDSS Yes, TRPSS No, TRDSS Yes
+V|E|FRPSS Yes, FRDSS Yes, TRPSS Yes, TRDSS No
+V|F|FRPSS Yes, FRDSS Yes, TRPSS Yes, TRDSS Yes
+F|2|2|1|1||Second Row Passenger Side Satellite Sensor Present (SRPSS) / Second Row Driver Side Satellite Sensor Present (SRDSS) / Third Row Passenger Side Seatbelt Sensor Present (TRPSS) / Third Row Middle Seatbelt Sensor Present (TRMSS)
+V|0|SRPSS No, SRDSS No, TRPSS No, TRMSS No
+V|1|SRPSS No, SRDSS No, TRPSS No, TRMSS Yes
+V|2|SRPSS No, SRDSS No, TRPSS Yes, TRMSS No
+V|3|SRPSS No, SRDSS No, TRPSS Yes, TRMSS Yes
+V|4|SRPSS No, SRDSS Yes, TRPSS No, TRMSS No
+V|5|SRPSS No, SRDSS Yes, TRPSS No, TRMSS Yes
+V|6|SRPSS No, SRDSS Yes, TRPSS Yes, TRMSS No
+V|7|SRPSS No, SRDSS Yes, TRPSS Yes, TRMSS Yes
+V|8|SRPSS Yes, SRDSS No, TRPSS No, TRMSS No
+V|9|SRPSS Yes, SRDSS No, TRPSS No, TRMSS Yes
+V|A|SRPSS Yes, SRDSS No, TRPSS Yes, TRMSS No
+V|B|SRPSS Yes, SRDSS No, TRPSS Yes, TRMSS Yes
+V|C|SRPSS Yes, SRDSS Yes, TRPSS No, TRMSS No
+V|D|SRPSS Yes, SRDSS Yes, TRPSS No, TRMSS Yes
+V|E|SRPSS Yes, SRDSS Yes, TRPSS Yes, TRMSS No
+V|F|SRPSS Yes, SRDSS Yes, TRPSS Yes, TRMSS Yes
+F|2|2|2|1||Second Row Driver Side Pretensioner Present (SRDSP) / First Row Passenger Side Satellite Sensor Present (FRPSS) / First Row Driver Side Satellite Sensor Present (FRDSS) / UNUSED 5 (U5)
+V|0|SRDSP No, FRPSS No, FRDSS No, U5 No
+V|1|SRDSP No, FRPSS No, FRDSS No, U5 Yes
+V|2|SRDSP No, FRPSS No, FRDSS Yes, U5 No
+V|3|SRDSP No, FRPSS No, FRDSS Yes, U5 Yes
+V|4|SRDSP No, FRPSS Yes, FRDSS No, U5 No
+V|5|SRDSP No, FRPSS Yes, FRDSS No, U5 Yes
+V|6|SRDSP No, FRPSS Yes, FRDSS Yes, U5 No
+V|7|SRDSP No, FRPSS Yes, FRDSS Yes, U5 Yes
+V|8|SRDSP Yes, FRPSS No, FRDSS No, U5 No
+V|9|SRDSP Yes, FRPSS No, FRDSS No, U5 Yes
+V|A|SRDSP Yes, FRPSS No, FRDSS Yes, U5 No
+V|B|SRDSP Yes, FRPSS No, FRDSS Yes, U5 Yes
+V|C|SRDSP Yes, FRPSS Yes, FRDSS No, U5 No
+V|D|SRDSP Yes, FRPSS Yes, FRDSS No, U5 Yes
+V|E|SRDSP Yes, FRPSS Yes, FRDSS Yes, U5 No
+V|F|SRDSP Yes, FRPSS Yes, FRDSS Yes, U5 Yes
+F|2|2|3|1||Passenger Seat Mat Present (PSM) / Steering Wheel Location (SWL) / Front Driver and Passenger Satellite Sensor Present (FDPSS) / Front Driver/Center Satellite Sensor Present (FDCSS)
+V|0|PSM No, SWL Right Hand Drive, FDPSS No, FDCSS No
+V|1|PSM No, SWL Right Hand Drive, FDPSS No, FDCSS Yes
+V|2|PSM No, SWL Right Hand Drive, FDPSS Yes, FDCSS No
+V|3|PSM No, SWL Right Hand Drive, FDPSS Yes, FDCSS Yes
+V|4|PSM No, SWL Left Hand Drive, FDPSS No, FDCSS No
+V|5|PSM No, SWL Left Hand Drive, FDPSS No, FDCSS Yes
+V|6|PSM No, SWL Left Hand Drive, FDPSS Yes, FDCSS No
+V|7|PSM No, SWL Left Hand Drive, FDPSS Yes, FDCSS Yes
+V|8|PSM Yes, SWL Right Hand Drive, FDPSS No, FDCSS No
+V|9|PSM Yes, SWL Right Hand Drive, FDPSS No, FDCSS Yes
+V|A|PSM Yes, SWL Right Hand Drive, FDPSS Yes, FDCSS No
+V|B|PSM Yes, SWL Right Hand Drive, FDPSS Yes, FDCSS Yes
+V|C|PSM Yes, SWL Left Hand Drive, FDPSS No, FDCSS No
+V|D|PSM Yes, SWL Left Hand Drive, FDPSS No, FDCSS Yes
+V|E|PSM Yes, SWL Left Hand Drive, FDPSS Yes, FDCSS No
+V|F|PSM Yes, SWL Left Hand Drive, FDPSS Yes, FDCSS Yes
+F|2|2|4|1||UNUSED 6 (U6) / UNUSED 7 (U7) / UNUSED 8 (U8) / UNUSED 9 (U9)
+V|0|U6 No, U7, U8 No, U9 No
+V|1|U6 No, U7, U8 No, U9 Yes
+V|2|U6 No, U7, U8 Yes, U9 No
+V|3|U6 No, U7, U8 Yes, U9 Yes
+V|4|U6 No, U7, U8 No, U9 No
+V|5|U6 No, U7, U8 No, U9 Yes
+V|6|U6 No, U7, U8 Yes, U9 No
+V|7|U6 No, U7, U8 Yes, U9 Yes
+V|8|U6 Yes, U7, U8 No, U9 No
+V|9|U6 Yes, U7, U8 No, U9 Yes
+V|A|U6 Yes, U7, U8 Yes, U9 No
+V|B|U6 Yes, U7, U8 Yes, U9 Yes
+V|C|U6 Yes, U7, U8 No, U9 No
+V|D|U6 Yes, U7, U8 No, U9 Yes
+V|E|U6 Yes, U7, U8 Yes, U9 No
+V|F|U6 Yes, U7, U8 Yes, U9 Yes
+F|2|2|5|1||Passenger Knee Airbag or Passenger Glove Box (PKAPGB) / Pedestrian Protection Present (PPP) / First Row Center Seatbelt Pretensioner Present (FRCSP) / Second Row Passenger Side Pretensioner Present (SRPSP)
+V|0|PKAPGB No, PPP, FRCSP No, SRPSP No
+V|1|PKAPGB No, PPP, FRCSP No, SRPSP Yes
+V|2|PKAPGB No, PPP, FRCSP Yes, SRPSP No
+V|3|PKAPGB No, PPP, FRCSP Yes, SRPSP Yes
+V|4|PKAPGB No, PPP, FRCSP No, SRPSP No
+V|5|PKAPGB No, PPP, FRCSP No, SRPSP Yes
+V|6|PKAPGB No, PPP, FRCSP Yes, SRPSP No
+V|7|PKAPGB No, PPP, FRCSP Yes, SRPSP Yes
+V|8|PKAPGB Yes, PPP, FRCSP No, SRPSP No
+V|9|PKAPGB Yes, PPP, FRCSP No, SRPSP Yes
+V|A|PKAPGB Yes, PPP, FRCSP Yes, SRPSP No
+V|B|PKAPGB Yes, PPP, FRCSP Yes, SRPSP Yes
+V|C|PKAPGB Yes, PPP, FRCSP No, SRPSP No
+V|D|PKAPGB Yes, PPP, FRCSP No, SRPSP Yes
+V|E|PKAPGB Yes, PPP, FRCSP Yes, SRPSP No
+V|F|PKAPGB Yes, PPP, FRCSP Yes, SRPSP Yes
+F|3|1|1|1||Misc Config Data 3 (MCD3) / Misc Config Data 2 (MCD2) / Misc Config Data 1 (MCD1) / Misc Config Data 0 (MCD0)
+V|0|MCD3 No, MCD2, MCD1 No, MCD0 No
+V|1|MCD3 No, MCD2, MCD1 No, MCD0 Yes
+V|2|MCD3 No, MCD2, MCD1 Yes, MCD0 No
+V|3|MCD3 No, MCD2, MCD1 Yes, MCD0 Yes
+V|4|MCD3 No, MCD2, MCD1 No, MCD0 No
+V|5|MCD3 No, MCD2, MCD1 No, MCD0 Yes
+V|6|MCD3 No, MCD2, MCD1 Yes, MCD0 No
+V|7|MCD3 No, MCD2, MCD1 Yes, MCD0 Yes
+V|8|MCD3 Yes, MCD2, MCD1 No, MCD0 No
+V|9|MCD3 Yes, MCD2, MCD1 No, MCD0 Yes
+V|A|MCD3 Yes, MCD2, MCD1 Yes, MCD0 No
+V|B|MCD3 Yes, MCD2, MCD1 Yes, MCD0 Yes
+V|C|MCD3 Yes, MCD2, MCD1 No, MCD0 No
+V|D|MCD3 Yes, MCD2, MCD1 No, MCD0 Yes
+V|E|MCD3 Yes, MCD2, MCD1 Yes, MCD0 No
+V|F|MCD3 Yes, MCD2, MCD1 Yes, MCD0 Yes
+F|4|1|0|1||Passenger Beltminder Status (PBS) / Driver Beltminder Status (DBS) / Rear Belt Monitor Status (RBMS) / Front Middle Passenger Beltminder Status (FMPBS)
+V|0|PBS No, DBS, RBMS No, FMPBS No
+V|1|PBS No, DBS, RBMS No, FMPBS Yes
+V|2|PBS No, DBS, RBMS Yes, FMPBS No
+V|3|PBS No, DBS, RBMS Yes, FMPBS Yes
+V|4|PBS No, DBS, RBMS No, FMPBS No
+V|5|PBS No, DBS, RBMS No, FMPBS Yes
+V|6|PBS No, DBS, RBMS Yes, FMPBS No
+V|7|PBS No, DBS, RBMS Yes, FMPBS Yes
+V|8|PBS Yes, DBS, RBMS No, FMPBS No
+V|9|PBS Yes, DBS, RBMS No, FMPBS Yes
+V|A|PBS Yes, DBS, RBMS Yes, FMPBS No
+V|B|PBS Yes, DBS, RBMS Yes, FMPBS Yes
+V|C|PBS Yes, DBS, RBMS No, FMPBS No
+V|D|PBS Yes, DBS, RBMS No, FMPBS Yes
+V|E|PBS Yes, DBS, RBMS Yes, FMPBS No
+V|F|PBS Yes, DBS, RBMS Yes, FMPBS Yes
+F|5|1|0|4||RCM Configuration ID
+N|Unique per vehicle model.
+F|6|1|0|4||OCS Configuration ID
+N|Note: When swapping seats from different years this must be changed to match sensor. / Unique per vehicle model.

@@ -1,0 +1,94 @@
+D|fcim-f-150-2015-2020-database|FCIM F-150 (2015-2020) Database|7A7
+F|1|1|0|1||Engine type (ET) / GCC Availability
+V|0|ET Gas, GCC Climate Module not sold in GCC markets
+V|2|ET Gas, GCC Climate Module sold in GCC markets
+V|4|ET HEV, GCC Climate Module not sold in GCC markets
+V|6|ET HEV, GCC Climate Module sold in GCC markets
+V|8|ET Diesel, GCC Climate Module not sold in GCC markets
+V|A|ET Diesel, GCC Climate Module sold in GCC markets
+V|C|ET PHEV/BEV, GCC Climate Module not sold in GCC markets
+V|E|ET PHEV/BEV, GCC Climate Module sold in GCC markets
+F|1|1|1|1||Region
+V|0|North America
+V|4|Europe
+V|8|Asia Pacific
+V|C|South America
+F|1|1|2|2||Accessory Protocol Interface Module (APIM) / AC Compressor Type
+V|00|APIM Not Present, ACCT Fixed
+V|08|APIM Not Present, ACCT Internally Variable
+V|10|APIM Not Present, ACCT Externally Variable
+V|18|APIM Not Present, ACCT Electric
+V|20|APIM Present, ACCT Fixed
+V|28|APIM Present, ACCT Internally Variable
+V|30|APIM Present, ACCT Externally Variable
+V|38|APIM Present, ACCT Electric
+N|Sync 2 vehicles set for 'APIM Not Present' regardless of equipped. / Sync 3 vehicles set for 'APIM Present'.
+F|1|1|4|1||Front Seats (FS) / Rear Seats (RS)
+V|0|FS No Climate Controlled Seats, RS No Climate Controlled Seats
+V|1|FS No Climate Controlled Seats, RS Climate Controlled Seats
+V|2|FS Single Setting Heated Seats - External, RS No Climate Controlled Seats
+V|3|FS Single Setting Heated Seats - External, RS Climate Controlled Seats.
+V|4|FS Dual Setting Heated Seats - External, RS No Climate Controlled Seats
+V|5|FS Dual Setting Heated Seats - External, RS Climate Controlled Seats
+V|6|Reserved
+V|7|Reserved
+V|8|FS Multiple Setting Heated Seats - Integrated, RS No Climate Controlled Seats
+V|9|FS Multiple Setting Heated Seats - Integrated, RS Climate Controlled Seats
+V|A|Reserved
+V|B|Reserved
+V|C|FS Heated & Cooled Seats - External, RS No Climate Controlled Seats
+V|D|FS Heated & Cooled Seats - External, RS Climate Controlled Seats
+V|E|Reserved
+V|F|Reserved
+F|1|1|5|1||Left Hand/Right Hand Drive Vehicle / Start Stop Button Strategy (SSBS)
+V|0|Left Hand Drive (LHD), SSBS Not Equipped with Start/Stop Strategy
+V|1|Left Hand Drive (LHD), SSBS Equipped with Start/Stop Strategy
+V|2|Right Hand Drive (RHD), SSBS Not Equipped with Start/Stop Strategy
+V|3|Right Hand Drive (RHD), SSBS Equipped with Start/Stop Strategy
+F|1|1|6|4||Not Defined
+N|Not Defined
+F|1|2|0|3||Not Defined
+N|Not Defined
+F|1|2|3|1||Heated Steering Wheel (HSW)
+V|0|HSW Not Present
+V|8|HSW Present
+N|HSW must be enabled in FCIM for APIM HSW icon status messages. / Sync 2 Vehicles set for 'HSW Not Present' regardless if equipped. / Sync 3 vehicles set for 'HSW Present' if equipped.
+F|1|2|4|2||Not Defined
+N|Not Defined
+F|1|2|6|1||Heated Mirror Output Relay (HMOR)
+V|0|HMOR Not Active
+V|8|HMOR Active
+F|1|2|7|3||Not Defined
+N|Not Defined
+F|1|3|0|1||Front Left-Hand Side Discharge Sensor: Panel (FLHSP) / Front Left-Hand Side Discharge Sensor: Floor (FLHSF)
+V|0|FLHSP Not Present, FLHSF Not Present
+V|2|FLHSP Not Present, FLHSF Present
+V|4|FLHSP Present, FLHSF Not Present
+V|6|FLHSP Present, FLHSF Present
+F|1|3|1|1||Front Right-Hand Side Discharge Sensor: Panel (FRHSP) / Front Right-Hand Side Discharge Sensor: Floor (FRHSF)
+V|0|FRHSP Not Present, FRHSF Not Present
+V|2|FRHSP Not Present, FRHSF Present
+V|4|FRHSP Present, FRHSF Not Present
+V|6|FRHSP Present, FRHSF Present
+F|1|3|2|2||Not Defined
+N|Not Defined
+F|1|3|4|2||Front (or Left) Heated Seats: High Setting
+N|For vehicles not equipped with Seat Controls Module-E (SCME). / Degrees F converted to hex.
+F|1|3|6|2||Front (or Left) Heated Seats: Medium Setting
+N|For vehicles not equipped with Seat Controls Module-E (SCME). / Degrees F converted to hex.
+F|1|3|8|2||Front (or Left) Heated Seats: Low Setting
+N|For vehicles not equipped with Seat Controls Module-E (SCME). / Degrees F converted to hex.
+F|1|4|0|1||Not Defined
+N|Not Defined
+F|1|4|1|1||Voice Blower Limiting (VBL) / ECO Mode (ECOM) / Snow Plow Button/Strategy (SBS)
+V|0|VBL Not Supported, ECOM Not Supported, SBS Not Present
+V|1|VBL Not Supported, ECOM Not Supported, SBS Present
+V|2|VBL Not Supported, ECOM supported, SBS Not Present
+V|3|VBL Not Supported, ECOM supported, SBS Present
+V|8|VBL Supported, ECOM Not Supported, SBS Not Present
+V|9|VBL Supported, ECOM Not Supported, SBS Present
+V|A|VBL Supported, ECOM supported, SBS Not Present
+V|B|VBL Supported, ECOM supported, SBS Present
+N|Voice Blower Limiting: Fan speed will automatically decrease when you start a voice command session or phone call through SYNC. / Sync 2 Vehicles set for 'VBL Not Supported'. / Sync 3 vehicles set for 'VBL Supported'.
+F|2|4|0|4||VIN (16-17)
+N|VIN (16-17) Hex

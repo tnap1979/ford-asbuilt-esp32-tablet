@@ -1,0 +1,200 @@
+D|acm|ACM (2015-2017) Database|727
+F|1|1|0|1|SDARS|Internal Satellite Digital Audio Radio Service (SDARS) / APIM Type (GEN1/GEN2) / Electronic Feature Panel (EFP) (CAN/LIN) / APIM
+V|0|Int SDARS Enabled, APIM Gen2, EFP CAN based, APIM Not Available
+V|1|Int SDARS Enabled, APIM Gen2, EFP CAN based, APIM Available
+V|2|Int SDARS Enabled, APIM Gen2, EFP LIN based, APIM Not Available
+V|3|Int SDARS Enabled, APIM Gen2, EFP LIN based, APIM Available
+V|4|Int SDARS Enabled, APIM Gen1, EFP CAN based, APIM Not Available
+V|5|Int SDARS Enabled, APIM Gen1, EFP CAN based, APIM Available
+V|6|Int SDARS Enabled, APIM Gen1, EFP LIN based, APIM Not Available
+V|7|Int SDARS Enabled, APIM Gen1, EFP LIN based, APIM Not Available
+V|8|Int SDARS Disabled, APIM Gen2, EFP CAN based, APIM Not Available
+V|9|Int SDARS Disabled, APIM Gen2, EFP CAN based, APIM Available
+V|A|Int SDARS Disabled, APIM Gen2, EFP LIN based, APIM Not Available
+V|B|Int SDARS Disabled, APIM Gen2, EFP LIN based, APIM Available
+V|C|Int SDARS Disabled, APIM Gen1, EFP CAN based, APIM Not Available
+V|D|Int SDARS Disabled, APIM Gen1, EFP CAN based, APIM Available
+V|E|Int SDARS Disabled, APIM Gen1, EFP LIN based, APIM Not Available
+V|F|Int SDARS Disabled, APIM Gen1, EFP LIN based, APIM Available
+F|1|1|1|1|Radio|HD Radio (HDR) / Digital Audio Broadcast (DAB) Tuner / Steering Wheel Controls (SWC) Audio: CAN-SWC / CGEA Version (1.2/1.3)
+V|0|HD Radio Enabled, DAB Not Available, SWC Not Available, CGEA 1.3
+V|1|HD Radio Enabled, DAB Not Available, SWC Not Available, CGEA 1.2
+V|2|HD Radio Enabled, DAB Not Available, SWC Available, CGEA 1.3
+V|3|HD Radio Enabled, DAB Not Available, SWC Available, CGEA 1.2
+V|4|HD Radio Enabled, DAB Available, SWC Not Available, CGEA 1.3
+V|5|HD Radio Enabled, DAB Available, SWC Not Available, CGEA 1.2
+V|6|HD Radio Enabled, DAB Available, SWC Available, CGEA 1.3
+V|7|HD Radio Enabled, DAB Available, SWC Available, CGEA 1.2
+V|8|HD Radio Disabled, DAB Not Available, SWC Not Available, CGEA 1.3
+V|9|HD Radio Disabled, DAB Not Available, SWC Not Available, CGEA 1.2
+V|A|HD Radio Disabled, DAB Not Available, SWC Available, CGEA 1.3
+V|B|HD Radio Disabled, DAB Not Available, SWC Available, CGEA 1.2
+V|C|HD Radio Disabled, DAB Available, SWC Not Available, CGEA 1.3
+V|D|HD Radio Disabled, DAB Available, SWC Not Available, CGEA 1.2
+V|E|HD Radio Disabled, DAB Available, SWC Available, CGEA 1.3
+V|F|HD Radio Disabled, DAB Available, SWC Available, CGEA 1.2
+F|1|1|2|1|Speakers|Front/Rear Satellite Speakers
+V|0|Front: Int Amp, Rear: Int Amp
+V|1|Front: Int Amp, Rear: External Variable
+V|2|Front: Int Amp, Rear: Fixed L/L
+V|3|Front: Int Amp, Rear: Not Used
+V|4|Front: External Variable, Rear: Int Amp
+V|5|Front: External Variable, Rear: External Variable
+V|6|Front: External Variable, Rear: Fixed L/L
+V|7|Front: External Variable, Rear: Not Used
+V|8|Front: Fixed Line Level, Rear: Int Amp
+V|9|Front: Fixed Line Level, Rear: External Variable
+V|A|Front: Fixed Line Level, Rear: Fixed L/L
+V|B|Front: Fixed Line Level, Rear: Not Used
+V|C|Front: Reserved, Rear: Int Amp
+V|D|Front: Reserved, Rear: External Variable
+V|E|Front: Reserved, Rear: Fixed L/L
+V|F|Front: Reserved, Rear: Not Used
+N|Int Amp=Default / External Variable=4 Volts (Vref1) / Fixed L/L=aka Smart Amp
+F|1|1|3|1|Speakers|Aux 1 / Aux 2
+V|0|Aux1 Not Used, Aux2 Not Used
+V|1|Aux1 Not Used, Aux2 Internal Amp
+V|2|Aux1 Not Used, Aux2 External Sub
+V|3|Aux1 Not Used, Aux2 External Speaker
+V|4|Aux1 Reserved, Aux2 Not Used
+V|5|Aux1 Reserved, Aux2 Internal Amp
+V|6|Aux1 Reserved, Aux2 External Sub
+V|7|Aux1 Reserved, Aux2 External Speaker
+V|8|Aux1 External Sub, Aux2 Not Used
+V|9|Aux1 External Sub, Aux2 Internal Amp
+V|A|Aux1 External Sub, Aux2 External Sub
+V|B|Aux1 External Sub, Aux2 External Speaker
+V|C|Aux1 External Speaker, Aux2 Not Used
+V|D|Aux1 External Speaker, Aux2 Internal Amp
+V|E|Aux1 External Speaker, Aux2 External Sub
+V|F|Aux1 External Speaker, Aux2 External Speaker
+N|Ext Sub=Vref 1-4 volt. / External Speaker=Vref 1-4 volt.
+F|1|1|4|1|Speakers|Front/Rear Speakers Detection / Antenna Type / Number of Presets
+V|0|Front, Rear Det Enabled, Antenna Type: Mast, 10 Presets
+V|1|Front, Rear Det Enabled, Antenna Type: Mast, 6 Presets
+V|2|Front, Rear Det Enabled, Antenna Type: Active, 10 Presets
+V|3|Front, Rear Det Enabled, Antenna Type: Active, 6 Presets
+V|4|Front Det Enabled, Rear Disabled, Antenna Type: Mast, 10 Presets
+V|5|Front Det Enabled, Rear Det Disabled, Antenna Type: Mast, 6 Presets
+V|6|Front Det Enabled, Rear Disabled, Antenna Type: Active, 10 Presets
+V|7|Front Det Enabled, Rear Disabled, Antenna Type: Active, 6 Presets
+V|8|Front Det Disabled, Rear Det Enabled, Antenna Type: Mast, 10 Presets
+V|9|Front Det Disabled, Rear Det Enabled, Antenna Type: Mast, 6 Presets
+V|A|Front Det Disabled, Rear Det Enabled, Antenna Type: Mast, 10 Presets
+V|B|Front Det Disabled, Rear Det Enabled, Antenna Type: Mast, 6 Presets
+V|C|Front, Rear Det Disabled, Antenna Type: Mast, 10 Presets
+V|D|Front, Rear Det Disabled, Antenna Type: Mast, 6 Presets
+V|E|Front, Rear Det Disabled, Antenna Type: Active, 10 Presets
+V|F|Front, Rear Det Disabled, Antenna Type: Active, 6 Presets
+F|1|1|5|1|Speakers|Front Tweeters (FT) / Chime Strategy (CS) / Active Noise Control (ANC) / USB
+V|0|FT Not Present, CS: North American, ANC Not Present, USB Not Present
+V|1|FT Not Present, CS: North American, ANC Not Present, USB Present
+V|2|FT Not Present, CS: North American, ANC Present, USB Not Present
+V|3|FT Not Present, CS: North American, ANC Present, USB Present
+V|4|FT Not Present, CS: CIMCA, ANC Not Present, USB Not Present
+V|5|FT Not Present, CS: CIMCA, ANC Not Present, USB Present
+V|6|FT Not Present, CS: CIMCA, ANC Present, USB Not Present
+V|7|FT Not Present, CS: CIMCA, ANC Present, USB Present
+V|8|FT Present, CS: North American, ANC Not Present, USB Not Present
+V|9|FT Present, CS: North American, ANC Not Present, USB Present
+V|A|FT Present, CS: North American, ANC Present, USB Not Present
+V|B|FT Present, CS: North American, ANC Present, USB Present
+V|C|FT Present, CS: CIMCA, ANC Not Present, USB Not Present
+V|D|FT Present, CS: CIMCA, ANC Not Present, USB Present
+V|E|FT Present, CS: CIMCA, ANC Present, USB Not Present
+V|F|FT Present, CS: CIMCA, ANC Present, USB Present
+N|Active Noise Control (ANC)/Engine Sound Enhancement (ESE).
+F|1|1|6|1|Speakers|Aux 1/Aux 2 Channel Location for Balance / Fade / CD Configuration / MP3 CD Text Conversion
+N|MP3 Text Conversion: Folder/File/Track Name Replaced by Number / 00=Aux1 Mono Sub, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 01=Aux1 Mono Sub, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 02=Aux1 Mono Sub, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 03=Aux1 Mono Sub, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 04=Aux1 Mono Sub, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 05=Aux1 Mono Sub, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 06=Aux1 Mono Sub, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 07=Aux1 Mono Sub, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 08=Aux1 Mono Sub, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 09=Aux1 Mono Sub, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 0A=Aux1 Mono Sub, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 0B=Aux1 Mono Sub, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 0C=Aux1 Mono Sub, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 0D=Aux1 Mono Sub, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 0E=Aux1 Mono Sub, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 0F=Aux1 Mono Sub, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 10=Aux1 Mono Sub, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 11=Aux1 Mono Sub, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 12=Aux1 Mono Sub, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 13=Aux1 Mono Sub, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 14=Aux1 Mono Sub, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 15=Aux1 Mono Sub, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 16=Aux1 Mono Sub, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 17=Aux1 Mono Sub, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 18=Aux1 Mono Sub, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 19=Aux1 Mono Sub, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 1A=Aux1 Mono Sub, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 1B=Aux1 Mono Sub, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 1C=Aux1 Mono Sub, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 1D=Aux1 Mono Sub, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 1E=Aux1 Mono Sub, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 1F=Aux1 Mono Sub, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 20=Aux1 Left Front, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 21=Aux1 Left Front, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 22=Aux1 Left Front, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 23=Aux1 Left Front, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 24=Aux1 Left Front, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 25=Aux1 Left Front, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 26=Aux1 Left Front, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 27=Aux1 Left Front, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 28=Aux1 Left Front, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 29=Aux1 Left Front, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 2A=Aux1 Left Front, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 2B=Aux1 Left Front, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 2C=Aux1 Left Front, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 2D=Aux1 Left Front, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 2E=Aux1 Left Front, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 2F=Aux1 Left Front, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 30=Aux1 Left Front, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 31=Aux1 Left Front, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 32=Aux1 Left Front, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 33=Aux1 Left Front, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 34=Aux1 Left Front, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 35=Aux1 Left Front, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 36=Aux1 Left Front, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 37=Aux1 Left Front, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 38=Aux1 Left Front, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 39=Aux1 Left Front, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 3A=Aux1 Left Front, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 3B=Aux1 Left Front, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 3C=Aux1 Left Front, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 3D=Aux1 Left Front, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 3E=Aux1 Left Front, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 3F=Aux1 Left Front, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 40=Aux1 Center Front, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 41=Aux1 Center Front, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 42=Aux1 Center Front, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 43=Aux1 Center Front, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 44=Aux1 Center Front, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 45=Aux1 Center Front, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 46=Aux1 Center Front, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 47=Aux1 Center Front, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 48=Aux1 Center Front, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 49=Aux1 Center Front, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 4A=Aux1 Center Front, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 4B=Aux1 Center Front, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 4C=Aux1 Center Front, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 4D=Aux1 Center Front, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 4E=Aux1 Center Front, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 4F=Aux1 Center Front, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 50=Aux1 Center Front, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 51=Aux1 Center Front, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 52=Aux1 Center Front, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 53=Aux1 Center Front, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 54=Aux1 Center Front, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 55=Aux1 Center Front, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 56=Aux1 Center Front, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 57=Aux1 Center Front, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 58=Aux1 Center Front, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 59=Aux1 Center Front, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 5A=Aux1 Center Front, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 5B=Aux1 Center Front, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 5C=Aux1 Center Front, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 5D=Aux1 Center Front, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 5E=Aux1 Center Front, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 5F=Aux1 Center Front, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 60=Aux1 Right Front, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 61=Aux1 Right Front, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 62=Aux1 Right Front, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 63=Aux1 Right Front, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 64=Aux1 Right Front, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 65=Aux1 Right Front, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 66=Aux1 Right Front, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 67=Aux1 Right Front, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 68=Aux1 Right Front, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 69=Aux1 Right Front, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 6A=Aux1 Right Front, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 6B=Aux1 Right Front, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 6C=Aux1 Right Front, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 6D=Aux1 Right Front, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 6E=Aux1 Right Front, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 6F=Aux1 Right Front, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 70=Aux1 Right Front, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 71=Aux1 Right Front, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 72=Aux1 Right Front, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 73=Aux1 Right Front, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 74=Aux1 Right Front, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 75=Aux1 Right Front, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 76=Aux1 Right Front, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 77=Aux1 Right Front, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 78=Aux1 Right Front, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 79=Aux1 Right Front, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 7A=Aux1 Right Front, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 7B=Aux1 Right Front, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 7C=Aux1 Right Front, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 7D=Aux1 Right Front, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 7E=Aux1 Right Front, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 7F=Aux1 Right Front, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 80=Aux1 Right Rear, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 81=Aux1 Right Rear, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 82=Aux1 Right Rear, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 83=Aux1 Right Rear, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / 84=Aux1 Right Rear, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 85=Aux1 Right Rear, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 86=Aux1 Right Rear, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 87=Aux1 Right Rear, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 88=Aux1 Right Rear, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 89=Aux1 Right Rear, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 8A=Aux1 Right Rear, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 8B=Aux1 Right Rear, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 8C=Aux1 Right Rear, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / 8D=Aux1 Right Rear, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / 8E=Aux1 Right Rear, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / 8F=Aux1 Right Rear, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / 90=Aux1 Right Rear, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 91=Aux1 Right Rear, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 92=Aux1 Right Rear, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 93=Aux1 Right Rear, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 94=Aux1 Right Rear, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 95=Aux1 Right Rear, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 96=Aux1 Right Rear, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 97=Aux1 Right Rear, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 98=Aux1 Right Rear, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / 99=Aux1 Right Rear, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / 9A=Aux1 Right Rear, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / 9B=Aux1 Right Rear, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / 9C=Aux1 Right Rear, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / 9D=Aux1 Right Rear, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / 9E=Aux1 Right Rear, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / 9F=Aux1 Right Rear, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / A0=Aux1 Center Rear, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / A1=Aux1 Center Rear, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / A2=Aux1 Center Rear, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / A3=Aux1 Center Rear, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / A4=Aux1 Center Rear, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / A5=Aux1 Center Rear, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / A6=Aux1 Center Rear, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / A7=Aux1 Center Rear, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / A8=Aux1 Center Rear, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / A9=Aux1 Center Rear, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / AA=Aux1 Center Rear, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / AB=Aux1 Center Rear, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / AC=Aux1 Center Rear, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / AD=Aux1 Center Rear, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / AE=Aux1 Center Rear, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / AF=Aux1 Center Rear, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / B0=Aux1 Center Rear, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / B1=Aux1 Center Rear, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / B2=Aux1 Center Rear, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / B3=Aux1 Center Rear, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / B4=Aux1 Center Rear, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / B5=Aux1 Center Rear, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / B6=Aux1 Center Rear, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / B7=Aux1 Center Rear, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / B8=Aux1 Center Rear, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / B9=Aux1 Center Rear, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / BA=Aux1 Center Rear, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / BB=Aux1 Center Rear, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / BC=Aux1 Center Rear, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / BD=Aux1 Center Rear, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / BE=Aux1 Center Rear, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / BF=Aux1 Center Rear, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / C0=Aux1 Left Rear, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / C1=Aux1 Left Rear, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / C2=Aux1 Left Rear, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / C3=Aux1 Left Rear, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / C4=Aux1 Left Rear, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / C5=Aux1 Left Rear, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / C6=Aux1 Left Rear, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / C7=Aux1 Left Rear, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / C8=Aux1 Left Rear, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / C9=Aux1 Left Rear, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / CA=Aux1 Left Rear, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / CB=Aux1 Left Rear, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / CC=Aux1 Left Rear, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / CD=Aux1 Left Rear, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / CE=Aux1 Left Rear, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / CF=Aux1 Left Rear, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / D0=Aux1 Left Rear, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / D1=Aux1 Left Rear, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / D2=Aux1 Left Rear, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / D3=Aux1 Left Rear, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / D4=Aux1 Left Rear, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / D5=Aux1 Left Rear, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / D6=Aux1 Left Rear, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / D7=Aux1 Left Rear, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / D8=Aux1 Left Rear, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / D9=Aux1 Left Rear, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / DA=Aux1 Left Rear, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / DB=Aux1 Left Rear, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / DC=Aux1 Left Rear, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / DD=Aux1 Left Rear, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / DE=Aux1 Left Rear, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / DF=Aux1 Left Rear, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / E0=Aux1 Right Sub, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / E1=Aux1 Right Sub, Aux2 Mono Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / E2=Aux1 Right Sub, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / E3=Aux1 Right Sub, Aux2 Mono Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled / E4=Aux1 Right Sub, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / E5=Aux1 Right Sub, Aux2 Left Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / E6=Aux1 Right Sub, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / E7=Aux1 Right Sub, Aux2 Left Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / E8=Aux1 Right Sub, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / E9=Aux1 Right Sub, Aux2 Center Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / EA=Aux1 Right Sub, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / EB=Aux1 Right Sub, Aux2 Center Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / EC=Aux1 Right Sub, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Disabled / ED=Aux1 Right Sub, Aux2 Right Front, Internal CD Enabled/External CD Disabled, Conversion Enabled / EE=Aux1 Right Sub, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Disabled / EF=Aux1 Right Sub, Aux2 Right Front, Internal CD Disabled/External CD/No CD, Conversion Enabled / F0=Aux1 Right Sub, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / F1=Aux1 Right Sub, Aux2 Right Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / F2=Aux1 Right Sub, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / F3=Aux1 Right Sub, Aux2 Right Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / F4=Aux1 Right Sub, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / F5=Aux1 Right Sub, Aux2 Center Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / F6=Aux1 Right Sub, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / F7=Aux1 Right Sub, Aux2 Center Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / F8=Aux1 Right Sub, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Disabled / F9=Aux1 Right Sub, Aux2 Left Rear, Internal CD Enabled/External CD Disabled, Conversion Enabled / FA=Aux1 Right Sub, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Disabled / FB=Aux1 Right Sub, Aux2 Left Rear, Internal CD Disabled/External CD/No CD, Conversion Enabled / FC=Aux1 Right Sub, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Disabled / FD=Aux1 Right Sub, Aux2 Left Sub, Internal CD Enabled/External CD Disabled, Conversion Enabled / FE=Aux1 Right Sub, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Disabled / FF=Aux1 Right Sub, Aux2 Left Sub, Internal CD Disabled/External CD/No CD, Conversion Enabled
+F|1|1|8|1|Speakers|Center Channel Open Detection (CC) / Auxiliary Audio Module (AAM) / Convertible / Turn Signal Chimes
+V|0|CC Check for Open, AAM Not Present, non-Convertible, Chimes Disabled
+V|1|CC Check for Open, AAM Not Present, non-Convertible, Chimes Enabled
+V|2|CC Check for Open, AAM Not Present, Convertible, Chimes Disabled
+V|3|CC Check for Open, AAM Not Present, Convertible, Chimes enaabled
+V|4|CC Check for Open, AAM Present, non-Convertible, Chimes Disabled
+V|5|CC Check for Open, AAM Present, non-Convertible, Chimes Enabled
+V|6|CC Check for Open, AAM Present, Convertible, Chimes Disabled
+V|7|CC Check for Open, AAM Present, Convertible, Chimes Enabled
+V|8|CC Do Not Check for Open, AAM Not Present, non-Convertible, Chimes Disabled
+V|9|CC Do Not Check for Open, AAM Not Present, non-Convertible, Chimes Enabled
+V|A|CC Do Not Check for Open, AAM Not Present, Convertible, Chimes Disabled
+V|B|CC Do Not Check for Open, AAM Not Present, Convertible, Chimes Enabled
+V|C|CC Do Not Check for Open, AAM Present, non-Convertible, Chimes Disabled
+V|D|CC Do Not Check for Open, AAM Present, non-Convertible, Chimes Enabled
+V|E|CC Do Not Check for Open, AAM Present, Convertible, Chimes Disabled
+V|F|CC Do Not Check for Open, AAM Present, Convertible, Chimes Enabled
+F|1|1|9|1||Demand Lamp / Tune Knob Acceleration
+V|0|Demand Lamp Disabled, Tune Knob Acceleration Off
+V|2|Demand Lamp Disabled, Tune Knob Acceleration On
+V|8|Demand Lamp Enabled, Tune Knob Acceleration Off
+V|A|Demand Lamp Enabled, Tune Knob Acceleration On
+F|1|2|0|2|EQ|EQ Selection #
+V|00|EQ Selection #0 (Flat)
+V|01|EQ Selection #1
+V|02|EQ Selection #2
+V|03|EQ Selection #3
+V|04|EQ Selection #4
+V|05|EQ Selection #5
+V|06|EQ Selection #6
+V|07|EQ Selection #7
+V|08|EQ Selection #8
+V|09|EQ Selection #9
+V|0A|EQ Selection #10
+V|0B|EQ Selection #11
+V|0C|EQ Selection #12
+V|0D|EQ Selection #13
+V|0E|EQ Selection #14
+V|0F|EQ Selection #15
+N|EQ settings are vehicle dependent. / Use EQ Selection #0 (Flat) for tone curve with the most bass response across all volume levels.
+F|1|2|2|1|Speakers|Active Noise Control (ANC) Left Front Mixing / Active Noise Control (ANC) Center Front Mixing
+V|0|LF: No Mixing, CF: No Mixing
+V|1|LF: No Mixing, CF: Power Amp Center
+V|2|LF: No Mixing, CF: Center ANC
+V|3|LF: No Mixing, CF: Reserved
+V|4|LF: Power Amp Left, CF: No Mixing
+V|5|LF: Power Amp Left, CF: Power Amp Center
+V|6|LF: Power Amp Left, CF: Center ANC
+V|7|LF: Power Amp Left, CF: Reserved
+V|8|LF: Aux1, CF: No Mixing
+V|9|LF: Aux1, CF: Power Amp Center
+V|A|LF:Aux1, CF: Center ANC
+V|B|LF: Aux1, CF: Reserved
+V|C|LF: Reserved, CF: No Mixing
+V|D|LF: Reserved, CF: Power Amp Center
+V|E|LF: reserverd, CF: Center ANC
+V|F|LF: Reserved, CF: Reserved
+F|1|2|3|1|Speakers|Active Noise Control (ANC) Right Front Mixing / Active Noise Control (ANC) Rear Mixing
+V|0|RF: No Mixing, Rear: No Mixing
+V|1|RF: No Mixing, Rear: Power Amp Left, Right
+V|2|RF: No Mixing, Rear: Aux1
+V|3|RF: No Mixing, Rear: Power Amp Left, Right Rear, Aux1
+V|4|RF: Power Amp Right, Rear: No Mixing
+V|5|RF: Power Amp Right, Rear: Power Amp Left, Right
+V|6|RF: Power Amp Right, Rear: Aux1
+V|7|RF: Power Amp Right, Rear: Power Amp Left, Right Rear, Aux1
+V|8|RF: Aux2, Rear: No Mixing
+V|9|RF: Aux2, Rear: Power Amp Left, Right
+V|A|RF: Aux2, Rear: Aux1
+V|B|RF: Aux2, Rear: Power Amp Left, Right Rear, Aux1
+V|C|RF: Reserved, Rear: No Mixing
+V|D|RF: Reserved, Rear: Power Amp Left, Right
+V|E|RF: Reserved, Rear: Aux1
+V|F|RF: Reserved, Rear: Power Amp Left, Right Rear, Aux1
+F|2|1|0|2||AM Station for Antenna Test (kHz)
+F|3|1|0|2||AM Signal Strength - Acceptable Value (dBuV)
+F|4|1|1|1|Radio|Tuner Region
+V|0|North America
+V|1|GCC
+V|2|Japan
+V|3|Europe
+V|4|Asia Pacific
+F|4|1|3|1|SDARS|SDARS Region
+V|0|Unconfigured
+V|1|United States
+V|2|Canada
+V|3|No Content
+F|4|1|5|1|SDARS|SDARS Data Services
+V|0|Unconfigured
+V|1|Data Services
+V|2|No Data Services
+F|4|1|6|4|Region|Country Code

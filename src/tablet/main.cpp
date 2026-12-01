@@ -1,0 +1,93 @@
+// Ford as-built programmer - tablet firmware (Waveshare ESP32-S3-Touch-LCD-7).
+#include "../app/app.h"
+#include "../ui/ui.h"
+#include "../ui/ui_internal.h"
+#include "board.h"
+#include "hal.h"
+#include "ota.h"
+#include "lvgl.h"
+#include <Arduino.h>
+#include <Wire.h>
+#include "esp_system.h"
+
+bool platform_begin();
+void platform_load_settings();
+void platform_drain_ui();
+void platform_console_poll();
+
+// The Arduino loop task runs setup(), lv_timer_handler(), and our deferred page
+// rebuilds. Selecting a module runs the database load AND a full LVGL page rebuild
+// (flex layout recurses) on this stack; 16 KB overflowed the canary there. The DBs
+// now live on the SD card instead of internal RAM, so there is headroom to raise this
+// to 24 KB -- enough for the rebuild without starving the WiFi/BLE stacks or LCD DMA.
+SET_LOOP_TASK_STACK_SIZE(24 * 1024);
+
+// Progress breadcrumb in RTC memory: survives a watchdog/panic reset so /stat can
+// report the last stage reached before a crash. Numbers: 10-13 app_select_db stages,
+// 20 before page rebuild, 21 after, 9 idle in loop.
+RTC_NOINIT_ATTR uint32_t g_dbgCrumb;
+RTC_NOINIT_ATTR uint32_t g_lastCrumb;   // crumb value frozen at the previous reset
+RTC_NOINIT_ATTR uint32_t g_lastReset;   // esp_reset_reason() of the previous boot
+void dbg_crumb(uint32_t c) { g_dbgCrumb = c; }
+
+void setup() {
+  // Snapshot the breadcrumb that survived the last reset BEFORE the loop overwrites it,
+  // so /stat can report where a watchdog/panic crash actually froze.
+  g_lastReset = (uint32_t)esp_reset_reason();
+  g_lastCrumb = g_dbgCrumb;
+  Serial.begin(115200);
+  Serial.println("\n[fab] Ford as-built programmer " FAB_VERSION);
+  Wire.begin(I2C_SDA, I2C_SCL, I2C_HZ);
+  if (!exio_begin()) Serial.println("[fab] IO expander not found");
+  bool fs = platform_begin();
+  platform_load_settings();
+  if (!display_begin()) {
+    Serial.println("[fab] display init failed");
+    for (;;) delay(1000);
+  }
+  if (!touch_begin()) Serial.println("[fab] touch controller not found");
+  motion_begin();
+  if (!g_app.set.autoRotate) display_set_rotation(g_app.set.rotation);
+  else g_app.set.rotation = 0;
+  app_init();
+  // First boot after a (new) firmware: land on the setup wizard instead of the app.
+  if (plat_setup_version() < FW_SETUP_VERSION) g_app.page = Page::Setup;
+  display_backlight(true);
+  ui_boot_sequence();        // TinkerHaus logo -> performance splash
+  ui_init();
+  lv_timer_handler();
+  ota_begin_wifi();  // join the saved WiFi in the background; run the OTA server once up
+  if (!fs) ui_toast("Storage could not be mounted - backups unavailable", true);
+  else if (g_app.dbCount == 0) ui_toast("No feature databases found. Upload the filesystem image (see README).", true);
+}
+
+void loop() {
+  // While a firmware upload is in flight, do NOTHING but service the web server, back to back,
+  // with no delay and no other work. Otherwise the per-loop delay + UI/motion polling starve
+  // handleClient(), the TCP receive window backs up, and the upload stalls partway (~7%).
+  if (ota_flashing()) {
+    dbg_crumb(36);
+    ota_loop();
+    return;
+  }
+
+  // Process a deferred module tap here, at the top of the loop stack (not nested in
+  // LVGL's event dispatch), so the database load + page rebuild has the full stack.
+  if (g_app.pendingModule >= 0) {
+    int idx = g_app.pendingModule;
+    g_app.pendingModule = -1;
+    app_select_module(idx);
+    g_app.page = Page::AsBuilt;
+    dbg_crumb(20);
+    if (g_app.linkStatus == LinkStatus::Connected && !g_app.ab.loaded && !g_app.busy) app_request(JobKind::ReadAb);
+    else ui_refresh();
+    dbg_crumb(21);
+  }
+  dbg_crumb(30); platform_drain_ui();
+  dbg_crumb(31); motion_poll();
+  dbg_crumb(32); platform_console_poll();
+  dbg_crumb(33); ota_loop();  // keep WiFi up and serve firmware uploads
+  dbg_crumb(34); if (!motion_asleep() && !ota_flashing()) lv_timer_handler();
+  dbg_crumb(35);
+  delay(motion_asleep() ? 20 : 5);
+}

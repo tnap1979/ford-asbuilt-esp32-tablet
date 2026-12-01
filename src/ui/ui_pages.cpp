@@ -1,0 +1,1059 @@
+#include "ui_internal.h"
+#include "vin.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <vector>
+
+static void req_cb(lv_event_t* e) { app_request((JobKind)(intptr_t)lv_event_get_user_data(e)); }
+
+static lv_obj_t* empty_state(lv_obj_t* parent, const char* title, const char* text) {
+  lv_obj_t* c = ui_card(parent);
+  ui_label(c, title, F20, pal().text);
+  ui_wrap_label(c, text, F14, pal().text2);
+  return c;
+}
+
+// ================================================================= Vehicle ==
+static const char* kVinChars = "0123456789ABCDEFGHJKLMNPRSTUVWXYZabcdefghjklmnprstuvwxyz";
+
+static void vin_live(const char* text, lv_obj_t* status, void*) {
+  char vin[18];
+  vin_normalize(text, vin);
+  size_t n = strlen(vin);
+  char msg[160];
+  if (n < 17) {
+    snprintf(msg, sizeof(msg), "%d of 17 characters", (int)n);
+    lv_obj_set_style_text_color(status, pal().text2, 0);
+  } else {
+    VinInfo vi = vin_decode(vin);
+    if (vi.northAmerica && !vi.checkDigitOk) {
+      snprintf(msg, sizeof(msg), "Check digit does not match (position 9 should be %c). Re-check the characters.", vin_check_digit(vin));
+      lv_obj_set_style_text_color(status, pal().red, 0);
+    } else {
+      snprintf(msg, sizeof(msg), "%s%d %s%s%s", vi.northAmerica ? "Check digit OK  -  " : "", vi.year,
+               vi.isFordFamily ? vi.make : "Not a Ford / Lincoln / Mercury VIN", vi.region[0] ? ", built in " : "", vi.region);
+      lv_obj_set_style_text_color(status, vi.isFordFamily ? pal().gold : pal().red, 0);
+    }
+  }
+  lv_label_set_text(status, msg);
+}
+
+static void vin_done(const char* text, void*) {
+  char vin[18];
+  vin_normalize(text, vin);
+  VinInfo vi = vin_decode(vin);
+  if (!vi.lengthOk) return ui_toast("A VIN has 17 characters", true);
+  if (vi.northAmerica && !vi.checkDigitOk) return ui_toast("VIN check digit does not match - not saved", true);
+  app_set_vehicle_vin(vin, VehSource::VinTyped);
+  ui_refresh();
+}
+
+static void vin_enter_cb(lv_event_t*) {
+  ui_text_modal("Enter VIN", g_app.vin, 17, kVinChars, true, false, vin_live, vin_done, nullptr);
+}
+
+// Manual make / model / year / trim picker
+static lv_obj_t *s_ddMake, *s_ddModel, *s_ddYear, *s_ddTrim;
+static char s_opts[1024];
+
+static void dd_text(lv_obj_t* dd, char* out, size_t cap) { lv_dropdown_get_selected_str(dd, out, (uint32_t)cap); }
+
+static void manual_fill(int level) {
+  char make[16], model[28], year[8];
+  if (level <= 0) {
+    vehicle_list_makes(s_opts, sizeof(s_opts));
+    lv_dropdown_set_options(s_ddMake, s_opts);
+    if (g_app.veh.make[0]) {
+      int32_t i = lv_dropdown_get_option_index(s_ddMake, g_app.veh.make);
+      if (i >= 0) lv_dropdown_set_selected(s_ddMake, (uint16_t)i);
+    }
+  }
+  dd_text(s_ddMake, make, sizeof(make));
+  if (level <= 1) {
+    vehicle_list_models(make, s_opts, sizeof(s_opts));
+    lv_dropdown_set_options(s_ddModel, s_opts);
+    if (level == 0 && g_app.veh.model[0]) {
+      int32_t i = lv_dropdown_get_option_index(s_ddModel, g_app.veh.model);
+      if (i >= 0) lv_dropdown_set_selected(s_ddModel, (uint16_t)i);
+    }
+  }
+  dd_text(s_ddModel, model, sizeof(model));
+  if (level <= 2) {
+    vehicle_list_years(make, model, s_opts, sizeof(s_opts));
+    lv_dropdown_set_options(s_ddYear, s_opts);
+    if (level == 0 && g_app.veh.year) {
+      snprintf(year, sizeof(year), "%d", g_app.veh.year);
+      int32_t i = lv_dropdown_get_option_index(s_ddYear, year);
+      if (i >= 0) lv_dropdown_set_selected(s_ddYear, (uint16_t)i);
+    }
+  }
+  dd_text(s_ddYear, year, sizeof(year));
+  vehicle_list_trims(make, model, (uint16_t)atoi(year), s_opts, sizeof(s_opts));
+  lv_dropdown_set_options(s_ddTrim, s_opts);
+  if (level == 0 && g_app.veh.trim[0]) {
+    int32_t i = lv_dropdown_get_option_index(s_ddTrim, g_app.veh.trim);
+    if (i >= 0) lv_dropdown_set_selected(s_ddTrim, (uint16_t)i);
+  }
+}
+
+static void manual_changed_cb(lv_event_t* e) { manual_fill((int)(intptr_t)lv_event_get_user_data(e)); }
+
+static void manual_apply_cb(lv_event_t*) {
+  char make[16], model[28], year[8], trim[28];
+  dd_text(s_ddMake, make, sizeof(make));
+  dd_text(s_ddModel, model, sizeof(model));
+  dd_text(s_ddYear, year, sizeof(year));
+  dd_text(s_ddTrim, trim, sizeof(trim));
+  ui_modal_close();
+  app_set_vehicle_manual(make, model, (uint16_t)atoi(year), trim);
+  ui_refresh();
+}
+
+static void modal_close_cb(lv_event_t*) { ui_modal_close(); }
+
+static lv_obj_t* picker(lv_obj_t* parent, const char* caption, int level) {
+  lv_obj_t* col = ui_box(parent);
+  lv_obj_set_size(col, ui_landscape() ? lv_pct(48) : lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(col, 4, 0);
+  ui_label(col, caption, F12, pal().text2);
+  lv_obj_t* dd = lv_dropdown_create(col);
+  lv_obj_set_width(dd, lv_pct(100));
+  lv_obj_add_event_cb(dd, manual_changed_cb, LV_EVENT_VALUE_CHANGED, (void*)(intptr_t)level);
+  return dd;
+}
+
+static void manual_open_cb(lv_event_t*) {
+  lv_obj_t* body = ui_modal_open("Select vehicle", false);
+  lv_obj_t* grid = ui_row(body, 12);
+  lv_obj_set_flex_grow(grid, 1);
+  lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+  s_ddMake = picker(grid, "MAKE", 1);
+  s_ddModel = picker(grid, "MODEL", 2);
+  s_ddYear = picker(grid, "MODEL YEAR", 3);
+  s_ddTrim = picker(grid, "TRIM", 4);
+  manual_fill(0);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+  ui_button(btns, "Use this vehicle", BTN_GOLD, manual_apply_cb);
+}
+
+void page_vehicle(lv_obj_t* parent) {
+  const Pal& p = pal();
+  const VehicleId& v = g_app.veh;
+  bool have = v.year || v.model[0] || g_app.vin[0];
+  lv_obj_t* c = ui_card(parent);
+  ui_label(c, "VEHICLE", F12, p.gold);
+  if (!have) {
+    ui_label(c, "No vehicle selected", F28, p.text);
+    ui_wrap_label(c, "Read the VIN from the vehicle, type it in, or pick the make, model, year and trim by hand.", F14, p.text2);
+  } else {
+    char t[80];
+    snprintf(t, sizeof(t), "%d %s %s", v.year, v.make, v.model[0] ? v.model : "(model not set)");
+    ui_wrap_label(c, t, F28, p.text);
+    if (v.trim[0]) ui_label(c, v.trim, F16, p.text2);
+    if (g_app.vin[0]) {
+      lv_obj_t* l = ui_label(c, g_app.vin, F20, p.text);
+      lv_obj_set_style_text_letter_space(l, 2, 0);
+    }
+    lv_obj_t* chips = ui_row(c, 8);
+    static const char* kSrc[] = {"", "VIN read from vehicle", "VIN typed in", "Selected manually"};
+    if (g_app.vehSource != VehSource::None) ui_chip(chips, kSrc[(int)g_app.vehSource], p.goldSoft, p.text);
+    ui_chip(chips, arch_name(v.arch), p.surf2, p.text);
+    if (v.modelGuessed) ui_chip(chips, "Model guessed from VIN - confirm", p.redSoft, p.red);
+    ui_wrap_label(c, arch_note(v.arch), F14, p.text2);
+  }
+  lv_obj_t* row = ui_row(parent);
+  ui_button(row, LV_SYMBOL_DOWNLOAD "  Read VIN from vehicle", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::ReadVin);
+  ui_button(row, LV_SYMBOL_KEYBOARD "  Enter VIN", BTN_OUTLINE, vin_enter_cb);
+  ui_button(row, LV_SYMBOL_LIST "  Select manually", BTN_OUTLINE, manual_open_cb);
+  if (g_app.vin[0]) ui_button(row, LV_SYMBOL_REFRESH "  Look up online", BTN_GHOST, req_cb, (void*)(intptr_t)JobKind::VinOnline);
+
+  lv_obj_t* h = ui_card(parent);
+  ui_label(h, "HOW IT WORKS", F12, p.gold);
+  ui_wrap_label(h,
+                "1.  Link: connect to the car directly or through the dongle.\n"
+                "2.  Modules: scan to see which modules answer.\n"
+                "3.  As-Built: read a module, change features, review, then write.\n"
+                "The original data of a module is saved before anything is written to it.",
+                F14, p.text);
+}
+
+// ================================================================= Modules ==
+static void module_cb(lv_event_t* e) {
+  // Just record the tap. The heavy work (loading + parsing the feature database and
+  // rebuilding the page) runs in loop(), not here: doing it inside the LVGL event
+  // stack overflows the loop-task stack and tears down the widget tree that is
+  // currently dispatching this very event.
+  g_app.pendingModule = (int)(intptr_t)lv_event_get_user_data(e);
+}
+
+static int s_modPage = 0, s_modPages = 1;
+static void mod_prev_cb(lv_event_t*) { if (s_modPage > 0) { s_modPage--; ui_refresh(); } }
+static void mod_next_cb(lv_event_t*) { if (s_modPage + 1 < s_modPages) { s_modPage++; ui_refresh(); } }
+
+void page_modules(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // paged: one screenful at a time, never scrolls
+
+  lv_obj_t* head = ui_row(parent);
+  lv_obj_set_flex_align(head, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  int present = 0;
+  for (int i = 0; i < g_app.moduleCount; i++) present += g_app.modules[i].present;
+  char t[64];
+  if (g_app.scanned) snprintf(t, sizeof(t), "%d modules answered", present);
+  else snprintf(t, sizeof(t), "Module directory (not scanned)");
+  ui_label(head, t, F20, p.text);
+  ui_button(head, LV_SYMBOL_REFRESH "  Scan modules", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::Scan);
+
+  // Build the list of modules to show (respecting the scanned/present filter), then page it.
+  int vis[96];
+  int nvis = 0;
+  for (int i = 0; i < g_app.moduleCount && nvis < 96; i++)
+    if (!(g_app.scanned && !g_app.modules[i].present)) vis[nvis++] = i;
+
+  const int perPage = ui_landscape() ? 4 : 8;
+  s_modPages = (nvis + perPage - 1) / perPage;
+  if (s_modPages < 1) s_modPages = 1;
+  if (s_modPage >= s_modPages) s_modPage = s_modPages - 1;
+  if (s_modPage < 0) s_modPage = 0;
+  int startK = s_modPage * perPage;
+  int endK = startK + perPage;
+  if (endK > nvis) endK = nvis;
+
+  for (int k = startK; k < endK; k++) {
+    int i = vis[k];
+    const ModuleEntry& m = g_app.modules[i];
+    lv_obj_t* r = ui_box(parent);
+    lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(r, p.surf, 0);
+    lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(r, p.goldSoft, LV_STATE_PRESSED);
+    lv_obj_set_style_radius(r, 12, 0);
+    lv_obj_set_style_border_width(r, i == g_app.selModule ? 2 : 1, 0);
+    lv_obj_set_style_border_color(r, i == g_app.selModule ? p.gold : p.border, 0);
+    lv_obj_set_style_pad_hor(r, 14, 0);
+    lv_obj_set_style_pad_ver(r, 10, 0);
+    lv_obj_set_style_pad_column(r, 12, 0);
+    lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(r, module_cb, LV_EVENT_CLICKED, (void*)(intptr_t)i);
+    lv_obj_t* tag = ui_label(r, m.tag, F20, g_app.scanned ? p.gold : p.text2);
+    lv_obj_set_width(tag, 72);
+    lv_obj_t* mid = ui_box(r);
+    lv_obj_set_height(mid, LV_SIZE_CONTENT);
+    lv_obj_set_flex_grow(mid, 1);
+    lv_obj_set_flex_flow(mid, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(mid, 2, 0);
+    lv_obj_clear_flag(mid, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_t* nm = ui_label(mid, m.name, F16, p.text);
+    lv_obj_set_width(nm, lv_pct(100));
+    lv_label_set_long_mode(nm, LV_LABEL_LONG_DOT);
+    char sub[64];
+    snprintf(sub, sizeof(sub), "%03X%s%s", m.addr, m.part[0] ? "   " : "", m.part);
+    ui_label(mid, sub, F12, p.text2);
+    if (m.critical) ui_chip(r, "SAFETY", p.redSoft, p.red);
+    ui_label(r, LV_SYMBOL_RIGHT, F16, p.text2);
+  }
+  if (g_app.scanned && present == 0)
+    empty_state(parent, "Nothing answered", "Check the ignition is on, the bitrate on the Link tab matches the bus you are plugged into, and try again.");
+
+  // Page controls (no scrolling): Prev | page x/y | Next
+  if (s_modPages > 1) {
+    lv_obj_t* pager = ui_row(parent);
+    lv_obj_set_flex_align(pager, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_top(pager, 6, 0);
+    lv_obj_t* prev = ui_button(pager, LV_SYMBOL_LEFT "   PREV", BTN_GOLD, mod_prev_cb);
+    ui_set_enabled(prev, s_modPage > 0);
+    char pg[24];
+    snprintf(pg, sizeof(pg), "Page %d / %d", s_modPage + 1, s_modPages);
+    ui_label(pager, pg, F20, p.gold);
+    lv_obj_t* next = ui_button(pager, "NEXT   " LV_SYMBOL_RIGHT, BTN_GOLD, mod_next_cb);
+    ui_set_enabled(next, s_modPage + 1 < s_modPages);
+  }
+}
+
+// ================================================================ As-Built ==
+static int s_selBlock = 0, s_selLine = 1;  // block index into g_app.ab.blocks, 1-based line
+static lv_obj_t* s_featPane = nullptr;
+static lv_obj_t* s_writeBtn = nullptr;
+static lv_obj_t* s_writeLabel = nullptr;
+static std::vector<lv_obj_t*> s_rows;
+static int s_dbMap[MAX_DBS];
+static uint16_t s_abAddr = 0;
+
+static inline int row_block(lv_obj_t* r) { return (int)((intptr_t)lv_obj_get_user_data(r) >> 8); }
+static inline int row_line(lv_obj_t* r) { return (int)((intptr_t)lv_obj_get_user_data(r) & 0xFF); }
+
+static bool line_changed(const AbBlock& b, int line) {
+  int off = (line - 1) * AB_LINE_BYTES;
+  return memcmp(b.data + off, b.orig + off, ab_line_len(b, line)) != 0;
+}
+
+// "0133 0787 20" + dimmed checksum, using label recolor
+static void line_hex(uint16_t addr, const AbBlock& b, int line, bool orig, char* out, size_t cap) {
+  int n = ab_line_len(b, line);
+  const uint8_t* d = (orig ? b.orig : b.data) + (line - 1) * AB_LINE_BYTES;
+  size_t o = 0;
+  for (int i = 0; i < n; i++) o += snprintf(out + o, cap - o, "%02X%s", d[i], (i % 2 == 1) ? " " : "");
+  lv_color32_t c;
+  c.full = lv_color_to32(pal().text2);
+  snprintf(out + o, cap - o, "#%02X%02X%02X %02X#", c.ch.red, c.ch.green, c.ch.blue, ab_checksum(addr, b.block, (uint8_t)line, d, n));
+}
+
+static void style_row(lv_obj_t* r) {
+  const Pal& p = pal();
+  const AbBlock& b = g_app.ab.blocks[row_block(r)];
+  int line = row_line(r);
+  bool sel = row_block(r) == s_selBlock && line == s_selLine;
+  bool chg = line_changed(b, line);
+  lv_obj_set_style_bg_color(r, chg ? p.goldSoft : p.surf, 0);
+  lv_obj_set_style_border_color(r, sel ? p.gold : (chg ? p.goldSoft : p.surf), 0);
+  char hex[64];
+  line_hex(g_app.ab.addr, b, line, false, hex, sizeof(hex));
+  lv_label_set_text(lv_obj_get_child(r, 1), hex);
+  lv_obj_set_style_text_color(lv_obj_get_child(r, 0), chg ? p.red : p.text2, 0);
+}
+
+static void build_features();
+
+static void asbuilt_soft_refresh() {
+  for (lv_obj_t* r : s_rows) style_row(r);
+  build_features();
+  int n = g_app.ab.dirtyCount();
+  char t[40];
+  if (n) snprintf(t, sizeof(t), LV_SYMBOL_UPLOAD "  Write %d block%s", n, n == 1 ? "" : "s");
+  else snprintf(t, sizeof(t), LV_SYMBOL_UPLOAD "  Write");
+  lv_label_set_text(s_writeLabel, t);
+  ui_set_enabled(s_writeBtn, n > 0);
+}
+
+static void row_cb(lv_event_t* e) {
+  lv_obj_t* r = lv_event_get_target(e);
+  s_selBlock = row_block(r);
+  s_selLine = row_line(r);
+  asbuilt_soft_refresh();
+}
+
+// --- feature value editing ---
+static void field_hex_done(const char* text, void* ctx) {
+  const AbFeature& f = g_db.features()[(size_t)(intptr_t)ctx];
+  AbBlock* b = g_app.ab.find(f.block);
+  if (!b || !ab_field_set_hex(*b, f, text)) ui_toast("That field is outside the data this module returned", true);
+  asbuilt_soft_refresh();
+}
+
+static void field_hex_open(int featIdx) {
+  const AbFeature& f = g_db.features()[featIdx];
+  AbBlock* b = g_app.ab.find(f.block);
+  if (!b) return;
+  char cur[12], title[80];
+  ab_field_hex(*b, f, cur, sizeof(cur));
+  snprintf(title, sizeof(title), "%.60s (hex)", f.title);
+  ui_hex_modal(title, cur, f.nNib, nullptr, field_hex_done, (void*)(intptr_t)featIdx);
+}
+
+static void value_pick_cb(lv_event_t* e) {
+  intptr_t ud = (intptr_t)lv_event_get_user_data(e);
+  int featIdx = (int)(ud >> 16), valIdx = (int)(ud & 0xFFFF);
+  const AbFeature& f = g_db.features()[featIdx];
+  if (valIdx == 0xFFFF) return field_hex_open(featIdx);
+  AbBlock* b = g_app.ab.find(f.block);
+  ui_modal_close();
+  if (!b || !ab_field_set_hex(*b, f, g_db.value(f, valIdx).key)) ui_toast("That field is outside the data this module returned", true);
+  asbuilt_soft_refresh();
+}
+
+static void feature_cb(lv_event_t* e) {
+  const Pal& p = pal();
+  int featIdx = (int)(intptr_t)lv_event_get_user_data(e);
+  const AbFeature& f = g_db.features()[featIdx];
+  AbBlock* b = g_app.ab.find(f.block);
+  if (!b) return;
+  if (f.valCount == 0 && !f.notes[0]) return field_hex_open(featIdx);
+  char cur[12];
+  ab_field_hex(*b, f, cur, sizeof(cur));
+  lv_obj_t* body = ui_modal_open(f.title, false);
+  lv_obj_t* list = ui_box(body);
+  lv_obj_set_width(list, lv_pct(100));
+  lv_obj_set_flex_grow(list, 1);
+  lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(list, 6, 0);
+  lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  if (f.notes[0]) ui_wrap_label(list, f.notes, F14, p.text2);
+  for (int i = 0; i < f.valCount; i++) {
+    const AbValue& v = g_db.value(f, i);
+    bool isCur = !strcasecmp(v.key, cur);
+    lv_obj_t* o = ui_box(list);
+    lv_obj_set_size(o, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_radius(o, 10, 0);
+    lv_obj_set_style_bg_color(o, isCur ? p.goldSoft : p.bg, 0);
+    lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(o, p.surf2, LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(o, isCur ? 2 : 0, 0);
+    lv_obj_set_style_border_color(o, p.gold, 0);
+    lv_obj_set_style_pad_all(o, 12, 0);
+    lv_obj_set_style_pad_column(o, 12, 0);
+    lv_obj_set_flex_flow(o, LV_FLEX_FLOW_ROW);
+    lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(o, value_pick_cb, LV_EVENT_CLICKED, (void*)(((intptr_t)featIdx << 16) | i));
+    ui_label(o, v.key, F16, p.gold);
+    lv_obj_t* l = ui_label(o, v.label, F14, p.text);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_flex_grow(l, 1);
+  }
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Enter hex value", BTN_OUTLINE, value_pick_cb, (void*)(((intptr_t)featIdx << 16) | 0xFFFF));
+  ui_button(btns, "Close", BTN_GHOST, modal_close_cb);
+}
+
+static void build_features() {
+  const Pal& p = pal();
+  if (!s_featPane) return;
+  lv_obj_clean(s_featPane);
+  if (!g_app.ab.loaded || s_selBlock >= g_app.ab.count) return;
+  const AbBlock& b = g_app.ab.blocks[s_selBlock];
+  char addr[16];
+  ab_format_addr(g_app.ab.addr, b.block, (uint8_t)s_selLine, addr, sizeof(addr));
+  ui_label(s_featPane, addr, F20, p.text);
+  if (line_changed(b, s_selLine)) {
+    char was[64], t[96];
+    line_hex(g_app.ab.addr, b, s_selLine, true, was, sizeof(was));
+    snprintf(t, sizeof(t), "was  %s", was);
+    lv_obj_t* l = ui_label(s_featPane, t, F14, p.red);
+    lv_label_set_recolor(l, true);
+  }
+  int shown = 0;
+  if (g_db.loaded()) {
+    const FeatVec& fs = g_db.features();
+    for (size_t i = 0; i < fs.size(); i++) {
+      const AbFeature& f = fs[i];
+      if (f.block != b.block || f.line != s_selLine) continue;
+      shown++;
+      lv_obj_t* o = ui_box(s_featPane);
+      lv_obj_set_size(o, lv_pct(100), LV_SIZE_CONTENT);
+      lv_obj_set_style_bg_color(o, p.surf, 0);
+      lv_obj_set_style_bg_opa(o, LV_OPA_COVER, 0);
+      lv_obj_set_style_bg_color(o, p.goldSoft, LV_STATE_PRESSED);
+      lv_obj_set_style_radius(o, 10, 0);
+      lv_obj_set_style_border_width(o, 1, 0);
+      lv_obj_set_style_border_color(o, p.border, 0);
+      lv_obj_set_style_pad_all(o, 10, 0);
+      lv_obj_set_style_pad_row(o, 4, 0);
+      lv_obj_set_flex_flow(o, LV_FLEX_FLOW_COLUMN);
+      lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_add_event_cb(o, feature_cb, LV_EVENT_CLICKED, (void*)(intptr_t)i);
+      ui_wrap_label(o, f.title, F14, p.text);
+      char cur[12], val[200];
+      ab_field_hex(b, f, cur, sizeof(cur));
+      const char* lab = g_db.currentLabel(f, b);
+      uint32_t now = ab_get_bits(b, f.line, f.startNib * 4, f.nNib * 4);
+      AbBlock ob = b;
+      memcpy(ob.data, b.orig, b.len);
+      bool chg = now != ab_get_bits(ob, f.line, f.startNib * 4, f.nNib * 4);
+      snprintf(val, sizeof(val), "%s   %.170s", cur, lab ? lab : (f.valCount ? "(not a listed value)" : ""));
+      ui_wrap_label(o, val, F14, chg ? p.red : p.gold);
+    }
+  }
+  if (!shown)
+    ui_wrap_label(s_featPane, g_db.loaded() ? "The selected database has no entries for this line. Use Edit hex to change it directly."
+                                            : "No feature database loaded for this module. Use Edit hex to change this line directly.",
+                  F14, p.text2);
+}
+
+// --- line hex editing ---
+static void line_live(const char* text, lv_obj_t* status, void*) {
+  const AbBlock& b = g_app.ab.blocks[s_selBlock];
+  int n = ab_line_len(b, s_selLine);
+  if ((int)strlen(text) != n * 2) {
+    lv_label_set_text_fmt(status, "%d of %d hex digits. The checksum is calculated for you.", (int)strlen(text), n * 2);
+    return;
+  }
+  uint8_t d[AB_LINE_BYTES];
+  for (int i = 0; i < n; i++) {
+    char byte[3] = {text[2 * i], text[2 * i + 1], 0};
+    d[i] = (uint8_t)strtoul(byte, nullptr, 16);
+  }
+  lv_label_set_text_fmt(status, "Checksum will be %02X", ab_checksum(g_app.ab.addr, b.block, (uint8_t)s_selLine, d, n));
+}
+
+static void line_done(const char* text, void*) {
+  AbBlock& b = g_app.ab.blocks[s_selBlock];
+  int n = ab_line_len(b, s_selLine);
+  for (int i = 0; i < n; i++) {
+    char byte[3] = {text[2 * i], text[2 * i + 1], 0};
+    b.data[(s_selLine - 1) * AB_LINE_BYTES + i] = (uint8_t)strtoul(byte, nullptr, 16);
+  }
+  asbuilt_soft_refresh();
+}
+
+static void edit_hex_cb(lv_event_t*) {
+  if (!g_app.ab.loaded || s_selBlock >= g_app.ab.count) return;
+  const AbBlock& b = g_app.ab.blocks[s_selBlock];
+  int n = ab_line_len(b, s_selLine);
+  char cur[2 * AB_LINE_BYTES + 1] = "", title[40], addr[16];
+  for (int i = 0; i < n; i++) snprintf(cur + 2 * i, 3, "%02X", b.data[(s_selLine - 1) * AB_LINE_BYTES + i]);
+  ab_format_addr(g_app.ab.addr, b.block, (uint8_t)s_selLine, addr, sizeof(addr));
+  snprintf(title, sizeof(title), "Edit %s", addr);
+  ui_hex_modal(title, cur, n * 2, line_live, line_done, nullptr);
+}
+
+static void revert_cb(lv_event_t*) {
+  g_app.ab.revert();
+  asbuilt_soft_refresh();
+}
+
+// --- restore from backup ---
+static char s_backupList[1024];
+static void restore_pick_cb(lv_event_t* e) {
+  const char* path = (const char*)lv_event_get_user_data(e);
+  char* text = plat_read_file(path);
+  ui_modal_close();
+  char err[64] = "Could not read the backup file";
+  if (text && app_import_backup_text(text, err, sizeof(err))) {
+    int n = g_app.ab.dirtyCount();
+    char msg[80];
+    if (n) snprintf(msg, sizeof(msg), "Backup loaded: %d block%s differ. Review, then Write.", n, n == 1 ? "" : "s");
+    else snprintf(msg, sizeof(msg), "Backup matches the module - nothing to restore");
+    ui_toast(msg);
+  } else {
+    ui_toast(err, true);
+  }
+  free(text);
+  asbuilt_soft_refresh();
+}
+
+static void restore_cb(lv_event_t*) {
+  if (!g_app.ab.loaded) return ui_toast("Read the module first", true);
+  int n = plat_list_backups(g_app.ab.addr, s_backupList, sizeof(s_backupList));
+  if (n == 0) return ui_toast("No backups stored for this module yet");
+  lv_obj_t* body = ui_modal_open("Restore from backup", false);
+  lv_obj_t* list = ui_col(body, 6);
+  lv_obj_set_flex_grow(list, 1);
+  lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+  for (char* p = s_backupList; p && *p;) {
+    char* e = strchr(p, '\n');
+    if (e) *e = 0;
+    lv_obj_t* b = ui_button(list, strrchr(p, '/') ? strrchr(p, '/') + 1 : p, BTN_OUTLINE, restore_pick_cb, p);
+    lv_obj_set_width(b, lv_pct(100));
+    p = e ? e + 1 : nullptr;
+  }
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+}
+
+// --- write confirmation ---
+static void write_go_cb(lv_event_t*) {
+  ui_modal_close();
+  app_request(JobKind::WriteAb);
+}
+
+static void write_cb(lv_event_t*) {
+  const Pal& p = pal();
+  const char* why = app_write_blocker();
+  if (why) return ui_toast(why, true);
+  const ModuleEntry* m = app_sel_module();
+  char title[64];
+  snprintf(title, sizeof(title), "Write to %s (%03X)?", m->tag, m->addr);
+  lv_obj_t* body = ui_modal_open(title, false);
+  lv_obj_t* list = ui_col(body, 6);
+  lv_obj_set_flex_grow(list, 1);
+  lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  for (int i = 0; i < g_app.ab.count; i++) {
+    const AbBlock& b = g_app.ab.blocks[i];
+    for (int l = 1; l <= ab_line_count(b); l++) {
+      if (!line_changed(b, l)) continue;
+      char addr[16], was[64], now[64], t[200];
+      ab_format_addr(g_app.ab.addr, b.block, (uint8_t)l, addr, sizeof(addr));
+      line_hex(g_app.ab.addr, b, l, true, was, sizeof(was));
+      line_hex(g_app.ab.addr, b, l, false, now, sizeof(now));
+      snprintf(t, sizeof(t), "%s\n%s  " LV_SYMBOL_RIGHT "  %s", addr, was, now);
+      lv_obj_t* lab = ui_wrap_label(list, t, F16, p.text);
+      lv_label_set_recolor(lab, true);
+    }
+  }
+  ui_wrap_label(list,
+                "Before writing: ignition ON, engine OFF, battery healthy or on a charger. Do not unplug or switch off until it finishes.\n"
+                "The original data is saved to a backup file first, and every block is read back to confirm it.",
+                F14, p.text2);
+  if (m->critical) ui_wrap_label(list, "This is a safety or powertrain module. A wrong value can disable airbags, ABS or steering assist.", F14, p.red);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+  ui_button(btns, LV_SYMBOL_UPLOAD "  Write to module", BTN_RED, write_go_cb);
+}
+
+static void db_changed_cb(lv_event_t* e) {
+  int sel = lv_dropdown_get_selected(lv_event_get_target(e));
+  app_select_db(s_dbMap[sel]);
+  build_features();
+}
+
+void page_asbuilt(lv_obj_t* parent) {
+  dbg_crumb(60);
+  const Pal& p = pal();
+  s_rows.clear();
+  s_featPane = nullptr;
+  const ModuleEntry* m = app_sel_module();
+  if (!m) {
+    empty_state(parent, "No module selected", "Pick a module on the Modules tab to read and edit its as-built data.");
+    return;
+  }
+  if (s_abAddr != m->addr || s_selBlock >= g_app.ab.count) {
+    s_abAddr = m->addr;
+    s_selBlock = 0;
+    s_selLine = 1;
+  }
+  lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // the two panes scroll, not the page
+
+  // Header: module + database selector
+  lv_obj_t* head = ui_row(parent, 12);
+  char t[80];
+  snprintf(t, sizeof(t), "%s  %03X", m->tag, m->addr);
+  ui_label(head, t, F20, p.gold);
+  lv_obj_t* dd = lv_dropdown_create(head);
+  lv_obj_set_flex_grow(dd, 1);
+  lv_obj_set_style_min_width(dd, 220, 0);
+  static char opts[MAX_DBS * 66];
+  size_t o = 0;
+  int n = 0, selOpt = 0;
+  opts[0] = 0;
+  for (int i = 0; i < g_app.dbCount; i++) {
+    if (g_app.dbIndex[i].addr != m->addr) continue;
+    if (i == g_app.selDb) selOpt = n;
+    s_dbMap[n++] = i;
+    o += snprintf(opts + o, sizeof(opts) - o, "%s%s", o ? "\n" : "", g_app.dbIndex[i].title);
+  }
+  if (g_app.selDb < 0) selOpt = n;
+  s_dbMap[n] = -1;
+  snprintf(opts + o, sizeof(opts) - o, "%sNo feature database", o ? "\n" : "");
+  dbg_crumb(61);
+  lv_dropdown_set_options_static(dd, opts);
+  lv_dropdown_set_selected(dd, (uint16_t)selOpt);
+  lv_obj_add_event_cb(dd, db_changed_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+  dbg_crumb(62);
+
+  // Actions
+  lv_obj_t* acts = ui_row(parent, 6);
+  ui_button(acts, LV_SYMBOL_DOWNLOAD "  Read", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::ReadAb);
+  ui_button(acts, LV_SYMBOL_SAVE "  Backup", BTN_OUTLINE, req_cb, (void*)(intptr_t)JobKind::SaveBackup);
+  ui_button(acts, "Restore", BTN_OUTLINE, restore_cb);
+  ui_button(acts, "Edit hex", BTN_OUTLINE, edit_hex_cb);
+  ui_button(acts, "Revert", BTN_GHOST, revert_cb);
+  s_writeBtn = ui_button(acts, "", BTN_RED, write_cb);
+  s_writeLabel = lv_obj_get_child(s_writeBtn, 0);
+
+  if (!g_app.ab.loaded) {
+    dbg_crumb(63);
+    empty_state(parent, "Not read yet", g_app.linkStatus == LinkStatus::Connected
+                                            ? "Press Read to load this module's as-built data."
+                                            : "Connect on the Link tab, then press Read to load this module's as-built data.");
+    dbg_crumb(64);
+    asbuilt_soft_refresh();
+    dbg_crumb(65);
+    return;
+  }
+
+  bool land = ui_landscape();
+  lv_obj_t* panes = ui_box(parent);
+  lv_obj_set_width(panes, lv_pct(100));
+  lv_obj_set_flex_grow(panes, 1);
+  lv_obj_set_flex_flow(panes, land ? LV_FLEX_FLOW_ROW : LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_column(panes, 12, 0);
+  lv_obj_set_style_pad_row(panes, 12, 0);
+
+  lv_obj_t* lines = ui_box(panes);
+  if (land) lv_obj_set_size(lines, 300, lv_pct(100));
+  else lv_obj_set_size(lines, lv_pct(100), lv_pct(42));
+  lv_obj_set_flex_flow(lines, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(lines, 4, 0);
+  lv_obj_add_flag(lines, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(lines, LV_DIR_VER);
+  for (int i = 0; i < g_app.ab.count; i++) {
+    const AbBlock& b = g_app.ab.blocks[i];
+    for (int l = 1; l <= ab_line_count(b); l++) {
+      lv_obj_t* r = ui_box(lines);
+      lv_obj_set_size(r, lv_pct(100), 40);
+      lv_obj_set_user_data(r, (void*)(intptr_t)((i << 8) | l));
+      lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+      lv_obj_set_style_radius(r, 8, 0);
+      lv_obj_set_style_border_width(r, 2, 0);
+      lv_obj_set_style_pad_hor(r, 8, 0);
+      lv_obj_set_style_pad_column(r, 10, 0);
+      lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+      lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+      lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+      lv_obj_add_event_cb(r, row_cb, LV_EVENT_CLICKED, nullptr);
+      char addr[16];
+      ab_format_addr(g_app.ab.addr, b.block, (uint8_t)l, addr, sizeof(addr));
+      ui_label(r, addr, F14, p.text2);
+      lv_obj_t* hx = ui_label(r, "", F16, p.text);
+      lv_label_set_recolor(hx, true);
+      s_rows.push_back(r);
+    }
+  }
+
+  s_featPane = ui_box(panes);
+  lv_obj_set_flex_grow(s_featPane, 1);
+  if (land) lv_obj_set_height(s_featPane, lv_pct(100));
+  else lv_obj_set_width(s_featPane, lv_pct(100));
+  lv_obj_set_flex_flow(s_featPane, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(s_featPane, 6, 0);
+  lv_obj_add_flag(s_featPane, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(s_featPane, LV_DIR_VER);
+  asbuilt_soft_refresh();
+  // keep the selected line in view after a rebuild
+  for (lv_obj_t* r : s_rows)
+    if (row_block(r) == s_selBlock && row_line(r) == s_selLine) lv_obj_scroll_to_view(r, LV_ANIM_OFF);
+}
+
+// ==================================================================== Link ==
+static LinkKind s_linkSel = LinkKind::None;
+
+static void link_sel_cb(lv_event_t* e) {
+  s_linkSel = (LinkKind)(intptr_t)lv_event_get_user_data(e);
+  ui_refresh();
+}
+static void link_connect_cb(lv_event_t*) { app_request(JobKind::Connect, s_linkSel); }
+static void link_disconnect_cb(lv_event_t*) { app_request(JobKind::Disconnect); }
+static void kbps_cb(lv_event_t* e) {
+  static const uint16_t k[] = {500, 125, 250};
+  g_app.set.canKbps = k[lv_dropdown_get_selected(lv_event_get_target(e))];
+  plat_settings_changed();
+}
+
+void page_link(lv_obj_t* parent) {
+  const Pal& p = pal();
+  if (s_linkSel == LinkKind::None) s_linkSel = g_app.linkKind != LinkKind::None ? g_app.linkKind : g_app.set.lastLink;
+  struct Opt { LinkKind k; const char* icon; const char* title; const char* sub; };
+  static const Opt opts[] = {
+      {LinkKind::DirectCan, LV_SYMBOL_USB, "Direct CAN", "Built-in transceiver, cable to the OBD-II port"},
+      {LinkKind::BleDongle, LV_SYMBOL_BLUETOOTH, "Bluetooth dongle", "ESP32 OBD-II dongle over Bluetooth LE"},
+      {LinkKind::Demo, LV_SYMBOL_PLAY, "Demo vehicle", "Simulated car for trying the tool, no hardware"},
+  };
+  bool up = g_app.linkStatus == LinkStatus::Connected;
+  lv_obj_t* grid = ui_row(parent, 10);
+  lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+  for (const Opt& o : opts) {
+    bool sel = s_linkSel == o.k;
+    lv_obj_t* c = ui_box(grid);
+    lv_obj_set_size(c, ui_landscape() ? lv_pct(49) : lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(c, sel ? p.goldSoft : p.surf, 0);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+    lv_obj_set_style_radius(c, 14, 0);
+    lv_obj_set_style_border_width(c, sel ? 2 : 1, 0);
+    lv_obj_set_style_border_color(c, sel ? p.gold : p.border, 0);
+    lv_obj_set_style_pad_all(c, 14, 0);
+    lv_obj_set_style_pad_column(c, 14, 0);
+    lv_obj_set_flex_flow(c, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(c, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_add_flag(c, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(c, link_sel_cb, LV_EVENT_CLICKED, (void*)(intptr_t)o.k);
+    ui_label(c, o.icon, F24, sel ? p.gold : p.text2);
+    lv_obj_t* col = ui_box(c);
+    lv_obj_set_height(col, LV_SIZE_CONTENT);
+    lv_obj_set_flex_grow(col, 1);
+    lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(col, 2, 0);
+    lv_obj_clear_flag(col, LV_OBJ_FLAG_CLICKABLE);
+    ui_label(col, o.title, F16, p.text);
+    ui_wrap_label(col, o.sub, F12, p.text2);
+    if (up && g_app.linkKind == o.k) ui_chip(c, "CONNECTED", p.gold, p.onGold);
+  }
+
+  lv_obj_t* c = ui_card(parent);
+  lv_obj_t* row = ui_row(c, 12);
+  ui_label(row, "CAN bus", F14, p.text2);
+  lv_obj_t* dd = lv_dropdown_create(row);
+  lv_obj_set_flex_grow(dd, 1);
+  lv_dropdown_set_options_static(dd, "500 kbit/s  -  HS-CAN, OBD pins 6 + 14\n125 kbit/s  -  MS-CAN, OBD pins 3 + 11\n250 kbit/s");
+  lv_dropdown_set_selected(dd, g_app.set.canKbps == 125 ? 1 : g_app.set.canKbps == 250 ? 2 : 0);
+  lv_obj_add_event_cb(dd, kbps_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+  if (up) ui_button(row, "Disconnect", BTN_OUTLINE, link_disconnect_cb);
+  ui_button(row, up ? "Reconnect" : "Connect", BTN_GOLD, link_connect_cb);
+  if (g_app.linkDetail[0]) ui_wrap_label(c, g_app.linkDetail, F14, g_app.linkStatus == LinkStatus::Error ? p.red : p.text);
+  ui_wrap_label(c, arch_note(g_app.veh.arch), F12, p.text2);
+}
+
+// ============================================================ Theme picker ==
+// A grid of live preview cards: each renders a mini mockup in its own palette so
+// you see every theme at once, without applying it. Tap a card to apply.
+static void theme_pick_cb(lv_event_t* e) {
+  int id = (int)(intptr_t)lv_event_get_user_data(e);
+  g_app.set.themeId = (uint8_t)id;
+  g_app.set.dark = ui_theme_dark(id);
+  plat_settings_changed();
+  ui_modal_close();
+  ui_refresh();  // whole UI redraws in the new palette
+}
+
+// One preview card drawn entirely in theme `id`'s colours.
+static void theme_preview_card(lv_obj_t* parent, int id) {
+  Pal tp = ui_theme_pal(id);
+  bool sel = id == g_app.set.themeId;
+  lv_obj_t* card = ui_box(parent);
+  lv_obj_set_size(card, ui_landscape() ? lv_pct(31) : lv_pct(48), 118);
+  lv_obj_set_style_bg_color(card, tp.bg, 0);
+  lv_obj_set_style_bg_opa(card, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(card, 12, 0);
+  lv_obj_set_style_border_width(card, sel ? 3 : 1, 0);
+  lv_obj_set_style_border_color(card, sel ? tp.gold : tp.border, 0);
+  lv_obj_set_style_pad_all(card, 0, 0);
+  lv_obj_add_flag(card, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(card, theme_pick_cb, LV_EVENT_CLICKED, (void*)(intptr_t)id);
+
+  // top accent bar with a title block, like the real app chrome
+  lv_obj_t* bar = ui_box(card);
+  lv_obj_set_size(bar, lv_pct(100), 26);
+  lv_obj_set_pos(bar, 0, 0);
+  lv_obj_set_style_bg_color(bar, tp.surf, 0);
+  lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(bar, 12, 0);
+  lv_obj_set_style_border_width(bar, 2, 0);
+  lv_obj_set_style_border_color(bar, tp.gold, 0);
+  lv_obj_set_style_border_side(bar, LV_BORDER_SIDE_BOTTOM, 0);
+  lv_obj_t* t = ui_label(bar, "AS-BUILT", F12, tp.text);
+  lv_obj_align(t, LV_ALIGN_LEFT_MID, 8, 0);
+  lv_obj_set_style_text_letter_space(t, 2, 0);
+  lv_obj_t* dot = ui_box(bar);
+  lv_obj_set_size(dot, 8, 8);
+  lv_obj_align(dot, LV_ALIGN_RIGHT_MID, -8, 0);
+  lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+  lv_obj_set_style_bg_color(dot, tp.gold, 0);
+  lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
+
+  // a surface "card" with two mock buttons (accent + danger)
+  lv_obj_t* surf = ui_box(card);
+  lv_obj_set_size(surf, lv_pct(86), 34);
+  lv_obj_set_pos(surf, lv_pct(7), 36);
+  lv_obj_set_style_bg_color(surf, tp.surf, 0);
+  lv_obj_set_style_bg_opa(surf, LV_OPA_COVER, 0);
+  lv_obj_set_style_radius(surf, 8, 0);
+  lv_obj_set_style_border_width(surf, 1, 0);
+  lv_obj_set_style_border_color(surf, tp.border, 0);
+  lv_obj_t* b1 = ui_box(surf);
+  lv_obj_set_size(b1, 48, 18);
+  lv_obj_align(b1, LV_ALIGN_LEFT_MID, 8, 0);
+  lv_obj_set_style_radius(b1, 9, 0);
+  lv_obj_set_style_bg_color(b1, tp.gold, 0);
+  lv_obj_set_style_bg_opa(b1, LV_OPA_COVER, 0);
+  lv_obj_t* b2 = ui_box(surf);
+  lv_obj_set_size(b2, 40, 18);
+  lv_obj_align(b2, LV_ALIGN_LEFT_MID, 62, 0);
+  lv_obj_set_style_radius(b2, 9, 0);
+  lv_obj_set_style_bg_color(b2, tp.red, 0);
+  lv_obj_set_style_bg_opa(b2, LV_OPA_COVER, 0);
+
+  // name + group
+  lv_obj_t* nm = ui_label(card, ui_theme_name(id), F16, tp.text);
+  lv_obj_set_pos(nm, 10, 78);
+  lv_obj_t* grp = ui_label(card, ui_theme_group(id), F12, tp.text2);
+  lv_obj_set_pos(grp, 10, 98);
+  if (sel) {
+    lv_obj_t* ck = ui_label(card, LV_SYMBOL_OK, F16, tp.gold);
+    lv_obj_align(ck, LV_ALIGN_BOTTOM_RIGHT, -10, -8);
+  }
+}
+
+void ui_open_theme_picker() {
+  lv_obj_t* body = ui_modal_open("Theme", false);
+  lv_obj_t* grid = ui_row(body, 10);
+  lv_obj_set_flex_grow(grid, 1);
+  lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+  lv_obj_add_flag(grid, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(grid, LV_DIR_VER);
+  for (int i = 0; i < ui_theme_count(); i++) theme_preview_card(grid, i);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Close", BTN_GHOST, modal_close_cb);
+}
+
+// ================================================================ Settings ==
+enum { SET_DARK, SET_AUTOROT, SET_RESET, SET_EXPERT };
+
+static void theme_open_cb(lv_event_t*) { ui_open_theme_picker(); }
+
+static void switch_cb(lv_event_t* e) {
+  bool on = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
+  switch ((int)(intptr_t)lv_event_get_user_data(e)) {
+    case SET_DARK: g_app.set.dark = on; break;
+    case SET_AUTOROT: g_app.set.autoRotate = on; break;
+    case SET_RESET: g_app.set.resetAfterWrite = on; break;
+    case SET_EXPERT: g_app.set.expert = on; break;
+  }
+  plat_settings_changed();
+  ui_refresh();
+}
+static void rot_cb(lv_event_t* e) {
+  g_app.set.rotation = (uint8_t)lv_dropdown_get_selected(lv_event_get_target(e));
+  plat_settings_changed();
+  ui_refresh();
+}
+static const uint16_t kSleep[] = {120, 180, 300, 0};
+static void sleep_cb(lv_event_t* e) {
+  g_app.set.sleepSec = kSleep[lv_dropdown_get_selected(lv_event_get_target(e))];
+  plat_settings_changed();
+}
+static void ssid_done(const char* t, void*) {
+  snprintf(g_app.set.wifiSsid, sizeof(g_app.set.wifiSsid), "%s", t);
+  plat_settings_changed();
+  ui_refresh();
+}
+static void pass_done(const char* t, void*) {
+  snprintf(g_app.set.wifiPass, sizeof(g_app.set.wifiPass), "%s", t);
+  plat_settings_changed();
+  ui_refresh();
+}
+static void ssid_cb(lv_event_t*) { ui_text_modal("WiFi network name", g_app.set.wifiSsid, 32, nullptr, false, false, nullptr, ssid_done, nullptr); }
+static void pass_cb(lv_event_t*) { ui_text_modal("WiFi password", g_app.set.wifiPass, 63, nullptr, false, true, nullptr, pass_done, nullptr); }
+
+static char s_wifiScan[1024];
+static void wifi_pick_cb(lv_event_t* e) {
+  snprintf(g_app.set.wifiSsid, sizeof(g_app.set.wifiSsid), "%s", (const char*)lv_event_get_user_data(e));
+  plat_settings_changed();
+  ui_modal_close();
+  ui_refresh();
+}
+static void wifi_scan_cb(lv_event_t*) {
+  int n = plat_wifi_scan(s_wifiScan, sizeof(s_wifiScan));  // blocks a few seconds while scanning
+  lv_obj_t* body = ui_modal_open("Select WiFi network", false);
+  if (n <= 0) {
+    ui_label(body, n < 0 ? "Disconnect the WiFi dongle first" : "No networks found", F16, pal().text2);
+    return;
+  }
+  for (char* p = s_wifiScan; *p;) {
+    char* e = strchr(p, '\n');
+    if (e) *e = 0;
+    ui_button(body, p, BTN_OUTLINE, wifi_pick_cb, (void*)p);  // p stays valid in s_wifiScan until the next scan
+    if (!e) break;
+    p = e + 1;
+  }
+}
+
+static lv_obj_t* setting_row(lv_obj_t* card, const char* title, const char* sub, bool danger = false) {
+  lv_obj_t* r = ui_box(card);
+  lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(r, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(r, 12, 0);
+  lv_obj_set_style_pad_ver(r, 4, 0);
+  lv_obj_t* col = ui_box(r);
+  lv_obj_set_height(col, LV_SIZE_CONTENT);
+  lv_obj_set_flex_grow(col, 1);
+  lv_obj_set_flex_flow(col, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(col, 2, 0);
+  ui_label(col, title, F16, danger ? pal().red : pal().text);
+  if (sub) ui_wrap_label(col, sub, F12, pal().text2);
+  return r;
+}
+
+static void add_switch(lv_obj_t* row, bool on, int id, bool danger = false) {
+  lv_obj_t* sw = lv_switch_create(row);
+  lv_obj_set_size(sw, 60, 32);
+  if (on) lv_obj_add_state(sw, LV_STATE_CHECKED);
+  lv_obj_set_style_bg_color(sw, danger ? pal().red : pal().gold, (lv_style_selector_t)LV_PART_INDICATOR | (lv_style_selector_t)LV_STATE_CHECKED);
+  lv_obj_add_event_cb(sw, switch_cb, LV_EVENT_VALUE_CHANGED, (void*)(intptr_t)id);
+}
+
+void page_settings(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_t* c = ui_card(parent);
+  ui_label(c, "DISPLAY", F12, p.gold);
+  { char sub[48];
+    snprintf(sub, sizeof(sub), "%s - %s", ui_theme_group(g_app.set.themeId), ui_theme_name(g_app.set.themeId));
+    ui_button(setting_row(c, "Theme", sub), "Change", BTN_OUTLINE, theme_open_cb); }
+  add_switch(setting_row(c, "Auto-rotate", "Follow the accelerometer"), g_app.set.autoRotate, SET_AUTOROT);
+  if (!g_app.set.autoRotate) {
+    lv_obj_t* dd = lv_dropdown_create(setting_row(c, "Rotation", nullptr));
+    lv_obj_set_width(dd, 150);
+    lv_dropdown_set_options_static(dd, "0\xC2\xB0\n90\xC2\xB0\n180\xC2\xB0\n270\xC2\xB0");
+    lv_dropdown_set_selected(dd, g_app.set.rotation);
+    lv_obj_add_event_cb(dd, rot_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+  }
+  lv_obj_t* dd = lv_dropdown_create(setting_row(c, "Sleep when still", "Screen off after no motion and no touch"));
+  lv_obj_set_width(dd, 150);
+  lv_dropdown_set_options_static(dd, "2 minutes\n3 minutes\n5 minutes\nNever");
+  int si = 0;
+  for (int i = 0; i < 4; i++)
+    if (kSleep[i] == g_app.set.sleepSec) si = i;
+  lv_dropdown_set_selected(dd, (uint16_t)si);
+  lv_obj_add_event_cb(dd, sleep_cb, LV_EVENT_VALUE_CHANGED, nullptr);
+
+  c = ui_card(parent);
+  ui_label(c, "PROGRAMMING", F12, p.gold);
+  add_switch(setting_row(c, "Reset module after write", "Modules apply new configuration after a reset"), g_app.set.resetAfterWrite, SET_RESET);
+  add_switch(setting_row(c, "Expert mode", "Allow writes to airbag, ABS, steering and powertrain modules", true), g_app.set.expert, SET_EXPERT, true);
+
+  c = ui_card(parent);
+  ui_label(c, "ONLINE VIN LOOKUP", F12, p.gold);
+  {
+    lv_obj_t* wrow = setting_row(c, "WiFi network", g_app.set.wifiSsid[0] ? g_app.set.wifiSsid : "Not set");
+    ui_button(wrow, LV_SYMBOL_WIFI "  Scan", BTN_GOLD, wifi_scan_cb);
+    ui_button(wrow, "Change", BTN_OUTLINE, ssid_cb);
+  }
+  ui_button(setting_row(c, "WiFi password", g_app.set.wifiPass[0] ? "Saved" : "Not set"), "Change", BTN_OUTLINE, pass_cb);
+  {
+    const char* ip = plat_ota_ip();
+    char sub[80];
+    if (ip[0]) snprintf(sub, sizeof(sub), "Connected - update the tablet at  http://%s/", ip);
+    else snprintf(sub, sizeof(sub), g_app.set.wifiSsid[0] ? "Joining the network... (reopen Settings to see the address)"
+                                                          : "Set a WiFi network above to enable wireless updates");
+    setting_row(c, "Wireless update (OTA)", sub);
+  }
+
+  c = ui_card(parent);
+  ui_label(c, "SD CARD", F12, p.gold);
+  { char st[96]; plat_sd_status(st, sizeof(st));
+    ui_wrap_label(c, st, F14, p.text); }
+  ui_wrap_label(c, "Drop themes in /themes, databases in /db, and as-built files in /asbuilt. "
+                   "Backups you make are mirrored to the card for FORScan.", F12, p.text2);
+
+  char about[112];
+  snprintf(about, sizeof(about), "Version %s  -  build %d  -  %d databases installed", FAB_VERSION, (int)FW_BUILD, g_app.dbCount);
+  ui_label(parent, about, F12, p.text2);
+}
+
+// ================================================================ First-boot setup ==
+static void finish_setup_cb(lv_event_t*) {
+  plat_setup_mark_done();            // remember the wizard is complete (SD marker)
+  plat_settings_changed();           // save + kick off the WiFi/OTA connect
+  g_app.page = Page::Vehicle;
+  ui_rebuild();
+}
+
+void page_setup(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_t* hero = ui_card(parent);
+  ui_label(hero, "WELCOME", F12, p.gold);
+  ui_label(hero, "Let's set up your tablet", F24, p.text);
+  ui_wrap_label(hero, "Just two quick things and you're ready. These are saved to the SD card, so you only do this once.", F14, p.text2);
+
+  // 1) Theme
+  lv_obj_t* c = ui_card(parent);
+  ui_label(c, "1.  THEME", F12, p.gold);
+  { char sub[48];
+    snprintf(sub, sizeof(sub), "%s - %s", ui_theme_group(g_app.set.themeId), ui_theme_name(g_app.set.themeId));
+    ui_button(setting_row(c, "Pick a look", sub), "Change", BTN_OUTLINE, theme_open_cb); }
+
+  // 2) WiFi (enables wireless firmware updates)
+  c = ui_card(parent);
+  ui_label(c, "2.  WI-FI  (enables wireless updates)", F12, p.gold);
+  {
+    lv_obj_t* wrow = setting_row(c, "Network", g_app.set.wifiSsid[0] ? g_app.set.wifiSsid : "Not set");
+    ui_button(wrow, LV_SYMBOL_WIFI "  Scan", BTN_GOLD, wifi_scan_cb);
+    ui_button(wrow, "Change", BTN_OUTLINE, ssid_cb);
+  }
+  ui_button(setting_row(c, "Password", g_app.set.wifiPass[0] ? "Saved" : "Not set"), "Change", BTN_OUTLINE, pass_cb);
+  ui_wrap_label(c, "You can skip WiFi for now and set it later in Settings.", F12, p.text2);
+
+  // Finish
+  c = ui_card(parent);
+  ui_button(c, LV_SYMBOL_OK "  Finish setup", BTN_GOLD, finish_setup_cb);
+}

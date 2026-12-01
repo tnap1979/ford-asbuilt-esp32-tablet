@@ -1,0 +1,8 @@
+// The three ways to reach the vehicle, plus the built-in simulated car.
+#pragma once
+#include "../app/app.h"
+
+bool link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap);
+void link_disconnect();
+IUdsTransport* link_transport();
+bool link_wifi_in_use();  // WiFi radio is busy talking to the dongle

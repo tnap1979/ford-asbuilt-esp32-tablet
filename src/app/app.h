@@ -1,0 +1,131 @@
+// Application model shared by the tablet firmware and the host simulator.
+// Everything here is portable; hardware access goes through the plat_* hooks.
+#pragma once
+#include "asbuilt.h"
+#include "fabdb.h"
+#include "vehicle_db.h"
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#define FAB_VERSION "0.1.0"
+// Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
+// splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
+// confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
+#define FW_BUILD 1005
+#define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
+#define FW_BUILD_STR2(x) #x
+#define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
+#define FW_BUILD_STR FW_BUILD_STR1(FW_BUILD)
+#define FW_SETUP_VERSION 1   // bump to re-run the first-boot setup wizard after a firmware change
+#define MAX_MODULES 32
+#define MAX_DBS 80
+
+enum class LinkKind : uint8_t { None, DirectCan, WifiDongle, BleDongle, Demo };
+enum class LinkStatus : uint8_t { Disconnected, Connecting, Connected, Error };
+enum class Page : uint8_t { Vehicle, Modules, AsBuilt, Link, Settings, Setup };
+enum class VehSource : uint8_t { None, VinRead, VinTyped, Manual };
+
+struct ModuleEntry {
+  uint16_t addr;
+  const char* tag;
+  const char* name;
+  char part[26];
+  bool present;   // answered during the last scan
+  bool critical;
+};
+
+struct Settings {
+  bool dark = false;          // legacy; theme now carries light/dark
+  uint8_t themeId = 1;        // index into the theme registry (default: Gold Dark)
+  bool autoRotate = false;     // off by default: pick orientation manually below (smoother, simpler)
+  uint8_t rotation = 0;        // 0..3 = 0/90/180/270 degrees
+  uint16_t sleepSec = 150;     // 0 = never
+  bool expert = false;         // allow writes to safety/powertrain modules
+  bool resetAfterWrite = true;
+  uint16_t canKbps = 500;
+  LinkKind lastLink = LinkKind::BleDongle;  // BLE keeps the WiFi radio free for OTA
+  char wifiSsid[33] = "";
+  char wifiPass[65] = "";
+};
+
+struct AppState {
+  Page page = Page::Vehicle;
+  LinkKind linkKind = LinkKind::None;
+  LinkStatus linkStatus = LinkStatus::Disconnected;
+  char linkDetail[64] = "";
+  char vin[18] = "";
+  VehSource vehSource = VehSource::None;
+  VehicleId veh;
+  ModuleEntry modules[MAX_MODULES];
+  int moduleCount = 0;
+  bool scanned = false;
+  int selModule = -1;
+  int pendingModule = -1;      // a module tap to process in loop() (deep DB load must not run in the LVGL event stack)
+  AbModule ab;                 // as-built of the selected module
+  bool backedUp = false;       // original of `ab` saved since it was read
+  AbDbIndexRow dbIndex[MAX_DBS];
+  int dbCount = 0;
+  int selDb = -1;              // index into dbIndex for the loaded g_db
+  bool busy = false;
+  char busyText[64] = "";
+  int busyPct = 0;
+  Settings set;
+};
+extern AppState g_app;
+extern AbDb g_db;
+
+enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline };
+struct Job {
+  JobKind kind;
+  LinkKind link = LinkKind::None;
+  uint16_t kbps = 500;
+  uint16_t addr = 0;
+  bool resetAfter = true;
+  bool needBackup = false;
+  char vin[18] = "";
+  std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup
+};
+
+// --- called by the UI (UI thread) --------------------------------------------
+void app_init();
+void app_request(JobKind kind, LinkKind link = LinkKind::None);
+void app_set_vehicle_vin(const char* vin, VehSource src);
+void app_set_vehicle_manual(const char* make, const char* model, uint16_t year, const char* trim);
+void app_select_module(int idx);
+void app_select_db(int idx);           // loads the feature database for the selected module
+void dbg_crumb(uint32_t c);            // record a progress breadcrumb (RTC-backed on tablet)
+bool app_import_backup_text(const char* text, char* err, size_t cap);
+const ModuleEntry* app_sel_module();
+// Why writing is not allowed right now, or nullptr when it is.
+const char* app_write_blocker();
+
+// --- executed on the worker ----------------------------------------------------
+void app_run_job(const Job& job);
+
+// --- platform hooks ---------------------------------------------------------------
+IUdsTransport* plat_transport();
+bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap);
+void plat_link_disconnect();
+void plat_enqueue(const Job& job);
+void plat_post_ui(std::function<void()> fn);
+bool plat_save_file(const char* name, const char* text, size_t len, char* pathOut, size_t cap);
+char* plat_read_file(const char* path);      // malloc'ed, NUL-terminated, or nullptr
+bool plat_vin_online(const char* vin, VehicleId& out, char* err, size_t cap);
+int plat_wifi_scan(char* out, size_t cap);    // newline-separated SSIDs; returns count, -1 if busy
+const char* plat_ota_ip();                     // tablet IP while the WiFi OTA server is up, else ""
+int plat_wifi_level();                         // WiFi signal as 0..4 bars, or -1 when not connected
+int plat_setup_version();                      // setup-wizard version already completed (0 if never)
+void plat_setup_mark_done();                   // record that the wizard finished for this firmware
+void plat_settings_changed();                // persist + apply (theme/rotation/sleep)
+void plat_inhibit_sleep(bool on);
+void plat_fota_start();                       // bring up the firmware-update hotspot
+void plat_load_sd_extras();                   // merge SD themes + databases at startup
+void plat_sd_status(char* out, size_t cap);   // one-line SD card status for Settings
+bool plat_sd_present();                        // a usable SD card is mounted
+
+// --- implemented by the UI ----------------------------------------------------
+void ui_refresh();                           // state changed: rebuild the current page
+void ui_busy_changed();                      // only busy text / progress changed
+void ui_toast(const char* text, bool error = false);

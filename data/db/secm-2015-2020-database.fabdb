@@ -1,0 +1,140 @@
+D|secm-2015-2020-database|SECM (2015-2020) Database|7C5
+F|1|1|0|2||Vehicle Tune Selector
+V|00|Not Used
+V|01|Vehicle Tune Selection 01
+V|02|Vehicle Tune Selection 02
+V|03|Vehicle Tune Selection 03
+V|04|Vehicle Tune Selection 04
+V|05|Vehicle Tune Selection 05
+V|06|Vehicle Tune Selection 06
+V|07|Vehicle Tune Selection 07
+V|08|Vehicle Tune Selection 08
+V|09|Vehicle Tune Selection 09
+V|0A|Vehicle Tune Selection 0A
+V|0B|Vehicle Tune Selection 0B
+V|0C|Vehicle Tune Selection 0C
+V|0D|Vehicle Tune Selection 0D
+V|0E|Vehicle Tune Selection 0E
+V|0F|Vehicle Tune Selection 0F
+V|99|Config File specific FORD Tune
+F|1|1|2|2||Handling Controller External Angle Interface
+V|00|Disabled
+V|01|Enabled
+F|1|1|4|2||Start/Stop Enabled/Disabled (SSED)
+V|00|Disabled
+V|01|Enabled
+F|1|1|6|2||Startup Offset Removal
+V|00|Disabled
+V|01|Enabled
+F|1|2|0|2||EPAS/PSCM
+V|00|Not Present
+V|01|Present
+F|1|2|2|2||Heated Steering Wheel (HSW)
+V|00|Disabled
+V|01|Enabled
+F|1|2|4|2||Vehicle Mechanical Steering Travel End Stop Limits (VMSTESL)
+V|00|VMSTESL ESL Setting 00
+V|01|VMSTESL ESL Setting 01
+V|02|VMSTESL ESL Setting 02
+V|03|VMSTESL ESL Setting 03
+V|04|VMSTESL ESL Setting 04
+V|05|VMSTESL ESL Setting 05
+V|06|VMSTESL ESL Setting 06
+V|07|VMSTESL ESL Setting 07
+V|99|VMSTESL Default Tune
+V|AA|VMSTESL Test tune
+F|1|2|6|2||Lane Departure Warning (LDW)
+V|00|Disabled
+V|01|Enabled
+F|1|3|0|2||ESC Availability Selection (ESCAS)
+V|00|ESCAS Disabled
+V|01|ESCAS Enabled 1
+V|02|ESCAS Enabled 2
+V|03|ESCAS Disabled / Not used
+F|1|3|2|2||Tire Compensation Factor (TCF)
+V|01|TCF Tire Compensation Factor 01
+V|02|TCF Tire Compensation Factor 02
+V|03|TCF Tire Compensation Factor 03
+V|04|TCF Tire Compensation Factor 04
+V|05|TCF Tire Compensation Factor 05
+V|06|TCF Tire Compensation Factor 06
+V|07|TCF Tire Compensation Factor 07
+V|08|TCF Tire Compensation Factor 08
+V|09|TCF Tire Compensation Factor 09
+V|0A|TCF Tire Compensation Factor 0A
+V|0B|TCF Tire Compensation Factor 0B
+V|0C|TCF Tire Compensation Factor 0C
+V|0D|TCF Tire Compensation Factor 0D
+V|0E|TCF Tire Compensation Factor 0E
+V|0F|TCF Tire Compensation Factor 0F
+V|10|TCF Tire Compensation Factor 10
+V|99|TCF Default Compensation Factor
+V|AA|TCF Test Compensation Factor
+F|1|3|4|2||LDW Friction Compensation
+V|00|Disable
+V|01|Enable
+F|2|1|0|2||Driver Side Cfg (DSC)
+V|00|DSC Cluster 5-way on left hand side
+V|01|DSC Cluster 5-way on right hand side
+F|2|1|2|2||Steering Wheel Switch LH Cfg (SWSLHC)
+V|00|SWSLHC 0x00 Analog Config Unknown Unused
+V|10|SWSLHC 0x10 Ford 5way only
+V|11|SWSLHC 0x11 Ford base cruise
+V|12|SWSLHC 0x12 Ford ACC cruise
+V|13|SWSLHC 0x13 Ford ASLD cruise
+V|14|SWSLHC 0x14 Ford ASLD ACC cruise
+V|20|SWSLHC 0x20 Ford Audio
+V|21|SWSLHC 0x21 Ford Sync
+V|22|SWSLHC 0x22 Ford Home Sync
+V|23|SWSLHC 0x23 Ford Sync Red Audio
+V|30|SWSLHC 0x30 Lincoln base cruise
+V|31|SWSLHC 0x31 Lincold ACC cruise
+V|40|SWSLHC 0x40 Lincoln Sync
+F|2|1|4|2||Steering Wheel Switch RH Cfg (SWSRHC)
+V|00|SWSRHC 0x00 Analog Config Unknown Unused
+V|10|SWSRHC 0x10 Ford 5way only
+V|11|SWSRHC 0x11 Ford base cruise
+V|12|SWSRHC 0x12 Ford ACC cruise
+V|13|SWSRHC 0x13 Ford ASLD cruise
+V|14|SWSRHC 0x14 Ford ASLD ACC cruise
+V|20|SWSRHC 0x20 Ford Audio
+V|21|SWSRHC 0x21 Ford Sync
+V|22|SWSRHC 0x22 Ford Home Sync
+V|23|SWSRHC 0x23 Ford Sync Red Audio
+V|30|SWSRHC 0x30 Lincoln base cruise
+V|31|SWSRHC 0x31 Lincold ACC cruise
+V|40|SWSRHC 0x40 Lincoln Sync
+F|3|1|0|2||SetPointHyst Cfg (SPHC)
+N|Hysteresis [°C]
+F|3|1|2|2||HSWSetPoint Cfg Low (HSWSPCL)
+N|Higher temperatures may negatively affect the lifespan of your steering wheels heating element. / Heated Steering Low Temperature Setpoint [°C]
+F|3|1|4|2||HSWSetPoint Cfg Medium (HSWSPCM)
+N|Higher temperatures may negatively affect the lifespan of your steering wheels heating element. / Heated Steering Medium Temperature Setpoint [°C]
+F|3|1|6|2||HSWSetPoint Cfg High (HSWSPCH)
+N|Higher temperatures may negatively affect the lifespan of your steering wheels heating element. / Heated Steering High Temperature Setpoint [°C]
+F|4|1|0|2||Variable Gear Ratio Selection
+V|00|Disabled
+V|01|Enabled
+F|4|1|2|2||Compliance Compensation
+V|00|Disabled
+V|01|Enabled
+F|4|1|4|2||Clearvision Compensation
+V|00|Disabled
+V|01|Enabled
+F|4|1|6|2||Steering Anti-Catchup
+V|00|Disabled
+V|01|Enabled
+F|4|2|0|2||Vehicle Speed Message Selector
+V|00|from ABS Module
+V|01|from PCM Module
+F|4|2|2|2||Oscillation Detection
+V|00|Disabled
+V|01|Enabled
+F|4|2|4|2||Vehicle Speed Over Ground
+V|00|Disabled
+V|01|Enabled
+N|Except F2GC-*, G2GC-*
+F|4|2|6|2||NVH Delayed Locking
+V|00|Disabled
+V|01|Enabled
+N|Except F2GC-*, G2GC-*

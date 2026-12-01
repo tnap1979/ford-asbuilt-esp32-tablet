@@ -1,0 +1,301 @@
+// Host unit tests for lib/fab_core. Build and run with:  sim/run_tests.sh [dir with real .abt files]
+#include "asbuilt.h"
+#include "bridge.h"
+#include "fabdb.h"
+#include "uds.h"
+#include "vehicle_db.h"
+#include "vin.h"
+#include "fake_ecu.h"
+#include <deque>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+
+static int g_fail = 0, g_pass = 0;
+#define CHECK(cond) do { if (cond) g_pass++; else { g_fail++; printf("FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
+
+static char* slurp(const char* path) {
+  FILE* f = fopen(path, "rb");
+  if (!f) return nullptr;
+  fseek(f, 0, SEEK_END);
+  long n = ftell(f);
+  fseek(f, 0, SEEK_SET);
+  char* b = (char*)malloc(n + 1);
+  fread(b, 1, n, f);
+  b[n] = 0;
+  fclose(f);
+  return b;
+}
+
+static void test_checksum_and_text() {
+  // Lines taken from real FORScan / Ford as-built listings.
+  struct { const char* text; uint16_t addr; int blk, line, n; } rows[] = {
+      {"760-01-01 078D 3C78 B1", 0x760, 1, 1, 4},
+      {"720-01-01 EA20 BE82 6DE0", 0x720, 1, 1, 5},
+      {"720-01-04 002C", 0x720, 1, 4, 1},
+      {"7D0G1G1AB0A100703A8", 0x7D0, 1, 1, 5},
+      {"7D0G5G2BE9C", 0x7D0, 5, 2, 1},
+      {"726GAG1473733465287", 0x726, 10, 1, 5},   // block 10: checksum uses 0x10
+      {"726H0G1010101010149", 0x726, 16, 1, 5},
+      {"726I0G10A010100006C", 0x726, 32, 1, 5},
+      {"726-12-01 0133 0787 2022", 0x726, 12, 1, 5},
+  };
+  for (auto& r : rows) {
+    uint16_t addr; uint8_t blk, line, d[5]; int n; bool ok;
+    CHECK(ab_parse_line(r.text, addr, blk, line, d, n, ok));
+    CHECK(ok);
+    CHECK(addr == r.addr && blk == r.blk && line == r.line && n == r.n);
+  }
+  uint16_t addr; uint8_t blk, line, d[5]; int n; bool ok;
+  CHECK(ab_parse_line("720-01-01 EA20 BE82 6DE1", addr, blk, line, d, n, ok) && !ok);  // bad checksum detected
+  CHECK(!ab_parse_line(";Block 3", addr, blk, line, d, n, ok));
+  CHECK(!ab_parse_line("hello world", addr, blk, line, d, n, ok));
+
+  AbBlock b;
+  b.block = 1; b.len = 6;
+  const uint8_t src[6] = {0xEA, 0x20, 0xBE, 0x82, 0x6D, 0x00};
+  memcpy(b.data, src, 6); memcpy(b.orig, src, 6);
+  char out[48];
+  ab_format_line(0x720, b, 1, out, sizeof(out));
+  CHECK(strcmp(out, "720-01-01 EA20 BE82 6DE0") == 0);
+  CHECK(ab_line_count(b) == 2 && ab_line_len(b, 2) == 1);
+  CHECK(ab_get_bits(b, 1, 0, 4) == 0xE && ab_get_bits(b, 1, 12, 8) == 0x0B);
+  ab_set_bits(b, 1, 4, 4, 0x5);
+  CHECK(b.data[0] == 0xE5 && b.dirty());
+}
+
+static void test_abt_roundtrip(const char* path) {
+  char* text = slurp(path);
+  if (!text) { printf("  (skipped, no file %s)\n", path); return; }
+  AbModule* m = new AbModule();
+  int lines = ab_import(text, *m, false);
+  CHECK(lines > 0);
+  CHECK(m->loaded && m->count > 0);
+  static char out[32768];
+  ab_export(*m, out, sizeof(out));
+  CHECK(strcmp(out, text) == 0);  // byte-identical to what FORScan wrote
+  printf("  %s: %d lines, %d blocks, round-trip %s\n", strrchr(path, '/') ? strrchr(path, '/') + 1 : path, lines, m->count,
+         strcmp(out, text) == 0 ? "identical" : "DIFFERENT");
+  // Re-import as edits over an unchanged module -> nothing pending
+  CHECK(ab_import(text, *m, true) == lines && m->dirtyCount() == 0);
+  delete m;
+  free(text);
+}
+
+static void test_ab_xml(const char* path) {
+  char* xml = slurp(path);
+  if (!xml) { printf("  (skipped, no %s)\n", path); return; }
+  AbModule* m = new AbModule();
+  // 7A7 (FCIM) is present in the sample .ab; import just that module.
+  int lines = ab_import_ford_xml(xml, *m, 0x7A7);
+  CHECK(lines > 0 && m->addr == 0x7A7 && m->count > 0);
+  // First line 7A7-01-01 = codes 0040 C000 00B0 -> data 00 40 C0 00 00, checksum B0.
+  AbBlock* b = m->find(1);
+  CHECK(b && b->len >= 5 && b->data[0] == 0x00 && b->data[1] == 0x40 && b->data[2] == 0xC0);
+  char out[48];
+  if (b) { ab_format_line(0x7A7, *b, 1, out, sizeof(out)); printf("  7A7-01-01 -> %s\n", out); }
+  printf("  %s: imported %d lines, %d blocks for 7A7\n", strrchr(path,'/')?strrchr(path,'/')+1:path, lines, m->count);
+  delete m;
+  free(xml);
+}
+
+static void test_vin() {
+  CHECK(vin_check_digit("3FA6P0VP8HR345192") == '8');
+  CHECK(vin_check_digit("1FADP3H28JL273715") == '8');
+  CHECK(vin_check_digit("1FMCU0GX6EUE03075") == '6');
+  VinInfo v = vin_decode("3FA6P0VP8HR345192");
+  CHECK(v.lengthOk && v.checkDigitOk && v.year == 2017 && !strcmp(v.make, "Ford") && !strcmp(v.region, "Mexico"));
+  v = vin_decode("3FA6P0VP8HR345193");
+  CHECK(v.lengthOk && !v.checkDigitOk);
+  v = vin_decode("3LN6L5F91LR604094");
+  CHECK(v.checkDigitOk && v.year == 2020 && !strcmp(v.make, "Lincoln"));
+  v = vin_decode("1FMCU0GX6EUE03075");
+  CHECK(v.year == 2014);
+  CHECK(!vin_decode("3FA6P0VP8HR34519").lengthOk);
+  char n[18];
+  vin_normalize(" 3fa6p0vp8-hr345192 ", n);
+  CHECK(!strcmp(n, "3FA6P0VP8HR345192"));
+  VehicleId id;
+  CHECK(vehicle_from_vin("3FA6P0VP8HR345192", id) && !strcmp(id.model, "Fusion") && id.year == 2017 && id.arch == Arch::Cgea13);
+  char list[512];
+  CHECK(vehicle_list_makes(list, sizeof(list)) == 2);
+  CHECK(vehicle_list_models("Ford", list, sizeof(list)) > 10);
+  CHECK(vehicle_list_years("Ford", "Fusion", list, sizeof(list)) == 11);
+  CHECK(vehicle_list_trims("Ford", "Fusion", 2017, list, sizeof(list)) == 8);
+}
+
+static void progress(int, const char*, void*) {}
+
+static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
+  printf("  via %s\n", label);
+  char vin[18];
+  CHECK(uds_read_vin(t, vin) && !strcmp(vin, "3FA6P0VP8HR345192"));
+  // OBD fallback when the PCM has no F190
+  auto saved = car.find(0x7E0)->dids;
+  car.find(0x7E0)->dids.erase(0xF190);
+  CHECK(!uds_read_vin(t, vin));
+  car.find(0x7E0)->dids = saved;
+
+  char part[32];
+  CHECK(uds_read_ascii(t, 0x726, 0xF188, part, sizeof(part)) && !strcmp(part, "HU5T-15604-FAB"));  // multi-frame response
+  uint8_t buf[64];
+  UdsReply r = uds_read_did(t, 0x726, 0xDEFF, buf, sizeof(buf));
+  CHECK(r.len == FAB_ERR_NRC && r.nrc == 0x31);
+  r = uds_read_did(t, 0x7C4, 0xF188, buf, sizeof(buf), 100);
+  CHECK(r.len == FAB_ERR_TIMEOUT);  // no such module
+
+  AbModule* m = new AbModule();
+  CHECK(ab_read_module(t, 0x726, *m, progress, nullptr) == 12);
+  CHECK(m->blocks[0].len == 10 && m->blocks[2].len == 6 && m->dirtyCount() == 0);
+  CHECK(ab_read_module(t, 0x7C4, *m, progress, nullptr) < 0);
+  CHECK(ab_read_module(t, 0x726, *m, progress, nullptr) == 12);
+
+  // Edit two blocks, write, confirm the car holds the new data and was reset once.
+  m->blocks[0].data[0] ^= 0xFF;
+  m->blocks[4].data[9] ^= 0x0F;
+  int resetsBefore = car.find(0x726)->resets;
+  AbWriteResult w = ab_write_module(t, *m, true, progress, nullptr);
+  CHECK(w.written == 2 && w.failedBlock == 0 && m->dirtyCount() == 0);
+  CHECK(car.find(0x726)->dids[0xDE00][0] == m->blocks[0].data[0]);
+  CHECK(car.find(0x726)->dids[0xDE04][9] == m->blocks[4].data[9]);
+  CHECK(car.find(0x726)->resets == resetsBefore + 1);
+
+  // Multi-frame write with a block-size limited ECU (flow control every 2 frames)
+  car.find(0x726)->blockSize = 2;
+  car.find(0x726)->stMin = 1;
+  m->blocks[1].data[3] ^= 0x10;
+  w = ab_write_module(t, *m, false, progress, nullptr);
+  CHECK(w.written == 1 && car.find(0x726)->dids[0xDE01][3] == m->blocks[1].data[3]);
+  car.find(0x726)->blockSize = 0;
+
+  // Response pending is waited out
+  car.find(0x726)->pendingBeforeAnswer = 2;
+  m->blocks[3].data[0] ^= 0x01;
+  w = ab_write_module(t, *m, false, progress, nullptr);
+  CHECK(w.written == 1);
+  car.find(0x726)->pendingBeforeAnswer = 0;
+
+  // A module that refuses writes reports the NRC and nothing is marked as written
+  CHECK(ab_read_module(t, 0x737, *m, progress, nullptr) == 3);
+  uint8_t before = car.find(0x737)->dids[0xDE00][0];
+  m->blocks[0].data[0] ^= 0x01;
+  w = ab_write_module(t, *m, true, progress, nullptr);
+  CHECK(w.written == 0 && w.failedBlock == 1 && w.error.len == FAB_ERR_NRC && w.error.nrc == 0x33);
+  CHECK(car.find(0x737)->dids[0xDE00][0] == before && m->dirtyCount() == 1);
+
+  // A module that silently stores something else is caught by the read-back
+  CHECK(ab_read_module(t, 0x720, *m, progress, nullptr) == 6);
+  car.find(0x720)->corruptWrites = true;
+  m->blocks[0].data[1] ^= 0x80;
+  w = ab_write_module(t, *m, false, progress, nullptr);
+  CHECK(w.written == 0 && w.error.len == FAB_ERR_VERIFY && w.failedBlock == 1);
+  car.find(0x720)->corruptWrites = false;
+  delete m;
+}
+
+// Loopback byte stream: the "dongle" runs synchronously inside write().
+struct Loopback : IByteStream {
+  BridgeServerHooks hooks;
+  BridgeParser parser;
+  std::deque<uint8_t> toClient;
+  bool garble = false;
+  bool write(const uint8_t* d, size_t n) override {
+    static uint8_t out[BRIDGE_MAX_PAYLOAD + 6];
+    for (size_t i = 0; i < n; i++) {
+      if (parser.feed(d[i])) {
+        size_t len = bridge_serve(parser, hooks, out);
+        if (garble) { toClient.push_back(0x55); toClient.push_back(0x33); }  // stray bytes between frames
+        for (size_t k = 0; k < len; k++) toClient.push_back(out[k]);
+      }
+    }
+    return true;
+  }
+  int read(uint8_t* d, size_t cap, uint32_t) override {
+    size_t n = 0;
+    while (n < cap && n < 7 && !toClient.empty()) { d[n++] = toClient.front(); toClient.pop_front(); }  // dribble 7 bytes at a time
+    return (int)n;
+  }
+};
+
+static uint16_t g_kbps = 500;
+static bool set_kbps(uint16_t k) { g_kbps = k; return k == 125 || k == 250 || k == 500; }
+static uint16_t get_kbps() { return g_kbps; }
+
+static void test_fabdb(const char* dbdir) {
+  std::string idxPath = std::string(dbdir) + "/index.txt";
+  char* idx = slurp(idxPath.c_str());
+  if (!idx) { printf("  (skipped, no %s)\n", idxPath.c_str()); return; }
+  static AbDbIndexRow rows[80];
+  int n = fabdb_parse_index(idx, rows, 80);
+  CHECK(n == 55);
+  int pick = fabdb_pick(rows, n, 0x726, 2017);
+  CHECK(pick >= 0 && strstr(rows[pick].title, "2017"));
+  CHECK(fabdb_pick(rows, n, 0x7FF, 2017) == -1);
+  int total = 0;
+  for (int i = 0; i < n; i++) {
+    AbDb db;
+    char* blob = slurp((std::string(dbdir) + "/" + rows[i].slug + ".fabdb").c_str());
+    CHECK(blob && db.load(blob));
+    CHECK(db.addr() == rows[i].addr && (int)db.features().size() == rows[i].count);
+    total += (int)db.features().size();
+    for (const AbFeature& f : db.features())
+      for (int v = 0; v < f.valCount; v++) CHECK(strlen(db.value(f, v).key) == f.nNib);
+  }
+  printf("  %d databases, %d features loaded\n", n, total);
+  AbDb db;
+  CHECK(db.load(slurp((std::string(dbdir) + "/sync3-apim.fabdb").c_str())));
+  const AbFeature& f = db.features()[0];
+  AbBlock b;
+  b.block = 1; b.len = 10;
+  memset(b.data, 0, sizeof(b.data));
+  b.data[0] = 0xAB;
+  CHECK(f.block == 1 && f.line == 1 && f.startNib == 0 && f.nNib == 1);
+  const char* lab = db.currentLabel(f, b);
+  CHECK(lab && strstr(lab, "DSP Enabled"));
+  CHECK(ab_field_set_hex(b, f, "2") && b.data[0] == 0x2B);
+  CHECK(!ab_field_set_hex(b, f, "2G") && !ab_field_set_hex(b, f, "22"));
+  free(idx);
+}
+
+int main(int argc, char** argv) {
+  printf("checksum / text forms\n");
+  test_checksum_and_text();
+  printf("FORScan .abt round-trip\n");
+  for (int i = 2; i < argc; i++) {
+    const char* a = argv[i];
+    size_t n = strlen(a);
+    if (n > 3 && strcmp(a + n - 3, ".ab") == 0) test_ab_xml(a);
+    else test_abt_roundtrip(a);
+  }
+  printf("VIN + catalogue\n");
+  test_vin();
+
+  FakeCar car;
+  fake_car_build_demo(car, "3FA6P0VP8HR345192");
+  IsoTpUds direct(car);
+  printf("UDS / as-built read + write\n");
+  test_uds(direct, car, "direct CAN");
+
+  fake_car_build_demo(car, "3FA6P0VP8HR345192");
+  Loopback loop;
+  loop.hooks = BridgeServerHooks{&direct, set_kbps, get_kbps, 1, 0};
+  BridgeClient client(loop);
+  uint8_t info[5];
+  CHECK(client.hello(info) && info[0] == BRIDGE_PROTO_VERSION && info[3] == (500 & 0xFF));
+  CHECK(client.setBitrate(125) && g_kbps == 125 && !client.setBitrate(333));
+  test_uds(client, car, "dongle bridge");
+  loop.garble = true;
+  fake_car_build_demo(car, "3FA6P0VP8HR345192");
+  test_uds(client, car, "dongle bridge with stray bytes");
+
+  // Every CAN frame the tool sent must be 8 bytes long (zero padded)
+  bool allPadded = true;
+  for (auto& f : car.log) allPadded &= f.dlc == 8;
+  CHECK(allPadded);
+
+  printf("feature database\n");
+  if (argc > 1) test_fabdb(argv[1]);
+  printf("\n%d checks passed, %d failed\n", g_pass, g_fail);
+  return g_fail ? 1 : 0;
+}

@@ -1,0 +1,154 @@
+D|ipmb-2015-2019-database|IPMB (2015-2019) Database|7B1
+F|1|1|0|1||Drive Side (DS) / Trailer Backup Assist Enable (TBA) / Front Camera Enable (FCE) / Vehicle Speed Sensor Sleep (VSS)
+V|0|DS LeftHand, TBA Disabled, FCE Network, VSS Disabled
+V|1|DS LeftHand, TBA Disabled, FCE Network, VSS Enabled
+V|2|DS LeftHand, TBA Disabled, FCE Hardwire, VSS Disabled
+V|3|DS LeftHand, TBA Disabled, FCE Hardwire, VSS Enabled
+V|4|DS LeftHand, TBA Enabled, FCE Network, VSS Disabled
+V|5|DS LeftHand, TBA Enabled, FCE Network, VSS Enabled
+V|6|DS LeftHand, TBA Enabled, FCE Hardwire, VSS Disabled
+V|7|DS LeftHand, TBA Enabled, FCE Hardwire, VSS Enabled
+V|8|DS RightHand, TBA Disabled, FCE Network, VSS Disabled
+V|9|DS RightHand, TBA Disabled, FCE Network, VSS Enabled
+V|A|DS RightHand, TBA Disabled, FCE Hardwire, VSS Disabled
+V|B|DS RightHand, TBA Disabled, FCE Hardwire, VSS Enabled
+V|C|DS RightHand, TBA Enabled, FCE Network, VSS Disabled
+V|D|DS RightHand, TBA Enabled, FCE Network, VSS Enabled
+V|E|DS RightHand, TBA Enabled, FCE Hardwire, VSS Disabled
+V|F|DS RightHand, TBA Enabled, FCE Hardwire, VSS Enabled
+F|1|1|1|1||Rear Camera Type (RCT) / Front Camera Type (FCT) / Number of Cameras (NOC)
+V|0|RCT VGA, FCT VGA, NOC 1 Camera
+V|1|RCT VGA, FCT VGA, NOC 2 Cameras
+V|2|RCT VGA, FCT VGA, NOC 4 Cameras
+V|3|Reserved
+V|4|RCT VGA, FCT MegaPixel, NOC 1 Camera
+V|5|RCT VGA, FCT MegaPixel, NOC 2 Cameras
+V|6|RCT VGA, FCT MegaPixel, NOC 4 Cameras
+V|7|Reserved
+V|8|RCT MegaPixel, FCT VGA, NOC 1 Camera
+V|9|RCT MegaPixel, FCT VGA, NOC 2 Cameras
+V|A|RCT MegaPixel, FCT VGA, NOC 4 Cameras
+V|B|Reserved
+V|C|RCT MegaPixel, FCT MegaPixel, NOC 1 Camera
+V|D|RCT MegaPixel, FCT MegaPixel, NOC 2 Cameras
+V|E|RCT MegaPixel, FCT MegaPixel, NOC 4 Cameras
+V|F|Reserved
+F|1|1|2|1||Park Assist Type
+V|0|None
+V|2|4 Channel
+V|4|8 Channel
+V|6|10 Channel
+V|8|12 Channel
+V|A|12 Channel Flank
+F|1|1|3|1||Park Assist Display
+V|0|Disabled
+V|1|Rear VPA
+V|2|Full VPA
+V|3|Overhead VPA
+F|1|1|4|1||Vehicle Parking Assist (VPA) Type
+V|0|Camera
+V|1|IPMB
+F|1|1|5|1||SlaveExists FB (SFB) / SlaveExists Front View Camera (SFVC) / SlaveExists Rear View Camera (SRVC)
+V|0|SFB Not Present, SFVC Not Present, SRVC Not Present
+V|2|SFB Not Present, SFVC Not Present, SRVC Present
+V|4|SFB Not Present, SFVC Present, SRVC Not Present
+V|6|SFB Not Present, SFVC Present, SRVC Present
+V|8|SFB Present, SFVC Not Present, SRVC Not Present
+V|A|SFB Present, SFVC Not Present, SRVC Present
+V|C|SFB Present, SFVC Present, SRVC Not Present
+V|E|SFB Present, SFVC Present, SRVC Present
+F|1|1|6|2||LINSel RVC
+N|LINSel Rear View Camera
+F|1|1|8|2||LINSel FVC
+N|LINSel Front View Camera
+F|1|2|0|2||Vehicle Type (VT) / Front Overlay Available (FOA) / Remote Camera (RC)
+V|40|VT F150, FOA Disabled, RC Not Present
+V|41|VT F150, FOA Disabled, RC Present
+V|42|VT F150, FOA Enabled, RC Not Present
+V|43|VT F150, FOA Enabled, RC Present
+V|B0|VT F150, FOA Disabled, RC Not Present
+V|B1|VT F150, FOA Disabled, RC Present
+V|B2|VT F150, FOA Enabled, RC Not Present
+V|B3|VT F150, FOA Enabled, RC Present
+N|F150 is type 17, Raptor is type 45
+F|2|1|0|1||Sync APA Fix (SAPA) / Door Ajar Indicator (DAI) / Rear VPA (RVPA)
+V|0|SAPA Off, DAI Off, RVPA Off
+V|1|SAPA Off, DAI Off, RVPA On
+V|2|SAPA Off, DAI Off, RVPA LastKnown
+V|3|SAPA Off, DAI Off, RVPA FactoryOff
+V|4|SAPA Off, DAI On, RVPA Off
+V|5|SAPA Off, DAI On, RVPA On
+V|6|SAPA Off, DAI On, RVPA LastKnown
+V|7|SAPA Off, DAI On, RVPA FactoryOff
+V|8|SAPA On, DAI Off, RVPA Off
+V|9|SAPA On, DAI Off, RVPA On
+V|A|SAPA On, DAI Off, RVPA LastKnown
+V|B|SAPA On, DAI Off, RVPA FactoryOff
+V|C|SAPA On, DAI On, RVPA Off
+V|D|SAPA On, DAI On, RVPA On
+V|E|SAPA On, DAI On, RVPA LastKnown
+V|F|SAPA On, DAI On, RVPA FactoryOff
+F|2|1|1|1||Main Image Content (MIC) / Zoom Level (ZL)
+V|0|MIC Off, ZL Off
+V|1|MIC Off, ZL On
+V|2|MIC Off, ZL LastKnown
+V|3|MIC Off, ZL FactoryOff
+V|4|MIC On, ZL Off
+V|5|MIC On, ZL On
+V|6|MIC On, ZL LastKnown
+V|7|MIC On, ZL FactoryOff
+V|8|MIC LastKnown, ZL Off
+V|9|MIC LastKnown, ZL On
+V|A|MIC LastKnown, ZL LastKnown
+V|B|MIC LastKnown, ZL FactoryOff
+V|C|MIC FactoryOff, ZL Off
+V|D|MIC FactoryOff, ZL On
+V|E|MIC FactoryOff, ZL LastKnown
+V|F|MIC FactoryOff, ZL FactoryOff
+F|2|1|3|1||Raptor Mode (RM) / FB Close Behavior (FBCB) / Front Camera Indicator (FCI) / Tailgage Ajar Indicator (TAI)
+V|0|RM Disabled, FBCB Null, FCI Disabled, TAI Off
+V|1|RM Disabled, FBCB Null, FCI Disabled, TAI On
+V|2|RM Disabled, FBCB Null, FCI Enabled, TAI Off
+V|3|RM Disabled, FBCB Null, FCI Enabled, TAI On
+V|4|RM Disabled, FBCB Neutral, FCI Disabled, TAI Off
+V|5|RM Disabled, FBCB Neutral, FCI Disabled, TAI On
+V|6|RM Disabled, FBCB Neutral, FCI Enabled, TAI Off
+V|7|RM Disabled, FBCB Neutral, FCI Enabled, TAI On
+V|8|RM Enabled, FBCB Null, FCI Disabled, TAI Off
+V|9|RM Enabled, FBCB Null, FCI Disabled, TAI On
+V|A|RM Enabled, FBCB Null, FCI Enabled, TAI Off
+V|B|RM Enabled, FBCB Null, FCI Enabled, TAI On
+V|C|RM Enabled, FBCB Neutral, FCI Disabled, TAI Off
+V|D|RM Enabled, FBCB Neutral, FCI Disabled, TAI On
+V|E|RM Enabled, FBCB Neutral, FCI Enabled, TAI Off
+V|F|RM Enabled, FBCB Neutral, FCI Enabled, TAI On
+F|5|1|0|1||Reserved
+N|2018+ vehicles may not have 7B1-05-xx / Reserved
+F|5|1|1|1||Rear VPA (RVPA)
+V|0|Disabled
+V|1|Enabled
+N|2018+ vehicles may not have 7B1-05-xx
+F|5|1|2|1||Main Image Content (MIC)
+V|0|MIC Off
+V|1|MIC Front
+V|2|MIC Rear
+V|3|MIC Remote
+V|4|MIC Rear 360
+V|5|MIC Rear Normal
+V|6|MIC Rear Split
+V|7|MIC Front 360
+V|8|MIC Front Normal
+V|9|MIC Front Split
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+N|2018+ vehicles may not have 7B1-05-xx
+F|5|1|3|1||Zoom Level (ZL)
+V|0|ZL Off
+V|4|ZL Level 1
+V|8|ZL Level 2
+V|C|ZL Level 3
+N|2018+ vehicles may not have 7B1-05-xx

@@ -1,0 +1,239 @@
+D|fcim-2015-2017-database|FCIM (2015-2017) Database|7A7
+F|1|1|0|1||Engine type (ET) / GCC Availability / Front Climate Controls Type (FC)
+V|0|ET Gas, GCC Climate Module not sold in GCC markets, FC Automatic Control
+V|1|ET Gas, GCC Climate Module not sold in GCC markets, FC Manual Control
+V|2|ET Gas, GCC Climate Module sold in GCC markets, FC Automatic Control
+V|3|ET Gas, GCC Climate Module sold in GCC markets, FC Manual Control
+V|4|ET HEV, GCC Climate Module not sold in GCC markets, FC Automatic Control
+V|5|ET HEV, GCC Climate Module not sold in GCC markets, FC Manual Control
+V|6|ET HEV, GCC Climate Module sold in GCC markets, FC Automatic Control
+V|7|ET HEV, GCC Climate Module sold in GCC markets, FC Manual Control
+V|8|ET Diesel, GCC Climate Module not sold in GCC markets, FC Automatic Control
+V|9|ET Diesel, GCC Climate Module not sold in GCC markets, FC Manual Control
+V|A|ET Diesel, GCC Climate Module sold in GCC markets, FC Automatic Control
+V|B|ET Diesel, GCC Climate Module sold in GCC markets, FC Manual Control
+V|C|ET PHEV/BEV, GCC Climate Module not sold in GCC markets, FC Automatic Control
+V|D|ET PHEV/BEV, GCC Climate Module not sold in GCC markets, FC Manual Control
+V|E|ET PHEV/BEV, GCC Climate Module sold in GCC markets, FC Automatic Control
+V|F|ET PHEV/BEV, GCC Climate Module sold in GCC markets, FC Manual Control
+F|1|1|1|1||Region / Police Vehicle (PV) / Amulance Vehicle (AV)
+V|0|North America, PV Not Police Vehicle, AV Not Ambulance Vehicle
+V|1|North America, PV Not Police Vehicle, AV Ambulance Vehicle
+V|2|North America, PV Police Vehicle, AV Not Ambulance Vehicle
+V|3|North America, PV Police Vehicle, AV Ambulance Vehicle
+V|4|Europe, PV Not Police Vehicle, AV Not Ambulance Vehicle
+V|5|Europe, PV Not Police Vehicle, AV Ambulance Vehicle
+V|6|Europe, PV Police Vehicle, AV Not Ambulance Vehicle
+V|7|Europe, PV Police Vehicle, AV Ambulance Vehicle
+V|8|Asia Pacific, PV Not Police Vehicle, AV Not Ambulance Vehicle
+V|9|Asia Pacific, PV Not Police Vehicle, AV Ambulance Vehicle
+V|A|Asia Pacific, PV Police Vehicle, AV Not Ambulance Vehicle
+V|B|Asia Pacific, PV Police Vehicle, AV Ambulance Vehicle
+V|C|South America, PV Not Police Vehicle, AV Not Ambulance Vehicle
+V|D|South America, PV Not Police Vehicle, AV Ambulance Vehicle
+V|E|South America, PV Police Vehicle, AV Not Ambulance Vehicle
+V|F|South America, PV Police Vehicle, AV Ambulance Vehicle
+F|1|1|2|1||Display / Accessory Protocol Interface Module (APIM)
+V|0|No Remote Display, APIM Not Present
+V|2|No Remote Display, APIM Present
+V|4|Touchscreen Display, APIM Not Present
+V|6|Touchscreen Display, APIM Present
+V|8|Center Stack Display, APIM Not Present
+V|A|Center Stack Display, APIM Present
+V|C|Reserved, APIM Not Present
+V|E|Reserved, APIM Present
+N|Sync 2 vehicles set for 'APIM Not Present' regardless of equipped. / Sync 3 vehicles set for 'APIM Present'.
+F|1|1|3|1||AC Compressor Type
+V|0|Fixed
+V|4|Internally Variable
+V|8|Externally Variable
+V|C|Electric
+F|1|1|4|1||Front Seats (FS) / Rear Seats (RS)
+V|0|FS No Climate Controlled Seats, RS No Climate Controlled Seats
+V|1|FS No Climate Controlled Seats, RS Climate Controlled Seats
+V|2|FS Single Setting Heated Seats - External, RS No Climate Controlled Seats
+V|3|FS Single Setting Heated Seats - External, RS Climate Controlled Seats.
+V|4|FS Dual Setting Heated Seats - External, RS No Climate Controlled Seats
+V|5|FS Dual Setting Heated Seats - External, RS Climate Controlled Seats
+V|6|Reserved
+V|7|Reserved
+V|8|FS Multiple Setting Heated Seats - Integrated, RS No Climate Controlled Seats
+V|9|FS Multiple Setting Heated Seats - Integrated, RS Climate Controlled Seats
+V|A|Reserved
+V|B|Reserved
+V|C|FS Heated & Cooled Seats - External, RS No Climate Controlled Seats
+V|D|FS Heated & Cooled Seats - External, RS Climate Controlled Seats
+V|E|Reserved
+V|F|Reserved
+F|1|1|5|5||Not Defined
+F|1|2|0|3||Not Defined
+F|1|2|3|1||Heated Steering Wheel (HSW)
+V|0|HSW Not Present
+V|8|HSW Present
+N|HSW must be enabled in FCIM for APIM HSW icon status messages. / Sync 2 Vehicles set for 'HSW Not Present' regardless if equipped. / Sync 3 vehicles set for 'HSW Present' if equipped.
+F|1|2|4|2||Not Defined
+F|1|2|6|1||Heated Mirror Output Relay (HMOR)
+V|0|HMOR Not Active
+V|8|HMOR Active
+F|1|2|7|1||Fuel Operated Park Heater (FOPH) / IR Glass Windshield (IRW) / Active Front Steering (AFS) / Passenger and Left-Hand Side Door Module (PLHSDM)
+V|0|FOPH Not Present, IRW Not Present, AFS Not Present, PLHSDM PDM/DDM Not Present
+V|1|FOPH Not Present, IRW Not Present, AFS Not Present, PLHSDM PDM/DDM Present
+V|2|FOPH Not Present, IRW Not Present, AFS Present, PLHSDM PDM/DDM Not Present
+V|3|FOPH Not Present, IRW Not Present, AFS Present, PLHSDM PDM/DDM Present
+V|4|FOPH Not Present, IRW Present, AFS Not Present, PLHSDM PDM/DDM Not Present
+V|5|FOPH Not Present, IRW Present, AFS Not Present, PLHSDM PDM/DDM Present
+V|6|FOPH Not Present, IRW Present, AFS Present, PLHSDM PDM/DDM Not Present
+V|7|FOPH Not Present, IRW Present, AFS Present, PLHSDM PDM/DDM Present
+V|8|FOPH Present, IRW Not Present, AFS Not Present, PLHSDM PDM/DDM Not Present
+V|9|FOPH Present, IRW Not Present, AFS Not Present, PLHSDM PDM/DDM Present
+V|A|FOPH Present, IRW Not Present, AFS Present, PLHSDM PDM/DDM Not Present
+V|B|FOPH Present, IRW Not Present, AFS Present, PLHSDM PDM/DDM Present
+V|C|FOPH Present, IRW Present, AFS Not Present, PLHSDM PDM/DDM Not Present
+V|D|FOPH Present, IRW Present, AFS Not Present, PLHSDM PDM/DDM Present
+V|E|FOPH Present, IRW Present, AFS Present, PLHSDM PDM/DDM Not Present
+V|F|FOPH Present, IRW Present, AFS Present, PLHSDM PDM/DDM Present
+F|1|2|8|1||Mode Door #1 (M) / Mode Door #2 (M)
+V|0|M No Mode Door #1, M No Mode Door #2
+V|1|M No Mode Door #1, M Mode Door #2, No Feedback
+V|2|M No Mode Door #1, M Mode Door #2, With Feedback
+V|3|M No Mode Door #1, M Reserved
+V|4|M Mode Door #1, No Feedback, M No Mode Door #2
+V|5|M Mode Door #1, No Feedback, M Mode Door #2, No Feedback
+V|6|M Mode Door #1, No Feedback, M Mode Door #2, With Feedback
+V|7|M Mode Door #1, No Feedback, M Reserved
+V|8|M Mode Door #1, With Feedback, M No Mode Door #2
+V|9|M Mode Door #1, With Feedback, M Mode Door #2, No Feedback
+V|A|M Mode Door #1, With Feedback, M Mode Door #2, With Feedback
+V|B|M Mode Door #1, With Feedback, M Reserved
+V|C|M Reserved, M No Mode Door #2
+V|D|M Reserved, M Mode Door #2, No Feedback
+V|E|M Reserved, M Mode Door #2, With Feedback
+V|F|M Reserved, M Reserved
+F|1|2|9|1||Air Shutoff Door (AS) / Seat Fabric (SF) / AC Freeze Control (ACF) Strategy
+V|0|AS No Air Shutoff Door ? SF Cloth Seats ? ACF Not Present
+V|1|AS No Air Shutoff Door ? SF Cloth Seats ? ACF Present
+V|2|AS No Air Shutoff Door ? SF Leather Seats ? ACF Not Present
+V|3|AS No Air Shutoff Door ? SF Leather Seats ? ACF Present
+V|4|AS Air Shutoff Door, No Feedback ? SF Cloth Seats ? ACF Not Present
+V|5|AS Air Shutoff Door, No Feedback ? SF Cloth Seats ? ACF Present
+V|6|AS Air Shutoff Door, No Feedback ? SF Leather Seats ? ACF Not Present
+V|7|AS Air Shutoff Door, No Feedback ? SF Leather Seats ? ACF Present
+V|8|AS Air Shutoff Door, With Feedback ? SF Cloth Seats ? ACF Not Present
+V|9|AS Air Shutoff Door, With Feedback ? SF Cloth Seats ? ACF Present
+V|A|AS Air Shutoff Door, With Feedback ? SF Leather Seats ? ACF Not Present
+V|B|AS Air Shutoff Door, With Feedback ? SF Leather Seats ? ACF Present
+V|C|AS Reserved ? SF Cloth Seats ? ACF Not Present
+V|D|AS Reserved ? SF Cloth Seats ? ACF Present
+V|E|AS Reserved ? SF Leather Seats ? ACF Not Present
+V|F|AS Reserved ? SF Leather Seats ? ACF Present
+F|1|3|0|1||Front Left-Hand Side Discharge Sensor: Defrost (FLHSD) / Front Left-Hand Side Discharge Sensor: Panel (FLHSP) / Front Left-Hand Side Discharge Sensor: Floor (FLHSF) / Front Left-Hand Side Discharge Sensor (FLHS)
+V|0|FLHSD Not Present, FLHSP Not Present, FLHSF Not Present, FLHS Not Present
+V|1|FLHSD Not Present, FLHSP Not Present, FLHSF Not Present, FLHS Present
+V|2|FLHSD Not Present, FLHSP Not Present, FLHSF Present, FLHS Present
+V|3|FLHSD Not Present, FLHSP Not Present, FLHSF Present, FLHS Present
+V|4|FLHSD Not Present, FLHSP Present, FLHSF Not Present, FLHS Present
+V|5|FLHSD Not Present, FLHSP Present, FLHSF Not Present, FLHS Present
+V|6|FLHSD Not Present, FLHSP Present, FLHSF Present, FLHS Present
+V|7|FLHSD Not Present, FLHSP Present, FLHSF Present, FLHS Present
+V|8|FLHSD Present, FLHSP Not Present, FLHSF Not Present, FLHS Present
+V|9|FLHSD Present, FLHSP Not Present, FLHSF Not Present, FLHS Present
+V|A|FLHSD Present, FLHSP Not Present, FLHSF Present, FLHS Present
+V|B|FLHSD Present, FLHSP Not Present, FLHSF Present, FLHS Present
+V|C|FLHSD Present, FLHSP Present, FLHSF Not Present, FLHS Present
+V|D|FLHSD Present, FLHSP Present, FLHSF Not Present, FLHS Present
+V|E|FLHSD Present, FLHSP Present, FLHSF Present, FLHS Present
+V|F|FLHSD Present, FLHSP Present, FLHSF Present, FLHS Present
+F|1|3|1|1||Front Right-Hand Side Discharge Sensor: Defrost (FRHSD) / Front Right-Hand Side Discharge Sensor: Panel (FRHSP) / Front Right-Hand Side Discharge Sensor: Floor (FRHSF) / Front Right-Hand Side Discharge Sensor (FRHS)
+V|0|FRHSD Not Present, FRHSP Not Present, FRHSF Not Present, FRHS Not Present
+V|1|FRHSD Not Present, FRHSP Not Present, FRHSF Not Present, FRHS Present
+V|2|FRHSD Not Present, FRHSP Not Present, FRHSF Present, FRHS Not Present
+V|3|FRHSD Not Present, FRHSP Not Present, FRHSF Present, FRHS Present
+V|4|FRHSD Not Present, FRHSP Present, FRHSF Not Present, FRHS Not Present
+V|5|FRHSD Not Present, FRHSP Present, FRHSF Not Present, FRHS Present
+V|6|FRHSD Not Present, FRHSP Present, FRHSF Present, FRHS Not Present
+V|7|FRHSD Not Present, FRHSP Present, FRHSF Present, FRHS Present
+V|8|FRHSD Present, FRHSP Not Present, FRHSF Not Present, FRHS Not Present
+V|9|FRHSD Present, FRHSP Not Present, FRHSF Not Present, FRHS Present
+V|A|FRHSD Present, FRHSP Not Present, FRHSF Present, FRHS Not Present
+V|B|FRHSD Present, FRHSP Not Present, FRHSF Present, FRHS Present
+V|C|FRHSD Present, FRHSP Present, FRHSF Not Present, FRHS Not Present
+V|D|FRHSD Present, FRHSP Present, FRHSF Not Present, FRHS Present
+V|E|FRHSD Present, FRHSP Present, FRHSF Present, FRHS Not Present
+V|F|FRHSD Present, FRHSP Present, FRHSF Present, FRHS Present
+F|1|3|2|1||Rear Left-Hand Side Discharge Sensor: Defrost (RLHSD) / Rear Left-Hand Side Discharge Sensor: Panel (RLHSP) / Rear Left-Hand Side Discharge Sensor: Floor (RLHSF) / Rear Left-Hand Side Discharge Sensor (RLHS)
+V|0|RLHSD Not Present, RLHSP Not Present, RLHSF Not Present, RLHS Not Present
+V|1|RLHSD Not Present, RLHSP Not Present, RLHSF Not Present, RLHS Present
+V|2|RLHSD Not Present, RLHSP Not Present, RLHSF Present, RLHS Not Present
+V|3|RLHSD Not Present, RLHSP Not Present, RLHSF Present, RLHS Present
+V|4|RLHSD Not Present, RLHSP Present, RLHSF Not Present, RLHS Not Present
+V|5|RLHSD Not Present, RLHSP Present, RLHSF Not Present, RLHS Present
+V|6|RLHSD Not Present, RLHSP Present, RLHSF Present, RLHS Not Present
+V|7|RLHSD Not Present, RLHSP Present, RLHSF Present, RLHS Present
+V|8|RLHSD Present, RLHSP Not Present, RLHSF Not Present, RLHS Not Present
+V|9|RLHSD Present, RLHSP Not Present, RLHSF Not Present, RLHS Present
+V|A|RLHSD Present, RLHSP Not Present, RLHSF Present, RLHS Not Present
+V|B|RLHSD Present, RLHSP Not Present, RLHSF Present, RLHS Present
+V|C|RLHSD Present, RLHSP Present, RLHSF Not Present, RLHS Not Present
+V|D|RLHSD Present, RLHSP Present, RLHSF Not Present, RLHS Present
+V|E|RLHSD Present, RLHSP Present, RLHSF Present, RLHS Not Present
+V|F|RLHSD Present, RLHSP Present, RLHSF Present, RLHS Present
+F|1|3|3|1||Rear Right-Hand Side Discharge Sensor: Defrost (RRHSD) / Rear Right-Hand Side Discharge Sensor: Panel (RRHSP) / Rear Right-Hand Side Discharge Sensor: Floor (RRHSF) / Rear Right-Hand Side Discharge Sensor (RRHS)
+V|0|RRHSD Not Present, RRHSP Not Present, RRHSF Not Present, RRHS Not Present
+V|1|RRHSD Not Present, RRHSP Not Present, RRHSF Not Present, RRHS Present
+V|2|RRHSD Not Present, RRHSP Not Present, RRHSF Present, RRHS Not Present
+V|3|RRHSD Not Present, RRHSP Not Present, RRHSF Present, RRHS Present
+V|4|RRHSD Not Present, RRHSP Present, RRHSF Not Present, RRHS Not Present
+V|5|RRHSD Not Present, RRHSP Present, RRHSF Not Present, RRHS Present
+V|6|RRHSD Not Present, RRHSP Present, RRHSF Present, RRHS Not Present
+V|7|RRHSD Not Present, RRHSP Present, RRHSF Present, RRHS Present
+V|8|RRHSD Present, RRHSP Not Present, RRHSF Not Present, RRHS Not Present
+V|9|RRHSD Present, RRHSP Not Present, RRHSF Not Present, RRHS Present
+V|A|RRHSD Present, RRHSP Not Present, RRHSF Present, RRHS Not Present
+V|B|RRHSD Present, RRHSP Not Present, RRHSF Present, RRHS Present
+V|C|RRHSD Present, RRHSP Present, RRHSF Not Present, RRHS Not Present
+V|D|RRHSD Present, RRHSP Present, RRHSF Not Present, RRHS Present
+V|E|RRHSD Present, RRHSP Present, RRHSF Present, RRHS Not Present
+V|F|RRHSD Present, RRHSP Present, RRHSF Present, RRHS Present
+F|1|3|4|2||Front (or Left) Heated Seats: High Setting
+N|For vehicles not equipped with Seat Controls Module-E (SCME). / Degrees F converted to hex.
+F|1|3|6|2||Front (or Left) Heated Seats: Medium Setting
+N|For vehicles not equipped with Seat Controls Module-E (SCME). / Degrees F converted to hex.
+F|1|3|8|2||Front (or Left) Heated Seats: Low Setting
+N|For vehicles not equipped with Seat Controls Module-E (SCME). / Degrees F converted to hex.
+F|1|4|0|1||Climate Control Calibration (CCC) / Dual Passenger Airbag Deactivation Indicator (DPADI)
+V|0|CCC Climate Control Calibration 1, DPADI Not Present
+V|1|CCC Climate Control Calibration 1, DPADI Present
+V|2|CCC Climate Control Calibration 2, DPADI Not Present
+V|3|CCC Climate Control Calibration 2, DPADI Present
+V|4|CCC Climate Control Calibration 3, DPADI Not Present
+V|5|CCC Climate Control Calibration 3, DPADI Present
+V|6|CCC Climate Control Calibration 4, DPADI Not Present
+V|7|CCC Climate Control Calibration 4, DPADI Present
+V|8|CCC Climate Control Calibration 5, DPADI Not Present
+V|9|CCC Climate Control Calibration 5, DPADI Present
+V|A|CCC Climate Control Calibration 6, DPADI Not Present
+V|B|CCC Climate Control Calibration 6, DPADI Present
+V|C|CCC Climate Control Calibration 7, DPADI Not Present
+V|D|CCC Climate Control Calibration 7, DPADI Present
+V|E|CCC Climate Control Calibration 8, DPADI Not Present
+V|F|CCC Climate Control Calibration 8, DPADI Present
+F|1|4|1|1||Voice Blower Limiting (VBL) / Front Camera Switch (FC) / ECO Mode (ECOM) / Snow Plow Button/Strategy (SBS)
+V|0|VBL Not Supported, FC Not Present, ECOM Not Supported, SBS Not Present
+V|1|VBL Not Supported, FC Not Present, ECOM Not Supported, SBS Present
+V|2|VBL Not Supported, FC Not Present, ECOM supported ? SBS Not Present
+V|3|VBL Not Supported, FC Not Present, ECOM supported ? SBS Present
+V|4|VBL Not Supported, FC Present, ECOM Not Supported, SBS Not Present
+V|5|VBL Not Supported, FC Present, ECOM Not Supported, SBS Present
+V|6|VBL Not Supported, FC Present, ECOM supported ? SBS Not Present
+V|7|VBL Not Supported, FC Present, ECOM supported ? SBS Present
+V|8|VBL Supported, FC Not Present, ECOM Not Supported, SBS Not Present
+V|9|VBL Supported, FC Not Present, ECOM Not Supported, SBS Present
+V|A|VBL Supported, FC Not Present, ECOM supported ? SBS Not Present
+V|B|VBL Supported, FC Not Present, ECOM supported ? SBS Present
+V|C|VBL Supported, FC Present, ECOM Not Supported, SBS Not Present
+V|D|VBL Supported, FC Present, ECOM Not Supported, SBS Present
+V|E|VBL Supported, FC Present, ECOM supported ? SBS Not Present
+V|F|VBL Supported, FC Present, ECOM supported ? SBS Present
+N|Voice Blower Limiting: Fan speed will automatically decrease when you start a voice command session or phone call through SYNC. / Snow Plow: 2015-2017 F-Series only. Need switch FL3Z-13D730-LA for hazard/plow. / Sync 2 Vehicles set for 'VBL Not Supported'. / Sync 3 vehicles set for 'VBL Supported'.
+F|2|4|0|4||VIN (16-17)
+N|VIN (16-17) Hex

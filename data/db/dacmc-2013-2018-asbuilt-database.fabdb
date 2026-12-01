@@ -1,0 +1,54 @@
+D|dacmc-2013-2018-asbuilt-database|DACMC (2013-2018) Database|7D5
+F|1|1|0|1|Speakers|Front/Rear Satellite Speakers
+V|0|Front: Int Amp, Rear: Int Amp
+V|1|Front: Int Amp, Rear: External Variable
+V|2|Front: Int Amp, Rear: External Smart DSP
+V|3|Front: Int Amp, Rear: Not Used
+V|4|Front: External Variable, Rear: Int Amp
+V|5|Front: External Variable, Rear: External Variable
+V|6|Front: External Variable, External Smart DSP
+V|7|Front: External Variable, Rear: Not Used
+V|8|Front: Fixed Line Level, Rear: Int Amp
+V|9|Front: Fixed Line Level, Rear: External Variable
+V|A|Front: Fixed Line Level, External Smart DSP
+V|B|Front: Fixed Line Level, Rear: Not Used
+V|C|Front: Reserved, Rear: Int Amp
+V|D|Front: Reserved, Rear: External Variable
+V|E|Front: Reserved, Rear: External Smart DSP
+V|F|Front: Reserved, Rear: Not Used
+F|1|1|1|1||Reserved
+N|Reserved
+F|1|1|2|1|Speakers|Front Speakers Detection / Rear Speakers Detection / Chimes Diagnostics
+V|0|Front Det Enabled, Rear Det Enabled, Chimes Diagnostics Enabled
+V|2|Front Det Enabled, Rear Det Enabled, Chimes Diagnostics Disabled
+V|4|Front Det Enabled, Rear Det Disabled, Chimes Diagnostics Enabled
+V|6|Front Det Enabled, Rear Det Disabled, Chimes Diagnostics Disabled
+V|8|Front Det Disabled, Rear Det Enabled, Chimes Diagnostics Enabled
+V|A|Front Det Disabled, Rear Det Enabled, Chimes Diagnostics Disabled
+V|C|Front Det Disabled, Rear Det Disabled, Chimes Diagnostics Enabled
+V|E|Front Det Disabled, Rear Det Disabled, Chimes Diagnostics Disabled
+F|1|1|3|1|CGEA|Missing Message Strategy (MMS) / Message Database
+V|0|MMS CGEA 1.3, Non-D385 (I-CAN)
+V|4|MMS CGEA 1.3, D385
+V|8|MMS Non-CGEA 1.3, Non-D385 (I-CAN)
+V|C|MMS Non-CGEA 1.3, D385
+F|1|1|4|2||Reserved
+N|Reserved
+F|2|1|0|2|EQ|EQ Selection #
+V|00|EQ Selection #0 (Flat)
+V|01|EQ Selection #1
+V|02|EQ Selection #2
+V|03|EQ Selection #3
+V|04|EQ Selection #4
+V|05|EQ Selection #5
+V|06|EQ Selection #6
+V|07|EQ Selection #7
+V|08|EQ Selection #8
+V|09|EQ Selection #9
+V|0A|Reserved
+V|0B|Reserved
+V|0C|Reserved
+V|0D|Reserved
+V|0E|Reserved
+V|0F|Reserved
+N|EQ settings are vehicle dependent.

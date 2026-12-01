@@ -1,0 +1,55 @@
+abs|ABS (2015-2017) Database|760|14|2015|2017
+abs2|ABS (2018-2020) Database|760|25|2018|2020
+acm|ACM (2015-2017) Database|727|18|2015|2017
+acm-2011-2012|ACM (2011-2012) Database|727|14|2011|2012
+acm-2013-2014|ACM (2013-2014) Database|727|16|2013|2014
+acm2|ACM (2018-2020) Database|727|21|2018|2020
+acm3|ACM (2021+) Database|727|1042|2021|2099
+bcm-database-2009-16-cgea-1-2|BCM (2011-2019) Database|726|150|2011|2019
+bcm-database-2017-cgea-1-3|BCM (2017) Database|726|481|2017|2017
+bcm-database-2018-2019-cgea-1-3|BCM (2018-2019) Database|726|513|2018|2019
+bcm-database-fu5t|BCM (2015-2017) Database|726|481|2015|2017
+bcm-gu5t|BCM (2016) Database|726|433|2016|2016
+bms|BMS Database|726|33|0|0
+dacmc-2013-2018-asbuilt-database|DACMC (2013-2018) Database|7D5|6|2013|2018
+dsp|DSP (2013-2017) Database|783|7|2013|2017
+dsp2|DSP (2018-2020) Database|783|8|2018|2020
+dsp3|DSP (2021+) Database|783|8|2021|2099
+fcim-2015-2017-database|FCIM (2015-2017) Database|7A7|23|2015|2017
+fcim-2018-2020-database|FCIM (2018-2020) Database|7A7|38|2018|2020
+fcim-f-150-2015-2020-database|FCIM F-150 (2015-2020) Database|7A7|20|2015|2020
+hsw|HSWM Database|714|11|0|0
+hvac|HVAC Database|733|11|0|0
+ipc-c-max-2012-2019-database|IPC C-Platform (2012-2019) Database|720|36|2012|2019
+ipc-focus-rs-2016-2019-database|IPC Focus RS (2016-2019) Database|726|162|2016|2019
+ipc-ford-f150-2015-20-database|IPC Ford F150 2015-20 Database|720|70|2015|2020
+ipc-ford-lincoln-2019-2020-general-database|IPC CGEA 1.3 2019-2020 General Database|720|82|2019|2020
+ipc-type1|IPC Type 1 Database|720|8|0|0
+ipc-type2a|IPC Type 2 (2012-2015) Database|720|31|2012|2015
+ipc-type2b|IPC Type 2 (2016-2019) Database|720|10|2016|2019
+ipc-type3|IPC Type 3 Database|720|14|0|0
+ipc-visteon-l3-database|IPC Visteon L3 Database|720|86|0|0
+ipma-database-2015-2017|IPMA (2015-2019) Database|706|41|2015|2019
+ipmb-2015-2019-database|IPMB (2015-2019) Database|7B1|16|2015|2019
+pam|PAM (2015-2020) Database|736|30|2015|2020
+pam-2012-2016-database|PAM (2012-2016) Database|736|24|2012|2016
+pscm|PSCM (2011-2016) Database|730|8|2011|2016
+pscm-2|PSCM (2017-2019) Database|730|14|2017|2019
+rcm-2015-2017-database|RCM (2015-2017) Database|737|21|2015|2017
+sccm-2013-2016-database|SCCM (2013-2016) Database|724|36|2013|2016
+sccm-database-2015-2017-cgea-1-3|SCCM (2015-2017) Database|724|39|2015|2017
+sccm-database-2018-2020-cgea-1-3|SCCM (2018-2021) Database|724|45|2018|2021
+secm-2015-2020-database|SECM (2015-2020) Database|7C5|26|2015|2020
+steering-column-control-module-cgea-1-2|SCCM (2011-2019) Database|724|36|2011|2019
+sync-1-1-apim-database|Sync 1.1 APIM Database|7D0|17|0|0
+sync-1-apim|Sync 1 APIM Database|7D0|10|0|0
+sync-4-apim-database-2024|Sync 4 APIM Database 2024+|7D0|170|2024|2099
+sync2-apim|Sync 2 APIM Database|7D0|45|0|0
+sync3-apim|Sync 3 APIM Database|7D0|96|0|0
+sync4-apim|Sync 4 APIM Database 2021-2024|7D0|142|2021|2024
+tcu|TCU-JL3T Database|754|12|0|0
+tcu-h-database|TCU-H Database|754|47|0|0
+tcu-jx7t-database|TCU-JX7T Database|754|15|0|0
+tcu-kg9t-database|TCU-KG9T Database|754|15|0|0
+tcu-l-database|TCU-L Database|754|14|0|0
+tcu2|TCU-KL3T Database|754|15|0|0

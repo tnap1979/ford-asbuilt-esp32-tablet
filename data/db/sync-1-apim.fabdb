@@ -1,0 +1,67 @@
+D|sync-1-apim|Sync 1 APIM Database|7D0
+F|1|1|0|1|Radio|Brand / I-CAN Diagnostics (ICAN)
+V|0|Ford, ICAN Off
+V|1|Ford, ICAN On
+V|2|Mercury, ICAN Off
+V|3|Mercury, ICAN On
+V|4|Lincoln, ICAN Off
+V|5|Lincoln, ICAN On
+F|1|1|1|1|SDLC|Missing Message Strategy (MMS) / Smart Data Link Connector (SDLC) / ECALL Message Strategy (ECALL)
+V|0|MMS Non-CGEA 1.3, SDLC Not Present, ECALL NA
+V|2|MMS Non-CGEA 1.3, SDLC Not Present, ECALL FoE
+V|4|MMS Non-CGEA 1.3, SDLC Present, ECALL NA
+V|6|MMS Non-CGEA 1.3, SDLC Present, ECALL FoE
+V|8|MMS CGEA 1.3, SDLC Not Present, ECALL NA
+V|A|MMS CGEA 1.3, SDLC Not Present, ECALL FoE
+V|C|MMS CGEA 1.3, SDLC Present, ECALL NA
+V|E|MMS CGEA 1.3, SDLC Present, ECALL FoE
+F|1|1|2|1|USB|USB2 / Global Positioning System Module (GPSM)
+V|0|USB2 Not Available, GPSM Not Available
+V|1|USB2 Not Available, GPSM Available
+V|2|USB2 Available, GPSM Not Available
+V|3|USB2 Available, GPSM Available
+F|1|1|4|1|ECALL|ECALL / Vehicle Health Report (VHR) / SYNC Services (SS) / TBT
+V|0|ECALL Disabled, VHR Disabled, SS Disabled, TBT Disabled
+V|1|ECALL Disabled, VHR Disabled, SS Disabled, TBT Enabled
+V|2|ECALL Disabled, VHR Disabled, SS Enabled, TBT Disabled
+V|3|ECALL Disabled, VHR Disabled, SS Enabled, TBT Enabled
+V|4|ECALL Disabled, VHR Enabled, SS Disabled, TBT Disabled
+V|5|ECALL Disabled, VHR Enabled, SS Disabled, TBT Enabled
+V|6|ECALL Disabled, VHR Enabled, SS Enabled, TBT Disabled
+V|7|ECALL Disabled, VHR Enabled, SS Enabled, TBT Enabled
+V|8|ECALL Enabled, VHR Disabled, SS Disabled, TBT Disabled
+V|9|ECALL Enabled, VHR Disabled, SS Disabled, TBT Enabled
+V|A|ECALL Enabled, VHR Disabled, SS Enabled, TBT Disabled
+V|B|ECALL Enabled, VHR Disabled, SS Enabled, TBT Enabled
+V|C|ECALL Enabled, VHR Enabled, SS Disabled, TBT Disabled
+V|D|ECALL Enabled, VHR Enabled, SS Disabled, TBT Enabled
+V|E|ECALL Enabled, VHR Enabled, SS Enabled, TBT Disabled
+V|F|ECALL Enabled, VHR Enabled, SS Enabled, TBT Enabled
+F|1|1|5|1|Apps|Mobile Apps (MA) / CID Version (CID)
+V|0|MA Disabled, CID Non-CID
+V|1|MA Disabled, CID CID
+V|2|MA Disabled, CID CID7
+V|3|MA Disabled, CID MFD3
+V|4|MA Disabled, CID MFD4
+V|5|MA Disabled, CID MFD5
+V|8|MA Enabled, CID Non-CID
+V|9|MA Enabled, CID CID
+V|A|MA Enabled, CID CID7
+V|B|MA Enabled, CID MFD3
+V|C|MA Enabled, CID MFD4
+V|D|MA Enabled, CID MFD5
+F|1|1|6|1|CGEA|Non-CGEA Type
+V|0|NA1
+V|8|NA2
+F|1|1|7|3||Reserved
+N|Reserved
+F|2|1|1|1|Mic|Microphone Type
+V|0|Unconfigured: Operation as GENTEX
+V|1|GENTEX
+V|2|MagnaDonnelley
+V|3|Peiker Headliner Microphone
+V|4|VDA
+F|2|1|2|4|Region|Country Code
+N|Country Code
+F|2|1|6|4||Reserved
+N|Reserved

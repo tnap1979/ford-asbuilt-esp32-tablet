@@ -1,0 +1,394 @@
+D|pam|PAM (2015-2020) Database|736
+F|1|1|0|1||Body Style
+V|0|4 Door
+V|1|5 Door
+V|2|Wagon
+V|3|Pick-Up
+V|4|2 Door
+V|5|SUV
+V|6|CUV
+V|7|Grand
+V|8|Compact
+V|9|Reserved
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|1|1|1|1||Parking Assist Channels
+V|0|0CH
+V|1|Reserved
+V|2|Reserved
+V|3|3CH
+V|4|4CH
+V|5|Reserved
+V|6|6CH
+V|7|7CH
+V|8|8CH
+V|9|9CH
+V|A|10CH
+V|B|11CH
+V|C|12CH
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|1|1|2|1||Engine Fuel (EF) / Gearbox Type (GT)
+V|0|EF Not Selected, GT Manual
+V|1|EF Not Selected, GT Automatic
+V|2|EF Not Selected, GT CVT
+V|4|EF Gasoline, GT Manual
+V|5|EF Gasoline, GT Automatic
+V|6|EF Gasoline, GT CVT
+V|7|Reserved
+V|8|EF Diesel, GT Manual
+V|9|EF Diesel, GT Automatic
+V|A|EF Diesel, GT CVT
+V|C|EF Hybrid (HEV), GT Manual
+V|D|EF Hybrid (HEV), GT Automatic
+V|E|EF Hybrid (HEV), GT CVT
+V|F|Reserved
+F|1|1|3|1||Steering Wheel Location (SWL) / Trailer Tow Package (TTP) / Trailer Backup Assist Pkg (TBA) / Towbar
+V|0|SWL Left-hand, TTP Not Present, TBA Not Present, Towbar Not Present
+V|1|SWL Left-hand, TTP Not Present, TBA Not Present, Towbar Present
+V|2|SWL Left-hand, TTP Not Present, TBA Present, Towbar Not Present
+V|3|SWL Left-hand, TTP Not Present, TBA Present, Towbar Present
+V|4|SWL Left-hand, TTP Present, TBA Not Present, Towbar Not Present
+V|5|SWL Left-hand, TTP Present, TBA Not Present, Towbar Present
+V|6|SWL Left-hand, TTP Present, TBA Present, Towbar Not Present
+V|7|SWL Left-hand, TTP Present, TBA Present, Towbar Present
+V|8|SWL Right-hand, TTP Not Present, TBA Not Present, Towbar Not Present
+V|9|SWL Right-hand, TTP Not Present, TBA Not Present, Towbar Present
+V|A|SWL Right-hand, TTP Not Present, TBA Present, Towbar Not Present
+V|B|SWL Right-hand, TTP Not Present, TBA Present, Towbar Present
+V|C|SWL Right-hand, TTP Present, TBA Not Present, Towbar Not Present
+V|D|SWL Right-hand, TTP Present, TBA Not Present, Towbar Present
+V|E|SWL Right-hand, TTP Present, TBA Present, Towbar Not Present
+V|F|SWL Right-hand, TTP Present, TBA Present, Towbar Present
+F|1|1|4|1||APA LED / UPA LED
+V|0|APA No, UPA No
+V|1|APA No, UPA Yes
+V|2|APA No, UPA Dimmable
+V|3|Reserved
+V|4|APA Yes, UPA No
+V|5|APA Yes, UPA Yes
+V|6|APA Yes, UPA Dimmable
+V|7|Reserved
+V|8|APA Dimmable, UPA No
+V|9|APA Dimmable, UPA Yes
+V|A|APA Dimmable, UPA Dimmable
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|1|1|5|1||APA Button / UPA Button
+V|0|APA SoftMenu/No Button, UPA SoftMenu/No Button
+V|1|APA SoftMenu/No Button, UPA hard
+V|2|APA SoftMenu/No Button, UPA CAN
+V|3|Reserved
+V|4|APA hard, UPA SoftMenu/No Button
+V|5|APA hard, UPA hard
+V|6|APA hard, UPA CAN
+V|7|Reserved
+V|8|APA CAN, UPA SoftMenu/No Button
+V|9|APA CAN, UPA hard
+V|A|APA CAN, UPA CAN
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|1|1|6|1||ECU Type / Front Speaker (FS) / Rear Speaker (RS)
+V|0|ECU part of BCM, FS Disabled, RS Disabled
+V|1|ECU part of BCM, FS Disabled, RS Enabled
+V|2|ECU part of BCM, FS Enabled, RS Disabled
+V|3|ECU part of BCM, FS Enabled, RS Enabled
+V|4|ECU Standalone, FS Disabled, RS Disabled
+V|5|ECU Standalone, FS Disabled, RS Enabled
+V|6|ECU Standalone, FS Enabled, RS Disabled
+V|7|ECU Standalone, FS Enabled, RS Enabled
+V|8|Reserved
+V|9|Reserved
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|1|1|7|1||Visual Park Aid (VPA) / HMI Display Type
+V|0|VPA Disabled, HMI Legacy
+V|1|VPA Disabled, HMI Lite
+V|2|VPA Disabled, Slot Type
+V|3|VPA Disabled, Situational Awareness
+V|4|Reserved
+V|5|Reserved
+V|6|Reserved
+V|7|Reserved
+V|8|VPA Enabled, HMI Legacy
+V|9|VPA Enabled, HMI Lite
+V|A|VPA Enabled, HMI Slot Type
+V|B|VPA Enabled, HMI Situational Awareness
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|2|1|0|1||Start/Stop Cfg (SS)
+V|0|SS Disabled
+V|4|SS Enabled
+F|2|1|1|1||Drive Type / Brand
+V|0|FWD, Ford
+V|1|FWD, Lincoln
+V|2|FWD, Other
+V|3|FWD, Unused Brand
+V|4|RWD, Ford
+V|5|RWD, Lincoln
+V|6|RWD, Other
+V|7|RWD, Unused Brand
+V|8|HEV, Ford
+V|9|HEV, Lincoln
+V|A|HEV, Other
+V|B|HEV, Unused Brand
+V|C|Reserved, Ford
+V|D|Reserved, Lincoln
+V|E|Reserved, Other
+V|F|Reserved, Unused Brand
+F|2|1|3|1||Region
+V|0|FNA
+V|1|FOE
+V|2|FOC
+V|3|FOAustralia
+V|4|FOBrazil
+V|5|FORussia
+F|2|1|5|1||Project Name
+V|0|CD391
+V|1|CD533
+V|2|C489
+V|3|P552
+V|4|S550
+V|5|CD539
+V|6|CD390
+V|7|US47
+V|8|U502
+V|9|P375
+V|A|P558
+V|B|D544
+V|C|D568
+V|D|V408
+V|E|C34X
+V|F|Reserved
+F|3|1|1|1||Flank Guard (FG) / Front Park Aid (FPA) / Rear Park Aid (RPA)
+V|0|FG Enabled, FPA Enabled, RPA Enabled
+V|1|FG Enabled, FPA Enabled, RPA Disabled
+V|2|FG Enabled, FPA Disabled, RPA Enabled
+V|3|FG Enabled, FPA Disabled, RPA Disabled
+V|4|FG Disabled, FPA Enabled, RPA Enabled
+V|5|FG Disabled, FPA Enabled, RPA Disabled
+V|6|FG Disabled, FPA Disabled, RPA Enabled
+V|7|FG Disabled, FPA Disabled, RPA Disabled
+V|8|Reserved
+V|9|Reserved
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|3|1|3|1||Velhicle Condition Cal Cfg (VCC) / Driving Tube (DT)
+V|0|VCC Enabled, DT Disabled
+V|1|VCC Enabled, DT Enabled
+V|2|VCC Disabled, DT Disabled
+V|3|VCC Disabled, DT Enabled
+F|3|1|4|1||Wheel Sensors
+V|0|None
+V|1|One
+V|2|Two
+V|3|Three
+V|4|Four
+F|3|1|5|1||MyKey/Map
+V|0|MyKey Disabled, Map Disabled
+V|1|MyKey Disabled, Map Enabled
+V|2|MyKey Enabled, Map Disabled
+V|3|MyKey Enabled, Map Enabled
+F|3|1|6|2||OAT Signal Host (OAT) / CAN Switch Host (CAN) / APA Soft Button Host Cfg (APA)
+V|00|OAT FCIMA, CAN None, APA None
+V|08|OAT FCIMA, CAN None, APA FCDIM (MFD4)
+V|10|OAT FCIMA, CAN None, APA Sync Gen 2 APIM
+V|18|OAT FCIMA, CAN None, APA Sync Gen 3 APIM
+V|20|OAT FCIMA, CAN FCIMA, APA None
+V|28|OAT FCIMA, CAN FCIMA, APA FCDIM (MFD4)
+V|30|OAT FCIMA, CAN FCIMA, APA Sync Gen 2 APIM
+V|38|OAT FCIMA, CAN FCIMA, APA Sync Gen 3 APIM
+V|40|OAT FCIMA, CAN FCIMB, APA None
+V|48|OAT FCIMA, CAN FCIMB, APA FCDIM (MFD4)
+V|50|OAT FCIMA, CAN FCIMB, APA Sync Gen 2 APIM
+V|58|OAT FCIMA, CAN FCIMB, APA Sync Gen 3 APIM
+V|60|OAT FCIMA, CAN ATCM, APA None
+V|68|OAT FCIMA, CAN ATCM, APA FCDIM (MFD4)
+V|70|OAT FCIMA, CAN ATCM, APA Sync Gen 2 APIM
+V|78|OAT FCIMA, CAN ATCM, APA Sync Gen 3 APIM
+V|80|OAT HVAC, CAN None, APA None
+V|88|OAT HVAC, CAN None, APA FCDIM (MFD4)
+V|90|OAT HVAC, CAN None, APA Sync Gen 2 APIM
+V|98|OAT HVAC, CAN None, APA Sync Gen 3 APIM
+V|A0|OAT HVAC, CAN FCIMA, APA None
+V|A8|OAT HVAC, CAN FCIMA, APA FCDIM (MFD4)
+V|B0|OAT HVAC, CAN FCIMA, APA Sync Gen 2 APIM
+V|B8|OAT HVAC, CAN FCIMA, APA Sync Gen 3 APIM
+V|C0|OAT HVAC, CAN FCIMB, APA None
+V|C8|OAT HVAC, CAN FCIMB, APA FCDIM (MFD4)
+V|D0|OAT HVAC, CAN FCIMB, APA Sync Gen 2 APIM
+V|D8|OAT HVAC, CAN FCIMB, APA Sync Gen 3 APIM
+V|E0|OAT HVAC, CAN ATCM, APA None
+V|E8|OAT HVAC, CAN ATCM, APA FCDIM (MFD4)
+V|F0|OAT HVAC, CAN ATCM, APA Sync Gen 2 APIM
+V|F8|OAT HVAC, CAN ATCM, APA Sync Gen 3 APIM
+N|(Change APA Soft Button Host for Sync2 to Sync3 upgrades.)
+F|4|1|1|1||Perpendicular Park Assist Minimum Distance of Physical Side Sectors (PPAD) / Park Out Assist (POA) / Perpendicular Park Assist (PPA) / Semi-Auto Parallel Park Assist (SAPP)
+N|00=PPAD Disabled, POA Disabled, PPA Disabled, SAPP Disabled / 01=PPAD Disabled, POA Disabled, PPA Disabled, SAPP Enabled / 02=PPAD Disabled, POA Disabled, PPA Enabled, SAPP Disabled / 03=PPAD Disabled, POA Disabled, PPA Enabled, SAPP Enabled / 04=PPAD Disabled, POA Enabled, PPA Disabled, SAPP Disabled / 05=PPAD Disabled, POA Enabled, PPA Disabled, SAPP Enabled / 06=PPAD Disabled, POA Enabled, PPA Enabled, SAPP Disabled / 07=PPAD Disabled, POA Enabled, PPA Enabled, SAPP Enabled / 08=PPAD First Move Only, POA Disabled, PPA Disabled, SAPP Disabled / 09=PPAD First Move Only, POA Disabled, PPA Disabled, SAPP Enabled / 0A=PPAD First Move Only, POA Disabled, PPA Enabled, SAPP Disabled / 0B=PPAD First Move Only, POA Disabled, PPA Enabled, SAPP Enabled / 0C=PPAD First Move Only, POA Enabled, PPA Disabled, SAPP Disabled / 0D=PPAD First Move Only, POA Enabled, PPA Disabled, SAPP Enabled / 0E=PPAD First Move Only, POA Enabled, PPA Enabled, SAPP Disabled / 0F=PPAD First Move Only, POA Enabled, PPA Enabled, SAPP Enabled / 10=PPAD Later Moves Only, POA Disabled, PPA Disabled, SAPP Disabled / 11=PPAD Later Moves Only, POA Disabled, PPA Disabled, SAPP Enabled / 12=PPAD Later Moves Only, POA Disabled, PPA Enabled, SAPP Disabled / 13=PPAD Later Moves Only, POA Disabled, PPA Enabled, SAPP Enabled / 14=PPAD Later Moves Only, POA Enabled, PPA Disabled, SAPP Disabled / 15=PPAD Later Moves Only, POA Enabled, PPA Disabled, SAPP Enabled / 16=PPAD Later Moves Only, POA Enabled, PPA Enabled, SAPP Disabled / 17=PPAD Later Moves Only, POA Enabled, PPA Enabled, SAPP Enabled / 18=PPAD All Moves, POA Disabled, PPA Disabled, SAPP Disabled / 19=PPAD All Moves, POA Disabled, PPA Disabled, SAPP Enabled / 1A=PPAD All Moves, POA Disabled, PPA Enabled, SAPP Disabled / 1B=PPAD All Moves, POA Disabled, PPA Enabled, SAPP Enabled / 1C=PPAD All Moves, POA Enabled, PPA Disabled, SAPP Disabled / 1D=PPAD All Moves, POA Enabled, PPA Disabled, SAPP Enabled / 1E=PPAD All Moves, POA Enabled, PPA Enabled, SAPP Disabled / 1F=PPAD All Moves, POA Enabled, PPA Enabled, SAPP Enabled
+F|4|1|2|1||Parking Hysteresis (PH) / Parking Speed Mode Limit (PSML) / DynWarnAllow (DWA)
+V|0|PH Disabled, PSML Disabled, DWA Disabled
+V|1|PH Disabled, PSML Disabled, DWA Enabled
+V|2|PH dsiabled, PSML Enabled, DWA Disabled
+V|3|PH Disabled, PSML Enabled, DWA Enabled
+V|4|PH Enabled, PSML Disabled, DWA Disabled
+V|5|PH Enabled, PSML Disabled, DWA Enabled
+V|6|PH Enabled, PSML Enabled, DWA Disabled
+V|7|PH Enabled, PSML Enabled, DWA Enabled
+V|8|Reserved
+V|9|Reserved
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|4|1|4|1||T3-Slot Measurement Improvement for Temp Range 3
+V|0|No Improvement
+V|1|T3 Improvement1
+V|2|T3 Improvement2
+V|3|T3 Improvement3
+F|4|1|5|1||T2-Slot Measurement Improvement for Temp Range 2 / T1-Slot Measurement Improvement for Temp Range 1
+V|0|T2 No Improvement, T1 No Improvement
+V|1|T2 No Improvement, T1 Improvement1
+V|2|T2 No Improvement, T1 Improvement2
+V|3|T2 No Improvement, T1 Improvement3
+V|4|T2 Improvement1, T1 No Improvement
+V|5|T2 Improvement1, T1 Improvement1
+V|6|T2 Improvement1, T1 Improvement2
+V|7|T2 Improvement1, T1 Improvement3
+V|8|T2 Improvement2, T1 No Improvement
+V|9|T2 Improvement2, T1 Improvement1
+V|A|T2 Improvement2, T1 Improvement2
+V|B|T2 Improvement2, T1 Improvement3
+V|C|T2 Improvement3, T1 No Improvement
+V|D|T2 Improvement3, T1 Improvement1
+V|E|T2 Improvement3, T1 Improvement2
+V|F|T2 Improvement3, T1 Improvement3
+F|4|1|6|1||Gear Control Allow (GCA) / Brake Control Allow (BCA) / Speed Control Allow (SCA)
+V|0|GCA Disabled, BCA Disabled, SCA Disabled
+V|1|GCA Disabled, BCA Disabled, SCA Enabled
+V|2|GCA Disabled, BCA Enabled, SCA Disabled
+V|3|GCA Disabled, BCA Enabled, SCA Enabled
+V|4|GCA Enabled, BCA Disabled, SCA Disabled
+V|5|GCA Enabled, BCA Disabled, SCA Enabled
+V|6|GCA Enabled, BCA Enabled, SCA Disabled
+V|7|GCA Enabled, BCA Enabled, SCA Enabled
+V|8|Reserved
+V|9|Reserved
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|4|1|7|1||Steer Control Allow (SCA) / GGCA
+V|0|SCA Disabled, GGCA Use parameters from calibration
+V|1|SCA Disabled, GGCA Use CAN signal (VehicleGGCCData)
+V|2|SCA Disabled, GGCA Use internal estimation (WCCA)
+V|3|SCA Disabled, GGCA Reserved
+V|8|SCA Enabled, GGCA Use parameters from calibration
+V|9|SCA Enabled, GGCA Use CAN signal (VehicleGGCCData)
+V|A|SCA Enabled, GGCA Use internal estimation (WCCA)
+V|B|SCA Enabled, GGCA Reserved
+F|5|1|0|1||Semi-Auto Parallel Park Assist (SAPP) Slot Without End / Perpendicular Park Assist (PPA) Slot Without End / Park Out Assist (POA) Slot Without End / Planter Box (PB)
+V|0|SAPP Disabled, PPA Disabled, POA Disabled, PB Disabled
+V|1|SAPP Disabled, PPA Disabled, POA Disabled, PB Enabled
+V|2|SAPP Disabled, PPA Disabled, POA Enabled, PB Disabled
+V|3|SAPP Disabled, PPA Disabled, POA Enabled, PB Enabled
+V|4|SAPP Disabled, PPA Enabled, POA Disabled, PB Disabled
+V|5|SAPP Disabled, PPA Enabled, POA Disabled, PB Enabled
+V|6|SAPP Disabled, PPA Enabled, POA Enabled, PB Disabled
+V|7|SAPP Disabled, PPA Enabled, POA Enabled, PB Enabled
+V|8|SAPP Enabled, PPA Disabled, POA Disabled, PB Disabled
+V|9|SAPP Enabled, PPA Disabled, POA Disabled, PB Enabled
+V|A|SAPP Enabled, PPA Disabled, POA Enabled, PB Disabled
+V|B|SAPP Enabled, PPA Disabled, POA Enabled, PB Enabled
+V|C|SAPP Enabled, PPA Enabled, POA Disabled, PB Disabled
+V|D|SAPP Enabled, PPA Enabled, POA Disabled, PB Enabled
+V|E|SAPP Enabled, PPA Enabled, POA Enabled, PB Disabled
+V|F|SAPP Enabled, PPA Enabled, POA Enabled, PB Enabled
+F|5|1|1|1||Not-Available Chime Allow (NAC) / Park Out Assist (POA) Active Chime Allow / Spot Found Chime Allow (SFC) / Spot Ready Chime Allow (SRC)
+V|0|NAC Disabled, POA Disabled, SFC Disabled, SRC Disabled
+V|1|NAC Disabled, POA Disabled, SFC Disabled, SRC Enabled
+V|2|NAC Disabled, POA Disabled, SFC Enabled, SRC Disabled
+V|3|NAC Disabled, POA Disabled, SFC Enabled, SRC Enabled
+V|4|NAC Disabled, POA Enabled, SFC Disabled, SRC Disabled
+V|5|NAC Disabled, POA Enabled, SFC Disabled, SRC Enabled
+V|6|NAC Disabled, POA Enabled, SFC Enabled, SRC Disabled
+V|7|NAC Disabled, POA Enabled, SFC Enabled, SRC Enabled
+V|8|NAC Enabled, POA Disabled, SFC Disabled, SRC Disabled
+V|9|NAC Enabled, POA Disabled, SFC Disabled, SRC Enabled
+V|A|NAC Enabled, POA Disabled, SFC Enabled, SRC Disabled
+V|B|NAC Enabled, POA Disabled, SFC Enabled, SRC Enabled
+V|C|NAC Enabled, POA Enabled, SFC Disabled, SRC Disabled
+V|D|NAC Enabled, POA Enabled, SFC Disabled, SRC Enabled
+V|E|NAC Enabled, POA Enabled, SFC Enabled, SRC Disabled
+V|F|NAC Enabled, POA Enabled, SFC Enabled, SRC Enabled
+F|5|1|2|1||Reverse-Warn Chime Allow (RWC) / End-Forward-Move Chime Allow (EFM) / End-Rearward-Move Chime Allow (ERM)
+V|0|RWC Disabled, EFM Disabled, ERM Disabled
+V|1|RWC Disabled, EFM Disabled, ERM Enabled
+V|2|RWC Disabled, EFM Enabled, ERM Disabled
+V|3|RWC Disabled, EFM Enabled, ERM Enabled
+V|4|RWC Enabled, EFM Disabled, ERM Disabled
+V|5|RWC Enabled, EFM Disabled, ERM Enabled
+V|6|RWC Enabled, EFM Enabled, ERM Disabled
+V|7|RWC Enabled, EFM Enabled, ERM Enabled
+V|8|Reserved
+V|9|Reserved
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|5|1|3|1||End-Move-SAPP Chime Allow (EMS) / End-Move-PPA Chime Allow (EMP) / Remember Side (RS)
+V|0|EMS Disabled, EMP Disabled, RS Disabled
+V|1|EMS Disabled, EMP Disabled, RS Enabled
+V|2|EMS Disabled, EMP Enabled, RS Disabled
+V|3|EMS Disabled, EMP Enabled, RS Enabled
+V|4|EMS Enabled, EMP Disabled, RS Disabled
+V|5|EMS Enabled, EMP Disabled, RS Enabled
+V|6|EMS Enabled, EMP Enabled, RS Disabled
+V|7|EMS Enabled, EMP Enabled, RS Enabled
+V|8|Reserved
+V|9|Reserved
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|5|1|4|1||Slot Without Start POA (SWS) / Force Shift POA (FS)
+V|0|SWS Disabled, FS Disabled
+V|1|SWS Disabled, FS Enabled
+V|2|SWS Enabled, FS Disabled
+V|3|SWS Enabled, FS Enabled
+F|5|1|5|1||Finish In Park
+V|0|FP Disabled
+V|1|FP Enabled
+F|5|1|7|1||Test Mode Enable (TME) / Software Test Outputs (STO)
+V|0|TME Disabled, STO Disabled
+V|1|TME Disabled, STO Enabled
+V|2|TME Enabled, STO Disabled
+V|3|TME Enabled, STO Enabled

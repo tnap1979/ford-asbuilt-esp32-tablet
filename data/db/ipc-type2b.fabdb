@@ -1,0 +1,31 @@
+D|ipc-type2b|IPC Type 2 (2016-2019) Database|720
+F|1|1|5|1||AWD Gauge & Average Speed/RPM
+V|0|Disabled
+V|2|Enabled
+V|4|Enabled+Avg Speed Display
+V|C|Enabled+Avg Speed Display+Avg RPM
+F|1|1|3|1||Autolock Control & Autolamp Delay
+V|0|Disabled
+V|1|Autolock Control
+V|2|Autolamp Delay
+V|3|Autolock Control & Autolamp Delay
+F|1|1|4|1||Autounlock Control
+V|0|Disabled
+V|5|Enabled
+F|1|1|8|1||Compass Display
+V|2|Disabled
+V|6|Enabled
+F|2|1|9|1||Outside Air Temp
+V|A|Outside Air Temp display enabled
+F|2|1|0|1||Windows' menu (for remote global open/close)
+V|4|Enabled Open
+V|7|Enabled Close & Open
+F|2|1|9|1||Enable Temp
+V|E|Enable Temperature in IPC
+F|3|2|3|1||Welcome/Goodbye
+V|C|Welcome/Goodbye Config
+F|4|1|0|1||Engine Hourmeter
+V|C|Enabled
+F|5|1|2|1||Enable Climate
+V|B|With Entertainment
+V|8|No Entertainment

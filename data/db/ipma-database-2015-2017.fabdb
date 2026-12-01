@@ -1,0 +1,536 @@
+D|ipma-database-2015-2017|IPMA (2015-2019) Database|706
+F|1|1|0|1||Adaptive Front Lighting (AFL) / Heater Suppress AHB (HSA) / WS Shed Config (WSC) / Sensor Blocked Warning Config (SBW)
+V|0|AFL Not Present, HSA False, WSC Disabled, SBW Disabled
+V|1|AFL Not Present, HSA False, WSC Disabled, SBW Enabled
+V|2|AFL Not Present, HSA False, WSC Enabled, SBW Disabled
+V|3|AFL Not Present, HSA False, WSC Enabled, SBW Enabled
+V|4|AFL Not Present, HSA True, WSC Disabled, SBW Disabled
+V|5|AFL Not Present, HSA True, WSC Disabled, SBW Enabled
+V|6|AFL Not Present, HSA True, WSC Enabled, SBW Disabled
+V|7|AFL Not Present, HSA True, WSC Enabled, SBW Enabled
+V|8|AFL Present, HSA False, WSC Disabled, SBW Disabled
+V|9|AFL Present, HSA False, WSC Disabled, SBW Enabled
+V|A|AFL Present, HSA False, WSC Enabled, SBW Disabled
+V|B|AFL Present, HSA False, WSC Enabled, SBW Enabled
+V|C|AFL Present, HSA True, WSC Disabled, SBW Disabled
+V|D|AFL Present, HSA True, WSC Disabled, SBW Enabled
+V|E|AFL Present, HSA True, WSC Enabled, SBW Disabled
+V|F|AFL Present, HSA True, WSC Enabled, SBW Enabled
+F|1|1|1|1||Check Warning Config (CWC) / Automatic High Beam Factory Config (AHB) / Lane Departure Warning Factory Config (LDW) / Lane Keeping Assist Factory Config (LKA)
+V|0|CWC Disabled, AHB Disabled, LDW Disabled, LKA Disabled
+V|1|CWC Disabled, AHB Disabled, LDW Disabled, LKA Enabled
+V|2|CWC Disabled, AHB Disabled, LDW Enabled, LKA Disabled
+V|3|CWC Disabled, AHB Disabled, LDW Enabled, LKA Enabled
+V|4|CWC Disabled, AHB Enabled, LDW Disabled, LKA Disabled
+V|5|CWC Disabled, AHB Enabled, LDW Disabled, LKA Enabled
+V|6|CWC Disabled, AHB Enabled, LDW Enabled, LKA Disabled
+V|7|CWC Disabled, AHB Enabled, LDW Enabled, LKA Enabled
+V|8|CWC Enabled, AHB Disabled, LDW Disabled, LKA Disabled
+V|9|CWC Enabled, AHB Disabled, LDW Disabled, LKA Enabled
+V|A|CWC Enabled, AHB Disabled, LDW Enabled, LKA Disabled
+V|B|CWC Enabled, AHB Disabled, LDW Enabled, LKA Enabled
+V|C|CWC Enabled, AHB Enabled, LDW Disabled, LKA Disabled
+V|D|CWC Enabled, AHB Enabled, LDW Disabled, LKA Enabled
+V|E|CWC Enabled, AHB Enabled, LDW Enabled, LKA Disabled
+V|F|CWC Enabled, AHB Enabled, LDW Enabled, LKA Enabled
+F|1|1|2|2||Driver Assist System Factory Config (DAS / Lane Assist Switch Config (LAS) / Windshield Heater Config (WHC)
+V|00|DAS Disabled, LAS Direct, WHC None
+V|08|DAS Disabled, LAS Direct, WHC Direct
+V|10|DAS Disabled, LAS Direct, WHC Network
+V|20|DAS Disabled, LAS Network, WHC None
+V|28|DAS Disabled, LAS Network, WHC Direct
+V|30|DAS Disabled, LAS Network, WHC Network
+V|80|DAS Enabled, LAS Direct, WHC None
+V|88|DAS Enabled, LAS Direct, WHC Direct
+V|90|DAS Enabled, LAS Direct, WHC Network
+V|A0|DAS Enabled, LAS Network, WHC None
+V|A8|DAS Enabled, LAS Network, WHC Direct
+V|B0|DAS Enabled, LAS Network, WHC Network
+F|1|1|4|1||Vehicle Type Config (VTC)
+N|Vehicle Type Config (VTC)
+F|1|1|5|1||Windshield Type Config (WTC)
+V|8|WTC Base
+V|A|WTC Acoustic
+V|C|WTC IR Coated
+F|1|1|6|1||Wheel Size Config
+V|0|15in
+V|1|16in
+V|2|17in
+V|3|18in
+V|4|19in
+V|5|20in
+V|6|21in
+V|7|22in
+F|1|1|7|1||Region Config
+V|0|USA
+V|1|Canada
+V|2|GCC
+V|3|JPN
+V|4|APA
+V|5|EUR-LH (LH side of road, Vehicle RH Drive, UK)
+V|6|EUR-RH (RH side of road, Vehicle LH Drive, Mainland Europe)
+V|7|China
+F|1|1|8|1||Headlamp Type Config (HTC) / Driveline Type Config (DTC)
+V|0|HTC Halogen, DTC 4x2
+V|1|HTC Halogen, DTC 4x4
+V|2|HTC Xenon HID, DTC 4x2
+V|3|HTC Xenon HID, DTC 4x4
+V|4|HTC LED, DTC 4x2
+V|5|HTC LED, DTC 4x4
+F|1|1|9|1||WheelBase Config
+V|0|WheelBase1
+V|1|WheelBase2
+V|2|WheelBase3
+V|3|WheelBase4
+V|4|WheelBase5
+V|5|WheelBase6
+V|6|WheelBase7
+V|7|WheelBase8
+V|8|WheelBase9
+V|9|WheelBase10
+V|A|WheelBase11
+V|B|WheelBase12
+V|C|WheelBase13
+V|D|WheelBase14
+V|E|WheelBase15
+V|F|WheelBase16
+F|1|2|0|1||Payload Config (PC) / LA Actuator Type (LAT)
+V|0|PC Normal, LAT None
+V|1|PC Normal, LAT Haptic
+V|2|PC Normal, LAT Power
+V|3|PC Normal, LAT Adaptive
+V|8|PC Heavy, LAT None
+V|9|PC Heavy, LAT Haptic
+V|A|PC Heavy, LAT Power
+V|B|PC Heavy, LAT Adaptive
+F|1|2|1|1||Traffic Type (TT) / Overhead Frequency (OF) / AHB Type (AHB)
+V|0|TT 0, OF 60Hz, AHB NA-Style
+V|1|TT 0, OF 60Hz, AHB China-Style
+V|2|TT 0, OF 60Hz, AHB ECE-Style
+V|3|TT 0, OF 60Hz, AHB Hybrid-Style
+V|4|TT 0, OF 50Hz, AHB NA-Style
+V|5|TT 0, OF 50Hz, AHB China-Style
+V|6|TT 0, OF 50Hz, AHB ECE-Style
+V|7|TT 0, OF 50Hz, AHB Hybrid-Style
+V|8|TT 1, OF 60Hz, AHB NA-Style
+V|9|TT 1, OF 60Hz, AHB China-Style
+V|A|TT 1, OF 60Hz, AHB ECE-Style
+V|B|TT 1, OF 60Hz, AHB Hybrid-Style
+V|C|TT 1, OF 50Hz, AHB NA-Style
+V|D|TT 1, OF 50Hz, AHB China-Style
+V|E|TT 1, OF 50Hz, AHB ECE-Style
+V|F|TT 1, OF 50Hz, AHB Hybrid-Style
+N|TT0=vehicle is on right hand side of road, oncoming traffic passes to the left (NA, LHD countries) / TT1=vehicle is on left hand side of road, oncoming traffic passes to the right (UK, RHD countries)
+F|1|2|2|1||Alignment Type
+V|0|Classic (Default)
+V|4|Use Wheelhouse Heights
+V|8|TwinTAC
+F|1|2|3|3||Not Defined
+N|Not Defined
+F|2|1|0|1||DTC $91C746 Calibration Memory Failure (CMF) / DTC $F00042 Strategy Memory Failure (SMF)
+N|DTC $91C746 Calibration Memory Failure (CMF) / DTC $F00042 Strategy Memory Failure (SMF)
+F|2|1|1|1||DTC $91C797 Imager Blocked (IB) / DTC $F00093 Imager Malfunction (IM)
+N|DTC $91C797 Imager Blocked (IB) / DTC $F00093 Imager Malfunction (IM)
+F|2|1|2|1||DTC $F00096 Imager Malfunction (IM) / DTC $92D813 Heater Open Circuit (HOC)
+N|DTC $F00096 Imager Malfunction (IM) / DTC $92D813 Heater Open Circuit (HOC)
+F|2|1|3|1||DTC $92D811 Heater Short Circuit (HSC) / DTC $D00011 Heater Disabled Short Circuit (HDSC)
+N|DTC $92D811 Heater Short Circuit (HSC) / DTC $D00011 Heater Disabled Short Circuit (HDSC)
+F|2|1|4|1||DTC $F00049 Heater Disabled Short Circuit Latch (HDSCL) / DTC $93A614 Lane Assist Switch Stuck or Grounded (LASSG)
+N|DTC $F00049 Heater Disabled Short Circuit Latch (HDSCL) / DTC $93A614 Lane Assist Switch Stuck or Grounded (LASSG)
+F|2|1|5|1||DTC $E01A54 Calibration Mismatch (CM) / DTC $E10000 Configuration Not Complete (CNC)
+N|DTC $E01A54 Calibration Mismatch (CM) / DTC $E10000 Configuration Not Complete (CNC)
+F|2|1|6|1||DTC $500178 Alignment Not Complete (ANC) / DTC $C21287 Lost Communication - SCCM (LCSCCM)
+N|DTC $500178 Alignment Not Complete (ANC) / DTC $C21287 Lost Communication - SCCM (LCSCCM)
+F|2|1|7|1||DTC $C42900 Invalid Data - SCCM (IDSCCM) / DTC $C15187 Lost Communication - RCM (LCRCM)
+N|DTC $C42900 Invalid Data - SCCM (IDSCCM) / DTC $C15187 Lost Communication - RCM (LCRCM)
+F|2|1|8|1||DTC $C45200 Invalid Data - RCM (IDRCM) / DTC $C10087 Lost Communication - EMC/PCM"A" (LCPCM)
+N|DTC $C45200 Invalid Data - RCM (IDRCM) / DTC $C10087 Lost Communication - EMC/PCM"A" (LCPCM)
+F|2|1|9|1||DTC $C40100 Invalid Data - PCM (IDPCM) / DTC $C13187 Lost Communication - PSCM (LCPSCM)
+N|DTC $C40100 Invalid Data - PCM (IDPCM) / DTC $C13187 Lost Communication - PSCM (LCPSCM)
+F|2|2|0|1||DTC $C42000 Invalid Data - PSCM (IDPSCM) / DTC $C14087 Lost Communication - BCM (LCBCM)
+N|DTC $C42000 Invalid Data - PSCM (IDPSCM) / DTC $C14087 Lost Communication - BCM (LCBCM)
+F|2|2|1|1||DTC $C42200 Invalid Data - BCM (IDBCM) / DTC $C15587 Lost Communication - IPC (LCIPC)
+N|DTC $C42200 Invalid Data - BCM (IDBCM) / DTC $C15587 Lost Communication - IPC (LCIPC)
+F|2|2|2|1||DTC $C42300 Invalid Data - IPC (IDIPC) / DTC $C10487 Lost Communication - CCM (LCCCM)
+N|DTC $C42300 Invalid Data - IPC (IDIPC) / DTC $C10487 Lost Communication - CCM (LCCCM)
+F|2|2|3|1||DTC $C40500 Invalid Data - CCM (IDCCM) / DTC $5A6708 Forward Looking Sensor - Bus Signal/Message Failure (FLSBSMF)
+N|DTC $C40500 Invalid Data - CCM (IDCCM) / DTC $5A6708 Forward Looking Sensor - Bus Signal/Message Failure (FLSBSMF)
+F|2|2|4|1||DTC $E10100 Configuration Incompatible (CI) / DTC $C40564 Signal Plausibility Failure - CCM (SPFCCM)
+N|DTC $E10100 Configuration Incompatible (CI) / DTC $C40564 Signal Plausibility Failure - CCM (SPFCCM)
+F|2|2|5|1||DTC $928614 OEC Drive Short to Ground (OEC) / DTC $500176 General Failure: Alignment (GFA)
+N|DTC $928614 OEC Drive Short to Ground (OEC) / DTC $500176 General Failure: Alignment (GFA)
+F|2|2|6|1||DTC $E20000 Configuration Memory Corrupt (CMC) / DTC $C12187 Lost Communication - ABS (LCABS)
+N|DTC $E20000 Configuration Memory Corrupt (CMC) / DTC $C12187 Lost Communication - ABS (LCABS)
+F|2|2|7|1||DTC $C41500 Invalid Data - ABS (IDABS)
+N|DTC $C41500 Invalid Data - ABS (IDABS)
+F|2|2|8|2||Not Defined
+N|Not Defined
+F|3|1|0|1||AHB Feature Restriction (AFR) / AHB Feature Init (AFI)
+V|0|AHB Full, AFI Off
+V|2|AHB Full, AFI On
+V|4|AHB Full, AFI Last Known
+V|6|AHB Full, AFI Invalid
+V|8|AHB MyKey Restricted, AFI Off
+V|A|AHB MyKey Restricted, AFI On
+V|C|AHB MyKey Restricted, AFI Last Known
+V|E|AHB MyKey Restricted, AFI Invalid
+F|3|1|1|3||LDW Feature Restriction (LFR) / LDW Feature Init (LFI) / LKA Feature Restriction (LFR) / LKA Feature Init (LFI)
+V|000|LDW Full, LFI Off, LKA Full, LFI Off
+V|010|LDW Full, LFI Off, LKA Full, LFI Last Known
+V|020|LDW Full, LFI Off, LKA MyKey Restricted, LFI Off
+V|030|LDW Full, LFI Off, LKA MyKey Restricted, LFI Last Known
+V|040|LDW Full, LFI On, LKA Full, LFI Off
+V|050|LDW Full, LFI On, LKA Full, LFI Last Known
+V|060|LDW Full, LFI On, LKA MyKey Restricted, LFI Off
+V|070|LDW Full, LFI On, LKA MyKey Restricted, LFI Last Known
+V|080|LDW Full, LFI Last Known, LKA Full, LFI Off
+V|090|LDW Full, LFI Last Known, LKA Full, LFI Last Known
+V|0A0|LDW Full, LFI Last Known, LKA MyKey Restricted, LFI Off
+V|0B0|LDW Full, LFI Last Known, LKA MyKey Restricted, LFI Last Known
+V|0C0|LDW Full, LFI Invalid, LKA Full, LFI Off
+V|0D0|LDW Full, LFI Invalid, LKA Full, LFI Last Known
+V|0E0|LDW Full, LFI Invalid, LKA MyKey Restricted, LFI Off
+V|0F0|LDW Full, LFI Invalid, LKA MyKey Restricted, LFI Last Known
+V|400|LDW MyKey Restricted, LFI Off, LKA Full, LFI Off
+V|410|LDW MyKey Restricted, LFI Off, LKA Full, LFI Last Known
+V|420|LDW MyKey Restricted, LFI Off, LKA MyKey Restricted, LFI Off
+V|430|LDW MyKey Restricted, LFI Off, LKA MyKey Restricted, LFI Last Known
+V|440|LDW MyKey Restricted, LFI On, LKA Full, LFI Off
+V|450|LDW MyKey Restricted, LFI On, LKA Full, LFI Last Known
+V|460|LDW MyKey Restricted, LFI On, LKA MyKey Restricted, LFI Off
+V|470|LDW MyKey Restricted, LFI On, LKA MyKey Restricted, LFI Last Known
+V|480|LDW MyKey Restricted, LFI Last Known, LKA Full, LFI Off
+V|490|LDW MyKey Restricted, LFI Last Known, LKA Full, LFI Last Known
+V|4A0|LDW MyKey Restricted, LFI Last Known, LKA MyKey Restricted, LFI Off
+V|4B0|LDW MyKey Restricted, LFI Last Known, LKA MyKey Restricted, LFI Last Known
+V|4C0|LDW MyKey Restricted, LFI Invalid, LKA Full, LFI Off
+V|4D0|LDW MyKey Restricted, LFI Invalid, LKA Full, LFI Last Known
+V|4E0|LDW MyKey Restricted, LFI Invalid, LKA MyKey Restricted, LFI Off
+V|4F0|LDW MyKey Restricted, LFI Invalid, LKA MyKey Restricted, LFI Last Known
+V|008|LDW Full, LFI Off, LKA Full, LFI On
+V|018|LDW Full, LFI Off, LKA Full, LFI Invalid
+V|028|LDW Full, LFI Off, LKA MyKey Restricted, LFI On
+V|038|LDW Full, LFI Off, LKA MyKey Restricted, LFI Invalid
+V|048|LDW Full, LFI On, LKA Full, LFI On
+V|058|LDW Full, LFI On, LKA Full, LFI Invalid
+V|068|LDW Full, LFI On, LKA MyKey Restricted, LFI On
+V|078|LDW Full, LFI On, LKA MyKey Restricted, LFI Invalid
+V|088|LDW Full, LFI Last Known, LKA Full, LFI On
+V|098|LDW Full, LFI Last Known, LKA Full, LFI Invalid
+V|0A8|LDW Full, LFI Last Known, LKA MyKey Restricted, LFI On
+V|0B8|LDW Full, LFI Last Known, LKA MyKey Restricted, LFI Invalid
+V|0C8|LDW Full, LFI Invalid, LKA Full, LFI On
+V|0D8|LDW Full, LFI Invalid, LKA Full, LFI Invalid
+V|0E8|LDW Full, LFI Invalid, LKA MyKey Restricted, LFI On
+V|0F8|LDW Full, LFI Invalid, LKA MyKey Restricted, LFI Invalid
+V|408|LDW MyKey Restricted, LFI Off, LKA Full, LFI On
+V|418|LDW MyKey Restricted, LFI Off, LKA Full, LFI Invalid
+V|428|LDW MyKey Restricted, LFI Off, LKA MyKey Restricted, LFI On
+V|438|LDW MyKey Restricted, LFI Off, LKA MyKey Restricted, LFI Invalid
+V|448|LDW MyKey Restricted, LFI On, LKA Full, LFI On
+V|458|LDW MyKey Restricted, LFI On, LKA Full, LFI Invalid
+V|468|LDW MyKey Restricted, LFI On, LKA MyKey Restricted, LFI On
+V|478|LDW MyKey Restricted, LFI On, LKA MyKey Restricted, LFI Invalid
+V|488|LDW MyKey Restricted, LFI Last Known, LKA Full, LFI On
+V|498|LDW MyKey Restricted, LFI Last Known, LKA Full, LFI Invalid
+V|4A8|LDW MyKey Restricted, LFI Last Known, LKA MyKey Restricted, LFI On
+V|4B8|LDW MyKey Restricted, LFI Last Known, LKA MyKey Restricted, LFI Invalid
+V|4C8|LDW MyKey Restricted, LFI Invalid, LKA Full, LFI On
+V|4D8|LDW MyKey Restricted, LFI Invalid, LKA Full, LFI Invalid
+V|4E8|LDW MyKey Restricted, LFI Invalid, LKA MyKey Restricted, LFI On
+V|4F8|LDW MyKey Restricted, LFI Invalid, LKA MyKey Restricted, LFI Invalid
+N|Speed definition for 706-03-02 x000 xxxx xx thru 706-03-02 x4F0 xxxx xx. / Replace xxx* xxxx xx with 0 thru 7. / Speed definition for 706-03-02 x008 xxxx xx thru 706-03-02 x4F8 xxxx xx. / Replace xxx* xxxx xx with 8 thru F.
+F|3|1|3|1||WS Shed VSS Cfg (Kph)
+V|0|0 Kph
+V|1|2 Kph
+V|2|4 Kph
+V|3|6 Kph
+V|4|8 Kph
+V|5|10 Kph
+V|6|12 Kph
+V|7|14 Kph
+V|8|0 Kph
+V|8|2 Kph
+V|A|4 Kph
+V|B|6 Kph
+V|C|8 Kph
+V|D|10 Kph
+V|E|12 Kph
+V|F|14 Kph
+N|Speed definition for 706-03-02 x000 xxxx xx thru 706-03-02 x4F0 xxxx xx. / Replace xxx* xxxx xx with 0 thru 7. / Speed definition for 706-03-02 x008 xxxx xx thru 706-03-02 x4F8 xxxx xx. / Replace xxx* xxxx xx with 8 thru F.
+F|3|1|4|1||DAS Feature Restriction (DFR) / DAS Feature Init (DFI)
+V|0|DAS Full, DFI Off
+V|2|DAS Full, DFI On
+V|4|DAS Full, DFI Last Known
+V|6|DAS Full, DFI Invalid
+V|8|DAS MyKey Restricted, DFI Off
+V|A|DAS MyKey Restricted, DFI On
+V|C|DAS MyKey Restricted, DFI Last Known
+V|E|DAS MyKey Restricted, DFI Invalid
+F|3|1|5|3||Not Defined
+N|Not Defined
+F|4|1|0|2||AHB Customer Enabled (ACE) / AHB Sensitivity (AS) / LA Customer Enabled (LACE) / LA Sensitivity (LAS) / LDW Haptic Intensity (LHI)
+V|00|ACE Off, AS Level 1, LACE Off, LAS Level 1, LHI Off
+V|01|ACE Off, AS Level 1, LACE Off, LAS Level 1, LHI Low
+V|02|ACE Off, AS Level 1, LACE Off, LAS Level 1, LHI Medium
+V|03|ACE Off, AS Level 1, LACE Off, LAS Level 1, LHI High
+V|04|ACE Off, AS Level 1, LACE Off, LAS Level 2, LHI Off
+V|05|ACE Off, AS Level 1, LACE Off, LAS Level 2, LHI Low
+V|06|ACE Off, AS Level 1, LACE Off, LAS Level 2, LHI Medium
+V|07|ACE Off, AS Level 1, LACE Off, LAS Level 2, LHI High
+V|08|ACE Off, AS Level 1, LACE LDW, LAS Level 1, LHI Off
+V|09|ACE Off, AS Level 1, LACE LDW, LAS Level 1, LHI Low
+V|0A|ACE Off, AS Level 1, LACE LDW, LAS Level 1, LHI Medium
+V|0B|ACE Off, AS Level 1, LACE LDW, LAS Level 1, LHI High
+V|0C|ACE Off, AS Level 1, LACE LDW, LAS Level 2, LHI Off
+V|0D|ACE Off, AS Level 1, LACE LDW, LAS Level 2, LHI Low
+V|0E|ACE Off, AS Level 1, LACE LDW, LAS Level 2, LHI Medium
+V|0F|ACE Off, AS Level 1, LACE LDW, LAS Level 2, LHI High
+V|10|ACE Off, AS Level 1, LACE LKA, LAS Level 1, LHI Off
+V|11|ACE Off, AS Level 1, LACE LKA, LAS Level 1, LHI Low
+V|12|ACE Off, AS Level 1, LACE LKA, LAS Level 1, LHI Medium
+V|13|ACE Off, AS Level 1, LACE LKA, LAS Level 1, LHI High
+V|14|ACE Off, AS Level 1, LACE LKA, LAS Level 2, LHI Off
+V|15|ACE Off, AS Level 1, LACE LKA, LAS Level 2, LHI Low
+V|16|ACE Off, AS Level 1, LACE LKA, LAS Level 2, LHI Medium
+V|17|ACE Off, AS Level 1, LACE LKA, LAS Level 2, LHI High
+V|18|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI Off
+V|19|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI Low
+V|1A|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI Medium
+V|1B|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI High
+V|1C|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI Off
+V|1D|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI Low
+V|1E|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI Medium
+V|1F|ACE Off, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI High
+V|20|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI Off
+V|21|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI Low
+V|22|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI Medium
+V|23|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI High
+V|24|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI Off
+V|25|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI Low
+V|26|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI Medium
+V|27|ACE Off, AS Level 2, LACE Off, LAS Level 2, LHI High
+V|28|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI Off
+V|29|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI Low
+V|2A|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI Medium
+V|2B|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI High
+V|2C|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI Off
+V|2D|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI Low
+V|2E|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI Medium
+V|2F|ACE Off, AS Level 2, LACE LDW, LAS Level 2, LHI High
+V|30|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI Off
+V|31|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI Low
+V|32|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI Medium
+V|33|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI High
+V|34|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI Off
+V|35|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI Low
+V|36|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI Medium
+V|37|ACE Off, AS Level 2, LACE LKA, LAS Level 2, LHI High
+V|38|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Off
+V|39|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Low
+V|3A|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Medium
+V|3B|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI High
+V|3C|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Off
+V|3D|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Low
+V|3E|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Medium
+V|3F|ACE Off, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI High
+V|40|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI Off
+V|41|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI Low
+V|42|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI Medium
+V|43|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI High
+V|44|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI Off
+V|45|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI Low
+V|46|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI Medium
+V|47|ACE Off, AS Level 3, LACE Off, LAS Level 3, LHI High
+V|48|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI Off
+V|49|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI Low
+V|4A|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI Medium
+V|4B|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI High
+V|4C|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI Off
+V|4D|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI Low
+V|4E|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI Medium
+V|4F|ACE Off, AS Level 3, LACE LDW, LAS Level 3, LHI High
+V|50|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI Off
+V|51|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI Low
+V|52|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI Medium
+V|53|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI High
+V|54|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI Off
+V|55|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI Low
+V|56|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI Medium
+V|57|ACE Off, AS Level 3, LACE LKA, LAS Level 3, LHI High
+V|58|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Off
+V|59|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Low
+V|5A|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Medium
+V|5B|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI High
+V|5C|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Off
+V|5D|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Low
+V|5E|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Medium
+V|5F|ACE Off, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI High
+V|60|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI Off
+V|61|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI Low
+V|62|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI Medium
+V|63|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI High
+V|64|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI Off
+V|65|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI Low
+V|66|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI Medium
+V|67|ACE Off, AS Invalid, LACE Off, LAS Invalid, LHI High
+V|68|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI Off
+V|69|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI Low
+V|6A|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI Medium
+V|6B|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI High
+V|6C|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI Off
+V|6D|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI Low
+V|6E|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI Medium
+V|6F|ACE Off, AS Invalid, LACE LDW, LAS Invalid, LHI High
+V|70|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI Off
+V|71|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI Low
+V|72|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI Medium
+V|73|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI High
+V|74|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI Off
+V|75|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI Low
+V|76|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI Medium
+V|77|ACE Off, AS Invalid, LACE LKA, LAS Invalid, LHI High
+V|78|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Off
+V|79|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Low
+V|7A|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Medium
+V|7B|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI High
+V|7C|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Off
+V|7D|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Low
+V|7E|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Medium
+V|7F|ACE Off, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI High
+V|80|ACE On, AS Level 1, LACE On, LAS Level 1, LHI Off
+V|81|ACE On, AS Level 1, LACE On, LAS Level 1, LHI Low
+V|82|ACE On, AS Level 1, LACE On, LAS Level 1, LHI Medium
+V|83|ACE On, AS Level 1, LACE On, LAS Level 1, LHI High
+V|84|ACE On, AS Level 1, LACE On, LAS Level 2, LHI Off
+V|85|ACE On, AS Level 1, LACE On, LAS Level 2, LHI Low
+V|86|ACE On, AS Level 1, LACE On, LAS Level 2, LHI Medium
+V|87|ACE On, AS Level 1, LACE On, LAS Level 2, LHI High
+V|88|ACE On, AS Level 1, LACE LDW, LAS Level 1, LHI Off
+V|89|ACE On, AS Level 1, LACE LDW, LAS Level 1, LHI Low
+V|8A|ACE On, AS Level 1, LACE LDW, LAS Level 1, LHI Medium
+V|8B|ACE On, AS Level 1, LACE LDW, LAS Level 1, LHI High
+V|8C|ACE On, AS Level 1, LACE LDW, LAS Level 2, LHI Off
+V|8D|ACE On, AS Level 1, LACE LDW, LAS Level 2, LHI Low
+V|8E|ACE On, AS Level 1, LACE LDW, LAS Level 2, LHI Medium
+V|8F|ACE On, AS Level 1, LACE LDW, LAS Level 2, LHI High
+V|90|ACE On, AS Level 1, LACE LKA, LAS Level 1, LHI Off
+V|91|ACE On, AS Level 1, LACE LKA, LAS Level 1, LHI Low
+V|92|ACE On, AS Level 1, LACE LKA, LAS Level 1, LHI Medium
+V|93|ACE On, AS Level 1, LACE LKA, LAS Level 1, LHI High
+V|94|ACE On, AS Level 1, LACE LKA, LAS Level 2, LHI Off
+V|95|ACE On, AS Level 1, LACE LKA, LAS Level 2, LHI Low
+V|96|ACE On, AS Level 1, LACE LKA, LAS Level 2, LHI Medium
+V|97|ACE On, AS Level 1, LACE LKA, LAS Level 2, LHI High
+V|98|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI Off
+V|99|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI Low
+V|9A|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI Medium
+V|9B|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 1, LHI High
+V|9C|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI Off
+V|9D|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI Low
+V|9E|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI Medium
+V|9F|ACE On, AS Level 1, LACE LDW+LKA, LAS Level 2, LHI High
+V|A0|ACE On, AS Level 2, LACE On, LAS Level 2, LHI Off
+V|A1|ACE On, AS Level 2, LACE On, LAS Level 2, LHI Low
+V|A2|ACE On, AS Level 2, LACE On, LAS Level 2, LHI Medium
+V|A3|ACE On, AS Level 2, LACE On, LAS Level 2, LHI High
+V|A4|ACE On, AS Level 2, LACE On, LAS Level 2, LHI Off
+V|A5|ACE On, AS Level 2, LACE On, LAS Level 2, LHI Low
+V|A6|ACE On, AS Level 2, LACE On, LAS Level 2, LHI Medium
+V|A7|ACE On, AS Level 2, LACE On, LAS Level 2, LHI High
+V|A8|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI Off
+V|A9|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI Low
+V|AA|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI Medium
+V|AB|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI High
+V|AC|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI Off
+V|AD|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI Low
+V|AE|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI Medium
+V|AF|ACE On, AS Level 2, LACE LDW, LAS Level 2, LHI High
+V|B0|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI Off
+V|B1|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI Low
+V|B2|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI Medium
+V|B3|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI High
+V|B4|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI Off
+V|B5|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI Low
+V|B6|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI Medium
+V|B7|ACE On, AS Level 2, LACE LKA, LAS Level 2, LHI High
+V|B8|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Off
+V|B9|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Low
+V|BA|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Medium
+V|BB|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI High
+V|BC|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Off
+V|BD|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Low
+V|BE|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI Medium
+V|BF|ACE On, AS Level 2, LACE LDW+LKA, LAS Level 2, LHI High
+V|C0|ACE On, AS Level 3, LACE On, LAS Level 3, LHI Off
+V|C1|ACE On, AS Level 3, LACE On, LAS Level 3, LHI Low
+V|C2|ACE On, AS Level 3, LACE On, LAS Level 3, LHI Medium
+V|C3|ACE On, AS Level 3, LACE On, LAS Level 3, LHI High
+V|C4|ACE On, AS Level 3, LACE On, LAS Level 3, LHI Off
+V|C5|ACE On, AS Level 3, LACE On, LAS Level 3, LHI Low
+V|C6|ACE On, AS Level 3, LACE On, LAS Level 3, LHI Medium
+V|C7|ACE On, AS Level 3, LACE On, LAS Level 3, LHI High
+V|C8|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI Off
+V|C9|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI Low
+V|CA|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI Medium
+V|CB|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI High
+V|CC|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI Off
+V|CD|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI Low
+V|CE|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI Medium
+V|CF|ACE On, AS Level 3, LACE LDW, LAS Level 3, LHI High
+V|D0|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI Off
+V|D1|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI Low
+V|D2|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI Medium
+V|D3|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI High
+V|D4|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI Off
+V|D5|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI Low
+V|D6|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI Medium
+V|D7|ACE On, AS Level 3, LACE LKA, LAS Level 3, LHI High
+V|D8|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Off
+V|D9|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Low
+V|DA|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Medium
+V|DB|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI High
+V|DC|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Off
+V|DD|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Low
+V|DE|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI Medium
+V|DF|ACE On, AS Level 3, LACE LDW+LKA, LAS Level 3, LHI High
+V|E0|ACE On, AS Invalid, LACE On, LAS Invalid, LHI Off
+V|E1|ACE On, AS Invalid, LACE On, LAS Invalid, LHI Low
+V|E2|ACE On, AS Invalid, LACE On, LAS Invalid, LHI Medium
+V|E3|ACE On, AS Invalid, LACE On, LAS Invalid, LHI High
+V|E4|ACE On, AS Invalid, LACE On, LAS Invalid, LHI Off
+V|E5|ACE On, AS Invalid, LACE On, LAS Invalid, LHI Low
+V|E6|ACE On, AS Invalid, LACE On, LAS Invalid, LHI Medium
+V|E7|ACE On, AS Invalid, LACE On, LAS Invalid, LHI High
+V|E8|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI Off
+V|E9|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI Low
+V|EA|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI Medium
+V|EB|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI High
+V|EC|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI Off
+V|ED|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI Low
+V|EE|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI Medium
+V|EF|ACE On, AS Invalid, LACE LDW, LAS Invalid, LHI High
+V|F0|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI Off
+V|F1|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI Low
+V|F2|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI Medium
+V|F3|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI High
+V|F4|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI Off
+V|F5|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI Low
+V|F6|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI Medium
+V|F7|ACE On, AS Invalid, LACE LKA, LAS Invalid, LHI High
+V|F8|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Off
+V|F9|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Low
+V|FA|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Medium
+V|FB|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI High
+V|FC|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Off
+V|FD|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Low
+V|FE|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI Medium
+V|FF|ACE On, AS Invalid, LACE LDW+LKA, LAS Invalid, LHI High
+F|4|1|2|1||Driver Assist System Customer Enable
+V|0|Off
+V|4|On
+F|4|1|6|1||Lane Keeping Switch Status Cfg
+V|0|Off
+V|8|On
+F|4|1|7|1||Not Defined
+N|Not Defined

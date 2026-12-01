@@ -1,0 +1,156 @@
+D|acm-2011-2012|ACM (2011-2012) Database|727
+F|1|1|0|1|SDARS|Missing Message Strategy (MMS) / Internal Satellite Digital Audio Radio Service (SDARS) / CPM / External SDARS
+V|0|MMS non-CGEA, Internal SDARS Disabled, CPM Disabled, External SDARS Disabled
+V|1|MMS non-CGEA, Internal SDARS Disabled, CPM Disabled, External SDARS Enabled
+V|2|MMS non-CGEA, Internal SDARS Disabled, CPM Enabled, External SDARS Disabled
+V|3|MMS non-CGEA, Internal SDARS Disabled, CPM Enabled, External SDARS Enabled
+V|4|MMS non-CGEA, Internal SDARS Enabled, CPM Disabled, External SDARS Disabled
+V|5|MMS non-CGEA, Internal SDARS Enabled, CPM Disabled, External SDARS Enabled
+V|6|MMS non-CGEA, Internal SDARS Enabled, CPM Enabled, External SDARS Disabled
+V|7|MMS non-CGEA, Internal SDARS Enabled, CPM Enabled, External SDARS Enabled
+V|8|MMS CGEA, Internal SDARS Disabled, CPM Disabled, External SDARS Disabled
+V|9|MMS CGEA, Internal SDARS Disabled, CPM Disabled, External SDARS Enabled
+V|A|MMS CGEA, Internal SDARS Disabled, CPM Enabled, External SDARS Disabled
+V|B|MMS CGEA, Internal SDARS Disabled, CPM Enabled, External SDARS Enabled
+V|C|MMS CGEA, Internal SDARS Enabled, CPM Disabled, External SDARS Disabled
+V|D|MMS CGEA, Internal SDARS Enabled, CPM Disabled, External SDARS Enabled
+V|E|MMS CGEA, Internal SDARS Enabled, CPM Enabled, External SDARS Disabled
+V|F|MMS CGEA, Internal SDARS Enabled, CPM Enabled, External SDARS Enabled
+F|1|1|1|1|Radio|Rear Seat Entertainment (RSEM) / Shaker System (SS) / Family Entertainment System (FES) / Smart DSP (SDSP)
+V|0|RSEM Disabled, SS Not Present, FES Disabled, Smart DSP Disabled
+V|1|RSEM Disabled, SS Not Present, FES Disabled, Smart DSP Enabled
+V|2|RSEM Disabled, SS Not Present, FES Enabled, Smart DSP Disabled
+V|3|RSEM Disabled, SS Not Present, FES Enabled, Smart DSP Enabled
+V|4|RSEM Disabled, SS Present, FES Disabled, Smart DSP Disabled
+V|5|RSEM Disabled, SS Present, FES Disabled, Smart DSP Enabled
+V|6|RSEM Disabled, SS Present, FES Enabled, Smart DSP Disabled
+V|7|RSEM Disabled, SS Present, FES Enabled, Smart DSP Enabled
+V|8|RSEM Enabled, SS Not Present, FES Disabled, Smart DSP Disabled
+V|9|RSEM Enabled, SS Not Present, FES Disabled, Smart DSP Enabled
+V|A|RSEM Enabled, SS Not Present, FES Enabled, Smart DSP Disabled
+V|B|RSEM Enabled, SS Not Present, FES Enabled, Smart DSP Enabled
+V|C|RSEM Enabled, SS Present, FES Disabled, Smart DSP Disabled
+V|D|RSEM Enabled, SS Present, FES Disabled, Smart DSP Enabled
+V|E|RSEM Enabled, SS Present, FES Enabled, Smart DSP Disabled
+V|F|RSEM Enabled, SS Present, FES Enabled, Smart DSP Enabled
+F|1|1|2|1|Speakers|Center Image (CI) / Convertible [Display1/Display2] (CON) / Compression (COM) / Subwoofer (SUB)
+V|0|CI Present, CON Display1, COM Disabled, SUB Not Present
+V|1|CI Present, CON Display1, COM Disabled, SUB Present
+V|2|CI Present, CON Display1, COM Enabled, SUB Not Present
+V|3|CI Present, CON Display1, COM Enabled, SUB Present
+V|4|CI Present, CON Display2, COM Disabled, SUB Not Present
+V|5|CI Present, CON Display2, COM Disabled, SUB Present
+V|6|CI Present, CON Display2, COM Enabled, SUB Not Present
+V|7|CI Present, CON Display2, COM Enabled, SUB Present
+V|8|CI Not Present, CON Display1, COM Disabled, SUB Not Present
+V|9|CI Not Present, CON Display1, COM Disabled, SUB Present
+V|A|CI Not Present, CON Display1, COM Enabled, SUB Not Present
+V|B|CI Not Present, CON Display1, COM Enabled, SUB Present
+V|C|CI Not Present, CON Display2, COM Disabled, SUB Not Present
+V|D|CI Not Present, CON Display2, COM Disabled, SUB Present
+V|E|CI Not Present, CON Display2, COM Enabled, SUB Not Present
+V|F|CI Not Present, CON Display2, COM Enabled, SUB Present
+N|Display1=all seats, drivers seat, rear seat / Display2=all seats, drivers seat, convertible
+F|1|1|3|1|Speakers|External 4 Speaker Amp (E4SA) / 5.1 DSP (DSP) / Aux Jack (AJ) / Subwoofer II (S2)
+V|0|E4SA Present, DSP Present, AJ Not Present, S2 Present
+V|1|E4SA Present, DSP Present, AJ Not Present, S2 Not Present
+V|2|E4SA Present, DSP Present, AJ Present, S2 Present
+V|3|E4SA Present, DSP Present, AJ Present, S2 Not Present
+V|4|E4SA Present, DSP Not Present, AJ Not Present, S2 Present
+V|5|E4SA Present, DSP Not Present, AJ Not Present, S2 Not Present
+V|6|E4SA Present, DSP Not Present, AJ Present, S2 Present
+V|7|E4SA Present, DSP Not Present, AJ Present, S2 Not Present
+V|0|E4SA Not Present, DSP Present, AJ Not Present, S2 Present
+V|1|E4SA Not Present, DSP Present, AJ Not Present, S2 Not Present
+V|2|E4SA Not Present, DSP Present, AJ Present, S2 Present
+V|3|E4SA Not Present, DSP Present, AJ Present, S2 Not Present
+V|4|E4SA Not Present, DSP Not Present, AJ Not Present, S2 Present
+V|5|E4SA Not Present, DSP Not Present, AJ Not Present, S2 Not Present
+V|6|E4SA Not Present, DSP Not Present, AJ Present, S2 Present
+V|7|E4SA Not Present, DSP Not Present, AJ Present, S2 Not Present
+F|1|1|4|1|Speakers|Subwoofer II Voltage (S2V) / Subwoofer Voltage (SV) / Crossover Rear Speakers Detection (CRSD) / Crossover Front Speakers Detection (CFSD)
+V|0|S2V 2V, SV 2V, CRSD Enabled, CFSD Enabled
+V|1|S2V 2V, SV 2V, CRSD Enabled, CFSD Disabled
+V|2|S2V 2V, SV 2V, CRSD Disabled, CFSD Enabled
+V|3|S2V 2V, SV 2V, CRSD Disabled, CFSD Disabled
+V|4|S2V 2V, SV 4V, CRSD Enabled, CFSD Enabled
+V|5|S2V 2V, SV 4V, CRSD Enabled, CFSD Disabled
+V|6|S2V 2V, SV 4V, CRSD Disabled, CFSD Enabled
+V|7|S2V 2V, SV 4V, CRSD Disabled, CFSD Disabled
+V|8|S2V 4V, SV 2V, CRSD Enabled, CFSD Enabled
+V|9|S2V 4V, SV 2V, CRSD Enabled, CFSD Disabled
+V|A|S2V 4V, SV 2V, CRSD Disabled, CFSD Enabled
+V|B|S2V 4V, SV 2V, CRSD Disabled, CFSD Disabled
+V|C|S2V 4V, SV 4V, CRSD Enabled, CFSD Enabled
+V|D|S2V 4V, SV 4V, CRSD Enabled, CFSD Disabled
+V|E|S2V 4V, SV 4V, CRSD Disabled, CFSD Enabled
+V|F|S2V 4V, SV 4V, CRSD Disabled, CFSD Disabled
+F|1|1|5|1|Brand|Brand / Steering Wheel Controls Pod Type (SPT)
+V|0|Ford, SPT Not Present
+V|1|Ford, SPT 6 position SWC
+V|2|Ford, SPT 5 position SWC
+V|4|Ford functionality, SPT Not Present
+V|5|Ford functionality, SPT 6 position SWC
+V|6|Ford functionality, SPT 5 position SWC
+V|8|Reserved, SPT Not Present
+V|9|Reserved, SPT 6 position SWC
+V|A|Reserved, SPT 5 position SWC
+V|C|Lincoln, SPT Not Present
+V|D|Lincoln, SPT 6 position SWC
+V|E|Lincoln, SPT 5 position SWC
+F|1|1|6|1|Parking|Reverse Park Aid (RPA) / Vehicle Speed Sensor (VSS)
+V|0|RPA Ignored, VSS Ignored
+V|1|RPA Ignored, VSS hard-wired [MS-CAN Ignored]
+V|2|RPA Ignored, VSS MS-CAN [HW Ignored]
+V|4|RPA Monitored by HW only, VSS Ignored
+V|5|RPA Monitored by HW only, VSS hard-wired [MS-CAN Ignored]
+V|6|RPA Monitored by HW only, VSS MS-CAN [HW Ignored]
+V|8|RPA Monitored by MS-CAN only, VSS Ignored
+V|9|RPA Monitored by MS-CAN only, VSS hard-wired [MS-CAN Ignored]
+V|A|RPA Monitored by MS-CAN only, VSS MS-CAN [HW Ignored]
+F|1|1|7|1|ACC|RUN/ACC
+V|0|Determined by discrete or MS-CAN
+V|1|Will revert to Hardwired
+V|2|Will revert to MS-CAN
+F|1|1|8|1|Radio|CADS Audio Mute (CAM) / MyKey (MK) / Canadian SDARS Content (CSC)
+V|0|CAM Off, MK Disabled, CSC set to NA
+V|1|CAM Off, MK Disabled, CSC set to Canadian
+V|2|CAM Off, MK Enabled, CSC set to NA
+V|3|CAM Off, MK Enabled, CSC set to Canadian
+V|4|CAM On, MK Disabled, CSC set to NA
+V|5|CAM On, MK Disabled, CSC set to Canadian
+V|6|CAM On, MK Enabled, CSC set to NA
+V|7|CAM On, MK Enabled, CSC set to Canadian
+F|1|1|9|1|ACC|Delayed ACC (DA) / Steering Wheel Control (SWC)
+V|0|DA Relies on Run/ACC only, SWC Ignored
+V|1|DA Relies on Run/ACC only, SWC Monitored via HW
+V|2|DA Relies on Run/ACC only, SWC Monitored via MS-CAN
+V|8|DA Controlled via MS-CAN, SWC Ignored
+V|9|DA Controlled via MS-CAN, SWC Monitored via HW
+V|A|DA Controlled via MS-CAN, SWC Monitored via MS-CAN
+F|1|2|0|2|EQ|EQ Selection #
+V|00|EQ Selection #0 (Flat)
+V|01|EQ Selection #1
+V|02|EQ Selection #2
+V|03|EQ Selection #3
+V|04|EQ Selection #4
+V|05|EQ Selection #5
+V|06|EQ Selection #6
+V|07|EQ Selection #7
+V|08|EQ Selection #8
+V|09|EQ Selection #9
+V|0A|EQ Selection #10
+V|0B|EQ Selection #11
+V|0C|EQ Selection #12
+V|0D|EQ Selection #13
+V|0E|EQ Selection #14
+V|0F|EQ Selection #15
+N|EQ settings are vehicle dependent. / Use EQ Selection #0 (Flat) for tone curve with the most bass response across all volume levels.
+F|2|1|0|2||AM Station for Antenna Test (kHz)
+F|3|1|0|2||AM Signal Strength - Acceptable Value (dBuV)
+F|4|1|1|1|Region|Tuner Region
+V|0|North America
+V|1|GCC
+V|2|Japan
+V|3|Europe
+V|4|Asia Pacific

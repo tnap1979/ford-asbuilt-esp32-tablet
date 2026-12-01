@@ -1,0 +1,2002 @@
+D|ipc-focus-rs-2016-2019-database|IPC Focus RS (2016-2019) Database|726
+F|1|1|0|1||DS EUFrench / DS CanaFrench / DS Italian / DS German
+V|0|DS EUFrench Disabled, DS CanaFrench Disabled, DS Italian Disabled, DS German Disabled
+V|1|DS EUFrench Disabled, DS CanaFrench Disabled, DS Italian Disabled, DS German Enabled
+V|2|DS EUFrench Disabled, DS CanaFrench Disabled, DS Italian Enabled, DS German Disabled
+V|3|DS EUFrench Disabled, DS CanaFrench Disabled, DS Italian Enabled, DS German Enabled
+V|4|DS EUFrench Disabled, DS CanaFrench Enabled, DS Italian Disabled, DS German Disabled
+V|5|DS EUFrench Disabled, DS CanaFrench Enabled, DS Italian Disabled, DS German Enabled
+V|6|DS EUFrench Disabled, DS CanaFrench Enabled, DS Italian Enabled, DS German Disabled
+V|7|DS EUFrench Disabled, DS CanaFrench Enabled, DS Italian Enabled, DS German Enabled
+V|8|DS EUFrench Enabled, DS CanaFrench Disabled, DS Italian Disabled, DS German Disabled
+V|9|DS EUFrench Enabled, DS CanaFrench Disabled, DS Italian Disabled, DS German Enabled
+V|A|DS EUFrench Enabled, DS CanaFrench Disabled, DS Italian Enabled, DS German Disabled
+V|B|DS EUFrench Enabled, DS CanaFrench Disabled, DS Italian Enabled, DS German Enabled
+V|C|DS EUFrench Enabled, DS CanaFrench Enabled, DS Italian Disabled, DS German Disabled
+V|D|DS EUFrench Enabled, DS CanaFrench Enabled, DS Italian Disabled, DS German Enabled
+V|E|DS EUFrench Enabled, DS CanaFrench Enabled, DS Italian Enabled, DS German Disabled
+V|F|DS EUFrench Enabled, DS CanaFrench Enabled, DS Italian Enabled, DS German Enabled
+F|1|1|1|1||0=DS AUSEnglish / DS UKEnglish / DS USEnglish / DS SettingsDisplayLanguage
+V|0|DS AUSEnglish Disabled, DS UKEnglish Disabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Disabled
+V|1|DS AUSEnglish Disabled, DS UKEnglish Disabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Enabled
+V|2|DS AUSEnglish Disabled, DS UKEnglish Disabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Disabled
+V|3|DS AUSEnglish Disabled, DS UKEnglish Disabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Enabled
+V|4|DS AUSEnglish Disabled, DS UKEnglish Enabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Disabled
+V|5|DS AUSEnglish Disabled, DS UKEnglish Enabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Enabled
+V|6|DS AUSEnglish Disabled, DS UKEnglish Enabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Disabled
+V|7|DS AUSEnglish Disabled, DS UKEnglish Enabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Enabled
+V|8|DS AUSEnglish Enabled, DS UKEnglish Disabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Disabled
+V|9|DS AUSEnglish Enabled, DS UKEnglish Disabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Enabled
+V|A|DS AUSEnglish Enabled, DS UKEnglish Disabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Disabled
+V|B|DS AUSEnglish Enabled, DS UKEnglish Disabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Enabled
+V|C|DS AUSEnglish Enabled, DS UKEnglish Enabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Disabled
+V|D|DS AUSEnglish Enabled, DS UKEnglish Enabled, DS USEnglish Disabled, DS SettingsDisplayLanguage Enabled
+V|E|DS AUSEnglish Enabled, DS UKEnglish Enabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Disabled
+V|F|DS AUSEnglish Enabled, DS UKEnglish Enabled, DS USEnglish Enabled, DS SettingsDisplayLanguage Enabled
+F|1|1|2|1||0=DS BrazPortuguese / DS Swedish / DS Polish / DS Dutch
+V|0|DS BrazPortuguese Disabled, DS Swedish Disabled, DS Polish Disabled, DS Dutch Disabled
+V|1|DS BrazPortuguese Disabled, DS Swedish Disabled, DS Polish Disabled, DS Dutch Enabled
+V|2|DS BrazPortuguese Disabled, DS Swedish Disabled, DS Polish Enabled, DS Dutch Disabled
+V|3|DS BrazPortuguese Disabled, DS Swedish Disabled, DS Polish Enabled, DS Dutch Enabled
+V|4|DS BrazPortuguese Disabled, DS Swedish Enabled, DS Polish Disabled, DS Dutch Disabled
+V|5|DS BrazPortuguese Disabled, DS Swedish Enabled, DS Polish Disabled, DS Dutch Enabled
+V|6|DS BrazPortuguese Disabled, DS Swedish Enabled, DS Polish Enabled, DS Dutch Disabled
+V|7|DS BrazPortuguese Disabled, DS Swedish Enabled, DS Polish Enabled, DS Dutch Enabled
+V|8|DS BrazPortuguese Enabled, DS Swedish Disabled, DS Polish Disabled, DS Dutch Disabled
+V|9|DS BrazPortuguese Enabled, DS Swedish Disabled, DS Polish Disabled, DS Dutch Enabled
+V|A|DS BrazPortuguese Enabled, DS Swedish Disabled, DS Polish Enabled, DS Dutch Disabled
+V|B|DS BrazPortuguese Enabled, DS Swedish Disabled, DS Polish Enabled, DS Dutch Enabled
+V|C|DS BrazPortuguese Enabled, DS Swedish Enabled, DS Polish Disabled, DS Dutch Disabled
+V|D|DS BrazPortuguese Enabled, DS Swedish Enabled, DS Polish Disabled, DS Dutch Enabled
+V|E|DS BrazPortuguese Enabled, DS Swedish Enabled, DS Polish Enabled, DS Dutch Disabled
+V|F|DS BrazPortuguese Enabled, DS Swedish Enabled, DS Polish Enabled, DS Dutch Enabled
+F|1|1|3|1||0=DS Russian / DS Turkish / DS EUSpanish / DS MexSpanish
+V|0|DS Russian Disabled, DS Turkish Disabled, DS EUSpanish Disabled, DS MexSpanish Disabled
+V|1|DS Russian Disabled, DS Turkish Disabled, DS EUSpanish Disabled, DS MexSpanish Enabled
+V|2|DS Russian Disabled, DS Turkish Disabled, DS EUSpanish Enabled, DS MexSpanish Disabled
+V|3|DS Russian Disabled, DS Turkish Disabled, DS EUSpanish Enabled, DS MexSpanish Enabled
+V|4|DS Russian Disabled, DS Turkish Enabled, DS EUSpanish Disabled, DS MexSpanish Disabled
+V|5|DS Russian Disabled, DS Turkish Enabled, DS EUSpanish Disabled, DS MexSpanish Enabled
+V|6|DS Russian Disabled, DS Turkish Enabled, DS EUSpanish Enabled, DS MexSpanish Disabled
+V|7|DS Russian Disabled, DS Turkish Enabled, DS EUSpanish Enabled, DS MexSpanish Enabled
+V|8|DS Russian Enabled, DS Turkish Disabled, DS EUSpanish Disabled, DS MexSpanish Disabled
+V|9|DS Russian Enabled, DS Turkish Disabled, DS EUSpanish Disabled, DS MexSpanish Enabled
+V|A|DS Russian Enabled, DS Turkish Disabled, DS EUSpanish Enabled, DS MexSpanish Disabled
+V|B|DS Russian Enabled, DS Turkish Disabled, DS EUSpanish Enabled, DS MexSpanish Enabled
+V|C|DS Russian Enabled, DS Turkish Enabled, DS EUSpanish Disabled, DS MexSpanish Disabled
+V|D|DS Russian Enabled, DS Turkish Enabled, DS EUSpanish Disabled, DS MexSpanish Enabled
+V|E|DS Russian Enabled, DS Turkish Enabled, DS EUSpanish Enabled, DS MexSpanish Disabled
+V|F|DS Russian Enabled, DS Turkish Enabled, DS EUSpanish Enabled, DS MexSpanish Enabled
+F|1|1|4|1||DS Arabic
+V|0|DS Arabic Disabled
+V|1|DS Arabic Enabled
+F|1|1|5|1||0=DS Norwegian / DS Danish / DS Czesh / DS EUPortuguese
+V|0|DS Norwegian Disabled, DS Danish Disabled, DS Czesh Disabled, DS EUPortuguese Disabled
+V|1|DS Norwegian Disabled, DS Danish Disabled, DS Czesh Disabled, DS EUPortuguese Enabled
+V|2|DS Norwegian Disabled, DS Danish Disabled, DS Czesh Enabled, DS EUPortuguese Disabled
+V|3|DS Norwegian Disabled, DS Danish Disabled, DS Czesh Enabled, DS EUPortuguese Enabled
+V|4|DS Norwegian Disabled, DS Danish Enabled, DS Czesh Disabled, DS EUPortuguese Disabled
+V|5|DS Norwegian Disabled, DS Danish Enabled, DS Czesh Disabled, DS EUPortuguese Enabled
+V|6|DS Norwegian Disabled, DS Danish Enabled, DS Czesh Enabled, DS EUPortuguese Disabled
+V|7|DS Norwegian Disabled, DS Danish Enabled, DS Czesh Enabled, DS EUPortuguese Enabled
+V|8|DS Norwegian Enabled, DS Danish Disabled, DS Czesh Disabled, DS EUPortuguese Disabled
+V|9|DS Norwegian Enabled, DS Danish Disabled, DS Czesh Disabled, DS EUPortuguese Enabled
+V|A|DS Norwegian Enabled, DS Danish Disabled, DS Czesh Enabled, DS EUPortuguese Disabled
+V|B|DS Norwegian Enabled, DS Danish Disabled, DS Czesh Enabled, DS EUPortuguese Enabled
+V|C|DS Norwegian Enabled, DS Danish Enabled, DS Czesh Disabled, DS EUPortuguese Disabled
+V|D|DS Norwegian Enabled, DS Danish Enabled, DS Czesh Disabled, DS EUPortuguese Enabled
+V|E|DS Norwegian Enabled, DS Danish Enabled, DS Czesh Enabled, DS EUPortuguese Disabled
+V|F|DS Norwegian Enabled, DS Danish Enabled, DS Czesh Enabled, DS EUPortuguese Enabled
+F|1|1|6|1||0=DS TraditionalChinese / DS Korean (not supported by HMI) / DS Japanese (not supported by HMI) / DS SimplifiedChinese
+V|0|DS TraditionalChinese Disabled, DS Korean Disabled, DS Japanese Disabled, DS SimplifiedChinese Disabled
+V|1|DS TraditionalChinese Disabled, DS Korean Disabled, DS Japanese Disabled, DS SimplifiedChinese Enabled
+V|2|DS TraditionalChinese Disabled, DS Korean Disabled, DS Japanese Enabled, DS SimplifiedChinese Disabled
+V|3|DS TraditionalChinese Disabled, DS Korean Disabled, DS Japanese Enabled, DS SimplifiedChinese Enabled
+V|4|DS TraditionalChinese Disabled, DS Korean Enabled, DS Japanese Disabled, DS SimplifiedChinese Disabled
+V|5|DS TraditionalChinese Disabled, DS Korean Enabled, DS Japanese Disabled, DS SimplifiedChinese Enabled
+V|6|DS TraditionalChinese Disabled, DS Korean Enabled, DS Japanese Enabled, DS SimplifiedChinese Disabled
+V|7|DS TraditionalChinese Disabled, DS Korean Enabled, DS Japanese Enabled, DS SimplifiedChinese Enabled
+V|8|DS TraditionalChinese Enabled, DS Korean Disabled, DS Japanese Disabled, DS SimplifiedChinese Disabled
+V|9|DS TraditionalChinese Enabled, DS Korean Disabled, DS Japanese Disabled, DS SimplifiedChinese Enabled
+V|A|DS TraditionalChinese Enabled, DS Korean Disabled, DS Japanese Enabled, DS SimplifiedChinese Disabled
+V|B|DS TraditionalChinese Enabled, DS Korean Disabled, DS Japanese Enabled, DS SimplifiedChinese Enabled
+V|C|DS TraditionalChinese Enabled, DS Korean Enabled, DS Japanese Disabled, DS SimplifiedChinese Disabled
+V|D|DS TraditionalChinese Enabled, DS Korean Enabled, DS Japanese Disabled, DS SimplifiedChinese Enabled
+V|E|DS TraditionalChinese Enabled, DS Korean Enabled, DS Japanese Enabled, DS SimplifiedChinese Disabled
+V|F|DS TraditionalChinese Enabled, DS Korean Enabled, DS Japanese Enabled, DS SimplifiedChinese Enabled
+F|1|1|7|1||Not Used
+N|Not Used
+F|2|1|1|1||Feature Global Active / Activation Mode / Maintenance Done Flag
+V|0|Feature Global Active Disabled, Activation Mode Disabled, Maintenance Done Flag Disabled
+V|1|Feature Global Active Disabled, Activation Mode Disabled, Maintenance Done Flag Enabled
+V|2|Feature Global Active Disabled, Activation Mode Enabled, Maintenance Done Flag Disabled
+V|3|Feature Global Active Disabled, Activation Mode Enabled, Maintenance Done Flag Enabled
+V|4|Feature Global Active Enabled, Activation Mode Disabled, Maintenance Done Flag Disabled
+V|5|Feature Global Active Enabled, Activation Mode Disabled, Maintenance Done Flag Enabled
+V|6|Feature Global Active Enabled, Activation Mode Enabled, Maintenance Done Flag Disabled
+V|7|Feature Global Active Enabled, Activation Mode Enabled, Maintenance Done Flag Enabled
+F|2|1|2|2||Initial date Year (year)
+N|(value)
+F|2|1|5|1||Initial date Month (month)
+N|(value)
+F|2|1|7|1||Initial date Day (day)
+N|(value)
+F|2|1|8|2||KR (km)
+N|(value)
+F|2|2|1|1||DR (month)
+N|(value)
+F|2|2|3|1||DeltaLimitDate (month)
+N|(value)
+F|2|2|5|1||TK (km)
+N|(value)
+F|2|2|7|1||SK (km)
+N|(value)
+F|2|2|8|1||TD (month)
+N|(value)
+F|2|2|8|1||MC #1010
+V|0|MC #1010 Disabled
+V|1|MC #1010 Enabled
+F|2|2|9|1||SD (month)
+N|(value)
+F|2|2|9|1||MC #1011 / MC #1012 / MC #1013 / MC #795
+V|0|MC #1011 Disabled, MC #1012 Disabled, MC #1013 Disabled, MC #795 Disabled
+V|1|MC #1011 Disabled, MC #1012 Disabled, MC #1013 Disabled, MC #795 Enabled
+V|2|MC #1011 Disabled, MC #1012 Disabled, MC #1013 Enabled, MC #795 Disabled
+V|3|MC #1011 Disabled, MC #1012 Disabled, MC #1013 Enabled, MC #795 Enabled
+V|4|MC #1011 Disabled, MC #1012 Enabled, MC #1013 Disabled, MC #795 Disabled
+V|5|MC #1011 Disabled, MC #1012 Enabled, MC #1013 Disabled, MC #795 Enabled
+V|6|MC #1011 Disabled, MC #1012 Enabled, MC #1013 Enabled, MC #795 Disabled
+V|7|MC #1011 Disabled, MC #1012 Enabled, MC #1013 Enabled, MC #795 Enabled
+V|8|MC #1011 Enabled, MC #1012 Disabled, MC #1013 Disabled, MC #795 Disabled
+V|9|MC #1011 Enabled, MC #1012 Disabled, MC #1013 Disabled, MC #795 Enabled
+V|A|MC #1011 Enabled, MC #1012 Disabled, MC #1013 Enabled, MC #795 Disabled
+V|B|MC #1011 Enabled, MC #1012 Disabled, MC #1013 Enabled, MC #795 Enabled
+V|C|MC #1011 Enabled, MC #1012 Enabled, MC #1013 Disabled, MC #795 Disabled
+V|D|MC #1011 Enabled, MC #1012 Enabled, MC #1013 Disabled, MC #795 Enabled
+V|E|MC #1011 Enabled, MC #1012 Enabled, MC #1013 Enabled, MC #795 Disabled
+V|F|MC #1011 Enabled, MC #1012 Enabled, MC #1013 Enabled, MC #795 Enabled
+F|3|1|0|1||DS TC AllValues / DS TC AverageSpeed / DS TC ECO / DS TC AFE
+V|0|DS TC AllValues Disabled, DS TC AverageSpeed Disabled, DS TC ECO Disabled, DS TC AFE Disabled
+V|1|DS TC AllValues Disabled, DS TC AverageSpeed Disabled, DS TC ECO Disabled, DS TC AFE Enabled
+V|2|DS TC AllValues Disabled, DS TC AverageSpeed Disabled, DS TC ECO Enabled, DS TC AFE Disabled
+V|3|DS TC AllValues Disabled, DS TC AverageSpeed Disabled, DS TC ECO Enabled, DS TC AFE Enabled
+V|4|DS TC AllValues Disabled, DS TC AverageSpeed Enabled, DS TC ECO Disabled, DS TC AFE Disabled
+V|5|DS TC AllValues Disabled, DS TC AverageSpeed Enabled, DS TC ECO Disabled, DS TC AFE Enabled
+V|6|DS TC AllValues Disabled, DS TC AverageSpeed Enabled, DS TC ECO Enabled, DS TC AFE Disabled
+V|7|DS TC AllValues Disabled, DS TC AverageSpeed Enabled, DS TC ECO Enabled, DS TC AFE Enabled
+V|8|DS TC AllValues Enabled, DS TC AverageSpeed Disabled, DS TC ECO Disabled, DS TC AFE Disabled
+V|9|DS TC AllValues Enabled, DS TC AverageSpeed Disabled, DS TC ECO Disabled, DS TC AFE Enabled
+V|A|DS TC AllValues Enabled, DS TC AverageSpeed Disabled, DS TC ECO Enabled, DS TC AFE Disabled
+V|B|DS TC AllValues Enabled, DS TC AverageSpeed Disabled, DS TC ECO Enabled, DS TC AFE Enabled
+V|C|DS TC AllValues Enabled, DS TC AverageSpeed Enabled, DS TC ECO Disabled, DS TC AFE Disabled
+V|D|DS TC AllValues Enabled, DS TC AverageSpeed Enabled, DS TC ECO Disabled, DS TC AFE Enabled
+V|E|DS TC AllValues Enabled, DS TC AverageSpeed Enabled, DS TC ECO Enabled, DS TC AFE Disabled
+V|F|DS TC AllValues Enabled, DS TC AverageSpeed Enabled, DS TC ECO Enabled, DS TC AFE Enabled
+F|3|1|1|1||DS TC IFE / DS TC DTE / DS TC TripTimer / DS TripComputerB
+V|0|DS TC IFE Disabled, DS TC DTE Disabled, DS TC TripTimer Disabled, DS TC TripComputerB Disabled
+V|1|DS TC IFE Disabled, DS TC DTE Disabled, DS TC TripTimer Disabled, DS TC TripComputerB Enabled
+V|2|DS TC IFE Disabled, DS TC DTE Disabled, DS TC TripTimer Enabled, DS TC TripComputerB Disabled
+V|3|DS TC IFE Disabled, DS TC DTE Disabled, DS TC TripTimer Enabled, DS TC TripComputerB Enabled
+V|4|DS TC IFE Disabled, DS TC DTE Enabled, DS TC TripTimer Disabled, DS TC TripComputerB Disabled
+V|5|DS TC IFE Disabled, DS TC DTE Enabled, DS TC TripTimer Disabled, DS TC TripComputerB Enabled
+V|6|DS TC IFE Disabled, DS TC DTE Enabled, DS TC TripTimer Enabled, DS TC TripComputerB Disabled
+V|7|DS TC IFE Disabled, DS TC DTE Enabled, DS TC TripTimer Enabled, DS TC TripComputerB Enabled
+V|8|DS TC IFE Enabled, DS TC DTE Disabled, DS TC TripTimer Disabled, DS TC TripComputerB Disabled
+V|9|DS TC IFE Enabled, DS TC DTE Disabled, DS TC TripTimer Disabled, DS TC TripComputerB Enabled
+V|A|DS TC IFE Enabled, DS TC DTE Disabled, DS TC TripTimer Enabled, DS TC TripComputerB Disabled
+V|B|DS TC IFE Enabled, DS TC DTE Disabled, DS TC TripTimer Enabled, DS TC TripComputerB Enabled
+V|C|DS TC IFE Enabled, DS TC DTE Enabled, DS TC TripTimer Disabled, DS TC TripComputerB Disabled
+V|D|DS TC IFE Enabled, DS TC DTE Enabled, DS TC TripTimer Disabled, DS TC TripComputerB Enabled
+V|E|DS TC IFE Enabled, DS TC DTE Enabled, DS TC TripTimer Enabled, DS TC TripComputerB Disabled
+V|F|DS TC IFE Enabled, DS TC DTE Enabled, DS TC TripTimer Enabled, DS TC TripComputerB Enabled
+F|3|1|2|1||DS TC DigSpeedo / DS TC NavRep / EEP IFE Bar Numeric / EEP Fuel per hour Config
+V|0|DS TC DigSpeedo Disabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Disabled
+V|1|DS TC DigSpeedo Disabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Enabled
+V|2|DS TC DigSpeedo Disabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Disabled
+V|3|DS TC DigSpeedo Disabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Enabled
+V|4|DS TC DigSpeedo Disabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Disabled
+V|5|DS TC DigSpeedo Disabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Enabled
+V|6|DS TC DigSpeedo Disabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Disabled
+V|7|DS TC DigSpeedo Disabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Enabled
+V|8|DS TC DigSpeedo Enabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Disabled
+V|9|DS TC DigSpeedo Enabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Enabled
+V|A|DS TC DigSpeedo Enabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Disabled
+V|B|DS TC DigSpeedo Enabled, DS TC NavRep Disabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Enabled
+V|C|DS TC DigSpeedo Enabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Disabled
+V|D|DS TC DigSpeedo Enabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Disabled, EEP Fuel per hour Config Enabled
+V|E|DS TC DigSpeedo Enabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Disabled
+V|F|DS TC DigSpeedo Enabled, DS TC NavRep Enabled, EEP IFE Bar Numeric Enabled, EEP Fuel per hour Config Enabled
+F|3|1|3|1||ExtAirTemp / TT Frost / EEP Gallon / EEP TripComputerNA
+V|0|ExtAirTemp Disabled, TT Frost Disabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for EU
+V|1|ExtAirTemp Disabled, TT Frost Disabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for NA
+V|2|ExtAirTemp Disabled, TT Frost Disabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for EU
+V|3|ExtAirTemp Disabled, TT Frost Disabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for NA
+V|4|ExtAirTemp Disabled, TT Frost Enabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for EU
+V|5|ExtAirTemp Disabled, TT Frost Enabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for NA
+V|6|ExtAirTemp Disabled, TT Frost Enabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for EU
+V|7|ExtAirTemp Disabled, TT Frost Enabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for NA
+V|8|ExtAirTemp Enabled, TT Frost Disabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for EU
+V|9|ExtAirTemp Enabled, TT Frost Disabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for NA
+V|A|ExtAirTemp Enabled, TT Frost Disabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for EU
+V|B|ExtAirTemp Enabled, TT Frost Disabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for NA
+V|C|ExtAirTemp Enabled, TT Frost Enabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for EU
+V|D|ExtAirTemp Enabled, TT Frost Enabled, EEP Gallon Disabled, EEP TripComputerNA L1 TC Appearance for NA
+V|E|ExtAirTemp Enabled, TT Frost Enabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for EU
+V|F|ExtAirTemp Enabled, TT Frost Enabled, EEP Gallon Enabled, EEP TripComputerNA L1 TC Appearance for NA
+F|3|1|4|1||EEP AFE Reset Cfg / IFE Bar Range metric km/1
+V|0|AFE No Filter after Reset, IFE Bar Range 0-20 km/l
+V|1|AFE No Filter after Reset, IFE Bar Range 0-30 km/l
+V|2|AFE No Filter after Reset, IFE Bar Range 0-40 km/l
+V|3|AFE No Filter after Reset, Not Used
+V|4|Use RAFE to Apply Filtering after Reset, IFE Bar Range 0-20 km/l
+V|5|Use RAFE to Apply Filtering after Reset, IFE Bar Range 0-30 km/l
+V|6|Use RAFE to Apply Filtering after Reset, IFE Bar Range 0-40 km/l
+V|7|Use RAFE to Apply Filtering after Reset, Not Used
+F|3|1|5|1||IFE Bar Range Metric I/100km / IFE Bar Range Imperial
+V|0|IFE Bar Range Metric 0-30 l/100km, IFE Bar Range Imperial 0-60 MPG
+V|1|IFE Bar Range Metric 0-30 l/100km, IFE Bar Range Imperial 0-50 MPG
+V|2|IFE Bar Range Metric 0-30 l/100km, IFE Bar Range Imperial 0-40 MPG
+V|3|IFE Bar Range Metric 0-30 l/100km, Not Used
+V|4|IFE Bar Range Metric 0-40 l/100km, IFE Bar Range Imperial 0-60 MPG
+V|5|IFE Bar Range Metric 0-40 l/100km, IFE Bar Range Imperial 0-50 MPG
+V|6|IFE Bar Range Metric 0-40 l/100km, IFE Bar Range Imperial 0-40 MPG
+V|7|IFE Bar Range Metric 0-40 l/100km, Not Used
+V|8|IFE Bar Range Metric 0-50 l/100km, IFE Bar Range Imperial 0-60 MPG
+V|9|IFE Bar Range Metric 0-50 l/100km, IFE Bar Range Imperial 0-50 MPG
+V|A|IFE Bar Range Metric 0-50 l/100km, IFE Bar Range Imperial 0-40 MPG
+V|B|IFE Bar Range Metric 0-50 l/100km, Not Used
+V|C|Not Used
+V|D|Not Used
+V|E|Not Used
+V|F|Not Used
+F|3|1|7|1||EEP Imperial / EEP MetricUnits
+V|0|EEP Imperial Metric Cluster Units, EEP MetricUnits l/100km
+V|1|EEP Imperial Metric Cluster Units, EEP MetricUnits Km/l
+V|2|EEP Imperial Imperial Cluster Units, EEP MetricUnits l/100km
+V|3|EEP Imperial Imperial Cluster Units, EEP MetricUnits Km/l
+F|4|1|1|1||TC1 Area A (upper Left)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|4|1|3|1||TC1 Area B (upper right)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|4|1|5|1||TC1 Area C (down left)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|4|1|7|1||TC1 Area D (down right)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|5|1|1|1||TC2 Area A (upper Left)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|5|1|3|1||TC2 Area B (upper right)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|5|1|5|1||TC2 Area C (down left)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|5|1|7|1||TC2 Area D (down right)
+V|0|None
+V|1|Trip Timer
+V|2|Distance to Empty
+V|3|Instantaneous Fuel Economy
+V|4|Average Fuel Economy
+V|5|Average Speed
+V|6|Digital Speedometer
+V|7|Trip Odometer
+F|6|1|0|1||Performance Shift Control Cfg (PSC) / Launch Control Cfg (LC) / Feature MyKey BLIS / Feature MyKey InhEmAssistDisable
+V|0|PSC Disabled, LC Disabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Disabled
+V|1|PSC Disabled, LC Disabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Enabled
+V|2|PSC Disabled, LC Disabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Disabled
+V|3|PSC Disabled, LC Disabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Enabled
+V|4|PSC Disabled, LC Enabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Disabled
+V|5|PSC Disabled, LC Enabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Enabled
+V|6|PSC Disabled, LC Enabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Disabled
+V|7|PSC Disabled, LC Enabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Enabled
+V|8|PSC Enabled, LC Disabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Disabled
+V|9|PSC Enabled, LC Disabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Enabled
+V|A|PSC Enabled, LC Disabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Disabled
+V|B|PSC Enabled, LC Disabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Enabled
+V|C|PSC Enabled, LC Enabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Disabled
+V|D|PSC Enabled, LC Enabled, Feature MyKey BLIS Disabled, Feature MyKey InhEmAssistDisable Enabled
+V|E|PSC Enabled, LC Enabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Disabled
+V|F|PSC Enabled, LC Enabled, Feature MyKey BLIS Enabled, Feature MyKey InhEmAssistDisable Enabled
+F|6|1|1|1||Feature MyKey ForwardAlert (FA) / Feature MyKey Cross Traffic Alert (CTA) / Feature MyKey DoNotDisturbDisable / Feature MyKey Lane Departure Warning (LDW)
+V|0|Feature MyKey FA Disabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Disabled
+V|1|Feature MyKey FA Disabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Enabled
+V|2|Feature MyKey FA Disabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Disabled
+V|3|Feature MyKey FA Disabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Enabled
+V|4|Feature MyKey FA Disabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Disabled
+V|5|Feature MyKey FA Disabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Enabled
+V|6|Feature MyKey FA Disabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Disabled
+V|7|Feature MyKey FA Disabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Enabled
+V|8|Feature MyKey FA Enabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Disabled
+V|9|Feature MyKey FA Enabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Enabled
+V|A|Feature MyKey FA Enabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Disabled
+V|B|Feature MyKey FA Enabled, Feature MyKey CTA Disabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Enabled
+V|C|Feature MyKey FA Enabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Disabled
+V|D|Feature MyKey FA Enabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Disabled, Feature MyKey LDW Enabled
+V|E|Feature MyKey FA Enabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Disabled
+V|F|Feature MyKey FA Enabled, Feature MyKey CTA Enabled, Feature MyKey DNDDisable Enabled, Feature MyKey LDW Enabled
+F|6|1|2|1||Feature Keyless Control Cfg
+V|0|Feature Keyless Control Cfg Disabled
+V|1|Feature Keyless Control Cfg Enabled
+F|6|1|3|1||Drive Mode Custom / Drive Mode Rally / Drive Mode Track / Drive Mode Sport
+V|0|Drive Mode Custom Disabled, Drive Mode Rally Disabled, Drive Mode Track Disabled, Drive Mode Sport Disabled
+V|1|Drive Mode Custom Disabled, Drive Mode Rally Disabled, Drive Mode Track Disabled, Drive Mode Sport Enabled
+V|2|Drive Mode Custom Disabled, Drive Mode Rally Disabled, Drive Mode Track Enabled, Drive Mode Sport Disabled
+V|3|Drive Mode Custom Disabled, Drive Mode Rally Disabled, Drive Mode Track Enabled, Drive Mode Sport Enabled
+V|4|Drive Mode Custom Disabled, Drive Mode Rally Enabled, Drive Mode Track Disabled, Drive Mode Sport Disabled
+V|5|Drive Mode Custom Disabled, Drive Mode Rally Enabled, Drive Mode Track Disabled, Drive Mode Sport Enabled
+V|6|Drive Mode Custom Disabled, Drive Mode Rally Enabled, Drive Mode Track Enabled, Drive Mode Sport Disabled
+V|7|Drive Mode Custom Disabled, Drive Mode Rally Enabled, Drive Mode Track Enabled, Drive Mode Sport Enabled
+V|8|Drive Mode Custom Enabled, Drive Mode Rally Disabled, Drive Mode Track Disabled, Drive Mode Sport Disabled
+V|9|Drive Mode Custom Enabled, Drive Mode Rally Disabled, Drive Mode Track Disabled, Drive Mode Sport Enabled
+V|A|Drive Mode Custom Enabled, Drive Mode Rally Disabled, Drive Mode Track Enabled, Drive Mode Sport Disabled
+V|B|Drive Mode Custom Enabled, Drive Mode Rally Disabled, Drive Mode Track Enabled, Drive Mode Sport Enabled
+V|C|Drive Mode Custom Enabled, Drive Mode Rally Enabled, Drive Mode Track Disabled, Drive Mode Sport Disabled
+V|D|Drive Mode Custom Enabled, Drive Mode Rally Enabled, Drive Mode Track Disabled, Drive Mode Sport Enabled
+V|E|Drive Mode Custom Enabled, Drive Mode Rally Enabled, Drive Mode Track Enabled, Drive Mode Sport Disabled
+V|F|Drive Mode Custom Enabled, Drive Mode Rally Enabled, Drive Mode Track Enabled, Drive Mode Sport Enabled
+F|6|1|4|1||MC #1028 / MC #1130 / DS RainSensing / Ford Logo (Activated with MFD3)
+V|0|MC #1028 Disabled, MC #1130 Disabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Disabled
+V|1|MC #1028 Disabled, MC #1130 Disabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Enabled
+V|2|MC #1028 Disabled, MC #1130 Disabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Disabled
+V|3|MC #1028 Disabled, MC #1130 Disabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Enabled
+V|4|MC #1028 Disabled, MC #1130 Enabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Disabled
+V|5|MC #1028 Disabled, MC #1130 Enabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Enabled
+V|6|MC #1028 Disabled, MC #1130 Enabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Disabled
+V|7|MC #1028 Disabled, MC #1130 Enabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Enabled
+V|8|MC #1028 Enabled, MC #1130 Disabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Disabled
+V|9|MC #1028 Enabled, MC #1130 Disabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Enabled
+V|A|MC #1028 Enabled, MC #1130 Disabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Disabled
+V|B|MC #1028 Enabled, MC #1130 Disabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Enabled
+V|C|MC #1028 Enabled, MC #1130 Enabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Disabled
+V|D|MC #1028 Enabled, MC #1130 Enabled, DS RainSensing Disabled, Ford Logo (Activated with MFD3) Enabled
+V|E|MC #1028 Enabled, MC #1130 Enabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Disabled
+V|F|MC #1028 Enabled, MC #1130 Enabled, DS RainSensing Enabled, Ford Logo (Activated with MFD3) Enabled
+F|6|1|5|1||DS TrafficSide / EEP VehicleGraphic / Feature SelectableDriveModes / Feature RS
+V|0|DS TrafficSide Disabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Disabled, Feature RS Disabled
+V|1|DS TrafficSide Disabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Disabled, Feature RS Enabled
+V|2|DS TrafficSide Disabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Enabled, Feature RS Disabled
+V|3|DS TrafficSide Disabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Enabled, Feature RS Enabled
+V|4|DS TrafficSide Disabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Disabled, Feature RS Disabled
+V|5|DS TrafficSide Disabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Disabled, Feature RS Enabled
+V|6|DS TrafficSide Disabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Enabled, Feature RS Disabled
+V|7|DS TrafficSide Disabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Enabled, Feature RS Enabled
+V|8|DS TrafficSide Enabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Disabled, Feature RS Disabled
+V|9|DS TrafficSide Enabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Disabled, Feature RS Enabled
+V|A|DS TrafficSide Enabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Enabled, Feature RS Disabled
+V|B|DS TrafficSide Enabled, EEP VehicleGraphic Disabled, Feature SelectableDriveModes Enabled, Feature RS Enabled
+V|C|DS TrafficSide Enabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Disabled, Feature RS Disabled
+V|D|DS TrafficSide Enabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Disabled, Feature RS Enabled
+V|E|DS TrafficSide Enabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Enabled, Feature RS Disabled
+V|F|DS TrafficSide Enabled, EEP VehicleGraphic Enabled, Feature SelectableDriveModes Enabled, Feature RS Enabled
+F|6|1|6|1||RS Animation / ExhaustSetting
+V|0|RS Animation Disabled, ExhaustSetting Disabled
+V|1|RS Animation Disabled, ExhaustSetting Enabled
+V|2|RS Animation Enabled, ExhaustSetting Disabled
+V|3|RS Animation Enabled, ExhaustSetting Enabled
+F|6|1|7|1||MC #1210 / FNA ESE DSP Signal Activation / GW TransmitSignals SODL/SODR / GW TransmitSignals CCM
+V|0|MC #1210 Disabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Disabled
+V|1|MC #1210 Disabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Enabled
+V|2|MC #1210 Disabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Disabled
+V|3|MC #1210 Disabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Enabled
+V|4|MC #1210 Disabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Disabled
+V|5|MC #1210 Disabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Enabled
+V|6|MC #1210 Disabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Disabled
+V|7|MC #1210 Disabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Enabled
+V|8|MC #1210 Enabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Disabled
+V|9|MC #1210 Enabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Enabled
+V|A|MC #1210 Enabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Disabled
+V|B|MC #1210 Enabled, DSP Signal Activation Disabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Enabled
+V|C|MC #1210 Enabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Disabled
+V|D|MC #1210 Enabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Disabled, GW TransmitSignals CCM Enabled
+V|E|MC #1210 Enabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Disabled
+V|F|MC #1210 Enabled, DSP Signal Activation Enabled, GW TransmitSignals SODL/SODR Enabled, GW TransmitSignals CCM Enabled
+F|7|1|0|1||EEP AEIS Enable
+V|0|EEP AEIS Disabled
+V|1|EEP AEIS Enabled
+F|7|1|1|1||EEP AEIS Menu / EEP AEIS Message 1003 / EEP AEIS Message 1002 / EEP AEIS Permanently Off
+V|0|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Disabled
+V|1|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Enabled
+V|2|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Disabled
+V|3|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Enabled
+V|4|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Disabled
+V|5|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Enabled
+V|6|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Disabled
+V|7|EEP AEIS Menu Disabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Enabled
+V|8|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Disabled
+V|9|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Enabled
+V|A|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Disabled
+V|B|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Disabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Enabled
+V|C|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Disabled
+V|D|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Disabled, EEP AEIS Permanently Off Enabled
+V|E|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Disabled
+V|F|EEP AEIS Menu Enabled, EEP AEIS Message 1003 Enabled, EEP AEIS Message 1002 Enabled, EEP AEIS Permanently Off Enabled
+F|7|1|2|2||EEP AEIS #1003 Startup Time (s)
+N|(value)
+F|7|1|4|2||EEP AEIS #1003 Delay (ms)
+N|(value)
+F|8|1|1|1||Feature Compass / EEP AutoHighBeam Sensitivity
+V|0|No Compass Indication, Without AHBC Sensitivity Menu (Default Low)
+V|1|No Compass Indication, Without AHBC Sensitivity Menu (Default Normal)
+V|2|No Compass Indication, Without AHBC Sensitivity Menu (Default High)
+V|3|No Compass Indication, With AHBC Sensitivity Menu
+V|4|LIN Compass, Without AHBC Sensitivity Menu (Default Low)
+V|5|LIN Compass, Without AHBC Sensitivity Menu (Default Normal)
+V|6|LIN Compass, Without AHBC Sensitivity Menu (Default High)
+V|7|LIN Compass, With AHBC Sensitivity Menu
+V|8|GPS Compass, Without AHBC Sensitivity Menu (Default Low)
+V|9|GPS Compass, Without AHBC Sensitivity Menu (Default Normal)
+V|A|GPS Compass, Without AHBC Sensitivity Menu (Default High)
+V|B|GPS Compass, With AHBC Sensitivity Menu
+V|C|MFD5 GPS Compass, Without AHBC Sensitivity Menu (Default Low)
+V|D|MFD5 GPS Compass, Without AHBC Sensitivity Menu (Default Normal)
+V|E|MFD5 GPS Compass, Without AHBC Sensitivity Menu (Default High)
+V|F|MFD5 GPS Compass, With AHBC Sensitivity Menu
+F|8|1|3|1||EEP LaSensMenuCfg
+V|0|LaMenuSens_D_Req, 0x00ignore LaMenuSens_B_Actl, Hide La Sensitivity Menu
+V|1|LaMenuSens_D_Req, 0x01ignore LaMenuSens_B_Actl, Hide La Sensitivity Menu
+V|2|Sync with LaMenuSens_B_Actl, Hide La Sensitivity Menu
+V|3|Sync with LaMenuSens_B_Actl, Show La Sensitivity Menu
+F|8|1|4|2||EEP LAHandsOff Sequence (s)
+N|(value)
+F|8|1|6|2||EEP DAY NIGHT HYSTERESIS (s)
+N|(Note Value 0 is treated as 5 sec) / (value)
+F|9|1|1|1||EEP SS Icon Unavailable Control
+V|0|TT Triggered by StopStrtStdby_D_Indicate
+V|4|TT Triggered by StopStrtStdby_D_Display
+V|8|TT Disabled
+V|C|Not Used, Treated as 2.
+F|9|1|2|2||EEP SS MhIconVspeed (km/h)
+N|(value)
+F|9|1|4|2||EEP SS MhIcontimer Unavib (s)
+N|(value)
+F|9|1|6|2||EEP SS MhIconClttravel (%)
+N|(value)
+F|10|1|0|1||Ambiernt Light Sensor Source AmblghtSns Enu Actl / Dimmer Level Input Source in Day Mode / Fade In of Daytime Illumination / Daytime Gauge/Pointer Illumination
+V|0|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Disabled, Daytime Gauge/Pointer Disabled
+V|1|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Disabled, Daytime Gauge/Pointer Enabled
+V|2|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Enabled, Daytime Gauge/Pointer Disabled
+V|3|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Enabled, Daytime Gauge/Pointer Enabled
+V|4|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Disabled, Daytime Gauge/Pointer Disabled
+V|5|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Disabled, Daytime Gauge/Pointer Enabled
+V|6|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Enabled, Daytime Gauge/Pointer Disabled
+V|7|Sensor Source Suppressed, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Enabled, Daytime Gauge/Pointer Enabled
+V|8|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Disabled, Daytime Gauge/Pointer Disabled
+V|9|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Disabled, Daytime Gauge/Pointer Enabled
+V|A|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Enabled, Daytime Gauge/Pointer Disabled
+V|B|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 6 (Max Brightness), Fade In Enabled, Daytime Gauge/Pointer Enabled
+V|C|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Disabled, Daytime Gauge/Pointer Disabled
+V|D|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Disabled, Daytime Gauge/Pointer Enabled
+V|E|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Enabled, Daytime Gauge/Pointer Disabled
+V|F|Ambient Light Source Used, AmbLghtSns_ENU_Actl=5 Day and Dimming Step=Day 1 to Day 6, Fade In Enabled, Daytime Gauge/Pointer Enabled
+F|10|1|1|1||Sequential Dimming Feature/Customer Welcome (SD/CW) / Dimming Level HMI Popup Information / Dimming Level Input HMI
+V|0|SD/CW Disabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Permanently Disabled
+V|1|SD/CW Disabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Permanently Enabled
+V|2|SD/CW Disabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Disabled but Active is Dimmer Switch Input Missing
+V|3|SD/CW Disabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Cluster Disabled but Active is Dimmer Switch Not Installed
+V|4|SD/CW Disabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Permanently Disabled
+V|5|SD/CW Disabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Permanently Enabled
+V|6|SD/CW Disabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Disabled but Active is Dimmer Switch Input Missing
+V|7|SD/CW Disabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Cluster Disabled but Active is Dimmer Switch Not Installed
+V|8|SD/CW Enabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Permanently Disabled
+V|9|SD/CW Enabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Permanently Enabled
+V|A|SD/CW Enabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Disabled but Active is Dimmer Switch Input Missing
+V|B|SD/CW Enabled, Dimming Level HMI PUI Disabled, Dimming Level HMI Menu Cluster Disabled but Active is Dimmer Switch Not Installed
+V|C|SD/CW Enabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Permanently Disabled
+V|D|SD/CW Enabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Permanently Enabled
+V|E|SD/CW Enabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Disabled but Active is Dimmer Switch Input Missing
+V|F|SD/CW Enabled, Dimming Level HMI PUI Enabled, Dimming Level HMI Menu Cluster Disabled but Active is Dimmer Switch Not Installed
+F|11|1|1|1||Chime NIP RUN / Chime NIP NotRUN
+V|0|Chime NIP RUN Infinite, Chime NIP NotRUN Infinite
+V|1|Chime NIP RUN Infinite, Chime NIP NotRUN Three DNA_B
+V|2|Chime NIP RUN Infinite, Chime NIP NotRUN Look Parameter EEP_Chime_NIP_Duration_RUN
+V|3|Chime NIP RUN Infinite, Chime NIP NotRUN Disabled
+V|4|Chime NIP RUN Three DNA_B, Chime NIP NotRUN Infinite
+V|5|Chime NIP RUN Three DNA_B, Chime NIP NotRUN Three DNA_B
+V|6|Chime NIP RUN Three DNA_B, Chime NIP NotRUN Look Parameter EEP_Chime_NIP_Duration_RUN
+V|7|Chime NIP RUN Three DNA_B, Chime NIP NotRUN Disabled
+V|8|Chime NIP RUN Look Parameter EEP_Chime_NIP_Duration_RUN, Chime NIP NotRUN Infinite
+V|9|Chime NIP RUN Look Parameter EEP_Chime_NIP_Duration_RUN, Chime NIP NotRUN Three DNA_B
+V|A|Chime NIP RUN Look Parameter EEP_Chime_NIP_Duration_RUN, Chime NIP NotRUN Look Parameter EEP_Chime_NIP_Duration_RUN
+V|B|Chime NIP RUN Look Parameter EEP_Chime_NIP_Duration_RUN, Chime NIP NotRUN Disabled
+V|C|Chime NIP RUN Disabled, Chime NIP NotRUN Infinite
+V|D|Chime NIP RUN Disabled, Chime NIP NotRUN Three DNA_B
+V|E|Chime NIP RUN Disabled, Chime NIP NotRUN Look Parameter EEP_Chime_NIP_Duration_RUN
+V|F|Chime NIP RUN Disabled, Chime NIP NotRUN Disabled
+F|11|1|2|2||EEP Chime NIP Duration RUN (s)
+N|(value)
+F|11|1|4|2||EEP Chime NIP Duration NotRUN (s)
+N|(value)
+F|13|1|0|4||EEP DIM TRAMP (ms)
+N|(value)
+F|14|1|0|2||LFWL Subsequent Reminder km Array of 4 values x 8 bits (km)
+N|(value)
+F|14|1|2|2||LFWL Subsequent Reminder km MyKey Array of 4 values x 8 bits (km)
+N|(value)
+F|14|1|4|2||LFWL Subsequent Reminder miles Array of 4 values x 8 bits (mls)
+N|(value)
+F|14|1|6|2||LFWL Subsequent Reminder miles MyKey Array of 4 values x 8 bits (mls)
+N|(value)
+F|17|1|0|1||TT HighBeam / IT MIL / TT Airbag / TT Charge
+V|0|TT HighBeam Disabled, IT MIL Disabled, TT Airbag Disabled, TT Charge Disabled
+V|1|TT HighBeam Disabled, IT MIL Disabled, TT Airbag Disabled, TT Charge Enabled
+V|2|TT HighBeam Disabled, IT MIL Disabled, TT Airbag Enabled, TT Charge Disabled
+V|3|TT HighBeam Disabled, IT MIL Disabled, TT Airbag Enabled, TT Charge Enabled
+V|4|TT HighBeam Disabled, IT MIL Enabled, TT Airbag Disabled, TT Charge Disabled
+V|5|TT HighBeam Disabled, IT MIL Enabled, TT Airbag Disabled, TT Charge Enabled
+V|6|TT HighBeam Disabled, IT MIL Enabled, TT Airbag Enabled, TT Charge Disabled
+V|7|TT HighBeam Disabled, IT MIL Enabled, TT Airbag Enabled, TT Charge Enabled
+V|8|TT HighBeam Enabled, IT MIL Disabled, TT Airbag Disabled, TT Charge Disabled
+V|9|TT HighBeam Enabled, IT MIL Disabled, TT Airbag Disabled, TT Charge Enabled
+V|A|TT HighBeam Enabled, IT MIL Disabled, TT Airbag Enabled, TT Charge Disabled
+V|B|TT HighBeam Enabled, IT MIL Disabled, TT Airbag Enabled, TT Charge Enabled
+V|C|TT HighBeam Enabled, IT MIL Enabled, TT Airbag Disabled, TT Charge Disabled
+V|D|TT HighBeam Enabled, IT MIL Enabled, TT Airbag Disabled, TT Charge Enabled
+V|E|TT HighBeam Enabled, IT MIL Enabled, TT Airbag Enabled, TT Charge Disabled
+V|F|TT HighBeam Enabled, IT MIL Enabled, TT Airbag Enabled, TT Charge Enabled
+F|17|1|1|1||TT DistanceAlert / IT Beltminder / IT Brake / TT ABS
+V|0|TT DistanceAlert Disabled, IT Beltminder Disabled, IT Brake Disabled, TT ABS Disabled
+V|1|TT DistanceAlert Disabled, IT Beltminder Disabled, IT Brake Disabled, TT ABS Enabled
+V|2|TT DistanceAlert Disabled, IT Beltminder Disabled, IT Brake Enabled, TT ABS Disabled
+V|3|TT DistanceAlert Disabled, IT Beltminder Disabled, IT Brake Enabled, TT ABS Enabled
+V|4|TT DistanceAlert Disabled, IT Beltminder Enabled, IT Brake Disabled, TT ABS Disabled
+V|5|TT DistanceAlert Disabled, IT Beltminder Enabled, IT Brake Disabled, TT ABS Enabled
+V|6|TT DistanceAlert Disabled, IT Beltminder Enabled, IT Brake Enabled, TT ABS Disabled
+V|7|TT DistanceAlert Disabled, IT Beltminder Enabled, IT Brake Enabled, TT ABS Enabled
+V|8|TT DistanceAlert Enabled, IT Beltminder Disabled, IT Brake Disabled, TT ABS Disabled
+V|9|TT DistanceAlert Enabled, IT Beltminder Disabled, IT Brake Disabled, TT ABS Enabled
+V|A|TT DistanceAlert Enabled, IT Beltminder Disabled, IT Brake Enabled, TT ABS Disabled
+V|B|TT DistanceAlert Enabled, IT Beltminder Disabled, IT Brake Enabled, TT ABS Enabled
+V|C|TT DistanceAlert Enabled, IT Beltminder Enabled, IT Brake Disabled, TT ABS Disabled
+V|D|TT DistanceAlert Enabled, IT Beltminder Enabled, IT Brake Disabled, TT ABS Enabled
+V|E|TT DistanceAlert Enabled, IT Beltminder Enabled, IT Brake Enabled, TT ABS Disabled
+V|F|TT DistanceAlert Enabled, IT Beltminder Enabled, IT Brake Enabled, TT ABS Enabled
+F|17|1|2|1||TT StartStop / IT FuelLevel / TT CC / TT RearFog
+V|0|TT StartStop Disabled, IT FuelLevel Disabled, TT CC Disabled, TT RearFog Disabled
+V|1|TT StartStop Disabled, IT FuelLevel Disabled, TT CC Disabled, TT RearFog Enabled
+V|2|TT StartStop Disabled, IT FuelLevel Disabled, TT CC Enabled, TT RearFog Disabled
+V|3|TT StartStop Disabled, IT FuelLevel Disabled, TT CC Enabled, TT RearFog Enabled
+V|4|TT StartStop Disabled, IT FuelLevel Enabled, TT CC Disabled, TT RearFog Disabled
+V|5|TT StartStop Disabled, IT FuelLevel Enabled, TT CC Disabled, TT RearFog Enabled
+V|6|TT StartStop Disabled, IT FuelLevel Enabled, TT CC Enabled, TT RearFog Disabled
+V|7|TT StartStop Disabled, IT FuelLevel Enabled, TT CC Enabled, TT RearFog Enabled
+V|8|TT StartStop Enabled, IT FuelLevel Disabled, TT CC Disabled, TT RearFog Disabled
+V|9|TT StartStop Enabled, IT FuelLevel Disabled, TT CC Disabled, TT RearFog Enabled
+V|A|TT StartStop Enabled, IT FuelLevel Disabled, TT CC Enabled, TT RearFog Disabled
+V|B|TT StartStop Enabled, IT FuelLevel Disabled, TT CC Enabled, TT RearFog Enabled
+V|C|TT StartStop Enabled, IT FuelLevel Enabled, TT CC Disabled, TT RearFog Disabled
+V|D|TT StartStop Enabled, IT FuelLevel Enabled, TT CC Disabled, TT RearFog Enabled
+V|E|TT StartStop Enabled, IT FuelLevel Enabled, TT CC Enabled, TT RearFog Disabled
+V|F|TT StartStop Enabled, IT FuelLevel Enabled, TT CC Enabled, TT RearFog Enabled
+F|17|1|3|1||TT FrontFog / IT TurnRight / TT TurnLeft / IT LightsOn
+V|0|TT FrontFog Disabled, IT TurnRight Disabled, TT TurnLeft Disabled, IT LightsOn Disabled
+V|1|TT FrontFog Disabled, IT TurnRight Disabled, TT TurnLeft Disabled, IT LightsOn Enabled
+V|2|TT FrontFog Disabled, IT TurnRight Disabled, TT TurnLeft Enabled, IT LightsOn Disabled
+V|3|TT FrontFog Disabled, IT TurnRight Disabled, TT TurnLeft Enabled, IT LightsOn Enabled
+V|4|TT FrontFog Disabled, IT TurnRight Enabled, TT TurnLeft Disabled, IT LightsOn Disabled
+V|5|TT FrontFog Disabled, IT TurnRight Enabled, TT TurnLeft Disabled, IT LightsOn Enabled
+V|6|TT FrontFog Disabled, IT TurnRight Enabled, TT TurnLeft Enabled, IT LightsOn Disabled
+V|7|TT FrontFog Disabled, IT TurnRight Enabled, TT TurnLeft Enabled, IT LightsOn Enabled
+V|8|TT FrontFog Enabled, IT TurnRight Disabled, TT TurnLeft Disabled, IT LightsOn Disabled
+V|9|TT FrontFog Enabled, IT TurnRight Disabled, TT TurnLeft Disabled, IT LightsOn Enabled
+V|A|TT FrontFog Enabled, IT TurnRight Disabled, TT TurnLeft Enabled, IT LightsOn Disabled
+V|B|TT FrontFog Enabled, IT TurnRight Disabled, TT TurnLeft Enabled, IT LightsOn Enabled
+V|C|TT FrontFog Enabled, IT TurnRight Enabled, TT TurnLeft Disabled, IT LightsOn Disabled
+V|D|TT FrontFog Enabled, IT TurnRight Enabled, TT TurnLeft Disabled, IT LightsOn Enabled
+V|E|TT FrontFog Enabled, IT TurnRight Enabled, TT TurnLeft Enabled, IT LightsOn Disabled
+V|F|TT FrontFog Enabled, IT TurnRight Enabled, TT TurnLeft Enabled, IT LightsOn Enabled
+F|17|1|4|1||TT TyrePressure / TT BLIS / TT MCR / TT MCA
+V|0|TT TyrePressure Disabled, TT BLIS Disabled, TT MCR Disabled, TT MCA Disabled
+V|1|TT TyrePressure Disabled, TT BLIS Disabled, TT MCR Disabled, TT MCA Enabled
+V|2|TT TyrePressure Disabled, TT BLIS Disabled, TT MCR Enabled, TT MCA Disabled
+V|3|TT TyrePressure Disabled, TT BLIS Disabled, TT MCR Enabled, TT MCA Enabled
+V|4|TT TyrePressure Disabled, TT BLIS Enabled, TT MCR Disabled, TT MCA Disabled
+V|5|TT TyrePressure Disabled, TT BLIS Enabled, TT MCR Disabled, TT MCA Enabled
+V|6|TT TyrePressure Disabled, TT BLIS Enabled, TT MCR Enabled, TT MCA Disabled
+V|7|TT TyrePressure Disabled, TT BLIS Enabled, TT MCR Enabled, TT MCA Enabled
+V|8|TT TyrePressure Enabled, TT BLIS Disabled, TT MCR Disabled, TT MCA Disabled
+V|9|TT TyrePressure Enabled, TT BLIS Disabled, TT MCR Disabled, TT MCA Enabled
+V|A|TT TyrePressure Enabled, TT BLIS Disabled, TT MCR Enabled, TT MCA Disabled
+V|B|TT TyrePressure Enabled, TT BLIS Disabled, TT MCR Enabled, TT MCA Enabled
+V|C|TT TyrePressure Enabled, TT BLIS Enabled, TT MCR Disabled, TT MCA Disabled
+V|D|TT TyrePressure Enabled, TT BLIS Enabled, TT MCR Disabled, TT MCA Enabled
+V|E|TT TyrePressure Enabled, TT BLIS Enabled, TT MCR Enabled, TT MCA Disabled
+V|F|TT TyrePressure Enabled, TT BLIS Enabled, TT MCR Enabled, TT MCA Enabled
+F|17|1|5|1||TT DieselPreheat / TT IVD OFF / TT IVD / TT LOP
+V|0|TT DieselPreheat Disabled, TT IVD OFF Disabled, TT IVD Disabled, TT LOP Disabled
+V|1|TT DieselPreheat Disabled, TT IVD OFF Disabled, TT IVD Disabled, TT LOP Enabled
+V|2|TT DieselPreheat Disabled, TT IVD OFF Disabled, TT IVD Enabled, TT LOP Disabled
+V|3|TT DieselPreheat Disabled, TT IVD OFF Disabled, TT IVD Enabled, TT LOP Enabled
+V|4|TT DieselPreheat Disabled, TT IVD OFF Enabled, TT IVD Disabled, TT LOP Disabled
+V|5|TT DieselPreheat Disabled, TT IVD OFF Enabled, TT IVD Disabled, TT LOP Enabled
+V|6|TT DieselPreheat Disabled, TT IVD OFF Enabled, TT IVD Enabled, TT LOP Disabled
+V|7|TT DieselPreheat Disabled, TT IVD OFF Enabled, TT IVD Enabled, TT LOP Enabled
+V|8|TT DieselPreheat Enabled, TT IVD OFF Disabled, TT IVD Disabled, TT LOP Disabled
+V|9|TT DieselPreheat Enabled, TT IVD OFF Disabled, TT IVD Disabled, TT LOP Enabled
+V|A|TT DieselPreheat Enabled, TT IVD OFF Disabled, TT IVD Enabled, TT LOP Disabled
+V|B|TT DieselPreheat Enabled, TT IVD OFF Disabled, TT IVD Enabled, TT LOP Enabled
+V|C|TT DieselPreheat Enabled, TT IVD OFF Enabled, TT IVD Disabled, TT LOP Disabled
+V|D|TT DieselPreheat Enabled, TT IVD OFF Enabled, TT IVD Disabled, TT LOP Enabled
+V|E|TT DieselPreheat Enabled, TT IVD OFF Enabled, TT IVD Enabled, TT LOP Disabled
+V|F|TT DieselPreheat Enabled, TT IVD OFF Enabled, TT IVD Enabled, TT LOP Enabled
+F|17|1|8|1||TT AHBC / TT ShiftToNeutral / IT LDW
+V|0|TT AHBC Disabled, TT ShiftToNeutral Disabled, IT LDW Disabled
+V|1|TT AHBC Disabled, TT ShiftToNeutral Disabled, IT LDW Enabled
+V|2|TT AHBC Disabled, TT ShiftToNeutral Enabled, IT LDW Disabled
+V|3|TT AHBC Disabled, TT ShiftToNeutral Enabled, IT LDW Enabled
+V|4|TT AHBC Enabled, TT ShiftToNeutral Disabled, IT LDW Disabled
+V|5|TT AHBC Enabled, TT ShiftToNeutral Disabled, IT LDW Enabled
+V|6|TT AHBC Enabled, TT ShiftToNeutral Enabled, IT LDW Disabled
+V|7|TT AHBC Enabled, TT ShiftToNeutral Enabled, IT LDW Enabled
+F|17|1|9|1||TT TCS HillMode / TT SIL / TT FCW / TT Brake USA
+V|0|TT TCS HillMode Disabled, TT SIL Disabled, TT FCW Disabled, TT Brake USA Disabled
+V|1|TT TCS HillMode Disabled, TT SIL Disabled, TT FCW Disabled, TT Brake USA Enabled
+V|2|TT TCS HillMode Disabled, TT SIL Disabled, TT FCW Enabled, TT Brake USA Disabled
+V|3|TT TCS HillMode Disabled, TT SIL Disabled, TT FCW Enabled, TT Brake USA Enabled
+V|4|TT TCS HillMode Disabled, TT SIL Enabled, TT FCW Disabled, TT Brake USA Disabled
+V|5|TT TCS HillMode Disabled, TT SIL Enabled, TT FCW Disabled, TT Brake USA Enabled
+V|6|TT TCS HillMode Disabled, TT SIL Enabled, TT FCW Enabled, TT Brake USA Disabled
+V|7|TT TCS HillMode Disabled, TT SIL Enabled, TT FCW Enabled, TT Brake USA Enabled
+V|8|TT TCS HillMode Enabled, TT SIL Disabled, TT FCW Disabled, TT Brake USA Disabled
+V|9|TT TCS HillMode Enabled, TT SIL Disabled, TT FCW Disabled, TT Brake USA Enabled
+V|A|TT TCS HillMode Enabled, TT SIL Disabled, TT FCW Enabled, TT Brake USA Disabled
+V|B|TT TCS HillMode Enabled, TT SIL Disabled, TT FCW Enabled, TT Brake USA Enabled
+V|C|TT TCS HillMode Enabled, TT SIL Enabled, TT FCW Disabled, TT Brake USA Disabled
+V|D|TT TCS HillMode Enabled, TT SIL Enabled, TT FCW Disabled, TT Brake USA Enabled
+V|E|TT TCS HillMode Enabled, TT SIL Enabled, TT FCW Enabled, TT Brake USA Disabled
+V|F|TT TCS HillMode Enabled, TT SIL Enabled, TT FCW Enabled, TT Brake USA Enabled
+F|18|1|0|1||Chime LowFuel / Chime PRNDL NIP / Chime HomeSafeLight / Chime HeadlampsOn
+V|0|Chime LowFuel Disabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Disabled
+V|1|Chime LowFuel Disabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Enabled
+V|2|Chime LowFuel Disabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Disabled
+V|3|Chime LowFuel Disabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Enabled
+V|4|Chime LowFuel Disabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Disabled
+V|5|Chime LowFuel Disabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Enabled
+V|6|Chime LowFuel Disabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Disabled
+V|7|Chime LowFuel Disabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Enabled
+V|8|Chime LowFuel Enabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Disabled
+V|9|Chime LowFuel Enabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Enabled
+V|A|Chime LowFuel Enabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Disabled
+V|B|Chime LowFuel Enabled, Chime PRNDL NIP Disabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Enabled
+V|C|Chime LowFuel Enabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Disabled
+V|D|Chime LowFuel Enabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Disabled, Chime HeadlampsOn Enabled
+V|E|Chime LowFuel Enabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Disabled
+V|F|Chime LowFuel Enabled, Chime PRNDL NIP Enabled, Chime HomeSafeLight Enabled, Chime HeadlampsOn Enabled
+F|18|1|1|1||Chime DirIndicator / Chime Information / Chime SoftWarning / Chime HardWarning
+V|0|Chime DirIndicator Disabled, Chime Information Disabled, Chime SoftWarning Disabled, Chime HardWarning Disabled
+V|1|Chime DirIndicator Disabled, Chime Information Disabled, Chime SoftWarning Disabled, Chime HardWarning Enabled
+V|2|Chime DirIndicator Disabled, Chime Information Disabled, Chime SoftWarning Enabled, Chime HardWarning Disabled
+V|3|Chime DirIndicator Disabled, Chime Information Disabled, Chime SoftWarning Enabled, Chime HardWarning Enabled
+V|4|Chime DirIndicator Disabled, Chime Information Enabled, Chime SoftWarning Disabled, Chime HardWarning Disabled
+V|5|Chime DirIndicator Disabled, Chime Information Enabled, Chime SoftWarning Disabled, Chime HardWarning Enabled
+V|6|Chime DirIndicator Disabled, Chime Information Enabled, Chime SoftWarning Enabled, Chime HardWarning Disabled
+V|7|Chime DirIndicator Disabled, Chime Information Enabled, Chime SoftWarning Enabled, Chime HardWarning Enabled
+V|8|Chime DirIndicator Enabled, Chime Information Disabled, Chime SoftWarning Disabled, Chime HardWarning Disabled
+V|9|Chime DirIndicator Enabled, Chime Information Disabled, Chime SoftWarning Disabled, Chime HardWarning Enabled
+V|A|Chime DirIndicator Enabled, Chime Information Disabled, Chime SoftWarning Enabled, Chime HardWarning Disabled
+V|B|Chime DirIndicator Enabled, Chime Information Disabled, Chime SoftWarning Enabled, Chime HardWarning Enabled
+V|C|Chime DirIndicator Enabled, Chime Information Enabled, Chime SoftWarning Disabled, Chime HardWarning Disabled
+V|D|Chime DirIndicator Enabled, Chime Information Enabled, Chime SoftWarning Disabled, Chime HardWarning Enabled
+V|E|Chime DirIndicator Enabled, Chime Information Enabled, Chime SoftWarning Enabled, Chime HardWarning Disabled
+V|F|Chime DirIndicator Enabled, Chime Information Enabled, Chime SoftWarning Enabled, Chime HardWarning Enabled
+F|18|1|2|1||Chime KV KeyOutsideCar / Chime KV IGNOff / Chime ASLD / Chime MemorySeat
+V|0|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Disabled, Chime ASLD Disabled, Chime MemorySeat Disabled
+V|1|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Disabled, Chime ASLD Disabled, Chime MemorySeat Enabled
+V|2|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Disabled, Chime ASLD Enabled, Chime MemorySeat Disabled
+V|3|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Disabled, Chime ASLD Enabled, Chime MemorySeat Enabled
+V|4|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Enabled, Chime ASLD Disabled, Chime MemorySeat Disabled
+V|5|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Enabled, Chime ASLD Disabled, Chime MemorySeat Enabled
+V|6|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Enabled, Chime ASLD Enabled, Chime MemorySeat Disabled
+V|7|Chime KV KeyOutsideCar Disabled, Chime KV IGNOff Enabled, Chime ASLD Enabled, Chime MemorySeat Enabled
+V|8|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Disabled, Chime ASLD Disabled, Chime MemorySeat Disabled
+V|9|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Disabled, Chime ASLD Disabled, Chime MemorySeat Enabled
+V|A|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Disabled, Chime ASLD Enabled, Chime MemorySeat Disabled
+V|B|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Disabled, Chime ASLD Enabled, Chime MemorySeat Enabled
+V|C|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Enabled, Chime ASLD Disabled, Chime MemorySeat Disabled
+V|D|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Enabled, Chime ASLD Disabled, Chime MemorySeat Enabled
+V|E|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Enabled, Chime ASLD Enabled, Chime MemorySeat Disabled
+V|F|Chime KV KeyOutsideCar Enabled, Chime KV IGNOff Enabled, Chime ASLD Enabled, Chime MemorySeat Enabled
+F|18|1|3|1||Chime ACC FCW / Chime Beltminder / Chime HillStartAssist / Chime Overspeed
+V|0|Chime ACC FCW Disabled, Chime Beltminder Disabled, Chime HillStartAssist Disabled, Chime Overspeed Disabled
+V|1|Chime ACC FCW Disabled, Chime Beltminder Disabled, Chime HillStartAssist Disabled, Chime Overspeed Enabled
+V|2|Chime ACC FCW Disabled, Chime Beltminder Disabled, Chime HillStartAssist Enabled, Chime Overspeed Disabled
+V|3|Chime ACC FCW Disabled, Chime Beltminder Disabled, Chime HillStartAssist Enabled, Chime Overspeed Enabled
+V|4|Chime ACC FCW Disabled, Chime Beltminder Enabled, Chime HillStartAssist Disabled, Chime Overspeed Disabled
+V|5|Chime ACC FCW Disabled, Chime Beltminder Enabled, Chime HillStartAssist Disabled, Chime Overspeed Enabled
+V|6|Chime ACC FCW Disabled, Chime Beltminder Enabled, Chime HillStartAssist Enabled, Chime Overspeed Disabled
+V|7|Chime ACC FCW Disabled, Chime Beltminder Enabled, Chime HillStartAssist Enabled, Chime Overspeed Enabled
+V|8|Chime ACC FCW Enabled, Chime Beltminder Disabled, Chime HillStartAssist Disabled, Chime Overspeed Disabled
+V|9|Chime ACC FCW Enabled, Chime Beltminder Disabled, Chime HillStartAssist Disabled, Chime Overspeed Enabled
+V|A|Chime ACC FCW Enabled, Chime Beltminder Disabled, Chime HillStartAssist Enabled, Chime Overspeed Disabled
+V|B|Chime ACC FCW Enabled, Chime Beltminder Disabled, Chime HillStartAssist Enabled, Chime Overspeed Enabled
+V|C|Chime ACC FCW Enabled, Chime Beltminder Enabled, Chime HillStartAssist Disabled, Chime Overspeed Disabled
+V|D|Chime ACC FCW Enabled, Chime Beltminder Enabled, Chime HillStartAssist Disabled, Chime Overspeed Enabled
+V|E|Chime ACC FCW Enabled, Chime Beltminder Enabled, Chime HillStartAssist Enabled, Chime Overspeed Disabled
+V|F|Chime ACC FCW Enabled, Chime Beltminder Enabled, Chime HillStartAssist Enabled, Chime Overspeed Enabled
+F|18|1|4|1||Chime KeyInIgnition / Chime Mechanical Park Brake / Chime Key Left In Car / Chime Alarm
+V|0|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Disabled, Chime Alarm Disabled
+V|1|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Disabled, Chime Alarm Enabled
+V|2|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Enabled, Chime Alarm Disabled
+V|3|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Enabled, Chime Alarm Enabled
+V|4|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Disabled, Chime Alarm Disabled
+V|5|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Disabled, Chime Alarm Enabled
+V|6|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Enabled, Chime Alarm Disabled
+V|7|Chime KeyInIgnition Disabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Enabled, Chime Alarm Enabled
+V|8|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Disabled, Chime Alarm Disabled
+V|9|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Disabled, Chime Alarm Enabled
+V|A|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Enabled, Chime Alarm Disabled
+V|B|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Disabled, Chime Key Left In Car Enabled, Chime Alarm Enabled
+V|C|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Disabled, Chime Alarm Disabled
+V|D|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Disabled, Chime Alarm Enabled
+V|E|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Enabled, Chime Alarm Disabled
+V|F|Chime KeyInIgnition Enabled, Chime Mechanical Park Brake Enabled, Chime Key Left In Car Enabled, Chime Alarm Enabled
+F|18|1|5|1||Chime SS TurnIGNOff / Chime SS SelectNeutral / Chime SS PressClutch / Chime DoorOpen
+V|0|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Disabled, Chime DoorOpen Disabled
+V|1|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Disabled, Chime DoorOpen Enabled
+V|2|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Enabled, Chime DoorOpen Disabled
+V|3|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Enabled, Chime DoorOpen Enabled
+V|4|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Disabled, Chime DoorOpen Disabled
+V|5|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Disabled, Chime DoorOpen Enabled
+V|6|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Enabled, Chime DoorOpen Disabled
+V|7|Chime SS TurnIGNOff Disabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Enabled, Chime DoorOpen Enabled
+V|8|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Disabled, Chime DoorOpen Disabled
+V|9|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Disabled, Chime DoorOpen Enabled
+V|A|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Enabled, Chime DoorOpen Disabled
+V|B|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Disabled, Chime SS PressClutch Enabled, Chime DoorOpen Enabled
+V|C|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Disabled, Chime DoorOpen Disabled
+V|D|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Disabled, Chime DoorOpen Enabled
+V|E|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Enabled, Chime DoorOpen Disabled
+V|F|Chime SS TurnIGNOff Enabled, Chime SS SelectNeutral Enabled, Chime SS PressClutch Enabled, Chime DoorOpen Enabled
+F|18|1|6|1||Chime SS #1021 / Chime SS #1020
+V|0|Chime SS #1021 Disabled, Chime SS #1020 Disabled
+V|1|Chime SS #1021 Disabled, Chime SS #1020 Enabled
+V|2|Chime SS #1021 Enabled, Chime SS #1020 Disabled
+V|3|Chime SS #1021 Enabled, Chime SS #1020 Enabled
+F|18|1|7|1||Chime DEO / Chime CTA / Chime Backup / Chime EngineOn
+V|0|Chime DEO Disabled, Chime CTA Disabled, Chime Backup Disabled, Chime EngineOn Disabled
+V|1|Chime DEO Disabled, Chime CTA Disabled, Chime Backup Disabled, Chime EngineOn Enabled
+V|2|Chime DEO Disabled, Chime CTA Disabled, Chime Backup Enabled, Chime EngineOn Disabled
+V|3|Chime DEO Disabled, Chime CTA Disabled, Chime Backup Enabled, Chime EngineOn Enabled
+V|4|Chime DEO Disabled, Chime CTA Enabled, Chime Backup Disabled, Chime EngineOn Disabled
+V|5|Chime DEO Disabled, Chime CTA Enabled, Chime Backup Disabled, Chime EngineOn Enabled
+V|6|Chime DEO Disabled, Chime CTA Enabled, Chime Backup Enabled, Chime EngineOn Disabled
+V|7|Chime DEO Disabled, Chime CTA Enabled, Chime Backup Enabled, Chime EngineOn Enabled
+V|8|Chime DEO Enabled, Chime CTA Disabled, Chime Backup Disabled, Chime EngineOn Disabled
+V|9|Chime DEO Enabled, Chime CTA Disabled, Chime Backup Disabled, Chime EngineOn Enabled
+V|A|Chime DEO Enabled, Chime CTA Disabled, Chime Backup Enabled, Chime EngineOn Disabled
+V|B|Chime DEO Enabled, Chime CTA Disabled, Chime Backup Enabled, Chime EngineOn Enabled
+V|C|Chime DEO Enabled, Chime CTA Enabled, Chime Backup Disabled, Chime EngineOn Disabled
+V|D|Chime DEO Enabled, Chime CTA Enabled, Chime Backup Disabled, Chime EngineOn Enabled
+V|E|Chime DEO Enabled, Chime CTA Enabled, Chime Backup Enabled, Chime EngineOn Disabled
+V|F|Chime DEO Enabled, Chime CTA Enabled, Chime Backup Enabled, Chime EngineOn Enabled
+F|19|1|2|1||MC #214 / MC #213 / MC #212 / MC #204
+V|0|MC #214 Disabled, MC #213 Disabled, MC #212 Disabled, MC #204 Disabled
+V|1|MC #214 Disabled, MC #213 Disabled, MC #212 Disabled, MC #204 Enabled
+V|2|MC #214 Disabled, MC #213 Disabled, MC #212 Enabled, MC #204 Disabled
+V|3|MC #214 Disabled, MC #213 Disabled, MC #212 Enabled, MC #204 Enabled
+V|4|MC #214 Disabled, MC #213 Enabled, MC #212 Disabled, MC #204 Disabled
+V|5|MC #214 Disabled, MC #213 Enabled, MC #212 Disabled, MC #204 Enabled
+V|6|MC #214 Disabled, MC #213 Enabled, MC #212 Enabled, MC #204 Disabled
+V|7|MC #214 Disabled, MC #213 Enabled, MC #212 Enabled, MC #204 Enabled
+V|8|MC #214 Enabled, MC #213 Disabled, MC #212 Disabled, MC #204 Disabled
+V|9|MC #214 Enabled, MC #213 Disabled, MC #212 Disabled, MC #204 Enabled
+V|A|MC #214 Enabled, MC #213 Disabled, MC #212 Enabled, MC #204 Disabled
+V|B|MC #214 Enabled, MC #213 Disabled, MC #212 Enabled, MC #204 Enabled
+V|C|MC #214 Enabled, MC #213 Enabled, MC #212 Disabled, MC #204 Disabled
+V|D|MC #214 Enabled, MC #213 Enabled, MC #212 Disabled, MC #204 Enabled
+V|E|MC #214 Enabled, MC #213 Enabled, MC #212 Enabled, MC #204 Disabled
+V|F|MC #214 Enabled, MC #213 Enabled, MC #212 Enabled, MC #204 Enabled
+F|19|1|3|1||MC #203 / MC #201 / MC #102 / MC #100
+V|0|MC #203 Disabled, MC #201 Disabled, MC #102 Disabled, MC #100 Disabled
+V|1|MC #203 Disabled, MC #201 Disabled, MC #102 Disabled, MC #100 Enabled
+V|2|MC #203 Disabled, MC #201 Disabled, MC #102 Enabled, MC #100 Disabled
+V|3|MC #203 Disabled, MC #201 Disabled, MC #102 Enabled, MC #100 Enabled
+V|4|MC #203 Disabled, MC #201 Enabled, MC #102 Disabled, MC #100 Disabled
+V|5|MC #203 Disabled, MC #201 Enabled, MC #102 Disabled, MC #100 Enabled
+V|6|MC #203 Disabled, MC #201 Enabled, MC #102 Enabled, MC #100 Disabled
+V|7|MC #203 Disabled, MC #201 Enabled, MC #102 Enabled, MC #100 Enabled
+V|8|MC #203 Enabled, MC #201 Disabled, MC #102 Disabled, MC #100 Disabled
+V|9|MC #203 Enabled, MC #201 Disabled, MC #102 Disabled, MC #100 Enabled
+V|A|MC #203 Enabled, MC #201 Disabled, MC #102 Enabled, MC #100 Disabled
+V|B|MC #203 Enabled, MC #201 Disabled, MC #102 Enabled, MC #100 Enabled
+V|C|MC #203 Enabled, MC #201 Enabled, MC #102 Disabled, MC #100 Disabled
+V|D|MC #203 Enabled, MC #201 Enabled, MC #102 Disabled, MC #100 Enabled
+V|E|MC #203 Enabled, MC #201 Enabled, MC #102 Enabled, MC #100 Disabled
+V|F|MC #203 Enabled, MC #201 Enabled, MC #102 Enabled, MC #100 Enabled
+F|19|1|4|1||MC #366 / MC #365 / MC #350 / MC #254
+V|0|MC #366 Disabled, MC #365 Disabled, MC #350 Disabled, MC #254 Disabled
+V|1|MC #366 Disabled, MC #365 Disabled, MC #350 Disabled, MC #254 Enabled
+V|2|MC #366 Disabled, MC #365 Disabled, MC #350 Enabled, MC #254 Disabled
+V|3|MC #366 Disabled, MC #365 Disabled, MC #350 Enabled, MC #254 Enabled
+V|4|MC #366 Disabled, MC #365 Enabled, MC #350 Disabled, MC #254 Disabled
+V|5|MC #366 Disabled, MC #365 Enabled, MC #350 Disabled, MC #254 Enabled
+V|6|MC #366 Disabled, MC #365 Enabled, MC #350 Enabled, MC #254 Disabled
+V|7|MC #366 Disabled, MC #365 Enabled, MC #350 Enabled, MC #254 Enabled
+V|8|MC #366 Enabled, MC #365 Disabled, MC #350 Disabled, MC #254 Disabled
+V|9|MC #366 Enabled, MC #365 Disabled, MC #350 Disabled, MC #254 Enabled
+V|A|MC #366 Enabled, MC #365 Disabled, MC #350 Enabled, MC #254 Disabled
+V|B|MC #366 Enabled, MC #365 Disabled, MC #350 Enabled, MC #254 Enabled
+V|C|MC #366 Enabled, MC #365 Enabled, MC #350 Disabled, MC #254 Disabled
+V|D|MC #366 Enabled, MC #365 Enabled, MC #350 Disabled, MC #254 Enabled
+V|E|MC #366 Enabled, MC #365 Enabled, MC #350 Enabled, MC #254 Disabled
+V|F|MC #366 Enabled, MC #365 Enabled, MC #350 Enabled, MC #254 Enabled
+F|19|1|5|1||MC #245 / MC #217 / MC #216 / MC #215
+V|0|MC #245 Disabled, MC #217 Disabled, MC #216 Disabled, MC #215 Disabled
+V|1|MC #245 Disabled, MC #217 Disabled, MC #216 Disabled, MC #215 Enabled
+V|2|MC #245 Disabled, MC #217 Disabled, MC #216 Enabled, MC #215 Disabled
+V|3|MC #245 Disabled, MC #217 Disabled, MC #216 Enabled, MC #215 Enabled
+V|4|MC #245 Disabled, MC #217 Enabled, MC #216 Disabled, MC #215 Disabled
+V|5|MC #245 Disabled, MC #217 Enabled, MC #216 Disabled, MC #215 Enabled
+V|6|MC #245 Disabled, MC #217 Enabled, MC #216 Enabled, MC #215 Disabled
+V|7|MC #245 Disabled, MC #217 Enabled, MC #216 Enabled, MC #215 Enabled
+V|8|MC #245 Enabled, MC #217 Disabled, MC #216 Disabled, MC #215 Disabled
+V|9|MC #245 Enabled, MC #217 Disabled, MC #216 Disabled, MC #215 Enabled
+V|A|MC #245 Enabled, MC #217 Disabled, MC #216 Enabled, MC #215 Disabled
+V|B|MC #245 Enabled, MC #217 Disabled, MC #216 Enabled, MC #215 Enabled
+V|C|MC #245 Enabled, MC #217 Enabled, MC #216 Disabled, MC #215 Disabled
+V|D|MC #245 Enabled, MC #217 Enabled, MC #216 Disabled, MC #215 Enabled
+V|E|MC #245 Enabled, MC #217 Enabled, MC #216 Enabled, MC #215 Disabled
+V|F|MC #245 Enabled, MC #217 Enabled, MC #216 Enabled, MC #215 Enabled
+F|19|1|6|1||MC #419 / MC #415 / MC #414 / MC #413
+V|0|MC #419 Disabled, MC #415 Disabled, MC #414 Disabled, MC #413 Disabled
+V|1|MC #419 Disabled, MC #415 Disabled, MC #414 Disabled, MC #413 Enabled
+V|2|MC #419 Disabled, MC #415 Disabled, MC #414 Enabled, MC #413 Disabled
+V|3|MC #419 Disabled, MC #415 Disabled, MC #414 Enabled, MC #413 Enabled
+V|4|MC #419 Disabled, MC #415 Enabled, MC #414 Disabled, MC #413 Disabled
+V|5|MC #419 Disabled, MC #415 Enabled, MC #414 Disabled, MC #413 Enabled
+V|6|MC #419 Disabled, MC #415 Enabled, MC #414 Enabled, MC #413 Disabled
+V|7|MC #419 Disabled, MC #415 Enabled, MC #414 Enabled, MC #413 Enabled
+V|8|MC #419 Enabled, MC #415 Disabled, MC #414 Disabled, MC #413 Disabled
+V|9|MC #419 Enabled, MC #415 Disabled, MC #414 Disabled, MC #413 Enabled
+V|A|MC #419 Enabled, MC #415 Disabled, MC #414 Enabled, MC #413 Disabled
+V|B|MC #419 Enabled, MC #415 Disabled, MC #414 Enabled, MC #413 Enabled
+V|C|MC #419 Enabled, MC #415 Enabled, MC #414 Disabled, MC #413 Disabled
+V|D|MC #419 Enabled, MC #415 Enabled, MC #414 Disabled, MC #413 Enabled
+V|E|MC #419 Enabled, MC #415 Enabled, MC #414 Enabled, MC #413 Disabled
+V|F|MC #419 Enabled, MC #415 Enabled, MC #414 Enabled, MC #413 Enabled
+F|19|1|7|1||MC #412 / MC #411 / MC #400 / MC #368
+V|0|MC #412 Disabled, MC #411 Disabled, MC #400 Disabled, MC #368 Disabled
+V|1|MC #412 Disabled, MC #411 Disabled, MC #400 Disabled, MC #368 Enabled
+V|2|MC #412 Disabled, MC #411 Disabled, MC #400 Enabled, MC #368 Disabled
+V|3|MC #412 Disabled, MC #411 Disabled, MC #400 Enabled, MC #368 Enabled
+V|4|MC #412 Disabled, MC #411 Enabled, MC #400 Disabled, MC #368 Disabled
+V|5|MC #412 Disabled, MC #411 Enabled, MC #400 Disabled, MC #368 Enabled
+V|6|MC #412 Disabled, MC #411 Enabled, MC #400 Enabled, MC #368 Disabled
+V|7|MC #412 Disabled, MC #411 Enabled, MC #400 Enabled, MC #368 Enabled
+V|8|MC #412 Enabled, MC #411 Disabled, MC #400 Disabled, MC #368 Disabled
+V|9|MC #412 Enabled, MC #411 Disabled, MC #400 Disabled, MC #368 Enabled
+V|A|MC #412 Enabled, MC #411 Disabled, MC #400 Enabled, MC #368 Disabled
+V|B|MC #412 Enabled, MC #411 Disabled, MC #400 Enabled, MC #368 Enabled
+V|C|MC #412 Enabled, MC #411 Enabled, MC #400 Disabled, MC #368 Disabled
+V|D|MC #412 Enabled, MC #411 Enabled, MC #400 Disabled, MC #368 Enabled
+V|E|MC #412 Enabled, MC #411 Enabled, MC #400 Enabled, MC #368 Disabled
+V|F|MC #412 Enabled, MC #411 Enabled, MC #400 Enabled, MC #368 Enabled
+F|19|1|8|1||MC #434 / MC #433 / MC #432 / MC #431
+V|0|MC #434 Disabled, MC #433 Disabled, MC #432 Disabled, MC #431 Disabled
+V|1|MC #434 Disabled, MC #433 Disabled, MC #432 Disabled, MC #431 Enabled
+V|2|MC #434 Disabled, MC #433 Disabled, MC #432 Enabled, MC #431 Disabled
+V|3|MC #434 Disabled, MC #433 Disabled, MC #432 Enabled, MC #431 Enabled
+V|4|MC #434 Disabled, MC #433 Enabled, MC #432 Disabled, MC #431 Disabled
+V|5|MC #434 Disabled, MC #433 Enabled, MC #432 Disabled, MC #431 Enabled
+V|6|MC #434 Disabled, MC #433 Enabled, MC #432 Enabled, MC #431 Disabled
+V|7|MC #434 Disabled, MC #433 Enabled, MC #432 Enabled, MC #431 Enabled
+V|8|MC #434 Enabled, MC #433 Disabled, MC #432 Disabled, MC #431 Disabled
+V|9|MC #434 Enabled, MC #433 Disabled, MC #432 Disabled, MC #431 Enabled
+V|A|MC #434 Enabled, MC #433 Disabled, MC #432 Enabled, MC #431 Disabled
+V|B|MC #434 Enabled, MC #433 Disabled, MC #432 Enabled, MC #431 Enabled
+V|C|MC #434 Enabled, MC #433 Enabled, MC #432 Disabled, MC #431 Disabled
+V|D|MC #434 Enabled, MC #433 Enabled, MC #432 Disabled, MC #431 Enabled
+V|E|MC #434 Enabled, MC #433 Enabled, MC #432 Enabled, MC #431 Disabled
+V|F|MC #434 Enabled, MC #433 Enabled, MC #432 Enabled, MC #431 Enabled
+F|19|1|9|1||MC #429 / MC #428 / MC #427 / MC #423
+V|0|MC #429 Disabled, MC #428 Disabled, MC #427 Disabled, MC #423 Disabled
+V|1|MC #429 Disabled, MC #428 Disabled, MC #427 Disabled, MC #423 Enabled
+V|2|MC #429 Disabled, MC #428 Disabled, MC #427 Enabled, MC #423 Disabled
+V|3|MC #429 Disabled, MC #428 Disabled, MC #427 Enabled, MC #423 Enabled
+V|4|MC #429 Disabled, MC #428 Enabled, MC #427 Disabled, MC #423 Disabled
+V|5|MC #429 Disabled, MC #428 Enabled, MC #427 Disabled, MC #423 Enabled
+V|6|MC #429 Disabled, MC #428 Enabled, MC #427 Enabled, MC #423 Disabled
+V|7|MC #429 Disabled, MC #428 Enabled, MC #427 Enabled, MC #423 Enabled
+V|8|MC #429 Enabled, MC #428 Disabled, MC #427 Disabled, MC #423 Disabled
+V|9|MC #429 Enabled, MC #428 Disabled, MC #427 Disabled, MC #423 Enabled
+V|A|MC #429 Enabled, MC #428 Disabled, MC #427 Enabled, MC #423 Disabled
+V|B|MC #429 Enabled, MC #428 Disabled, MC #427 Enabled, MC #423 Enabled
+V|C|MC #429 Enabled, MC #428 Enabled, MC #427 Disabled, MC #423 Disabled
+V|D|MC #429 Enabled, MC #428 Enabled, MC #427 Disabled, MC #423 Enabled
+V|E|MC #429 Enabled, MC #428 Enabled, MC #427 Enabled, MC #423 Disabled
+V|F|MC #429 Enabled, MC #428 Enabled, MC #427 Enabled, MC #423 Enabled
+F|20|1|2|1||MC #455 / MC #449 / MC #441 / MC #440
+V|0|MC #455 Disabled, MC #449 Disabled, MC #441 Disabled, MC #440 Disabled
+V|1|MC #455 Disabled, MC #449 Disabled, MC #441 Disabled, MC #440 Enabled
+V|2|MC #455 Disabled, MC #449 Disabled, MC #441 Enabled, MC #440 Disabled
+V|3|MC #455 Disabled, MC #449 Disabled, MC #441 Enabled, MC #440 Enabled
+V|4|MC #455 Disabled, MC #449 Enabled, MC #441 Disabled, MC #440 Disabled
+V|5|MC #455 Disabled, MC #449 Enabled, MC #441 Disabled, MC #440 Enabled
+V|6|MC #455 Disabled, MC #449 Enabled, MC #441 Enabled, MC #440 Disabled
+V|7|MC #455 Disabled, MC #449 Enabled, MC #441 Enabled, MC #440 Enabled
+V|8|MC #455 Enabled, MC #449 Disabled, MC #441 Disabled, MC #440 Disabled
+V|9|MC #455 Enabled, MC #449 Disabled, MC #441 Disabled, MC #440 Enabled
+V|A|MC #455 Enabled, MC #449 Disabled, MC #441 Enabled, MC #440 Disabled
+V|B|MC #455 Enabled, MC #449 Disabled, MC #441 Enabled, MC #440 Enabled
+V|C|MC #455 Enabled, MC #449 Enabled, MC #441 Disabled, MC #440 Disabled
+V|D|MC #455 Enabled, MC #449 Enabled, MC #441 Disabled, MC #440 Enabled
+V|E|MC #455 Enabled, MC #449 Enabled, MC #441 Enabled, MC #440 Disabled
+V|F|MC #455 Enabled, MC #449 Enabled, MC #441 Enabled, MC #440 Enabled
+F|20|1|3|1||MC #438 / MC #437 / MC #436 / MC #435
+V|0|MC #438 Disabled, MC #437 Disabled, MC #436 Disabled, MC #435 Disabled
+V|1|MC #438 Disabled, MC #437 Disabled, MC #436 Disabled, MC #435 Enabled
+V|2|MC #438 Disabled, MC #437 Disabled, MC #436 Enabled, MC #435 Disabled
+V|3|MC #438 Disabled, MC #437 Disabled, MC #436 Enabled, MC #435 Enabled
+V|4|MC #438 Disabled, MC #437 Enabled, MC #436 Disabled, MC #435 Disabled
+V|5|MC #438 Disabled, MC #437 Enabled, MC #436 Disabled, MC #435 Enabled
+V|6|MC #438 Disabled, MC #437 Enabled, MC #436 Enabled, MC #435 Disabled
+V|7|MC #438 Disabled, MC #437 Enabled, MC #436 Enabled, MC #435 Enabled
+V|8|MC #438 Enabled, MC #437 Disabled, MC #436 Disabled, MC #435 Disabled
+V|9|MC #438 Enabled, MC #437 Disabled, MC #436 Disabled, MC #435 Enabled
+V|A|MC #438 Enabled, MC #437 Disabled, MC #436 Enabled, MC #435 Disabled
+V|B|MC #438 Enabled, MC #437 Disabled, MC #436 Enabled, MC #435 Enabled
+V|C|MC #438 Enabled, MC #437 Enabled, MC #436 Disabled, MC #435 Disabled
+V|D|MC #438 Enabled, MC #437 Enabled, MC #436 Disabled, MC #435 Enabled
+V|E|MC #438 Enabled, MC #437 Enabled, MC #436 Enabled, MC #435 Disabled
+V|F|MC #438 Enabled, MC #437 Enabled, MC #436 Enabled, MC #435 Enabled
+F|20|1|4|1||MC #480 / MC #479 / MC #478 / MC #477
+V|0|MC #480 Disabled, MC #479 Disabled, MC #478 Disabled, MC #477 Disabled
+V|1|MC #480 Disabled, MC #479 Disabled, MC #478 Disabled, MC #477 Enabled
+V|2|MC #480 Disabled, MC #479 Disabled, MC #478 Enabled, MC #477 Disabled
+V|3|MC #480 Disabled, MC #479 Disabled, MC #478 Enabled, MC #477 Enabled
+V|4|MC #480 Disabled, MC #479 Enabled, MC #478 Disabled, MC #477 Disabled
+V|5|MC #480 Disabled, MC #479 Enabled, MC #478 Disabled, MC #477 Enabled
+V|6|MC #480 Disabled, MC #479 Enabled, MC #478 Enabled, MC #477 Disabled
+V|7|MC #480 Disabled, MC #479 Enabled, MC #478 Enabled, MC #477 Enabled
+V|8|MC #480 Enabled, MC #479 Disabled, MC #478 Disabled, MC #477 Disabled
+V|9|MC #480 Enabled, MC #479 Disabled, MC #478 Disabled, MC #477 Enabled
+V|A|MC #480 Enabled, MC #479 Disabled, MC #478 Enabled, MC #477 Disabled
+V|B|MC #480 Enabled, MC #479 Disabled, MC #478 Enabled, MC #477 Enabled
+V|C|MC #480 Enabled, MC #479 Enabled, MC #478 Disabled, MC #477 Disabled
+V|D|MC #480 Enabled, MC #479 Enabled, MC #478 Disabled, MC #477 Enabled
+V|E|MC #480 Enabled, MC #479 Enabled, MC #478 Enabled, MC #477 Disabled
+V|F|MC #480 Enabled, MC #479 Enabled, MC #478 Enabled, MC #477 Enabled
+F|20|1|5|1||MC #476 / MC #474 / MC #469 / MC #456
+V|0|MC #476 Disabled, MC #474 Disabled, MC #469 Disabled, MC #456 Disabled
+V|1|MC #476 Disabled, MC #474 Disabled, MC #469 Disabled, MC #456 Enabled
+V|2|MC #476 Disabled, MC #474 Disabled, MC #469 Enabled, MC #456 Disabled
+V|3|MC #476 Disabled, MC #474 Disabled, MC #469 Enabled, MC #456 Enabled
+V|4|MC #476 Disabled, MC #474 Enabled, MC #469 Disabled, MC #456 Disabled
+V|5|MC #476 Disabled, MC #474 Enabled, MC #469 Disabled, MC #456 Enabled
+V|6|MC #476 Disabled, MC #474 Enabled, MC #469 Enabled, MC #456 Disabled
+V|7|MC #476 Disabled, MC #474 Enabled, MC #469 Enabled, MC #456 Enabled
+V|8|MC #476 Enabled, MC #474 Disabled, MC #469 Disabled, MC #456 Disabled
+V|9|MC #476 Enabled, MC #474 Disabled, MC #469 Disabled, MC #456 Enabled
+V|A|MC #476 Enabled, MC #474 Disabled, MC #469 Enabled, MC #456 Disabled
+V|B|MC #476 Enabled, MC #474 Disabled, MC #469 Enabled, MC #456 Enabled
+V|C|MC #476 Enabled, MC #474 Enabled, MC #469 Disabled, MC #456 Disabled
+V|D|MC #476 Enabled, MC #474 Enabled, MC #469 Disabled, MC #456 Enabled
+V|E|MC #476 Enabled, MC #474 Enabled, MC #469 Enabled, MC #456 Disabled
+V|F|MC #476 Enabled, MC #474 Enabled, MC #469 Enabled, MC #456 Enabled
+F|20|1|6|1||MC #494 / MC #493 / MC #492 / MC #491
+V|0|MC #494 Disabled, MC #493 Disabled, MC #492 Disabled, MC #491 Disabled
+V|1|MC #494 Disabled, MC #493 Disabled, MC #492 Disabled, MC #491 Enabled
+V|2|MC #494 Disabled, MC #493 Disabled, MC #492 Enabled, MC #491 Disabled
+V|3|MC #494 Disabled, MC #493 Disabled, MC #492 Enabled, MC #491 Enabled
+V|4|MC #494 Disabled, MC #493 Enabled, MC #492 Disabled, MC #491 Disabled
+V|5|MC #494 Disabled, MC #493 Enabled, MC #492 Disabled, MC #491 Enabled
+V|6|MC #494 Disabled, MC #493 Enabled, MC #492 Enabled, MC #491 Disabled
+V|7|MC #494 Disabled, MC #493 Enabled, MC #492 Enabled, MC #491 Enabled
+V|8|MC #494 Enabled, MC #493 Disabled, MC #492 Disabled, MC #491 Disabled
+V|9|MC #494 Enabled, MC #493 Disabled, MC #492 Disabled, MC #491 Enabled
+V|A|MC #494 Enabled, MC #493 Disabled, MC #492 Enabled, MC #491 Disabled
+V|B|MC #494 Enabled, MC #493 Disabled, MC #492 Enabled, MC #491 Enabled
+V|C|MC #494 Enabled, MC #493 Enabled, MC #492 Disabled, MC #491 Disabled
+V|D|MC #494 Enabled, MC #493 Enabled, MC #492 Disabled, MC #491 Enabled
+V|E|MC #494 Enabled, MC #493 Enabled, MC #492 Enabled, MC #491 Disabled
+V|F|MC #494 Enabled, MC #493 Enabled, MC #492 Enabled, MC #491 Enabled
+F|20|1|7|1||MC #488 / MC #485 / MC #483
+V|0|MC #488 Disabled, MC #485 Disabled, MC #483 Disabled
+V|1|MC #488 Disabled, MC #485 Disabled, MC #483 Enabled
+V|2|MC #488 Disabled, MC #485 Enabled, MC #483 Disabled
+V|3|MC #488 Disabled, MC #485 Enabled, MC #483 Enabled
+V|4|MC #488 Enabled, MC #485 Disabled, MC #483 Disabled
+V|5|MC #488 Enabled, MC #485 Disabled, MC #483 Enabled
+V|6|MC #488 Enabled, MC #485 Enabled, MC #483 Disabled
+V|7|MC #488 Enabled, MC #485 Enabled, MC #483 Enabled
+F|20|1|8|1||MC #512 / MC #502 / MC #500 / MC #499
+V|0|MC #512 Disabled, MC #502 Disabled, MC #500 Disabled, MC #499 Disabled
+V|1|MC #512 Disabled, MC #502 Disabled, MC #500 Disabled, MC #499 Enabled
+V|2|MC #512 Disabled, MC #502 Disabled, MC #500 Enabled, MC #499 Disabled
+V|3|MC #512 Disabled, MC #502 Disabled, MC #500 Enabled, MC #499 Enabled
+V|4|MC #512 Disabled, MC #502 Enabled, MC #500 Disabled, MC #499 Disabled
+V|5|MC #512 Disabled, MC #502 Enabled, MC #500 Disabled, MC #499 Enabled
+V|6|MC #512 Disabled, MC #502 Enabled, MC #500 Enabled, MC #499 Disabled
+V|7|MC #512 Disabled, MC #502 Enabled, MC #500 Enabled, MC #499 Enabled
+V|8|MC #512 Enabled, MC #502 Disabled, MC #500 Disabled, MC #499 Disabled
+V|9|MC #512 Enabled, MC #502 Disabled, MC #500 Disabled, MC #499 Enabled
+V|A|MC #512 Enabled, MC #502 Disabled, MC #500 Enabled, MC #499 Disabled
+V|B|MC #512 Enabled, MC #502 Disabled, MC #500 Enabled, MC #499 Enabled
+V|C|MC #512 Enabled, MC #502 Enabled, MC #500 Disabled, MC #499 Disabled
+V|D|MC #512 Enabled, MC #502 Enabled, MC #500 Disabled, MC #499 Enabled
+V|E|MC #512 Enabled, MC #502 Enabled, MC #500 Enabled, MC #499 Disabled
+V|F|MC #512 Enabled, MC #502 Enabled, MC #500 Enabled, MC #499 Enabled
+F|20|1|9|1||MC #498 / MC #497 / MC #496 / MC #495
+V|0|MC #498 Disabled, MC #497 Disabled, MC #496 Disabled, MC #495 Disabled
+V|1|MC #498 Disabled, MC #497 Disabled, MC #496 Disabled, MC #495 Enabled
+V|2|MC #498 Disabled, MC #497 Disabled, MC #496 Enabled, MC #495 Disabled
+V|3|MC #498 Disabled, MC #497 Disabled, MC #496 Enabled, MC #495 Enabled
+V|4|MC #498 Disabled, MC #497 Enabled, MC #496 Disabled, MC #495 Disabled
+V|5|MC #498 Disabled, MC #497 Enabled, MC #496 Disabled, MC #495 Enabled
+V|6|MC #498 Disabled, MC #497 Enabled, MC #496 Enabled, MC #495 Disabled
+V|7|MC #498 Disabled, MC #497 Enabled, MC #496 Enabled, MC #495 Enabled
+V|8|MC #498 Enabled, MC #497 Disabled, MC #496 Disabled, MC #495 Disabled
+V|9|MC #498 Enabled, MC #497 Disabled, MC #496 Disabled, MC #495 Enabled
+V|A|MC #498 Enabled, MC #497 Disabled, MC #496 Enabled, MC #495 Disabled
+V|B|MC #498 Enabled, MC #497 Disabled, MC #496 Enabled, MC #495 Enabled
+V|C|MC #498 Enabled, MC #497 Enabled, MC #496 Disabled, MC #495 Disabled
+V|D|MC #498 Enabled, MC #497 Enabled, MC #496 Disabled, MC #495 Enabled
+V|E|MC #498 Enabled, MC #497 Enabled, MC #496 Enabled, MC #495 Disabled
+V|F|MC #498 Enabled, MC #497 Enabled, MC #496 Enabled, MC #495 Enabled
+F|21|1|2|1||MC #522 / MC #521 / MC #520 / MC #519
+V|0|MC #522 Disabled, MC #521 Disabled, MC #520 Disabled, MC #519 Disabled
+V|1|MC #522 Disabled, MC #521 Disabled, MC #520 Disabled, MC #519 Enabled
+V|2|MC #522 Disabled, MC #521 Disabled, MC #520 Enabled, MC #519 Disabled
+V|3|MC #522 Disabled, MC #521 Disabled, MC #520 Enabled, MC #519 Enabled
+V|4|MC #522 Disabled, MC #521 Enabled, MC #520 Disabled, MC #519 Disabled
+V|5|MC #522 Disabled, MC #521 Enabled, MC #520 Disabled, MC #519 Enabled
+V|6|MC #522 Disabled, MC #521 Enabled, MC #520 Enabled, MC #519 Disabled
+V|7|MC #522 Disabled, MC #521 Enabled, MC #520 Enabled, MC #519 Enabled
+V|8|MC #522 Enabled, MC #521 Disabled, MC #520 Disabled, MC #519 Disabled
+V|9|MC #522 Enabled, MC #521 Disabled, MC #520 Disabled, MC #519 Enabled
+V|A|MC #522 Enabled, MC #521 Disabled, MC #520 Enabled, MC #519 Disabled
+V|B|MC #522 Enabled, MC #521 Disabled, MC #520 Enabled, MC #519 Enabled
+V|C|MC #522 Enabled, MC #521 Enabled, MC #520 Disabled, MC #519 Disabled
+V|D|MC #522 Enabled, MC #521 Enabled, MC #520 Disabled, MC #519 Enabled
+V|E|MC #522 Enabled, MC #521 Enabled, MC #520 Enabled, MC #519 Disabled
+V|F|MC #522 Enabled, MC #521 Enabled, MC #520 Enabled, MC #519 Enabled
+F|21|1|3|1||MC #518 / MC #517 / MC #516 / MC #513
+V|0|MC #518 Disabled, MC #517 Disabled, MC #516 Disabled, MC #513 Disabled
+V|1|MC #518 Disabled, MC #517 Disabled, MC #516 Disabled, MC #513 Enabled
+V|2|MC #518 Disabled, MC #517 Disabled, MC #516 Enabled, MC #513 Disabled
+V|3|MC #518 Disabled, MC #517 Disabled, MC #516 Enabled, MC #513 Enabled
+V|4|MC #518 Disabled, MC #517 Enabled, MC #516 Disabled, MC #513 Disabled
+V|5|MC #518 Disabled, MC #517 Enabled, MC #516 Disabled, MC #513 Enabled
+V|6|MC #518 Disabled, MC #517 Enabled, MC #516 Enabled, MC #513 Disabled
+V|7|MC #518 Disabled, MC #517 Enabled, MC #516 Enabled, MC #513 Enabled
+V|8|MC #518 Enabled, MC #517 Disabled, MC #516 Disabled, MC #513 Disabled
+V|9|MC #518 Enabled, MC #517 Disabled, MC #516 Disabled, MC #513 Enabled
+V|A|MC #518 Enabled, MC #517 Disabled, MC #516 Enabled, MC #513 Disabled
+V|B|MC #518 Enabled, MC #517 Disabled, MC #516 Enabled, MC #513 Enabled
+V|C|MC #518 Enabled, MC #517 Enabled, MC #516 Disabled, MC #513 Disabled
+V|D|MC #518 Enabled, MC #517 Enabled, MC #516 Disabled, MC #513 Enabled
+V|E|MC #518 Enabled, MC #517 Enabled, MC #516 Enabled, MC #513 Disabled
+V|F|MC #518 Enabled, MC #517 Enabled, MC #516 Enabled, MC #513 Enabled
+F|21|1|4|1||MC #1015 / MC #98 / MC #534
+V|0|MC #1015 Disabled, MC #98 Disabled, MC #534 Disabled
+V|1|MC #1015 Disabled, MC #98 Disabled, MC #534 Enabled
+V|2|MC #1015 Disabled, MC #98 Enabled, MC #534 Disabled
+V|3|MC #1015 Disabled, MC #98 Enabled, MC #534 Enabled
+V|4|MC #1015 Enabled, MC #98 Disabled, MC #534 Disabled
+V|5|MC #1015 Enabled, MC #98 Disabled, MC #534 Enabled
+V|6|MC #1015 Enabled, MC #98 Enabled, MC #534 Disabled
+V|7|MC #1015 Enabled, MC #98 Enabled, MC #534 Enabled
+F|21|1|5|1||MC #533 / MC #532 / MC #531 / MC #530
+V|0|MC #533 Disabled, MC #532 Disabled, MC #531 Disabled, MC #530 Disabled
+V|1|MC #533 Disabled, MC #532 Disabled, MC #531 Disabled, MC #530 Enabled
+V|2|MC #533 Disabled, MC #532 Disabled, MC #531 Enabled, MC #530 Disabled
+V|3|MC #533 Disabled, MC #532 Disabled, MC #531 Enabled, MC #530 Enabled
+V|4|MC #533 Disabled, MC #532 Enabled, MC #531 Disabled, MC #530 Disabled
+V|5|MC #533 Disabled, MC #532 Enabled, MC #531 Disabled, MC #530 Enabled
+V|6|MC #533 Disabled, MC #532 Enabled, MC #531 Enabled, MC #530 Disabled
+V|7|MC #533 Disabled, MC #532 Enabled, MC #531 Enabled, MC #530 Enabled
+V|8|MC #533 Enabled, MC #532 Disabled, MC #531 Disabled, MC #530 Disabled
+V|9|MC #533 Enabled, MC #532 Disabled, MC #531 Disabled, MC #530 Enabled
+V|A|MC #533 Enabled, MC #532 Disabled, MC #531 Enabled, MC #530 Disabled
+V|B|MC #533 Enabled, MC #532 Disabled, MC #531 Enabled, MC #530 Enabled
+V|C|MC #533 Enabled, MC #532 Enabled, MC #531 Disabled, MC #530 Disabled
+V|D|MC #533 Enabled, MC #532 Enabled, MC #531 Disabled, MC #530 Enabled
+V|E|MC #533 Enabled, MC #532 Enabled, MC #531 Enabled, MC #530 Disabled
+V|F|MC #533 Enabled, MC #532 Enabled, MC #531 Enabled, MC #530 Enabled
+F|21|1|6|1||MC #591 / MC #589 / MC #588 / MC #586
+V|0|MC #591 Disabled, MC #589 Disabled, MC #588 Disabled, MC #586 Disabled
+V|1|MC #591 Disabled, MC #589 Disabled, MC #588 Disabled, MC #586 Enabled
+V|2|MC #591 Disabled, MC #589 Disabled, MC #588 Enabled, MC #586 Disabled
+V|3|MC #591 Disabled, MC #589 Disabled, MC #588 Enabled, MC #586 Enabled
+V|4|MC #591 Disabled, MC #589 Enabled, MC #588 Disabled, MC #586 Disabled
+V|5|MC #591 Disabled, MC #589 Enabled, MC #588 Disabled, MC #586 Enabled
+V|6|MC #591 Disabled, MC #589 Enabled, MC #588 Enabled, MC #586 Disabled
+V|7|MC #591 Disabled, MC #589 Enabled, MC #588 Enabled, MC #586 Enabled
+V|8|MC #591 Enabled, MC #589 Disabled, MC #588 Disabled, MC #586 Disabled
+V|9|MC #591 Enabled, MC #589 Disabled, MC #588 Disabled, MC #586 Enabled
+V|A|MC #591 Enabled, MC #589 Disabled, MC #588 Enabled, MC #586 Disabled
+V|B|MC #591 Enabled, MC #589 Disabled, MC #588 Enabled, MC #586 Enabled
+V|C|MC #591 Enabled, MC #589 Enabled, MC #588 Disabled, MC #586 Disabled
+V|D|MC #591 Enabled, MC #589 Enabled, MC #588 Disabled, MC #586 Enabled
+V|E|MC #591 Enabled, MC #589 Enabled, MC #588 Enabled, MC #586 Disabled
+V|F|MC #591 Enabled, MC #589 Enabled, MC #588 Enabled, MC #586 Enabled
+F|21|1|7|1||MC #584 / MC #582 / MC #577 / MC #567
+V|0|MC #584 Disabled, MC #582 Disabled, MC #577 Disabled, MC #567 Disabled
+V|1|MC #584 Disabled, MC #582 Disabled, MC #577 Disabled, MC #567 Enabled
+V|2|MC #584 Disabled, MC #582 Disabled, MC #577 Enabled, MC #567 Disabled
+V|3|MC #584 Disabled, MC #582 Disabled, MC #577 Enabled, MC #567 Enabled
+V|4|MC #584 Disabled, MC #582 Enabled, MC #577 Disabled, MC #567 Disabled
+V|5|MC #584 Disabled, MC #582 Enabled, MC #577 Disabled, MC #567 Enabled
+V|6|MC #584 Disabled, MC #582 Enabled, MC #577 Enabled, MC #567 Disabled
+V|7|MC #584 Disabled, MC #582 Enabled, MC #577 Enabled, MC #567 Enabled
+V|8|MC #584 Enabled, MC #582 Disabled, MC #577 Disabled, MC #567 Disabled
+V|9|MC #584 Enabled, MC #582 Disabled, MC #577 Disabled, MC #567 Enabled
+V|A|MC #584 Enabled, MC #582 Disabled, MC #577 Enabled, MC #567 Disabled
+V|B|MC #584 Enabled, MC #582 Disabled, MC #577 Enabled, MC #567 Enabled
+V|C|MC #584 Enabled, MC #582 Enabled, MC #577 Disabled, MC #567 Disabled
+V|D|MC #584 Enabled, MC #582 Enabled, MC #577 Disabled, MC #567 Enabled
+V|E|MC #584 Enabled, MC #582 Enabled, MC #577 Enabled, MC #567 Disabled
+V|F|MC #584 Enabled, MC #582 Enabled, MC #577 Enabled, MC #567 Enabled
+F|21|1|8|1||MC #610 / MC #609 / MC #608 / MC #607
+V|0|MC #610 Disabled, MC #609 Disabled, MC #608 Disabled, MC #607 Disabled
+V|1|MC #610 Disabled, MC #609 Disabled, MC #608 Disabled, MC #607 Enabled
+V|2|MC #610 Disabled, MC #609 Disabled, MC #608 Enabled, MC #607 Disabled
+V|3|MC #610 Disabled, MC #609 Disabled, MC #608 Enabled, MC #607 Enabled
+V|4|MC #610 Disabled, MC #609 Enabled, MC #608 Disabled, MC #607 Disabled
+V|5|MC #610 Disabled, MC #609 Enabled, MC #608 Disabled, MC #607 Enabled
+V|6|MC #610 Disabled, MC #609 Enabled, MC #608 Enabled, MC #607 Disabled
+V|7|MC #610 Disabled, MC #609 Enabled, MC #608 Enabled, MC #607 Enabled
+V|8|MC #610 Enabled, MC #609 Disabled, MC #608 Disabled, MC #607 Disabled
+V|9|MC #610 Enabled, MC #609 Disabled, MC #608 Disabled, MC #607 Enabled
+V|A|MC #610 Enabled, MC #609 Disabled, MC #608 Enabled, MC #607 Disabled
+V|B|MC #610 Enabled, MC #609 Disabled, MC #608 Enabled, MC #607 Enabled
+V|C|MC #610 Enabled, MC #609 Enabled, MC #608 Disabled, MC #607 Disabled
+V|D|MC #610 Enabled, MC #609 Enabled, MC #608 Disabled, MC #607 Enabled
+V|E|MC #610 Enabled, MC #609 Enabled, MC #608 Enabled, MC #607 Disabled
+V|F|MC #610 Enabled, MC #609 Enabled, MC #608 Enabled, MC #607 Enabled
+F|21|1|9|1||MC #606 / MC #602 / MC #601 / MC #600
+V|0|MC #606 Disabled, MC #602 Disabled, MC #601 Disabled, MC #600 Disabled
+V|1|MC #606 Disabled, MC #602 Disabled, MC #601 Disabled, MC #600 Enabled
+V|2|MC #606 Disabled, MC #602 Disabled, MC #601 Enabled, MC #600 Disabled
+V|3|MC #606 Disabled, MC #602 Disabled, MC #601 Enabled, MC #600 Enabled
+V|4|MC #606 Disabled, MC #602 Enabled, MC #601 Disabled, MC #600 Disabled
+V|5|MC #606 Disabled, MC #602 Enabled, MC #601 Disabled, MC #600 Enabled
+V|6|MC #606 Disabled, MC #602 Enabled, MC #601 Enabled, MC #600 Disabled
+V|7|MC #606 Disabled, MC #602 Enabled, MC #601 Enabled, MC #600 Enabled
+V|8|MC #606 Enabled, MC #602 Disabled, MC #601 Disabled, MC #600 Disabled
+V|9|MC #606 Enabled, MC #602 Disabled, MC #601 Disabled, MC #600 Enabled
+V|A|MC #606 Enabled, MC #602 Disabled, MC #601 Enabled, MC #600 Disabled
+V|B|MC #606 Enabled, MC #602 Disabled, MC #601 Enabled, MC #600 Enabled
+V|C|MC #606 Enabled, MC #602 Enabled, MC #601 Disabled, MC #600 Disabled
+V|D|MC #606 Enabled, MC #602 Enabled, MC #601 Disabled, MC #600 Enabled
+V|E|MC #606 Enabled, MC #602 Enabled, MC #601 Enabled, MC #600 Disabled
+V|F|MC #606 Enabled, MC #602 Enabled, MC #601 Enabled, MC #600 Enabled
+F|22|1|0|1||MC #632 / MC #630 / MC #626 / MC #625
+V|0|MC #632 Disabled, MC #630 Disabled, MC #626 Disabled, MC #625 Disabled
+V|1|MC #632 Disabled, MC #630 Disabled, MC #626 Disabled, MC #625 Enabled
+V|2|MC #632 Disabled, MC #630 Disabled, MC #626 Enabled, MC #625 Disabled
+V|3|MC #632 Disabled, MC #630 Disabled, MC #626 Enabled, MC #625 Enabled
+V|4|MC #632 Disabled, MC #630 Enabled, MC #626 Disabled, MC #625 Disabled
+V|5|MC #632 Disabled, MC #630 Enabled, MC #626 Disabled, MC #625 Enabled
+V|6|MC #632 Disabled, MC #630 Enabled, MC #626 Enabled, MC #625 Disabled
+V|7|MC #632 Disabled, MC #630 Enabled, MC #626 Enabled, MC #625 Enabled
+V|8|MC #632 Enabled, MC #630 Disabled, MC #626 Disabled, MC #625 Disabled
+V|9|MC #632 Enabled, MC #630 Disabled, MC #626 Disabled, MC #625 Enabled
+V|A|MC #632 Enabled, MC #630 Disabled, MC #626 Enabled, MC #625 Disabled
+V|B|MC #632 Enabled, MC #630 Disabled, MC #626 Enabled, MC #625 Enabled
+V|C|MC #632 Enabled, MC #630 Enabled, MC #626 Disabled, MC #625 Disabled
+V|D|MC #632 Enabled, MC #630 Enabled, MC #626 Disabled, MC #625 Enabled
+V|E|MC #632 Enabled, MC #630 Enabled, MC #626 Enabled, MC #625 Disabled
+V|F|MC #632 Enabled, MC #630 Enabled, MC #626 Enabled, MC #625 Enabled
+F|22|1|1|1||MC #614 / MC #1035
+V|0|MC #614 Disabled, MC #1035 Disabled
+V|1|MC #614 Disabled, MC #1035 Enabled
+F|22|1|2|1||MC #660 / MC #651 / MC #650 / MC #644
+V|0|MC #660 Disabled, MC #651 Disabled, MC #650 Disabled, MC #644 Disabled
+V|1|MC #660 Disabled, MC #651 Disabled, MC #650 Disabled, MC #644 Enabled
+V|2|MC #660 Disabled, MC #651 Disabled, MC #650 Enabled, MC #644 Disabled
+V|3|MC #660 Disabled, MC #651 Disabled, MC #650 Enabled, MC #644 Enabled
+V|4|MC #660 Disabled, MC #651 Enabled, MC #650 Disabled, MC #644 Disabled
+V|5|MC #660 Disabled, MC #651 Enabled, MC #650 Disabled, MC #644 Enabled
+V|6|MC #660 Disabled, MC #651 Enabled, MC #650 Enabled, MC #644 Disabled
+V|7|MC #660 Disabled, MC #651 Enabled, MC #650 Enabled, MC #644 Enabled
+V|8|MC #660 Enabled, MC #651 Disabled, MC #650 Disabled, MC #644 Disabled
+V|9|MC #660 Enabled, MC #651 Disabled, MC #650 Disabled, MC #644 Enabled
+V|A|MC #660 Enabled, MC #651 Disabled, MC #650 Enabled, MC #644 Disabled
+V|B|MC #660 Enabled, MC #651 Disabled, MC #650 Enabled, MC #644 Enabled
+V|C|MC #660 Enabled, MC #651 Enabled, MC #650 Disabled, MC #644 Disabled
+V|D|MC #660 Enabled, MC #651 Enabled, MC #650 Disabled, MC #644 Enabled
+V|E|MC #660 Enabled, MC #651 Enabled, MC #650 Enabled, MC #644 Disabled
+V|F|MC #660 Enabled, MC #651 Enabled, MC #650 Enabled, MC #644 Enabled
+F|22|1|3|1||MC #643 / MC #642 / MC #641 / MC #640
+V|0|MC #643 Disabled, MC #642 Disabled, MC #641 Disabled, MC #640 Disabled
+V|1|MC #643 Disabled, MC #642 Disabled, MC #641 Disabled, MC #640 Enabled
+V|2|MC #643 Disabled, MC #642 Disabled, MC #641 Enabled, MC #640 Disabled
+V|3|MC #643 Disabled, MC #642 Disabled, MC #641 Enabled, MC #640 Enabled
+V|4|MC #643 Disabled, MC #642 Enabled, MC #641 Disabled, MC #640 Disabled
+V|5|MC #643 Disabled, MC #642 Enabled, MC #641 Disabled, MC #640 Enabled
+V|6|MC #643 Disabled, MC #642 Enabled, MC #641 Enabled, MC #640 Disabled
+V|7|MC #643 Disabled, MC #642 Enabled, MC #641 Enabled, MC #640 Enabled
+V|8|MC #643 Enabled, MC #642 Disabled, MC #641 Disabled, MC #640 Disabled
+V|9|MC #643 Enabled, MC #642 Disabled, MC #641 Disabled, MC #640 Enabled
+V|A|MC #643 Enabled, MC #642 Disabled, MC #641 Enabled, MC #640 Disabled
+V|B|MC #643 Enabled, MC #642 Disabled, MC #641 Enabled, MC #640 Enabled
+V|C|MC #643 Enabled, MC #642 Enabled, MC #641 Disabled, MC #640 Disabled
+V|D|MC #643 Enabled, MC #642 Enabled, MC #641 Disabled, MC #640 Enabled
+V|E|MC #643 Enabled, MC #642 Enabled, MC #641 Enabled, MC #640 Disabled
+V|F|MC #643 Enabled, MC #642 Enabled, MC #641 Enabled, MC #640 Enabled
+F|22|1|4|1||MC #681 / MC #680 / MC #670 / MC #667
+V|0|MC #681 Disabled, MC #680 Disabled, MC #670 Disabled, MC #667 Disabled
+V|1|MC #681 Disabled, MC #680 Disabled, MC #670 Disabled, MC #667 Enabled
+V|2|MC #681 Disabled, MC #680 Disabled, MC #670 Enabled, MC #667 Disabled
+V|3|MC #681 Disabled, MC #680 Disabled, MC #670 Enabled, MC #667 Enabled
+V|4|MC #681 Disabled, MC #680 Enabled, MC #670 Disabled, MC #667 Disabled
+V|5|MC #681 Disabled, MC #680 Enabled, MC #670 Disabled, MC #667 Enabled
+V|6|MC #681 Disabled, MC #680 Enabled, MC #670 Enabled, MC #667 Disabled
+V|7|MC #681 Disabled, MC #680 Enabled, MC #670 Enabled, MC #667 Enabled
+V|8|MC #681 Enabled, MC #680 Disabled, MC #670 Disabled, MC #667 Disabled
+V|9|MC #681 Enabled, MC #680 Disabled, MC #670 Disabled, MC #667 Enabled
+V|A|MC #681 Enabled, MC #680 Disabled, MC #670 Enabled, MC #667 Disabled
+V|B|MC #681 Enabled, MC #680 Disabled, MC #670 Enabled, MC #667 Enabled
+V|C|MC #681 Enabled, MC #680 Enabled, MC #670 Disabled, MC #667 Disabled
+V|D|MC #681 Enabled, MC #680 Enabled, MC #670 Disabled, MC #667 Enabled
+V|E|MC #681 Enabled, MC #680 Enabled, MC #670 Enabled, MC #667 Disabled
+V|F|MC #681 Enabled, MC #680 Enabled, MC #670 Enabled, MC #667 Enabled
+F|22|1|5|1||MC #666 / MC #665 / MC #662 / MC #661
+V|0|MC #666 Disabled, MC #665 Disabled, MC #662 Disabled, MC #661 Disabled
+V|1|MC #666 Disabled, MC #665 Disabled, MC #662 Disabled, MC #661 Enabled
+V|2|MC #666 Disabled, MC #665 Disabled, MC #662 Enabled, MC #661 Disabled
+V|3|MC #666 Disabled, MC #665 Disabled, MC #662 Enabled, MC #661 Enabled
+V|4|MC #666 Disabled, MC #665 Enabled, MC #662 Disabled, MC #661 Disabled
+V|5|MC #666 Disabled, MC #665 Enabled, MC #662 Disabled, MC #661 Enabled
+V|6|MC #666 Disabled, MC #665 Enabled, MC #662 Enabled, MC #661 Disabled
+V|7|MC #666 Disabled, MC #665 Enabled, MC #662 Enabled, MC #661 Enabled
+V|8|MC #666 Enabled, MC #665 Disabled, MC #662 Disabled, MC #661 Disabled
+V|9|MC #666 Enabled, MC #665 Disabled, MC #662 Disabled, MC #661 Enabled
+V|A|MC #666 Enabled, MC #665 Disabled, MC #662 Enabled, MC #661 Disabled
+V|B|MC #666 Enabled, MC #665 Disabled, MC #662 Enabled, MC #661 Enabled
+V|C|MC #666 Enabled, MC #665 Enabled, MC #662 Disabled, MC #661 Disabled
+V|D|MC #666 Enabled, MC #665 Enabled, MC #662 Disabled, MC #661 Enabled
+V|E|MC #666 Enabled, MC #665 Enabled, MC #662 Enabled, MC #661 Disabled
+V|F|MC #666 Enabled, MC #665 Enabled, MC #662 Enabled, MC #661 Enabled
+F|22|1|6|1||MC #218d / MC #746 / MC #696 / MC #695
+V|0|MC #218d Disabled, MC #746 Disabled, MC #696 Disabled, MC #695 Disabled
+V|1|MC #218d Disabled, MC #746 Disabled, MC #696 Disabled, MC #695 Enabled
+V|2|MC #218d Disabled, MC #746 Disabled, MC #696 Enabled, MC #695 Disabled
+V|3|MC #218d Disabled, MC #746 Disabled, MC #696 Enabled, MC #695 Enabled
+V|4|MC #218d Disabled, MC #746 Enabled, MC #696 Disabled, MC #695 Disabled
+V|5|MC #218d Disabled, MC #746 Enabled, MC #696 Disabled, MC #695 Enabled
+V|6|MC #218d Disabled, MC #746 Enabled, MC #696 Enabled, MC #695 Disabled
+V|7|MC #218d Disabled, MC #746 Enabled, MC #696 Enabled, MC #695 Enabled
+V|8|MC #218d Enabled, MC #746 Disabled, MC #696 Disabled, MC #695 Disabled
+V|9|MC #218d Enabled, MC #746 Disabled, MC #696 Disabled, MC #695 Enabled
+V|A|MC #218d Enabled, MC #746 Disabled, MC #696 Enabled, MC #695 Disabled
+V|B|MC #218d Enabled, MC #746 Disabled, MC #696 Enabled, MC #695 Enabled
+V|C|MC #218d Enabled, MC #746 Enabled, MC #696 Disabled, MC #695 Disabled
+V|D|MC #218d Enabled, MC #746 Enabled, MC #696 Disabled, MC #695 Enabled
+V|E|MC #218d Enabled, MC #746 Enabled, MC #696 Enabled, MC #695 Disabled
+V|F|MC #218d Enabled, MC #746 Enabled, MC #696 Enabled, MC #695 Enabled
+F|22|1|7|1||MC #689 / MC #688 / MC #685 / MC #682
+V|0|MC #689 Disabled, MC #688 Disabled, MC #685 Disabled, MC #682 Disabled
+V|1|MC #689 Disabled, MC #688 Disabled, MC #685 Disabled, MC #682 Enabled
+V|2|MC #689 Disabled, MC #688 Disabled, MC #685 Enabled, MC #682 Disabled
+V|3|MC #689 Disabled, MC #688 Disabled, MC #685 Enabled, MC #682 Enabled
+V|4|MC #689 Disabled, MC #688 Enabled, MC #685 Disabled, MC #682 Disabled
+V|5|MC #689 Disabled, MC #688 Enabled, MC #685 Disabled, MC #682 Enabled
+V|6|MC #689 Disabled, MC #688 Enabled, MC #685 Enabled, MC #682 Disabled
+V|7|MC #689 Disabled, MC #688 Enabled, MC #685 Enabled, MC #682 Enabled
+V|8|MC #689 Enabled, MC #688 Disabled, MC #685 Disabled, MC #682 Disabled
+V|9|MC #689 Enabled, MC #688 Disabled, MC #685 Disabled, MC #682 Enabled
+V|A|MC #689 Enabled, MC #688 Disabled, MC #685 Enabled, MC #682 Disabled
+V|B|MC #689 Enabled, MC #688 Disabled, MC #685 Enabled, MC #682 Enabled
+V|C|MC #689 Enabled, MC #688 Enabled, MC #685 Disabled, MC #682 Disabled
+V|D|MC #689 Enabled, MC #688 Enabled, MC #685 Disabled, MC #682 Enabled
+V|E|MC #689 Enabled, MC #688 Enabled, MC #685 Enabled, MC #682 Disabled
+V|F|MC #689 Enabled, MC #688 Enabled, MC #685 Enabled, MC #682 Enabled
+F|23|1|0|1||MC #723 / MC #250 / MC #466 / MC #712
+V|0|MC #723 Disabled, MC #250 Disabled, MC #466 Disabled, MC #712 Disabled
+V|1|MC #723 Disabled, MC #250 Disabled, MC #466 Disabled, MC #712 Enabled
+V|2|MC #723 Disabled, MC #250 Disabled, MC #466 Enabled, MC #712 Disabled
+V|3|MC #723 Disabled, MC #250 Disabled, MC #466 Enabled, MC #712 Enabled
+V|4|MC #723 Disabled, MC #250 Enabled, MC #466 Disabled, MC #712 Disabled
+V|5|MC #723 Disabled, MC #250 Enabled, MC #466 Disabled, MC #712 Enabled
+V|6|MC #723 Disabled, MC #250 Enabled, MC #466 Enabled, MC #712 Disabled
+V|7|MC #723 Disabled, MC #250 Enabled, MC #466 Enabled, MC #712 Enabled
+V|8|MC #723 Enabled, MC #250 Disabled, MC #466 Disabled, MC #712 Disabled
+V|9|MC #723 Enabled, MC #250 Disabled, MC #466 Disabled, MC #712 Enabled
+V|A|MC #723 Enabled, MC #250 Disabled, MC #466 Enabled, MC #712 Disabled
+V|B|MC #723 Enabled, MC #250 Disabled, MC #466 Enabled, MC #712 Enabled
+V|C|MC #723 Enabled, MC #250 Enabled, MC #466 Disabled, MC #712 Disabled
+V|D|MC #723 Enabled, MC #250 Enabled, MC #466 Disabled, MC #712 Enabled
+V|E|MC #723 Enabled, MC #250 Enabled, MC #466 Enabled, MC #712 Disabled
+V|F|MC #723 Enabled, MC #250 Enabled, MC #466 Enabled, MC #712 Enabled
+F|23|1|1|1||MC #711 / MC #710 / MC #440b / MC #351c
+V|0|MC #711 Disabled, MC #710 Disabled, MC #440b Disabled, MC #351c Disabled
+V|1|MC #711 Disabled, MC #710 Disabled, MC #440b Disabled, MC #351c Enabled
+V|2|MC #711 Disabled, MC #710 Disabled, MC #440b Enabled, MC #351c Disabled
+V|3|MC #711 Disabled, MC #710 Disabled, MC #440b Enabled, MC #351c Enabled
+V|4|MC #711 Disabled, MC #710 Enabled, MC #440b Disabled, MC #351c Disabled
+V|5|MC #711 Disabled, MC #710 Enabled, MC #440b Disabled, MC #351c Enabled
+V|6|MC #711 Disabled, MC #710 Enabled, MC #440b Enabled, MC #351c Disabled
+V|7|MC #711 Disabled, MC #710 Enabled, MC #440b Enabled, MC #351c Enabled
+V|8|MC #711 Enabled, MC #710 Disabled, MC #440b Disabled, MC #351c Disabled
+V|9|MC #711 Enabled, MC #710 Disabled, MC #440b Disabled, MC #351c Enabled
+V|A|MC #711 Enabled, MC #710 Disabled, MC #440b Enabled, MC #351c Disabled
+V|B|MC #711 Enabled, MC #710 Disabled, MC #440b Enabled, MC #351c Enabled
+V|C|MC #711 Enabled, MC #710 Enabled, MC #440b Disabled, MC #351c Disabled
+V|D|MC #711 Enabled, MC #710 Enabled, MC #440b Disabled, MC #351c Enabled
+V|E|MC #711 Enabled, MC #710 Enabled, MC #440b Enabled, MC #351c Disabled
+V|F|MC #711 Enabled, MC #710 Enabled, MC #440b Enabled, MC #351c Enabled
+F|23|1|2|1||MC #658 / MC #657 / MC #656 / MC #655
+V|0|MC #658 Disabled, MC #657 Disabled, MC #656 Disabled, MC #655 Disabled
+V|1|MC #658 Disabled, MC #657 Disabled, MC #656 Disabled, MC #655 Enabled
+V|2|MC #658 Disabled, MC #657 Disabled, MC #656 Enabled, MC #655 Disabled
+V|3|MC #658 Disabled, MC #657 Disabled, MC #656 Enabled, MC #655 Enabled
+V|4|MC #658 Disabled, MC #657 Enabled, MC #656 Disabled, MC #655 Disabled
+V|5|MC #658 Disabled, MC #657 Enabled, MC #656 Disabled, MC #655 Enabled
+V|6|MC #658 Disabled, MC #657 Enabled, MC #656 Enabled, MC #655 Disabled
+V|7|MC #658 Disabled, MC #657 Enabled, MC #656 Enabled, MC #655 Enabled
+V|8|MC #658 Enabled, MC #657 Disabled, MC #656 Disabled, MC #655 Disabled
+V|9|MC #658 Enabled, MC #657 Disabled, MC #656 Disabled, MC #655 Enabled
+V|A|MC #658 Enabled, MC #657 Disabled, MC #656 Enabled, MC #655 Disabled
+V|B|MC #658 Enabled, MC #657 Disabled, MC #656 Enabled, MC #655 Enabled
+V|C|MC #658 Enabled, MC #657 Enabled, MC #656 Disabled, MC #655 Disabled
+V|D|MC #658 Enabled, MC #657 Enabled, MC #656 Disabled, MC #655 Enabled
+V|E|MC #658 Enabled, MC #657 Enabled, MC #656 Enabled, MC #655 Disabled
+V|F|MC #658 Enabled, MC #657 Enabled, MC #656 Enabled, MC #655 Enabled
+F|23|1|3|1||MC #761 / MC #760 / MC #725 / MC #724
+V|0|MC #761 Disabled, MC #760 Disabled, MC #725 Disabled, MC #724 Disabled
+V|1|MC #761 Disabled, MC #760 Disabled, MC #725 Disabled, MC #724 Enabled
+V|2|MC #761 Disabled, MC #760 Disabled, MC #725 Enabled, MC #724 Disabled
+V|3|MC #761 Disabled, MC #760 Disabled, MC #725 Enabled, MC #724 Enabled
+V|4|MC #761 Disabled, MC #760 Enabled, MC #725 Disabled, MC #724 Disabled
+V|5|MC #761 Disabled, MC #760 Enabled, MC #725 Disabled, MC #724 Enabled
+V|6|MC #761 Disabled, MC #760 Enabled, MC #725 Enabled, MC #724 Disabled
+V|7|MC #761 Disabled, MC #760 Enabled, MC #725 Enabled, MC #724 Enabled
+V|8|MC #761 Enabled, MC #760 Disabled, MC #725 Disabled, MC #724 Disabled
+V|9|MC #761 Enabled, MC #760 Disabled, MC #725 Disabled, MC #724 Enabled
+V|A|MC #761 Enabled, MC #760 Disabled, MC #725 Enabled, MC #724 Disabled
+V|B|MC #761 Enabled, MC #760 Disabled, MC #725 Enabled, MC #724 Enabled
+V|C|MC #761 Enabled, MC #760 Enabled, MC #725 Disabled, MC #724 Disabled
+V|D|MC #761 Enabled, MC #760 Enabled, MC #725 Disabled, MC #724 Enabled
+V|E|MC #761 Enabled, MC #760 Enabled, MC #725 Enabled, MC #724 Disabled
+V|F|MC #761 Enabled, MC #760 Enabled, MC #725 Enabled, MC #724 Enabled
+F|23|1|4|1||MC #645 / MC #1021 / MC #1020 / MC #734
+V|0|MC #645 Disabled, MC #1021 Disabled, MC #1020 Disabled, MC #734 Disabled
+V|1|MC #645 Disabled, MC #1021 Disabled, MC #1020 Disabled, MC #734 Enabled
+V|2|MC #645 Disabled, MC #1021 Disabled, MC #1020 Enabled, MC #734 Disabled
+V|3|MC #645 Disabled, MC #1021 Disabled, MC #1020 Enabled, MC #734 Enabled
+V|4|MC #645 Disabled, MC #1021 Enabled, MC #1020 Disabled, MC #734 Disabled
+V|5|MC #645 Disabled, MC #1021 Enabled, MC #1020 Disabled, MC #734 Enabled
+V|6|MC #645 Disabled, MC #1021 Enabled, MC #1020 Enabled, MC #734 Disabled
+V|7|MC #645 Disabled, MC #1021 Enabled, MC #1020 Enabled, MC #734 Enabled
+V|8|MC #645 Enabled, MC #1021 Disabled, MC #1020 Disabled, MC #734 Disabled
+V|9|MC #645 Enabled, MC #1021 Disabled, MC #1020 Disabled, MC #734 Enabled
+V|A|MC #645 Enabled, MC #1021 Disabled, MC #1020 Enabled, MC #734 Disabled
+V|B|MC #645 Enabled, MC #1021 Disabled, MC #1020 Enabled, MC #734 Enabled
+V|C|MC #645 Enabled, MC #1021 Enabled, MC #1020 Disabled, MC #734 Disabled
+V|D|MC #645 Enabled, MC #1021 Enabled, MC #1020 Disabled, MC #734 Enabled
+V|E|MC #645 Enabled, MC #1021 Enabled, MC #1020 Enabled, MC #734 Disabled
+V|F|MC #645 Enabled, MC #1021 Enabled, MC #1020 Enabled, MC #734 Enabled
+F|23|1|5|1||MC #733 / MC #732 / MC #731 / MC #730
+V|0|MC #733 Disabled, MC #732 Disabled, MC #731 Disabled, MC #730 Disabled
+V|1|MC #733 Disabled, MC #732 Disabled, MC #731 Disabled, MC #730 Enabled
+V|2|MC #733 Disabled, MC #732 Disabled, MC #731 Enabled, MC #730 Disabled
+V|3|MC #733 Disabled, MC #732 Disabled, MC #731 Enabled, MC #730 Enabled
+V|4|MC #733 Disabled, MC #732 Enabled, MC #731 Disabled, MC #730 Disabled
+V|5|MC #733 Disabled, MC #732 Enabled, MC #731 Disabled, MC #730 Enabled
+V|6|MC #733 Disabled, MC #732 Enabled, MC #731 Enabled, MC #730 Disabled
+V|7|MC #733 Disabled, MC #732 Enabled, MC #731 Enabled, MC #730 Enabled
+V|8|MC #733 Enabled, MC #732 Disabled, MC #731 Disabled, MC #730 Disabled
+V|9|MC #733 Enabled, MC #732 Disabled, MC #731 Disabled, MC #730 Enabled
+V|A|MC #733 Enabled, MC #732 Disabled, MC #731 Enabled, MC #730 Disabled
+V|B|MC #733 Enabled, MC #732 Disabled, MC #731 Enabled, MC #730 Enabled
+V|C|MC #733 Enabled, MC #732 Enabled, MC #731 Disabled, MC #730 Disabled
+V|D|MC #733 Enabled, MC #732 Enabled, MC #731 Disabled, MC #730 Enabled
+V|E|MC #733 Enabled, MC #732 Enabled, MC #731 Enabled, MC #730 Disabled
+V|F|MC #733 Enabled, MC #732 Enabled, MC #731 Enabled, MC #730 Enabled
+F|23|1|7|1||MC #791 / MC #790 / MC #633 / MC #646
+V|0|MC #791 Disabled, MC #790 Disabled, MC #633 Disabled, MC #646 Disabled
+V|1|MC #791 Disabled, MC #790 Disabled, MC #633 Disabled, MC #646 Enabled
+V|2|MC #791 Disabled, MC #790 Disabled, MC #633 Enabled, MC #646 Disabled
+V|3|MC #791 Disabled, MC #790 Disabled, MC #633 Enabled, MC #646 Enabled
+V|4|MC #791 Disabled, MC #790 Enabled, MC #633 Disabled, MC #646 Disabled
+V|5|MC #791 Disabled, MC #790 Enabled, MC #633 Disabled, MC #646 Enabled
+V|6|MC #791 Disabled, MC #790 Enabled, MC #633 Enabled, MC #646 Disabled
+V|7|MC #791 Disabled, MC #790 Enabled, MC #633 Enabled, MC #646 Enabled
+V|8|MC #791 Enabled, MC #790 Disabled, MC #633 Disabled, MC #646 Disabled
+V|9|MC #791 Enabled, MC #790 Disabled, MC #633 Disabled, MC #646 Enabled
+V|A|MC #791 Enabled, MC #790 Disabled, MC #633 Enabled, MC #646 Disabled
+V|B|MC #791 Enabled, MC #790 Disabled, MC #633 Enabled, MC #646 Enabled
+V|C|MC #791 Enabled, MC #790 Enabled, MC #633 Disabled, MC #646 Disabled
+V|D|MC #791 Enabled, MC #790 Enabled, MC #633 Disabled, MC #646 Enabled
+V|E|MC #791 Enabled, MC #790 Enabled, MC #633 Enabled, MC #646 Disabled
+V|F|MC #791 Enabled, MC #790 Enabled, MC #633 Enabled, MC #646 Enabled
+F|27|1|0|1||EEP Beltminder Passenger / EEP Beltminder Driver / EEP Beltminder Rear
+V|0|EEP Beltminder Passenger Disabled, EEP Beltminder Driver Disabled, EEP Beltminder Rear Disabled
+V|1|EEP Beltminder Passenger Disabled, EEP Beltminder Driver Disabled, EEP Beltminder Rear Enabled
+V|2|EEP Beltminder Passenger Disabled, EEP Beltminder Driver Enabled, EEP Beltminder Rear Disabled
+V|3|EEP Beltminder Passenger Disabled, EEP Beltminder Driver Enabled, EEP Beltminder Rear Enabled
+V|4|EEP Beltminder Passenger Enabled, EEP Beltminder Driver Disabled, EEP Beltminder Rear Disabled
+V|5|EEP Beltminder Passenger Enabled, EEP Beltminder Driver Disabled, EEP Beltminder Rear Enabled
+V|6|EEP Beltminder Passenger Enabled, EEP Beltminder Driver Enabled, EEP Beltminder Rear Disabled
+V|7|EEP Beltminder Passenger Enabled, EEP Beltminder Driver Enabled, EEP Beltminder Rear Enabled
+F|28|1|0|1||Feature HandbrakeChime / Feature GearShiftIndicator / Feature ECOScout / Feature DriverAlertSystem (DAS)
+V|0|Feature HBChime Disabled, Feature GearShiftInd Disabled, Feature ECOScout Disabled, Feature DAS Disabled
+V|1|Feature HBChime Disabled, Feature GearShiftInd Disabled, Feature ECOScout Disabled, Feature DAS Enabled
+V|2|Feature HBChime Disabled, Feature GearShiftInd Disabled, Feature ECOScout Enabled, Feature DAS Disabled
+V|3|Feature HBChime Disabled, Feature GearShiftInd Disabled, Feature ECOScout Enabled, Feature DAS Enabled
+V|4|Feature HBChime Disabled, Feature GearShiftInd Enabled, Feature ECOScout Disabled, Feature DAS Disabled
+V|5|Feature HBChime Disabled, Feature GearShiftInd Enabled, Feature ECOScout Disabled, Feature DAS Enabled
+V|6|Feature HBChime Disabled, Feature GearShiftInd Enabled, Feature ECOScout Enabled, Feature DAS Disabled
+V|7|Feature HBChime Disabled, Feature GearShiftInd Enabled, Feature ECOScout Enabled, Feature DAS Enabled
+V|8|Feature HBChime Enabled, Feature GearShiftInd Disabled, Feature ECOScout Disabled, Feature DAS Disabled
+V|9|Feature HBChime Enabled, Feature GearShiftInd Disabled, Feature ECOScout Disabled, Feature DAS Enabled
+V|A|Feature HBChime Enabled, Feature GearShiftInd Disabled, Feature ECOScout Enabled, Feature DAS Disabled
+V|B|Feature HBChime Enabled, Feature GearShiftInd Disabled, Feature ECOScout Enabled, Feature DAS Enabled
+V|C|Feature HBChime Enabled, Feature GearShiftInd Enabled, Feature ECOScout Disabled, Feature DAS Disabled
+V|D|Feature HBChime Enabled, Feature GearShiftInd Enabled, Feature ECOScout Disabled, Feature DAS Enabled
+V|E|Feature HBChime Enabled, Feature GearShiftInd Enabled, Feature ECOScout Enabled, Feature DAS Disabled
+V|F|Feature HBChime Enabled, Feature GearShiftInd Enabled, Feature ECOScout Enabled, Feature DAS Enabled
+F|28|1|1|1||Feature DDS / Feature CC / Feature ACC FCW / Feature ASLD
+V|0|Feature DDS Disabled, Feature CC Disabled, Feature ACC FCW Disabled, Feature ASLD Disabled
+V|1|Feature DDS Disabled, Feature CC Disabled, Feature ACC FCW Disabled, Feature ASLD Enabled
+V|2|Feature DDS Disabled, Feature CC Disabled, Feature ACC FCW Enabled, Feature ASLD Disabled
+V|3|Feature DDS Disabled, Feature CC Disabled, Feature ACC FCW Enabled, Feature ASLD Enabled
+V|4|Feature DDS Disabled, Feature CC Enabled, Feature ACC FCW Disabled, Feature ASLD Disabled
+V|5|Feature DDS Disabled, Feature CC Enabled, Feature ACC FCW Disabled, Feature ASLD Enabled
+V|6|Feature DDS Disabled, Feature CC Enabled, Feature ACC FCW Enabled, Feature ASLD Disabled
+V|7|Feature DDS Disabled, Feature CC Enabled, Feature ACC FCW Enabled, Feature ASLD Enabled
+V|8|Feature DDS Enabled, Feature CC Disabled, Feature ACC FCW Disabled, Feature ASLD Disabled
+V|9|Feature DDS Enabled, Feature CC Disabled, Feature ACC FCW Disabled, Feature ASLD Enabled
+V|A|Feature DDS Enabled, Feature CC Disabled, Feature ACC FCW Enabled, Feature ASLD Disabled
+V|B|Feature DDS Enabled, Feature CC Disabled, Feature ACC FCW Enabled, Feature ASLD Enabled
+V|C|Feature DDS Enabled, Feature CC Enabled, Feature ACC FCW Disabled, Feature ASLD Disabled
+V|D|Feature DDS Enabled, Feature CC Enabled, Feature ACC FCW Disabled, Feature ASLD Enabled
+V|E|Feature DDS Enabled, Feature CC Enabled, Feature ACC FCW Enabled, Feature ASLD Disabled
+V|F|Feature DDS Enabled, Feature CC Enabled, Feature ACC FCW Enabled, Feature ASLD Enabled
+F|28|1|2|1||Feature BTSI (C346 China) / Feature ST (C346 FordST) / Feature TPMS / Feature NavigationRepeater
+V|0|Feature BTSI Disabled, Feature ST Disabled, Feature TPMS Disabled, Feature NavigationRepeater Disabled
+V|1|Feature BTSI Disabled, Feature ST Disabled, Feature TPMS Disabled, Feature NavigationRepeater Enabled
+V|2|Feature BTSI Disabled, Feature ST Disabled, Feature TPMS Enabled, Feature NavigationRepeater Disabled
+V|3|Feature BTSI Disabled, Feature ST Disabled, Feature TPMS Enabled, Feature NavigationRepeater Enabled
+V|4|Feature BTSI Disabled, Feature ST Enabled, Feature TPMS Disabled, Feature NavigationRepeater Disabled
+V|5|Feature BTSI Disabled, Feature ST Enabled, Feature TPMS Disabled, Feature NavigationRepeater Enabled
+V|6|Feature BTSI Disabled, Feature ST Enabled, Feature TPMS Enabled, Feature NavigationRepeater Disabled
+V|7|Feature BTSI Disabled, Feature ST Enabled, Feature TPMS Enabled, Feature NavigationRepeater Enabled
+V|8|Feature BTSI Enabled, Feature ST Disabled, Feature TPMS Disabled, Feature NavigationRepeater Disabled
+V|9|Feature BTSI Enabled, Feature ST Disabled, Feature TPMS Disabled, Feature NavigationRepeater Enabled
+V|A|Feature BTSI Enabled, Feature ST Disabled, Feature TPMS Enabled, Feature NavigationRepeater Disabled
+V|B|Feature BTSI Enabled, Feature ST Disabled, Feature TPMS Enabled, Feature NavigationRepeater Enabled
+V|C|Feature BTSI Enabled, Feature ST Enabled, Feature TPMS Disabled, Feature NavigationRepeater Disabled
+V|D|Feature BTSI Enabled, Feature ST Enabled, Feature TPMS Disabled, Feature NavigationRepeater Enabled
+V|E|Feature BTSI Enabled, Feature ST Enabled, Feature TPMS Enabled, Feature NavigationRepeater Disabled
+V|F|Feature BTSI Enabled, Feature ST Enabled, Feature TPMS Enabled, Feature NavigationRepeater Enabled
+F|28|1|3|1||Feature LaneCenteringAid (LCA) / Feature LaneKeepingAid (LKA) / Feature LaneDepartureWarning (LDW) / Feature Gateway
+V|0|Feature LCA Disabled, Feature LKA Disabled, Feature LDW Disabled, Feature Gateway Disabled
+V|1|Feature LCA Disabled, Feature LKA Disabled, Feature LDW Disabled, Feature Gateway Enabled
+V|2|Feature LCA Disabled, Feature LKA Disabled, Feature LDW Enabled, Feature Gateway Disabled
+V|3|Feature LCA Disabled, Feature LKA Disabled, Feature LDW Enabled, Feature Gateway Enabled
+V|4|Feature LCA Disabled, Feature LKA Enabled, Feature LDW Disabled, Feature Gateway Disabled
+V|5|Feature LCA Disabled, Feature LKA Enabled, Feature LDW Disabled, Feature Gateway Enabled
+V|6|Feature LCA Disabled, Feature LKA Enabled, Feature LDW Enabled, Feature Gateway Disabled
+V|7|Feature LCA Disabled, Feature LKA Enabled, Feature LDW Enabled, Feature Gateway Enabled
+V|8|Feature LCA Enabled, Feature LKA Disabled, Feature LDW Disabled, Feature Gateway Disabled
+V|9|Feature LCA Enabled, Feature LKA Disabled, Feature LDW Disabled, Feature Gateway Enabled
+V|A|Feature LCA Enabled, Feature LKA Disabled, Feature LDW Enabled, Feature Gateway Disabled
+V|B|Feature LCA Enabled, Feature LKA Disabled, Feature LDW Enabled, Feature Gateway Enabled
+V|C|Feature LCA Enabled, Feature LKA Enabled, Feature LDW Disabled, Feature Gateway Disabled
+V|D|Feature LCA Enabled, Feature LKA Enabled, Feature LDW Disabled, Feature Gateway Enabled
+V|E|Feature LCA Enabled, Feature LKA Enabled, Feature LDW Enabled, Feature Gateway Disabled
+V|F|Feature LCA Enabled, Feature LKA Enabled, Feature LDW Enabled, Feature Gateway Enabled
+F|28|1|4|1||Feature DI
+V|0|Feature DI Disabled
+V|1|Feature DI Enabled
+F|28|1|5|1||Feature CrossTrafficAlert (CTA) / Feature LiftGateChimes / Feature DevFrames / Feature RemoteStart
+V|0|Feature CTA Disabled, Feature LiftGateChimes Disabled, Feature DevFrames Disabled, Feature RemoteStart Disabled
+V|1|Feature CTA Disabled, Feature LiftGateChimes Disabled, Feature DevFrames Disabled, Feature RemoteStart Enabled
+V|2|Feature CTA Disabled, Feature LiftGateChimes Disabled, Feature DevFrames Enabled, Feature RemoteStart Disabled
+V|3|Feature CTA Disabled, Feature LiftGateChimes Disabled, Feature DevFrames Enabled, Feature RemoteStart Enabled
+V|4|Feature CTA Disabled, Feature LiftGateChimes Enabled, Feature DevFrames Disabled, Feature RemoteStart Disabled
+V|5|Feature CTA Disabled, Feature LiftGateChimes Enabled, Feature DevFrames Disabled, Feature RemoteStart Enabled
+V|6|Feature CTA Disabled, Feature LiftGateChimes Enabled, Feature DevFrames Enabled, Feature RemoteStart Disabled
+V|7|Feature CTA Disabled, Feature LiftGateChimes Enabled, Feature DevFrames Enabled, Feature RemoteStart Enabled
+V|8|Feature CTA Enabled, Feature LiftGateChimes Disabled, Feature DevFrames Disabled, Feature RemoteStart Disabled
+V|9|Feature CTA Enabled, Feature LiftGateChimes Disabled, Feature DevFrames Disabled, Feature RemoteStart Enabled
+V|A|Feature CTA Enabled, Feature LiftGateChimes Disabled, Feature DevFrames Enabled, Feature RemoteStart Disabled
+V|B|Feature CTA Enabled, Feature LiftGateChimes Disabled, Feature DevFrames Enabled, Feature RemoteStart Enabled
+V|C|Feature CTA Enabled, Feature LiftGateChimes Enabled, Feature DevFrames Disabled, Feature RemoteStart Disabled
+V|D|Feature CTA Enabled, Feature LiftGateChimes Enabled, Feature DevFrames Disabled, Feature RemoteStart Enabled
+V|E|Feature CTA Enabled, Feature LiftGateChimes Enabled, Feature DevFrames Enabled, Feature RemoteStart Disabled
+V|F|Feature CTA Enabled, Feature LiftGateChimes Enabled, Feature DevFrames Enabled, Feature RemoteStart Enabled
+F|29|1|0|1||Feature MyKey ParkingAid / Feature MyKey Beltminder / Feature MyKey TractionControl
+V|0|Feature MyKey ParkingAid Disabled, Feature MyKey Beltminder Disabled, Feature MyKey TractionControl Disabled
+V|1|Feature MyKey ParkingAid Disabled, Feature MyKey Beltminder Disabled, Feature MyKey TractionControl Enabled
+V|2|Feature MyKey ParkingAid Disabled, Feature MyKey Beltminder Enabled, Feature MyKey TractionControl Disabled
+V|3|Feature MyKey ParkingAid Disabled, Feature MyKey Beltminder Enabled, Feature MyKey TractionControl Enabled
+V|4|Feature MyKey ParkingAid Enabled, Feature MyKey Beltminder Disabled, Feature MyKey TractionControl Disabled
+V|5|Feature MyKey ParkingAid Enabled, Feature MyKey Beltminder Disabled, Feature MyKey TractionControl Enabled
+V|6|Feature MyKey ParkingAid Enabled, Feature MyKey Beltminder Enabled, Feature MyKey TractionControl Disabled
+V|7|Feature MyKey ParkingAid Enabled, Feature MyKey Beltminder Enabled, Feature MyKey TractionControl Enabled
+F|29|1|1|1||Feature MyKey SpeedLimit / Feature MyKey SpeedWarning / Feature MyKey TotalNumberKeys / Feature MyKey
+V|0|Feature MyKey SL Disabled, Feature MyKey SW Disabled, Feature MyKey TNK Disabled, Feature MyKey Disabled
+V|1|Feature MyKey SL Disabled, Feature MyKey SW Disabled, Feature MyKey TNK Disabled, Feature MyKey Enabled
+V|2|Feature MyKey SL Disabled, Feature MyKey SW Disabled, Feature MyKey TNK Enabled, Feature MyKey Disabled
+V|3|Feature MyKey SL Disabled, Feature MyKey SW Disabled, Feature MyKey TNK Enabled, Feature MyKey Enabled
+V|4|Feature MyKey SL Disabled, Feature MyKey SW Enabled, Feature MyKey TNK Disabled, Feature MyKey Disabled
+V|5|Feature MyKey SL Disabled, Feature MyKey SW Enabled, Feature MyKey TNK Disabled, Feature MyKey Enabled
+V|6|Feature MyKey SL Disabled, Feature MyKey SW Enabled, Feature MyKey TNK Enabled, Feature MyKey Disabled
+V|7|Feature MyKey SL Disabled, Feature MyKey SW Enabled, Feature MyKey TNK Enabled, Feature MyKey Enabled
+V|8|Feature MyKey SL Enabled, Feature MyKey SW Disabled, Feature MyKey TNK Disabled, Feature MyKey Disabled
+V|9|Feature MyKey SL Enabled, Feature MyKey SW Disabled, Feature MyKey TNK Disabled, Feature MyKey Enabled
+V|A|Feature MyKey SL Enabled, Feature MyKey SW Disabled, Feature MyKey TNK Enabled, Feature MyKey Disabled
+V|B|Feature MyKey SL Enabled, Feature MyKey SW Disabled, Feature MyKey TNK Enabled, Feature MyKey Enabled
+V|C|Feature MyKey SL Enabled, Feature MyKey SW Enabled, Feature MyKey TNK Disabled, Feature MyKey Disabled
+V|D|Feature MyKey SL Enabled, Feature MyKey SW Enabled, Feature MyKey TNK Disabled, Feature MyKey Enabled
+V|E|Feature MyKey SL Enabled, Feature MyKey SW Enabled, Feature MyKey TNK Enabled, Feature MyKey Disabled
+V|F|Feature MyKey SL Enabled, Feature MyKey SW Enabled, Feature MyKey TNK Enabled, Feature MyKey Enabled
+F|29|1|2|1||Feature MyKey ESC
+V|0|Feature MyKey ESC Disabled
+V|1|Feature MyKey ESC Enabled
+F|29|1|3|1||Feature MyKey VolumeLimit / Feature MyKey TotalDrivenMiles / Feature MyKey LowFuel
+V|0|Feature MyKey VolumeLimit Disabled, Feature MyKey TotalDrivenMiles Disabled, Feature MyKey LowFuel Disabled
+V|1|Feature MyKey VolumeLimit Disabled, Feature MyKey TotalDrivenMiles Disabled, Feature MyKey LowFuel Enabled
+V|2|Feature MyKey VolumeLimit Disabled, Feature MyKey TotalDrivenMiles Enabled, Feature MyKey LowFuel Disabled
+V|3|Feature MyKey VolumeLimit Disabled, Feature MyKey TotalDrivenMiles Enabled, Feature MyKey LowFuel Enabled
+V|4|Feature MyKey VolumeLimit Enabled, Feature MyKey TotalDrivenMiles Disabled, Feature MyKey LowFuel Disabled
+V|5|Feature MyKey VolumeLimit Enabled, Feature MyKey TotalDrivenMiles Disabled, Feature MyKey LowFuel Enabled
+V|6|Feature MyKey VolumeLimit Enabled, Feature MyKey TotalDrivenMiles Enabled, Feature MyKey LowFuel Disabled
+V|7|Feature MyKey VolumeLimit Enabled, Feature MyKey TotalDrivenMiles Enabled, Feature MyKey LowFuel Enabled
+F|30|1|0|1||Feature StartStop HMI#06 / Feature StartStop HMI#05 / Feature StartStop HMI#04 / Feature StartStop HMI#03
+V|0|Feature SS HMI#06 Disabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Disabled
+V|1|Feature SS HMI#06 Disabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Enabled
+V|2|Feature SS HMI#06 Disabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Disabled
+V|3|Feature SS HMI#06 Disabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Enabled
+V|4|Feature SS HMI#06 Disabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Disabled
+V|5|Feature SS HMI#06 Disabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Enabled
+V|6|Feature SS HMI#06 Disabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Disabled
+V|7|Feature SS HMI#06 Disabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Enabled
+V|8|Feature SS HMI#06 Enabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Disabled
+V|9|Feature SS HMI#06 Enabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Enabled
+V|A|Feature SS HMI#06 Enabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Disabled
+V|B|Feature SS HMI#06 Enabled, Feature SS HMI#05 Disabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Enabled
+V|C|Feature SS HMI#06 Enabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Disabled
+V|D|Feature SS HMI#06 Enabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Disabled, Feature SS HMI#03 Enabled
+V|E|Feature SS HMI#06 Enabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Disabled
+V|F|Feature SS HMI#06 Enabled, Feature SS HMI#05 Enabled, Feature SS HMI#04 Enabled, Feature SS HMI#03 Enabled
+F|30|1|1|1||Feature StartStop HMI#02 / Feature StartStop HMI#01 / Feature StartStop ClusterFreeze / Feature StartStop
+V|0|Feature SS HMI#02 Disabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Disabled, Feature SS Disabled
+V|1|Feature SS HMI#02 Disabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Disabled, Feature SS Enabled
+V|2|Feature SS HMI#02 Disabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Enabled, Feature SS Disabled
+V|3|Feature SS HMI#02 Disabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Enabled, Feature SS Enabled
+V|4|Feature SS HMI#02 Disabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Disabled, Feature SS Disabled
+V|5|Feature SS HMI#02 Disabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Disabled, Feature SS Enabled
+V|6|Feature SS HMI#02 Disabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Enabled, Feature SS Disabled
+V|7|Feature SS HMI#02 Disabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Enabled, Feature SS Enabled
+V|8|Feature SS HMI#02 Enabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Disabled, Feature SS Disabled
+V|9|Feature SS HMI#02 Enabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Disabled, Feature SS Enabled
+V|A|Feature SS HMI#02 Enabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Enabled, Feature SS Disabled
+V|B|Feature SS HMI#02 Enabled, Feature SS HMI#01 Disabled, Feature SS ClusterFreeze Enabled, Feature SS Enabled
+V|C|Feature SS HMI#02 Enabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Disabled, Feature SS Disabled
+V|D|Feature SS HMI#02 Enabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Disabled, Feature SS Enabled
+V|E|Feature SS HMI#02 Enabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Enabled, Feature SS Disabled
+V|F|Feature SS HMI#02 Enabled, Feature SS HMI#01 Enabled, Feature SS ClusterFreeze Enabled, Feature SS Enabled
+F|30|1|2|1||Feature StartStop HMI#14 / Feature StartStop HMI#13 / Feature StartStop HMI#12 / Feature StartStop HMI#11
+V|0|Feature SS HMI#14 Disabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Disabled
+V|1|Feature SS HMI#14 Disabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Enabled
+V|2|Feature SS HMI#14 Disabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Disabled
+V|3|Feature SS HMI#14 Disabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Enabled
+V|4|Feature SS HMI#14 Disabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Disabled
+V|5|Feature SS HMI#14 Disabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Enabled
+V|6|Feature SS HMI#14 Disabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Disabled
+V|7|Feature SS HMI#14 Disabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Enabled
+V|8|Feature SS HMI#14 Enabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Disabled
+V|9|Feature SS HMI#14 Enabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Enabled
+V|A|Feature SS HMI#14 Enabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Disabled
+V|B|Feature SS HMI#14 Enabled, Feature SS HMI#13 Disabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Enabled
+V|C|Feature SS HMI#14 Enabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Disabled
+V|D|Feature SS HMI#14 Enabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Disabled, Feature SS HMI#11 Enabled
+V|E|Feature SS HMI#14 Enabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Disabled
+V|F|Feature SS HMI#14 Enabled, Feature SS HMI#13 Enabled, Feature SS HMI#12 Enabled, Feature SS HMI#11 Enabled
+F|30|1|3|1||Feature StartStop HMI#10 / Feature StartStop HMI#09 / Feature StartStop HMI#08 / Feature StartStop HMI#07
+V|0|Feature SS HMI#10 Disabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Disabled
+V|1|Feature SS HMI#10 Disabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Enabled
+V|2|Feature SS HMI#10 Disabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Disabled
+V|3|Feature SS HMI#10 Disabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Enabled
+V|4|Feature SS HMI#10 Disabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Disabled
+V|5|Feature SS HMI#10 Disabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Enabled
+V|6|Feature SS HMI#10 Disabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Disabled
+V|7|Feature SS HMI#10 Disabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Enabled
+V|8|Feature SS HMI#10 Enabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Disabled
+V|9|Feature SS HMI#10 Enabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Enabled
+V|A|Feature SS HMI#10 Enabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Disabled
+V|B|Feature SS HMI#10 Enabled, Feature SS HMI#09 Disabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Enabled
+V|C|Feature SS HMI#10 Enabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Disabled
+V|D|Feature SS HMI#10 Enabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Disabled, Feature SS HMI#07 Enabled
+V|E|Feature SS HMI#10 Enabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Disabled
+V|F|Feature SS HMI#10 Enabled, Feature SS HMI#09 Enabled, Feature SS HMI#08 Enabled, Feature SS HMI#07 Enabled
+F|30|1|5|1||ParamEEP StartStop RPM VehicleSpeed / ParamEEP StartStop RPM Threshold / Feature StartStop HMI#16 / Feature StartStop HMI#15
+V|0|EEP SS RPM VS Disabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Disabled
+V|1|EEP SS RPM VS Disabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Enabled
+V|2|EEP SS RPM VS Disabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Disabled
+V|3|EEP SS RPM VS Disabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Enabled
+V|4|EEP SS RPM VS Disabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Disabled
+V|5|EEP SS RPM VS Disabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Enabled
+V|6|EEP SS RPM VS Disabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Disabled
+V|7|EEP SS RPM VS Disabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Enabled
+V|8|EEP SS RPM VS Enabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Disabled
+V|9|EEP SS RPM VS Enabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Enabled
+V|A|EEP SS RPM VS Enabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Disabled
+V|B|EEP SS RPM VS Enabled, EEP SS RPM Threshold Disabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Enabled
+V|C|EEP SS RPM VS Enabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Disabled
+V|D|EEP SS RPM VS Enabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Disabled, Feature SS HMI#15 Enabled
+V|E|EEP SS RPM VS Enabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Disabled
+V|F|EEP SS RPM VS Enabled, EEP SS RPM Threshold Enabled, Feature SS HMI#16 Enabled, Feature SS HMI#15 Enabled
+F|31|1|0|1||Feature TSR HMI#04 / Feature TSR HMI#03b / Feature TSR HMI#03a / Feature TSR HMI#02
+V|0|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Disabled
+V|1|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Enabled
+V|2|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Disabled
+V|3|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Enabled
+V|4|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Disabled
+V|5|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Enabled
+V|6|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Disabled
+V|7|Feature TSR HMI#04 Disabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Enabled
+V|8|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Disabled
+V|9|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Enabled
+V|A|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Disabled
+V|B|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Disabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Enabled
+V|C|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Disabled
+V|D|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Disabled, Feature TSR HMI#02 Enabled
+V|E|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Disabled
+V|F|Feature TSR HMI#04 Enabled, Feature TSR HMI#03b Enabled, Feature TSR HMI#03a Enabled, Feature TSR HMI#02 Enabled
+F|31|1|1|1||Feature TSR HMI#01b / Feature TSR HMI#01a / Feature TSR OverspeedWarning / Feature TSR
+V|0|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Disabled, Feature TSR Disabled
+V|1|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Disabled, Feature TSR Enabled
+V|2|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Enabled, Feature TSR Disabled
+V|3|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Enabled, Feature TSR Enabled
+V|4|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Disabled, Feature TSR Disabled
+V|5|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Disabled, Feature TSR Enabled
+V|6|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Enabled, Feature TSR Disabled
+V|7|Feature TSR HMI#01b Disabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Enabled, Feature TSR Enabled
+V|8|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Disabled, Feature TSR Disabled
+V|9|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Disabled, Feature TSR Enabled
+V|A|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Enabled, Feature TSR Disabled
+V|B|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Disabled, Feature TSR OverspeedWarning Enabled, Feature TSR Enabled
+V|C|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Disabled, Feature TSR Disabled
+V|D|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Disabled, Feature TSR Enabled
+V|E|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Enabled, Feature TSR Disabled
+V|F|Feature TSR HMI#01b Enabled, Feature TSR HMI#01a Enabled, Feature TSR OverspeedWarning Enabled, Feature TSR Enabled
+F|31|1|2|1||Feature TSR HMI#09b / Feature TSR HMI#09a / Feature TSR HMI#08b / Feature TSR HMI#08a
+V|0|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Disabled
+V|1|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Enabled
+V|2|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Disabled
+V|3|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Enabled
+V|4|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Disabled
+V|5|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Enabled
+V|6|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Disabled
+V|7|Feature TSR HMI#09b Disabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Enabled
+V|8|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Disabled
+V|9|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Enabled
+V|A|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Disabled
+V|B|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Disabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Enabled
+V|C|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Disabled
+V|D|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Disabled, Feature TSR HMI#08a Enabled
+V|E|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Disabled
+V|F|Feature TSR HMI#09b Enabled, Feature TSR HMI#09a Enabled, Feature TSR HMI#08b Enabled, Feature TSR HMI#08a Enabled
+F|31|1|3|1||Feature TSR HMI#07b / Feature TSR HMI#07a / Feature TSR HMI#06 / Feature TSR HMI#05
+V|0|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Disabled
+V|1|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Enabled
+V|2|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Disabled
+V|3|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Enabled
+V|4|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Disabled
+V|5|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Enabled
+V|6|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Disabled
+V|7|Feature TSR HMI#07b Disabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Enabled
+V|8|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Disabled
+V|9|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Enabled
+V|A|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Disabled
+V|B|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Disabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Enabled
+V|C|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Disabled
+V|D|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Disabled, Feature TSR HMI#05 Enabled
+V|E|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Disabled
+V|F|Feature TSR HMI#07b Enabled, Feature TSR HMI#07a Enabled, Feature TSR HMI#06 Enabled, Feature TSR HMI#05 Enabled
+F|31|1|4|1||Feature TSR HMI#15 / Feature TSR HMI#14b / Feature TSR HMI#14a
+V|0|Feature TSR HMI#15 Disabled, Feature TSR HMI#14b Disabled, Feature TSR HMI#14a Disabled
+V|1|Feature TSR HMI#15 Disabled, Feature TSR HMI#14b Disabled, Feature TSR HMI#14a Enabled
+V|2|Feature TSR HMI#15 Disabled, Feature TSR HMI#14b Enabled, Feature TSR HMI#14a Disabled
+V|3|Feature TSR HMI#15 Disabled, Feature TSR HMI#14b Enabled, Feature TSR HMI#14a Enabled
+V|4|Feature TSR HMI#15 Enabled, Feature TSR HMI#14b Disabled, Feature TSR HMI#14a Disabled
+V|5|Feature TSR HMI#15 Enabled, Feature TSR HMI#14b Disabled, Feature TSR HMI#14a Enabled
+V|6|Feature TSR HMI#15 Enabled, Feature TSR HMI#14b Enabled, Feature TSR HMI#14a Disabled
+V|7|Feature TSR HMI#15 Enabled, Feature TSR HMI#14b Enabled, Feature TSR HMI#14a Enabled
+F|31|1|5|1||Feature TSR HMI#13 / Feature TSR HMI#12 / Feature TSR HMI#11 / Feature TSR HMI#10
+V|0|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Disabled
+V|1|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Enabled
+V|2|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Disabled
+V|3|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Enabled
+V|4|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Disabled
+V|5|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Enabled
+V|6|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Disabled
+V|7|Feature TSR HMI#13 Disabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Enabled
+V|8|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Disabled
+V|9|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Enabled
+V|A|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Disabled
+V|B|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Disabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Enabled
+V|C|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Disabled
+V|D|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Disabled, Feature TSR HMI#10 Enabled
+V|E|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Disabled
+V|F|Feature TSR HMI#13 Enabled, Feature TSR HMI#12 Enabled, Feature TSR HMI#11 Enabled, Feature TSR HMI#10 Enabled
+F|32|1|0|1||TT Overspeed / TT ECT / MC #1158 / MC #1159
+V|0|TT Overspeed Disabled, TT ECT Disabled, MC #1158 Disabled, MC #1159 Disabled
+V|1|TT Overspeed Disabled, TT ECT Disabled, MC #1158 Disabled, MC #1159 Enabled
+V|2|TT Overspeed Disabled, TT ECT Disabled, MC #1158 Enabled, MC #1159 Disabled
+V|3|TT Overspeed Disabled, TT ECT Disabled, MC #1158 Enabled, MC #1159 Enabled
+V|4|TT Overspeed Disabled, TT ECT Enabled, MC #1158 Disabled, MC #1159 Disabled
+V|5|TT Overspeed Disabled, TT ECT Enabled, MC #1158 Disabled, MC #1159 Enabled
+V|6|TT Overspeed Disabled, TT ECT Enabled, MC #1158 Enabled, MC #1159 Disabled
+V|7|TT Overspeed Disabled, TT ECT Enabled, MC #1158 Enabled, MC #1159 Enabled
+V|8|TT Overspeed Enabled, TT ECT Disabled, MC #1158 Disabled, MC #1159 Disabled
+V|9|TT Overspeed Enabled, TT ECT Disabled, MC #1158 Disabled, MC #1159 Enabled
+V|A|TT Overspeed Enabled, TT ECT Disabled, MC #1158 Enabled, MC #1159 Disabled
+V|B|TT Overspeed Enabled, TT ECT Disabled, MC #1158 Enabled, MC #1159 Enabled
+V|C|TT Overspeed Enabled, TT ECT Enabled, MC #1158 Disabled, MC #1159 Disabled
+V|D|TT Overspeed Enabled, TT ECT Enabled, MC #1158 Disabled, MC #1159 Enabled
+V|E|TT Overspeed Enabled, TT ECT Enabled, MC #1158 Enabled, MC #1159 Disabled
+V|F|TT Overspeed Enabled, TT ECT Enabled, MC #1158 Enabled, MC #1159 Enabled
+F|32|1|1|1||MC #537 / MC #578 / MC #536 / MC #535
+V|0|MC #537 Disabled, MC #578 Disabled, MC #536 Disabled, MC #535 Disabled
+V|1|MC #537 Disabled, MC #578 Disabled, MC #536 Disabled, MC #535 Enabled
+V|2|MC #537 Disabled, MC #578 Disabled, MC #536 Enabled, MC #535 Disabled
+V|3|MC #537 Disabled, MC #578 Disabled, MC #536 Enabled, MC #535 Enabled
+V|4|MC #537 Disabled, MC #578 Enabled, MC #536 Disabled, MC #535 Disabled
+V|5|MC #537 Disabled, MC #578 Enabled, MC #536 Disabled, MC #535 Enabled
+V|6|MC #537 Disabled, MC #578 Enabled, MC #536 Enabled, MC #535 Disabled
+V|7|MC #537 Disabled, MC #578 Enabled, MC #536 Enabled, MC #535 Enabled
+V|8|MC #537 Enabled, MC #578 Disabled, MC #536 Disabled, MC #535 Disabled
+V|9|MC #537 Enabled, MC #578 Disabled, MC #536 Disabled, MC #535 Enabled
+V|A|MC #537 Enabled, MC #578 Disabled, MC #536 Enabled, MC #535 Disabled
+V|B|MC #537 Enabled, MC #578 Disabled, MC #536 Enabled, MC #535 Enabled
+V|C|MC #537 Enabled, MC #578 Enabled, MC #536 Disabled, MC #535 Disabled
+V|D|MC #537 Enabled, MC #578 Enabled, MC #536 Disabled, MC #535 Enabled
+V|E|MC #537 Enabled, MC #578 Enabled, MC #536 Enabled, MC #535 Disabled
+V|F|MC #537 Enabled, MC #578 Enabled, MC #536 Enabled, MC #535 Enabled
+F|32|1|2|1||MC #1155 / MC #263b / MC #262b / MC #261b
+V|0|MC #1155 Disabled, MC #263b Disabled, MC #262b Disabled, MC #261b Disabled
+V|1|MC #1155 Disabled, MC #263b Disabled, MC #262b Disabled, MC #261b Enabled
+V|2|MC #1155 Disabled, MC #263b Disabled, MC #262b Enabled, MC #261b Disabled
+V|3|MC #1155 Disabled, MC #263b Disabled, MC #262b Enabled, MC #261b Enabled
+V|4|MC #1155 Disabled, MC #263b Enabled, MC #262b Disabled, MC #261b Disabled
+V|5|MC #1155 Disabled, MC #263b Enabled, MC #262b Disabled, MC #261b Enabled
+V|6|MC #1155 Disabled, MC #263b Enabled, MC #262b Enabled, MC #261b Disabled
+V|7|MC #1155 Disabled, MC #263b Enabled, MC #262b Enabled, MC #261b Enabled
+V|8|MC #1155 Enabled, MC #263b Disabled, MC #262b Disabled, MC #261b Disabled
+V|9|MC #1155 Enabled, MC #263b Disabled, MC #262b Disabled, MC #261b Enabled
+V|A|MC #1155 Enabled, MC #263b Disabled, MC #262b Enabled, MC #261b Disabled
+V|B|MC #1155 Enabled, MC #263b Disabled, MC #262b Enabled, MC #261b Enabled
+V|C|MC #1155 Enabled, MC #263b Enabled, MC #262b Disabled, MC #261b Disabled
+V|D|MC #1155 Enabled, MC #263b Enabled, MC #262b Disabled, MC #261b Enabled
+V|E|MC #1155 Enabled, MC #263b Enabled, MC #262b Enabled, MC #261b Disabled
+V|F|MC #1155 Enabled, MC #263b Enabled, MC #262b Enabled, MC #261b Enabled
+F|32|1|3|1||MC #260b / MC #253b / MC #252b / MC #251b
+V|0|MC #260b Disabled, MC #253b Disabled, MC #252b Disabled, MC #251b Disabled
+V|1|MC #260b Disabled, MC #253b Disabled, MC #252b Disabled, MC #251b Enabled
+V|2|MC #260b Disabled, MC #253b Disabled, MC #252b Enabled, MC #251b Disabled
+V|3|MC #260b Disabled, MC #253b Disabled, MC #252b Enabled, MC #251b Enabled
+V|4|MC #260b Disabled, MC #253b Enabled, MC #252b Disabled, MC #251b Disabled
+V|5|MC #260b Disabled, MC #253b Enabled, MC #252b Disabled, MC #251b Enabled
+V|6|MC #260b Disabled, MC #253b Enabled, MC #252b Enabled, MC #251b Disabled
+V|7|MC #260b Disabled, MC #253b Enabled, MC #252b Enabled, MC #251b Enabled
+V|8|MC #260b Enabled, MC #253b Disabled, MC #252b Disabled, MC #251b Disabled
+V|9|MC #260b Enabled, MC #253b Disabled, MC #252b Disabled, MC #251b Enabled
+V|A|MC #260b Enabled, MC #253b Disabled, MC #252b Enabled, MC #251b Disabled
+V|B|MC #260b Enabled, MC #253b Disabled, MC #252b Enabled, MC #251b Enabled
+V|C|MC #260b Enabled, MC #253b Enabled, MC #252b Disabled, MC #251b Disabled
+V|D|MC #260b Enabled, MC #253b Enabled, MC #252b Disabled, MC #251b Enabled
+V|E|MC #260b Enabled, MC #253b Enabled, MC #252b Enabled, MC #251b Disabled
+V|F|MC #260b Enabled, MC #253b Enabled, MC #252b Enabled, MC #251b Enabled
+F|32|1|5|1||MC #1182
+V|0|MC #1182 Disabled
+V|1|MC #1182 Enabled
+F|34|1|0|1||DS VehicleGraphic
+V|0|DS VehicleGraphic Disabled
+V|1|DS VehicleGraphic Enabled
+F|34|1|1|1||DS StartStop / DS CTA / DS DTRL
+V|0|DS StartStop Disabled, DS CTA Disabled, DS DTRL Disabled
+V|1|DS StartStop Disabled, DS CTA Disabled, DS DTRL Enabled
+V|2|DS StartStop Disabled, DS CTA Enabled, DS DTRL Disabled
+V|3|DS StartStop Disabled, DS CTA Enabled, DS DTRL Enabled
+V|4|DS StartStop Enabled, DS CTA Disabled, DS DTRL Disabled
+V|5|DS StartStop Enabled, DS CTA Disabled, DS DTRL Enabled
+V|6|DS StartStop Enabled, DS CTA Enabled, DS DTRL Disabled
+V|7|DS StartStop Enabled, DS CTA Enabled, DS DTRL Enabled
+F|34|1|3|1||DS CC
+V|0|DS CC Disabled
+V|1|DS CC Enabled
+F|35|1|0|1||DS MyKey / DS DriverMonitor / DS LaneDepartureWarnIntensity / DS LaneAssistMode
+V|0|DS MyKey Disabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Disabled
+V|1|DS MyKey Disabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Enabled
+V|2|DS MyKey Disabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Disabled
+V|3|DS MyKey Disabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Enabled
+V|4|DS MyKey Disabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Disabled
+V|5|DS MyKey Disabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Enabled
+V|6|DS MyKey Disabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Disabled
+V|7|DS MyKey Disabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Enabled
+V|8|DS MyKey Enabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Disabled
+V|9|DS MyKey Enabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Enabled
+V|A|DS MyKey Enabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Disabled
+V|B|DS MyKey Enabled, DS DriverMonitor Disabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Enabled
+V|C|DS MyKey Enabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Disabled
+V|D|DS MyKey Enabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Disabled, DS LaneAssistMode Enabled
+V|E|DS MyKey Enabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Disabled
+V|F|DS MyKey Enabled, DS DriverMonitor Enabled, DS LaneDepartureWarnIntensity Enabled, DS LaneAssistMode Enabled
+F|35|1|1|1||DS LaneDeparture / DS TPMS / DS SeatBelts / DS DDS
+V|0|DS LaneDeparture Disabled, DS TPMS Disabled, DS SeatBelts Disabled, DS DDS Disabled
+V|1|DS LaneDeparture Disabled, DS TPMS Disabled, DS SeatBelts Disabled, DS DDS Enabled
+V|2|DS LaneDeparture Disabled, DS TPMS Disabled, DS SeatBelts Enabled, DS DDS Disabled
+V|3|DS LaneDeparture Disabled, DS TPMS Disabled, DS SeatBelts Enabled, DS DDS Enabled
+V|4|DS LaneDeparture Disabled, DS TPMS Enabled, DS SeatBelts Disabled, DS DDS Disabled
+V|5|DS LaneDeparture Disabled, DS TPMS Enabled, DS SeatBelts Disabled, DS DDS Enabled
+V|6|DS LaneDeparture Disabled, DS TPMS Enabled, DS SeatBelts Enabled, DS DDS Disabled
+V|7|DS LaneDeparture Disabled, DS TPMS Enabled, DS SeatBelts Enabled, DS DDS Enabled
+V|8|DS LaneDeparture Enabled, DS TPMS Disabled, DS SeatBelts Disabled, DS DDS Disabled
+V|9|DS LaneDeparture Enabled, DS TPMS Disabled, DS SeatBelts Disabled, DS DDS Enabled
+V|A|DS LaneDeparture Enabled, DS TPMS Disabled, DS SeatBelts Enabled, DS DDS Disabled
+V|B|DS LaneDeparture Enabled, DS TPMS Disabled, DS SeatBelts Enabled, DS DDS Enabled
+V|C|DS LaneDeparture Enabled, DS TPMS Enabled, DS SeatBelts Disabled, DS DDS Disabled
+V|D|DS LaneDeparture Enabled, DS TPMS Enabled, DS SeatBelts Disabled, DS DDS Enabled
+V|E|DS LaneDeparture Enabled, DS TPMS Enabled, DS SeatBelts Enabled, DS DDS Disabled
+V|F|DS LaneDeparture Enabled, DS TPMS Enabled, DS SeatBelts Enabled, DS DDS Enabled
+F|35|1|2|1||DS RainLight / DS AutoHighBeam / DS HillStartAssis / DS SIL
+V|0|DS RainLight Disabled, DS AutoHighBeam Disabled, DS HillStartAssis Disabled, DS SIL Disabled
+V|1|DS RainLight Disabled, DS AutoHighBeam Disabled, DS HillStartAssis Disabled, DS SIL Enabled
+V|2|DS RainLight Disabled, DS AutoHighBeam Disabled, DS HillStartAssis Enabled, DS SIL Disabled
+V|3|DS RainLight Disabled, DS AutoHighBeam Disabled, DS HillStartAssis Enabled, DS SIL Enabled
+V|4|DS RainLight Disabled, DS AutoHighBeam Enabled, DS HillStartAssis Disabled, DS SIL Disabled
+V|5|DS RainLight Disabled, DS AutoHighBeam Enabled, DS HillStartAssis Disabled, DS SIL Enabled
+V|6|DS RainLight Disabled, DS AutoHighBeam Enabled, DS HillStartAssis Enabled, DS SIL Disabled
+V|7|DS RainLight Disabled, DS AutoHighBeam Enabled, DS HillStartAssis Enabled, DS SIL Enabled
+V|8|DS RainLight Enabled, DS AutoHighBeam Disabled, DS HillStartAssis Disabled, DS SIL Disabled
+V|9|DS RainLight Enabled, DS AutoHighBeam Disabled, DS HillStartAssis Disabled, DS SIL Enabled
+V|A|DS RainLight Enabled, DS AutoHighBeam Disabled, DS HillStartAssis Enabled, DS SIL Disabled
+V|B|DS RainLight Enabled, DS AutoHighBeam Disabled, DS HillStartAssis Enabled, DS SIL Enabled
+V|C|DS RainLight Enabled, DS AutoHighBeam Enabled, DS HillStartAssis Disabled, DS SIL Disabled
+V|D|DS RainLight Enabled, DS AutoHighBeam Enabled, DS HillStartAssis Disabled, DS SIL Enabled
+V|E|DS RainLight Enabled, DS AutoHighBeam Enabled, DS HillStartAssis Enabled, DS SIL Disabled
+V|F|DS RainLight Enabled, DS AutoHighBeam Enabled, DS HillStartAssis Enabled, DS SIL Enabled
+F|35|1|3|1||DS BLIS / DS ESPOnOff / DS MeyKeysProgrammed / DS MyKeyMiles
+V|0|DS BLIS Disabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Disabled
+V|1|DS BLIS Disabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Enabled
+V|2|DS BLIS Disabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Disabled
+V|3|DS BLIS Disabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Enabled
+V|4|DS BLIS Disabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Disabled
+V|5|DS BLIS Disabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Enabled
+V|6|DS BLIS Disabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Disabled
+V|7|DS BLIS Disabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Enabled
+V|8|DS BLIS Enabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Disabled
+V|9|DS BLIS Enabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Enabled
+V|A|DS BLIS Enabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Disabled
+V|B|DS BLIS Enabled, DS ESPOnOff Disabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Enabled
+V|C|DS BLIS Enabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Disabled
+V|D|DS BLIS Enabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Disabled, DS MyKeyMiles Enabled
+V|E|DS BLIS Enabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Disabled
+V|F|DS BLIS Enabled, DS ESPOnOff Enabled, DS MeyKeysProgrammed Enabled, DS MyKeyMiles Enabled
+F|35|1|4|1||DS Alarm / DS Parkheater / DS AuxHeater / DS NavInfo
+V|0|DS Alarm Disabled, DS Parkheater Disabled, DS AuxHeater Disabled, DS NavInfo Disabled
+V|1|DS Alarm Disabled, DS Parkheater Disabled, DS AuxHeater Disabled, DS NavInfo Enabled
+V|2|DS Alarm Disabled, DS Parkheater Disabled, DS AuxHeater Enabled, DS NavInfo Disabled
+V|3|DS Alarm Disabled, DS Parkheater Disabled, DS AuxHeater Enabled, DS NavInfo Enabled
+V|4|DS Alarm Disabled, DS Parkheater Enabled, DS AuxHeater Disabled, DS NavInfo Disabled
+V|5|DS Alarm Disabled, DS Parkheater Enabled, DS AuxHeater Disabled, DS NavInfo Enabled
+V|6|DS Alarm Disabled, DS Parkheater Enabled, DS AuxHeater Enabled, DS NavInfo Disabled
+V|7|DS Alarm Disabled, DS Parkheater Enabled, DS AuxHeater Enabled, DS NavInfo Enabled
+V|8|DS Alarm Enabled, DS Parkheater Disabled, DS AuxHeater Disabled, DS NavInfo Disabled
+V|9|DS Alarm Enabled, DS Parkheater Disabled, DS AuxHeater Disabled, DS NavInfo Enabled
+V|A|DS Alarm Enabled, DS Parkheater Disabled, DS AuxHeater Enabled, DS NavInfo Disabled
+V|B|DS Alarm Enabled, DS Parkheater Disabled, DS AuxHeater Enabled, DS NavInfo Enabled
+V|C|DS Alarm Enabled, DS Parkheater Enabled, DS AuxHeater Disabled, DS NavInfo Disabled
+V|D|DS Alarm Enabled, DS Parkheater Enabled, DS AuxHeater Disabled, DS NavInfo Enabled
+V|E|DS Alarm Enabled, DS Parkheater Enabled, DS AuxHeater Enabled, DS NavInfo Disabled
+V|F|DS Alarm Enabled, DS Parkheater Enabled, DS AuxHeater Enabled, DS NavInfo Enabled
+F|35|1|5|1||DS Compass / DS HomeLight / DS Dimming / DS AmbientLight
+V|0|DS Compass Disabled, DS HomeLight Disabled, DS Dimming Disabled, DS AmbientLight Disabled
+V|1|DS Compass Disabled, DS HomeLight Disabled, DS Dimming Disabled, DS AmbientLight Enabled
+V|2|DS Compass Disabled, DS HomeLight Disabled, DS Dimming Enabled, DS AmbientLight Disabled
+V|3|DS Compass Disabled, DS HomeLight Disabled, DS Dimming Enabled, DS AmbientLight Enabled
+V|4|DS Compass Disabled, DS HomeLight Enabled, DS Dimming Disabled, DS AmbientLight Disabled
+V|5|DS Compass Disabled, DS HomeLight Enabled, DS Dimming Disabled, DS AmbientLight Enabled
+V|6|DS Compass Disabled, DS HomeLight Enabled, DS Dimming Enabled, DS AmbientLight Disabled
+V|7|DS Compass Disabled, DS HomeLight Enabled, DS Dimming Enabled, DS AmbientLight Enabled
+V|8|DS Compass Enabled, DS HomeLight Disabled, DS Dimming Disabled, DS AmbientLight Disabled
+V|9|DS Compass Enabled, DS HomeLight Disabled, DS Dimming Disabled, DS AmbientLight Enabled
+V|A|DS Compass Enabled, DS HomeLight Disabled, DS Dimming Enabled, DS AmbientLight Disabled
+V|B|DS Compass Enabled, DS HomeLight Disabled, DS Dimming Enabled, DS AmbientLight Enabled
+V|C|DS Compass Enabled, DS HomeLight Enabled, DS Dimming Disabled, DS AmbientLight Disabled
+V|D|DS Compass Enabled, DS HomeLight Enabled, DS Dimming Disabled, DS AmbientLight Enabled
+V|E|DS Compass Enabled, DS HomeLight Enabled, DS Dimming Enabled, DS AmbientLight Disabled
+V|F|DS Compass Enabled, DS HomeLight Enabled, DS Dimming Enabled, DS AmbientLight Enabled
+F|35|1|6|1||DS MeasureUnitsFE
+V|0|DS MeasureUnitsFE Disabled
+V|1|DS MeasureUnitsFE Enabled
+F|35|1|7|1||DS TSR OverSpeedWarning / DS TSR / DS ForwardAlert
+V|0|DS TSR OverSpeedWarning Disabled, DS TSR Disabled, DS ForwardAlert Disabled
+V|1|DS TSR OverSpeedWarning Disabled, DS TSR Disabled, DS ForwardAlert Enabled
+V|2|DS TSR OverSpeedWarning Disabled, DS TSR Enabled, DS ForwardAlert Disabled
+V|3|DS TSR OverSpeedWarning Disabled, DS TSR Enabled, DS ForwardAlert Enabled
+V|4|DS TSR OverSpeedWarning Enabled, DS TSR Disabled, DS ForwardAlert Disabled
+V|5|DS TSR OverSpeedWarning Enabled, DS TSR Disabled, DS ForwardAlert Enabled
+V|6|DS TSR OverSpeedWarning Enabled, DS TSR Enabled, DS ForwardAlert Disabled
+V|7|DS TSR OverSpeedWarning Enabled, DS TSR Enabled, DS ForwardAlert Enabled
+F|36|1|0|1||Steering Wheel / Menu "Set settings to default values" / Menu "Rear defroster (Rear window and exterior mirror heating)" / Menu "Front defrost/ defogger (Front window/Washer jets heating)"
+V|0|SW Disabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Disabled
+V|1|SW Disabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Enabled
+V|2|SW Disabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Disabled
+V|3|SW Disabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Enabled
+V|4|SW Disabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Disabled
+V|5|SW Disabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Enabled
+V|6|SW Disabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Disabled
+V|7|SW Disabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Enabled
+V|8|SW Enabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Disabled
+V|9|SW Enabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Enabled
+V|A|SW Enabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Disabled
+V|B|SW Enabled, Menu "Set settings to default values" Disabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Enabled
+V|C|SW Enabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Disabled
+V|D|SW Enabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Disabled, Menu "Front defrost/defogger" Enabled
+V|E|SW Enabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Disabled
+V|F|SW Enabled, Menu "Set settings to default values" Enabled, Menu "Rear defroster" Enabled, Menu "Front defrost/defogger" Enabled
+F|36|1|1|1||Menu "Climate Mode" / Menu "Remote Start Duration Timer" / Menu "Quiet Remote Start Mode On/Off" / Menu "Remote Start Enable/Disable"
+V|0|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Disabled
+V|1|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Enabled
+V|2|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Disabled
+V|3|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Enabled
+V|4|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Disabled
+V|5|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Enabled
+V|6|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Disabled
+V|7|Menu "Climate Mode" Disabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Enabled
+V|8|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Disabled
+V|9|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Enabled
+V|A|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Disabled
+V|B|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Disabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Enabled
+V|C|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Disabled
+V|D|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Disabled, Menu "RS Enable/Disable" Enabled
+V|E|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Disabled
+V|F|Menu "Climate Mode" Enabled, Menu "RS Duration Timer" Enabled, Menu "Quiet RS Mode On/Off" Enabled, Menu "RS Enable/Disable" Enabled
+F|36|1|3|1||Driver Seat / Passenger Seat
+V|0|Driver Seat Disabled, Passenger Seat Disabled
+V|1|Driver Seat Disabled, Passenger Seat Enabled
+V|2|Driver Seat Enabled, Passenger Seat Disabled
+V|3|Driver Seat Enabled, Passenger Seat Enabled

@@ -1,0 +1,187 @@
+D|tcu-kg9t-database|TCU-KG9T Database|754
+F|1|1|0|1|APIM|RF Section (RFSE) / APIM Type (AT)
+V|0|RF Disabled, AT Not Configured
+V|1|RF Disabled, AT Gen1
+V|2|RF Disabled, AT Gen2
+V|3|RF Disabled, AT Gen3
+V|4|RF Disabled, AT No APIM Present
+V|5|RF Disabled, AT Reserved
+V|6|RF Disabled, AT Reserved
+V|7|RF Disabled, AT Reserved
+V|8|RF Enabled, AT Not Configured
+V|9|RF Enabled, AT Gen1
+V|A|RF Enabled, AT Gen2
+V|B|RF Enabled, AT Gen3
+V|C|RF Enabled, AT No APIM Present
+V|D|RF Enabled, AT Reserved
+V|E|RF Enabled, AT Reserved
+V|F|RF Enabled, AT Reserved
+F|1|1|1|1|Engine|Engine Type
+V|0|Not Configured
+V|1|Gasoline
+V|2|Diesel
+V|3|Gas/Electric Hybrid (FHEV)
+V|4|Hydrogen Fuel Cell
+V|5|Diesel/Electric Hybrid
+V|6|Compressed Natural Gas (CNG)
+V|7|Electric Only
+V|8|Gas/Plug In Electric Vehicle (PHEV)
+N|9 thru F=Reserved
+F|1|1|2|2|Region|Vehicle Architecture (VA) / TCU Destination Region (TDR) / Optional Configuration State (OCS)
+V|00|VA Not Configured, TDR Not Configured, OCS Configured
+V|01|VA Not Configured, TDR Not Configured, OCS Not Configured
+V|02|VA Not Configured, TDR North America, OCS Configured
+V|03|VA Not Configured, TDR North America, OCS Not Configured
+V|04|VA Not Configured, TDR Russia, OCS Configured
+V|05|VA Not Configured, TDR Russia, OCS Not Configured
+V|06|VA Not Configured, TDR China, OCS Configured
+V|07|VA Not Configured, TDR China, OCS Not Configured
+V|08|VA Not Configured, TDR EU, OCS Configured
+V|09|VA Not Configured, TDR EU, OCS Not Configured
+V|0A|VA Not Configured, TDR South America, OCS Configured
+V|0B|VA Not Configured, TDR South America, OCS Not Configured
+V|0C|VA Not Configured, TDR Australia, OCS Configured
+V|0D|VA Not Configured, TDR Australia, OCS Not Configured
+V|0E|Reserved
+V|0F|Reserved
+V|10|VA CGEA 1.1, TDR Not Configured, OCS Configured
+V|11|VA CGEA 1.1, TDR Not Configured, OCS Not Configured
+V|12|VA CGEA 1.1, TDR North America, OCS Configured
+V|13|VA CGEA 1.1, TDR North America, OCS Not Configured
+V|14|VA CGEA 1.1, TDR Russia, OCS Configured
+V|15|VA CGEA 1.1, TDR Russia, OCS Not Configured
+V|16|VA CGEA 1.1, TDR China, OCS Configured
+V|17|VA CGEA 1.1, TDR China, OCS Not Configured
+V|18|VA CGEA 1.1, TDR EU, OCS Configured
+V|19|VA CGEA 1.1, TDR EU, OCS Not Configured
+V|1A|VA CGEA 1.1, TDR South America, OCS Configured
+V|1B|VA CGEA 1.1, TDR South America, OCS Not Configured
+V|1C|VA CGEA 1.1, TDR Australia, OCS Configured
+V|1D|VA CGEA 1.1, TDR Australia, OCS Not Configured
+V|1E|Reserved
+V|1F|Reserved
+V|20|VA CGEA 1.2, TDR Not Configured, OCS Configured
+V|21|VA CGEA 1.2, TDR Not Configured, OCS Not Configured
+V|22|VA CGEA 1.2, TDR North America, OCS Configured
+V|23|VA CGEA 1.2, TDR North America, OCS Not Configured
+V|24|VA CGEA 1.2, TDR Russia, OCS Configured
+V|25|VA CGEA 1.2, TDR Russia, OCS Not Configured
+V|26|VA CGEA 1.2, TDR China, OCS Configured
+V|27|VA CGEA 1.2, TDR China, OCS Not Configured
+V|28|VA CGEA 1.2, TDR EU, OCS Configured
+V|29|VA CGEA 1.2, TDR EU, OCS Not Configured
+V|2A|VA CGEA 1.2, TDR South America, OCS Configured
+V|2B|VA CGEA 1.2, TDR South America, OCS Not Configured
+V|2C|VA CGEA 1.2, TDR Australia, OCS Configured
+V|2D|VA CGEA 1.2, TDR Australia, OCS Not Configured
+V|2E|Reserved
+V|2F|Reserved
+V|30|VA CGEA 1.3, TDR Not Configured, OCS Configured
+V|31|VA CGEA 1.3, TDR Not Configured, OCS Not Configured
+V|32|VA CGEA 1.3, TDR North America, OCS Configured
+V|33|VA CGEA 1.3, TDR North America, OCS Not Configured
+V|34|VA CGEA 1.3, TDR Russia, OCS Configured
+V|35|VA CGEA 1.3, TDR Russia, OCS Not Configured
+V|36|VA CGEA 1.3, TDR China, OCS Configured
+V|37|VA CGEA 1.3, TDR China, OCS Not Configured
+V|38|VA CGEA 1.3, TDR EU, OCS Configured
+V|39|VA CGEA 1.3, TDR EU, OCS Not Configured
+V|3A|VA CGEA 1.3, TDR South America, OCS Configured
+V|3B|VA CGEA 1.3, TDR South America, OCS Not Configured
+V|3C|VA CGEA 1.3, TDR Australia, OCS Configured
+V|3D|VA CGEA 1.3, TDR Australia, OCS Not Configured
+V|3E|Reserved
+V|3F|Reserved
+V|40|VA C1CMA, TDR Not Configured, OCS Configured
+V|41|VA C1CMA, TDR Not Configured, OCS Not Configured
+V|42|VA C1CMA, TDR North America, OCS Configured
+V|43|VA C1CMA, TDR North America, OCS Not Configured
+V|44|VA C1CMA, TDR Russia, OCS Configured
+V|45|VA C1CMA, TDR Russia, OCS Not Configured
+V|46|VA C1CMA, TDR China, OCS Configured
+V|47|VA C1CMA, TDR China, OCS Not Configured
+V|48|VA C1CMA, TDR EU, OCS Configured
+V|49|VA C1CMA, TDR EU, OCS Not Configured
+V|4A|VA C1CMA, TDR South America, OCS Configured
+V|4B|VA C1CMA, TDR South America, OCS Not Configured
+V|4C|VA C1CMA, TDR Australia, OCS Configured
+V|4D|VA C1CMA, TDR Australia, OCS Not Configured
+V|4E|Reserved
+V|4F|Reserved
+V|50|VA TCA, TDR Not Configured, OCS Configured
+V|51|VA TCA, TDR Not Configured, OCS Not Configured
+V|52|VA TCA, TDR North America, OCS Configured
+V|53|VA TCA, TDR North America, OCS Not Configured
+V|54|VA TCA, TDR Russia, OCS Configured
+V|55|VA TCA, TDR Russia, OCS Not Configured
+V|56|VA TCA, TDR China, OCS Configured
+V|57|VA TCA, TDR China, OCS Not Configured
+V|58|VA TCA, TDR EU, OCS Configured
+V|59|VA TCA, TDR EU, OCS Not Configured
+V|5A|VA TCA, TDR South America, OCS Configured
+V|5B|VA TCA, TDR South America, OCS Not Configured
+V|5C|VA TCA, TDR Australia, OCS Configured
+V|5D|VA TCA, TDR Australia, OCS Not Configured
+V|5E|Reserved
+V|5F|Reserved
+N|CGEA=Common Global Electrical Architecture / OCS=CS In-Vehicle Content / TCA=Transit Connect Architecture / 60 thru FF=Reserved
+F|1|1|4|4||DID Addition
+N|DID Addition
+F|1|1|8|2||Diagnostic ID
+N|Diagnostic ID
+F|1|2|0|2||Diagnostic ID cont.
+N|Diagnostic ID cont.
+F|2|1|0|1|CCS|On Line Telematics (OLT) / Customer Connectivity Settings (CCS)
+V|0|OLT Disabled, CCS Disabled
+V|1|OLT Disabled, CCS Enabled
+V|2|OLT Enabled, CCS Disabled
+V|3|OLT Enabled, CCS Enabled
+F|2|1|1|1|WIFI|Data Usage Feature Enablement (DUFE) / HEV/PHEV Data Monitoring (HPDM) / Vehicle Health Monitor (VHM) / Wi-Fi Hotspot Feature (WHF)
+V|0|DUFE Disabled, HPDM Disabled, VHM Disabled, WHF Disabled
+V|1|DUFE Disabled, HPDM Disabled, VHM Disabled, WHF Enabled
+V|2|DUFE Disabled, HPDM Disabled, VHM Enabled, WHF Disabled
+V|3|DUFE Disabled, HPDM Disabled, VHM Enabled, WHF Enabled
+V|4|DUFE Disabled, HPDM Enabled, VHM Disabled, WHF Disabled
+V|5|DUFE Disabled, HPDM Enabled, VHM Disabled, WHF Enabled
+V|6|DUFE Disabled, HPDM Enabled, VHM Enabled, WHF Disabled
+V|7|DUFE Disabled, HPDM Enabled, VHM Enabled, WHF Enabled
+V|8|DUFE Enabled, HPDM Disabled, VHM Disabled, WHF Disabled
+V|9|DUFE Enabled, HPDM Disabled, VHM Disabled, WHF Enabled
+V|A|DUFE Enabled, HPDM Disabled, VHM Enabled, WHF Disabled
+V|B|DUFE Enabled, HPDM Disabled, VHM Enabled, WHF Enabled
+V|C|DUFE Enabled, HPDM Enabled, VHM Disabled, WHF Disabled
+V|D|DUFE Enabled, HPDM Enabled, VHM Disabled, WHF Enabled
+V|E|DUFE Enabled, HPDM Enabled, VHM Enabled, WHF Disabled
+V|F|DUFE Enabled, HPDM Enabled, VHM Enabled, WHF Enabled
+F|2|1|2|1|Battery|PwPck Setting (PPS) / Transmission Of Rolling Code (TORC) / Secondary Battery (SB)
+V|0|PPS Disabled, TORC Disabled, SB Disabled
+V|1|PPS Disabled, TORC Disabled, SB Enabled
+V|2|PPS Disabled, TORC Enabled, SB Disabled
+V|3|PPS Disabled, TORC Enabled, SB Enabled
+V|4|PPS Enabled, TORC Disabled, SB Disabled
+V|5|PPS Enabled, TORC Disabled, SB Enabled
+V|6|PPS Enabled, TORC Enabled, SB Disabled
+V|7|PPS Enabled, TORC Enabled, SB Enabled
+F|2|1|3|1|Battery|Primary Battery (PB) / ECALL (ECALL) / Tracking and Blocking Module (TBM) / Fleet Telematics Feature (FTF)
+V|0|PB Disabled, ECALL Disabled, TBM Disabled, FTF Disabled
+V|1|PB Disabled, ECALL Disabled, TBM Disabled, FTF Enabled
+V|2|PB Disabled, ECALL Disabled, TBM Enabled, FTF Disabled
+V|3|PB Disabled, ECALL Disabled, TBM Enabled, FTF Enabled
+V|4|PB Disabled, ECALL Enabled, TBM Disabled, FTF Disabled
+V|5|PB Disabled, ECALL Enabled, TBM Disabled, FTF Enabled
+V|6|PB Disabled, ECALL Enabled, TBM Enabled, FTF Disabled
+V|7|PB Disabled, ECALL Enabled, TBM Enabled, FTF Enabled
+V|8|PB Enabled, ECALL Disabled, TBM Disabled, FTF Disabled
+V|9|PB Enabled, ECALL Disabled, TBM Disabled, FTF Enabled
+V|A|PB Enabled, ECALL Disabled, TBM Enabled, FTF Disabled
+V|B|PB Enabled, ECALL Disabled, TBM Enabled, FTF Enabled
+V|C|PB Enabled, ECALL Enabled, TBM Disabled, FTF Disabled
+V|D|PB Enabled, ECALL Enabled, TBM Disabled, FTF Enabled
+V|E|PB Enabled, ECALL Enabled, TBM Enabled, FTF Disabled
+V|F|PB Enabled, ECALL Enabled, TBM Enabled, FTF Enabled
+F|10|1|0|4|Region|Country Code Details
+N|Country Code
+F|16|1|0|8|Connection|Connection Configuration - Keep Alive Interval
+F|16|1|8|2|Connection|Connection Configuration - Connection Timeout
+F|16|2|0|2|Connection|Connection Configuration - Retry Count
+F|16|2|2|2|Connection|Connection Configuration - Keep Alive Timer

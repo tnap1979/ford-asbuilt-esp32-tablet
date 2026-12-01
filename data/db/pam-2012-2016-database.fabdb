@@ -1,0 +1,304 @@
+D|pam-2012-2016-database|PAM (2012-2016) Database|736
+F|1|1|0|2||Body Style / Brand / Park Aid Channels (PA)
+V|00|4 Door, Reserved, PA None
+V|01|4 Door, Reserved, PA 4 CH
+V|02|4 Door, Reserved, PA 8 CH
+V|03|4 Door, Reserved, PA 10 CH
+V|04|4 Door, Reserved, PA 12 CH
+V|08|4 Door, Lincoln, PA None
+V|09|4 Door, Lincoln, PA 4 CH
+V|0A|4 Door, Lincoln, PA 8 CH
+V|0B|4 Door, Lincoln, PA 10 CH
+V|0C|4 Door, Lincoln, PA 12 CH
+V|10|4 Door, FoE, PA None
+V|11|4 Door, FoE, PA 4 CH
+V|12|4 Door, FoE, PA 8 CH
+V|13|4 Door, FoE, PA 10 CH
+V|14|4 Door, FoE, PA 12 CH
+V|18|4 Door, Non-FoE, PA None
+V|19|4 Door, Non-FoE, PA 4 CH
+V|1A|4 Door, Non-FoE, PA 8 CH
+V|1B|4 Door, Non-FoE, PA 10 CH
+V|1C|4 Door, Non-FoE, PA 12 CH
+V|20|5 Door, Reserved, PA None
+V|21|5 Door, Reserved, PA 4 CH
+V|22|5 Door, Reserved, PA 8 CH
+V|23|5 Door, Reserved, PA 10 CH
+V|24|5 Door, Reserved, PA 12 CH
+V|28|5 Door, Lincoln, PA None
+V|29|5 Door, Lincoln, PA 4 CH
+V|2A|5 Door, Lincoln, PA 8 CH
+V|2B|5 Door, Lincoln, PA 10 CH
+V|2C|5 Door, Lincoln, PA 12 CH
+V|30|5 Door, FoE, PA None
+V|31|5 Door, FoE, PA 4 CH
+V|32|5 Door, FoE, PA 8 CH
+V|33|5 Door, FoE, PA 10 CH
+V|34|5 Door, FoE, PA 12 CH
+V|38|5 Door, Non-FoE, PA None
+V|39|5 Door, Non-FoE, PA 4 CH
+V|3A|5 Door, Non-FoE, PA 8 CH
+V|3B|5 Door, Non-FoE, PA 10 CH
+V|3C|5 Door, Non-FoE, PA 12 CH
+V|40|Wagon, Reserved, PA None
+V|41|Wagon, Reserved, PA 4 CH
+V|42|Wagon, Reserved, PA 8 CH
+V|43|Wagon, Reserved, PA 10 CH
+V|44|Wagon, Reserved, PA 12 CH
+V|48|Wagon, Lincoln, PA None
+V|49|Wagon, Lincoln, PA 4 CH
+V|4A|Wagon, Lincoln, PA 8 CH
+V|4B|Wagon, Lincoln, PA 10 CH
+V|4C|Wagon, Lincoln, PA 12 CH
+V|50|Wagon, FoE, PA None
+V|51|Wagon, FoE, PA 4 CH
+V|52|Wagon, FoE, PA 8 CH
+V|53|Wagon, FoE, PA 10 CH
+V|54|Wagon, FoE, PA 12 CH
+V|58|Wagon, Non-FoE, PA None
+V|59|Wagon, Non-FoE, PA 4 CH
+V|5A|Wagon, Non-FoE, PA 8 CH
+V|5B|Wagon, Non-FoE, PA 10 CH
+V|5C|Wagon, Non-FoE, PA 12 CH
+F|1|1|2|1||Enhanced Configuration / Steering Wheel Location (SWL) / Gearbox Type (GT)
+V|0|EC Disabled, SWL Left Hand Drive, GT Manual
+V|1|EC Disabled, SWL Right Hand Drive, GT Automatic
+V|2|EC Disabled, SWL Left Hand Drive, GT Manual
+V|3|EC Disabled, SWL Right Hand Drive, GT Automatic
+V|4|EC Enabled, SWL Left Hand Drive, GT Manual
+V|5|EC Enabled, SWL Right Hand Drive, GT Automatic
+V|6|EC Enabled, SWL Left Hand Drive, GT Manual
+V|7|EC Enabled, SWL Right Hand Drive, GT Automatic
+F|1|1|3|1||Engine Fuel (EF) / Towbar
+V|0|EF Not Selected, Towbar Not Present
+V|1|EF Not Selected, Towbar Present
+V|2|EF Gasoline, Towbar Not Present
+V|3|EF Gasoline, Towbar Present
+V|4|EF Diesel, Towbar Not Present
+V|5|EF Diesel, Towbar Present
+V|6|Reserved
+V|7|Reserved
+V|8|EF Hybrid (HEV), Towbar Not Present
+V|9|EF Hybrid (HEV), Towbar Present
+V|A|Reserved
+V|B|Reserved
+V|C|Reserved
+V|D|Reserved
+V|E|Reserved
+V|F|Reserved
+F|1|1|4|3||Not Used
+N|Not Used
+F|1|1|7|1||AutoPark LED (physically connected to PAM) / ParkAid LED (physically connected to PAM)
+V|0|AutoPark LED No, ParkAid LED No
+V|1|AutoPark LED No, ParkAid LED Yes
+V|2|AutoPark LED Yes, ParkAid LED No
+V|3|AutoPark LED Yes, ParkAid LED Yes
+V|4|Reserved
+V|5|Reserved
+V|6|Reserved
+V|7|Reserved
+F|2|1|0|1||Body Type
+V|0|4 Door
+V|1|5 Door
+V|2|Wagon
+F|2|1|1|1||Number of Sensors
+V|0|None
+V|4|4 CH
+V|8|8 CH
+V|A|10 CH
+V|C|12 CH
+F|2|1|2|1||Engine Fuel (EF)
+V|0|EF Not Selected
+V|2|EF Gasoline
+V|4|EF Diesel
+V|6|EF Hybrid (HEV)
+F|2|1|3|1||Gearbox Type (GT) / Steering Wheel Location (SWL) / Towbar
+V|0|GT Automatic, SWL Left Hand Drive, Towbar Not Present
+V|1|GT Automatic, SWL Left Hand Drive, Towbar Present
+V|2|GT Automatic, SWL Right Hand Drive, Towbar Not Present
+V|3|GT Automatic, SWL Right Hand Drive, Towbar Present
+V|4|GT Manual, SWL Left Hand Drive, Towbar Not Present
+V|5|GT Manual, SWL Left Hand Drive, Towbar Present
+V|6|GT Manual, SWL Right Hand Drive, Towbar Not Present
+V|7|GT Manual, SWL Right Hand Drive, Towbar Present
+F|2|1|5|1||ECU Type
+V|0|ECU Part of BCM
+V|1|ECU Standalone
+V|2|ECU Software Component
+F|2|1|6|1||Front Speaker (FS) / Rear Speaker (RS) / Flank Guard Button (FG)
+V|0|FS No, RS No, FGB No
+V|1|FS No, RS No, FGB Yes
+V|2|FS No, RS Yes, FGB No
+V|3|FS No, RS Yes, FGB Yes
+V|4|FS Yes, RS No, FGB No
+V|5|FS Yes, RS No, FGB Yes
+V|6|FS Yes, RS Yes, FGB No
+V|7|FS Yes, RS Yes, FGB Yes
+F|2|1|7|1||APA Button / UPA Button / APA LED / UPA LED
+V|0|APA Button CAN, UPA Button CAN, APA LED No, UPA LED No
+V|1|APA Button CAN, UPA Button CAN, APA LED No, UPA LED Yes
+V|2|APA Button CAN, UPA Button CAN, APA LED Yes, UPA LED No
+V|3|APA Button CAN, UPA Button CAN, APA LED Yes, UPA LED Yes
+V|4|APA Button CAN, UPA Button Hard Button, APA LED No, UPA LED No
+V|5|APA Button CAN, UPA Button Hard Button, APA LED No, UPA LED Yes
+V|6|APA Button CAN, UPA Button Hard Button, APA LED Yes, UPA LED No
+V|7|APA Button CAN, UPA Button Hard Button, APA LED Yes, UPA LED Yes
+V|8|APA Button Hard Button, UPA Button CAN, APA LED No, UPA LED No
+V|9|APA Button Hard Button, UPA Button CAN, APA LED No, UPA LED Yes
+V|A|APA Button Hard Button, UPA Button CAN, APA LED Yes, UPA LED No
+V|B|APA Button Hard Button, UPA Button CAN, APA LED Yes, UPA LED Yes
+V|C|APA Button Hard Button, UPA Button Hard Button, APA LED No, UPA LED No
+V|D|APA Button Hard Button, UPA Button Hard Button, APA LED No, UPA LED Yes
+V|E|APA Button Hard Button, UPA Button Hard Button, APA LED Yes, UPA LED No
+V|F|APA Button Hard Button, UPA Button Hard Button, APA LED Yes, UPA LED Yes
+F|3|1|0|2||Brand
+N|0=Ford / 1=Lincoln
+F|3|1|2|2||Region
+N|0=FNA / 1=FOE
+F|3|1|4|2||Project Name
+N|0=CD391 / 1=CD533 / 2=C489 / 3=S550 / 4=P552
+F|3|1|6|2||Not Defined
+N|Not Defined
+F|4|1|0|2||Front Park Aid (FPA) / Rear Park Aid (RPA) / Driving Tube (DT) / SPA (SPA)
+N|0=FPA Enabled, RPA Enabled, DT Disabled, SPA Disabled / 1=FPA Enabled, RPA Enabled, DT Disabled, SPA Enabled / 2=FPA Enabled, RPA Enabled, DT Enabled, SPA Disabled / 3=FPA Enabled, RPA Enabled, DT Enabled, SPA Enabled / 4=FPA Enabled, RPA Disabled, DT Disabled, SPA Disabled / 5=FPA Enabled, RPA Disabled, DT Disabled, SPA Enabled / 6=FPA Enabled, RPA Disabled, DT Enabled, SPA Disabled / 7=FPA Enabled, RPA Disabled, DT Enabled, SPA Enabled / 8=FPA Disabled, RPA Enabled, DT Disabled, SPA Disabled / 9=FPA Disabled, RPA Enabled, DT Disabled, SPA Enabled / A=FPA Disabled, RPA Enabled, DT Enabled, SPA Disabled / B=FPA Disabled, RPA Enabled, DT Enabled, SPA Enabled / C=FPA Disabled, RPA Disabled, DT Disabled, SPA Disabled / D=FPA Disabled, RPA Disabled, DT Disabled, SPA Enabled / E=FPA Disabled, RPA Disabled, DT Enabled, SPA Disabled / F=FPA Disabled, RPA Disabled, DT Enabled, SPA Enabled
+F|4|1|2|2||Standstill Consideration
+N|0=Disabled / 1=Enabled
+F|4|1|4|2||Park Aid Message Text
+N|0=Off / 1=On
+F|4|1|6|2||Not Defined
+N|Not Defined
+F|5|1|0|2||Park Out Assist (POA) / Perpendicular Park Assist (PPA) / Semi-Auto Parallel Park Assist (SAPP)
+N|0=POA Disabled, PPA Disabled, SAPP Disabled / 1=POA Disabled, PPA Disabled, SAPP Enabled / 2=POA Disabled, PPA Enabled, SAPP Disabled / 3=POA Disabled, PPA Enabled, SAPP Enabled / 4=POA Enabled, PPA Disabled, SAPP Disabled / 5=POA Enabled, PPA Disabled, SAPP Enabled / 6=POA Enabled, PPA Enabled, SAPP Disabled / 7=POA Enabled, PPA Enabled, SAPP Enabled
+F|5|1|2|2||Parking Hysteresis (PH) / Parking Speed Mode Limit (PSML) / Brake Support (BS) / Slot Without End (SWOE)
+N|0=PH Disabled, PSML Disabled, BS Disabled, SWOE Disabled / 1=PH Disabled, PSML Disabled, BS Disabled, SWOE Enabled / 2=PH Disabled, PSML Disabled, BS Enabled, SWOE Disabled / 3=PH Disabled, PSML Disabled, BS Enabled, SWOE Enabled / 4=PH Disabled, PSML Enabled, BS Disabled, SWOE Disabled / 5=PH Disabled, PSML Enabled, BS Disabled, SWOE Enabled / 6=PH Disabled, PSML Enabled, BS Enabled, SWOE Disabled / 7=PH Disabled, PSML Enabled, BS Enabled, SWOE Enabled / 8=PH Enabled, PSML Disabled, BS Disabled, SWOE Disabled / 9=PH Enabled, PSML Disabled, BS Disabled, SWOE Enabled / A=PH Enabled, PSML Disabled, BS Enabled, SWOE Disabled / B=PH Enabled, PSML Disabled, BS Enabled, SWOE Enabled / C=PH Enabled, PSML Enabled, BS Disabled, SWOE Disabled / D=PH Enabled, PSML Enabled, BS Disabled, SWOE Enabled / E=PH Enabled, PSML Enabled, BS Enabled, SWOE Disabled / F=PH Enabled, PSML Enabled, BS Enabled, SWOE Enabled
+F|5|1|4|2||T3-Slot Measurement Improvement for Temp Range 3 / T2-Slot Measurement Improvement for Temp Range 2 / T1-Slot Measurement Improvement for Temp Range 1 / Planter Box (PB)
+V|00|T3 No Improvement, T2 No Improvement, T1 No Improvement, PB Disabled
+V|01|T3 No Improvement, T2 No Improvement, T1 No Improvement, PB Enabled
+V|02|T3 No Improvement, T2 No Improvement, T1 Improvement 1, PB Disabled
+V|03|T3 No Improvement, T2 No Improvement, T1 Improvement 1, PB Enabled
+V|04|T3 No Improvement, T2 No Improvement, T1 Improvement 2, PB Disabled
+V|05|T3 No Improvement, T2 No Improvement, T1 Improvement 2, PB Enabled
+V|06|T3 No Improvement, T2 No Improvement, T1 Improvement 3, PB Disabled
+V|07|T3 No Improvement, T2 No Improvement, T1 Improvement 3, PB Enabled
+V|08|T3 No Improvement, T2 Improvement 1, T1 No Improvement, PB Disabled
+V|09|T3 No Improvement, T2 Improvement 1, T1 No Improvement, PB Enabled
+V|0A|T3 No Improvement, T2 Improvement 1, T1 Improvement 1, PB Disabled
+V|0B|T3 No Improvement, T2 Improvement 1, T1 Improvement 1, PB Enabled
+V|0C|T3 No Improvement, T2 Improvement 1, T1 Improvement 2, PB Disabled
+V|0D|T3 No Improvement, T2 Improvement 1, T1 Improvement 2, PB Enabled
+V|0E|T3 No Improvement, T2 Improvement 1, T1 Improvement 3, PB Disabled
+V|0F|T3 No Improvement, T2 Improvement 1, T1 Improvement 3, PB Enabled
+V|10|T3 No Improvement, T2 Improvement 2, T1 No Improvement, PB Disabled
+V|11|T3 No Improvement, T2 Improvement 2, T1 No Improvement, PB Enabled
+V|12|T3 No Improvement, T2 Improvement 2, T1 Improvement 1, PB Disabled
+V|13|T3 No Improvement, T2 Improvement 2, T1 Improvement 1, PB Enabled
+V|14|T3 No Improvement, T2 Improvement 2, T1 Improvement 2, PB Disabled
+V|15|T3 No Improvement, T2 Improvement 2, T1 Improvement 2, PB Enabled
+V|16|T3 No Improvement, T2 Improvement 2, T1 Improvement 3, PB Disabled
+V|17|T3 No Improvement, T2 Improvement 2, T1 Improvement 3, PB Enabled
+V|18|T3 No Improvement, T2 Improvement 3, T1 No Improvement, PB Disabled
+V|19|T3 No Improvement, T2 Improvement 3, T1 No Improvement, PB Enabled
+V|1A|T3 No Improvement, T2 Improvement 3, T1 Improvement 1, PB Disabled
+V|1B|T3 No Improvement, T2 Improvement 3, T1 Improvement 1, PB Enabled
+V|1C|T3 No Improvement, T2 Improvement 3, T1 Improvement 2, PB Disabled
+V|1D|T3 No Improvement, T2 Improvement 3, T1 Improvement 2, PB Enabled
+V|1E|T3 No Improvement, T2 Improvement 3, T1 Improvement 3, PB Disabled
+V|1F|T3 No Improvement, T2 Improvement 3, T1 Improvement 3, PB Enabled
+V|20|T3 Improvement 1, T2 No Improvement, T1 No Improvement, PB Disabled
+V|21|T3 Improvement 1, T2 No Improvement, T1 No Improvement, PB Enabled
+V|22|T3 Improvement 1, T2 No Improvement, T1 Improvement 1, PB Disabled
+V|23|T3 Improvement 1, T2 No Improvement, T1 Improvement 1, PB Enabled
+V|24|T3 Improvement 1, T2 No Improvement, T1 Improvement 2, PB Disabled
+V|25|T3 Improvement 1, T2 No Improvement, T1 Improvement 2, PB Enabled
+V|26|T3 Improvement 1, T2 No Improvement, T1 Improvement 3, PB Disabled
+V|27|T3 Improvement 1, T2 No Improvement, T1 Improvement 3, PB Enabled
+V|28|T3 Improvement 1, T2 Improvement 1, T1 No Improvement, PB Disabled
+V|29|T3 Improvement 1, T2 Improvement 1, T1 No Improvement, PB Enabled
+V|2A|T3 Improvement 1, T2 Improvement 1, T1 Improvement 1, PB Disabled
+V|2B|T3 Improvement 1, T2 Improvement 1, T1 Improvement 1, PB Enabled
+V|2C|T3 Improvement 1, T2 Improvement 1, T1 Improvement 2, PB Disabled
+V|2D|T3 Improvement 1, T2 Improvement 1, T1 Improvement 2, PB Enabled
+V|2E|T3 Improvement 1, T2 Improvement 1, T1 Improvement 3, PB Disabled
+V|2F|T3 Improvement 1, T2 Improvement 1, T1 Improvement 3, PB Enabled
+V|30|T3 Improvement 1, T2 Improvement 2, T1 No Improvement, PB Disabled
+V|31|T3 Improvement 1, T2 Improvement 2, T1 No Improvement, PB Enabled
+V|32|T3 Improvement 1, T2 Improvement 2, T1 Improvement 1, PB Disabled
+V|33|T3 Improvement 1, T2 Improvement 2, T1 Improvement 1, PB Enabled
+V|34|T3 Improvement 1, T2 Improvement 2, T1 Improvement 2, PB Disabled
+V|35|T3 Improvement 1, T2 Improvement 2, T1 Improvement 2, PB Enabled
+V|36|T3 Improvement 1, T2 Improvement 2, T1 Improvement 3, PB Disabled
+V|37|T3 Improvement 1, T2 Improvement 2, T1 Improvement 3, PB Enabled
+V|38|T3 Improvement 1, T2 Improvement 3, T1 No Improvement, PB Disabled
+V|39|T3 Improvement 1, T2 Improvement 3, T1 No Improvement, PB Enabled
+V|3A|T3 Improvement 1, T2 Improvement 3, T1 Improvement 1, PB Disabled
+V|3B|T3 Improvement 1, T2 Improvement 3, T1 Improvement 1, PB Enabled
+V|3C|T3 Improvement 1, T2 Improvement 3, T1 Improvement 2, PB Disabled
+V|3D|T3 Improvement 1, T2 Improvement 3, T1 Improvement 2, PB Enabled
+V|3E|T3 Improvement 1, T2 Improvement 3, T1 Improvement 3, PB Disabled
+V|3F|T3 Improvement 1, T2 Improvement 3, T1 Improvement 3, PB Enabled
+V|40|T3 Improvement 2, T2 No Improvement, T1 No Improvement, PB Disabled
+V|41|T3 Improvement 2, T2 No Improvement, T1 No Improvement, PB Enabled
+V|42|T3 Improvement 2, T2 No Improvement, T1 Improvement 1, PB Disabled
+V|43|T3 Improvement 2, T2 No Improvement, T1 Improvement 1, PB Enabled
+V|44|T3 Improvement 2, T2 No Improvement, T1 Improvement 2, PB Disabled
+V|45|T3 Improvement 2, T2 No Improvement, T1 Improvement 2, PB Enabled
+V|46|T3 Improvement 2, T2 No Improvement, T1 Improvement 3, PB Disabled
+V|47|T3 Improvement 2, T2 No Improvement, T1 Improvement 3, PB Enabled
+V|48|T3 Improvement 2, T2 Improvement 1, T1 No Improvement, PB Disabled
+V|49|T3 Improvement 2, T2 Improvement 1, T1 No Improvement, PB Enabled
+V|4A|T3 Improvement 2, T2 Improvement 1, T1 Improvement 1, PB Disabled
+V|4B|T3 Improvement 2, T2 Improvement 1, T1 Improvement 1, PB Enabled
+V|4C|T3 Improvement 2, T2 Improvement 1, T1 Improvement 2, PB Disabled
+V|4D|T3 Improvement 2, T2 Improvement 1, T1 Improvement 2, PB Enabled
+V|4E|T3 Improvement 2, T2 Improvement 1, T1 Improvement 3, PB Disabled
+V|4F|T3 Improvement 2, T2 Improvement 1, T1 Improvement 3, PB Enabled
+V|50|T3 Improvement 2, T2 Improvement 2, T1 No Improvement, PB Disabled
+V|51|T3 Improvement 2, T2 Improvement 2, T1 No Improvement, PB Enabled
+V|52|T3 Improvement 2, T2 Improvement 2, T1 Improvement 1, PB Disabled
+V|53|T3 Improvement 2, T2 Improvement 2, T1 Improvement 1, PB Enabled
+V|54|T3 Improvement 2, T2 Improvement 2, T1 Improvement 2, PB Disabled
+V|55|T3 Improvement 2, T2 Improvement 2, T1 Improvement 2, PB Enabled
+V|56|T3 Improvement 2, T2 Improvement 2, T1 Improvement 3, PB Disabled
+V|57|T3 Improvement 2, T2 Improvement 2, T1 Improvement 3, PB Enabled
+V|58|T3 Improvement 2, T2 Improvement 3, T1 No Improvement, PB Disabled
+V|59|T3 Improvement 2, T2 Improvement 3, T1 No Improvement, PB Enabled
+V|5A|T3 Improvement 2, T2 Improvement 3, T1 Improvement 1, PB Disabled
+V|5B|T3 Improvement 2, T2 Improvement 3, T1 Improvement 1, PB Enabled
+V|5C|T3 Improvement 2, T2 Improvement 3, T1 Improvement 2, PB Disabled
+V|5D|T3 Improvement 2, T2 Improvement 3, T1 Improvement 2, PB Enabled
+V|5E|T3 Improvement 2, T2 Improvement 3, T1 Improvement 3, PB Disabled
+V|5F|T3 Improvement 2, T2 Improvement 3, T1 Improvement 3, PB Enabled
+V|60|T3 Improvement 3, T2 No Improvement, T1 No Improvement, PB Disabled
+V|61|T3 Improvement 3, T2 No Improvement, T1 No Improvement, PB Enabled
+V|62|T3 Improvement 3, T2 No Improvement, T1 Improvement 1, PB Disabled
+V|63|T3 Improvement 3, T2 No Improvement, T1 Improvement 1, PB Enabled
+V|64|T3 Improvement 3, T2 No Improvement, T1 Improvement 2, PB Disabled
+V|65|T3 Improvement 3, T2 No Improvement, T1 Improvement 2, PB Enabled
+V|66|T3 Improvement 3, T2 No Improvement, T1 Improvement 3, PB Disabled
+V|67|T3 Improvement 3, T2 No Improvement, T1 Improvement 3, PB Enabled
+V|68|T3 Improvement 3, T2 Improvement 1, T1 No Improvement, PB Disabled
+V|69|T3 Improvement 3, T2 Improvement 1, T1 No Improvement, PB Enabled
+V|6A|T3 Improvement 3, T2 Improvement 1, T1 Improvement 1, PB Disabled
+V|6B|T3 Improvement 3, T2 Improvement 1, T1 Improvement 1, PB Enabled
+V|6C|T3 Improvement 3, T2 Improvement 1, T1 Improvement 2, PB Disabled
+V|6D|T3 Improvement 3, T2 Improvement 1, T1 Improvement 2, PB Enabled
+V|6E|T3 Improvement 3, T2 Improvement 1, T1 Improvement 3, PB Disabled
+V|6F|T3 Improvement 3, T2 Improvement 1, T1 Improvement 3, PB Enabled
+V|70|T3 Improvement 3, T2 Improvement 2, T1 No Improvement, PB Disabled
+V|71|T3 Improvement 3, T2 Improvement 2, T1 No Improvement, PB Enabled
+V|72|T3 Improvement 3, T2 Improvement 2, T1 Improvement 1, PB Disabled
+V|73|T3 Improvement 3, T2 Improvement 2, T1 Improvement 1, PB Enabled
+V|74|T3 Improvement 3, T2 Improvement 2, T1 Improvement 2, PB Disabled
+V|75|T3 Improvement 3, T2 Improvement 2, T1 Improvement 2, PB Enabled
+V|76|T3 Improvement 3, T2 Improvement 2, T1 Improvement 3, PB Disabled
+V|77|T3 Improvement 3, T2 Improvement 2, T1 Improvement 3, PB Enabled
+V|78|T3 Improvement 3, T2 Improvement 3, T1 No Improvement, PB Disabled
+V|79|T3 Improvement 3, T2 Improvement 3, T1 No Improvement, PB Enabled
+V|7A|T3 Improvement 3, T2 Improvement 3, T1 Improvement 1, PB Disabled
+V|7B|T3 Improvement 3, T2 Improvement 3, T1 Improvement 1, PB Enabled
+V|7C|T3 Improvement 3, T2 Improvement 3, T1 Improvement 2, PB Disabled
+V|7D|T3 Improvement 3, T2 Improvement 3, T1 Improvement 2, PB Enabled
+V|7E|T3 Improvement 3, T2 Improvement 3, T1 Improvement 3, PB Disabled
+V|7F|T3 Improvement 3, T2 Improvement 3, T1 Improvement 3, PB Enabled
+F|5|1|6|2||HMI Display Type
+N|0=Legacy / 1=Lite / 2=Slot Type / 3=Situational Aware

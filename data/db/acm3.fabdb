@@ -1,0 +1,1829 @@
+D|acm3|ACM (2021+) Database|727
+F|1|1|0|1|SDARS|Internal Satellite Digital Audio Radio Service (SDARS) / APIM Type (APIMT) / APIM (APIM) / Electronic Finish Panel (EFP)
+V|0|ISDARS Enable Internal SDARS, APIMT Gen2 / Gen3, APIM Do not log missing APIM messages, EFP CAN Based
+V|1|ISDARS Enable Internal SDARS, APIMT Gen2 / Gen3, APIM Do not log missing APIM messages, EFP LIN Based
+V|2|ISDARS Enable Internal SDARS, APIMT Gen2 / Gen3, APIM Log Missing APIM Messages, EFP CAN Based
+V|3|ISDARS Enable Internal SDARS, APIMT Gen2 / Gen3, APIM Log Missing APIM Messages, EFP LIN Based
+V|4|ISDARS Enable Internal SDARS, APIMT Gen1, APIM Do not log missing APIM messages, EFP CAN Based
+V|5|ISDARS Enable Internal SDARS, APIMT Gen1, APIM Do not log missing APIM messages, EFP LIN Based
+V|6|ISDARS Enable Internal SDARS, APIMT Gen1, APIM Log Missing APIM Messages, EFP CAN Based
+V|7|ISDARS Enable Internal SDARS, APIMT Gen1, APIM Log Missing APIM Messages, EFP LIN Based
+V|8|ISDARS Disable Internal SDARS, APIMT Gen2 / Gen3, APIM Do not log missing APIM messages, EFP CAN Based
+V|9|ISDARS Disable Internal SDARS, APIMT Gen2 / Gen3, APIM Do not log missing APIM messages, EFP LIN Based
+V|A|ISDARS Disable Internal SDARS, APIMT Gen2 / Gen3, APIM Log Missing APIM Messages, EFP CAN Based
+V|B|ISDARS Disable Internal SDARS, APIMT Gen2 / Gen3, APIM Log Missing APIM Messages, EFP LIN Based
+V|C|ISDARS Disable Internal SDARS, APIMT Gen1, APIM Do not log missing APIM messages, EFP CAN Based
+V|D|ISDARS Disable Internal SDARS, APIMT Gen1, APIM Do not log missing APIM messages, EFP LIN Based
+V|E|ISDARS Disable Internal SDARS, APIMT Gen1, APIM Log Missing APIM Messages, EFP CAN Based
+V|F|ISDARS Disable Internal SDARS, APIMT Gen1, APIM Log Missing APIM Messages, EFP LIN Based
+F|1|1|1|1|Radio|HD Radio (HDR) / Digital Audio Broadcast (DAB) Tuner (DABT)
+V|0|HDR HD Radio, DABT Not Available
+V|4|HDR HD Radio, DABT Available
+V|8|HDR No HD Radio, DABT Not Available
+V|C|HDR No HD Radio, DABT Available
+F|1|1|2|1|Speakers|Front Satellite Speakers (FSS) / Speaker 1 Output (SO)
+V|0|FSS Internal Amplifier, SO Non-Tweeter Only
+V|1|FSS Internal Amplifier, SO Tweeter Only
+V|2|FSS Internal Amplifier, SO Speaker and Tweeter
+V|3|FSS Internal Amplifier, SO No Speaker Connected
+V|4|FSS Reserved, SO Non-Tweeter Only
+V|5|FSS Reserved, SO Tweeter Only
+V|6|FSS Reserved, SO Speaker and Tweeter
+V|7|FSS Reserved, SO No Speaker Connected
+V|8|FSS Reserved, SO Non-Tweeter Only
+V|9|FSS Reserved, SO Tweeter Only
+V|A|FSS Reserved, SO Speaker and Tweeter
+V|B|FSS Reserved, SO No Speaker Connected
+V|C|FSS Disabled, SO Non-Tweeter Only
+V|D|FSS Disabled, SO Tweeter Only
+V|E|FSS Disabled, SO Speaker and Tweeter
+V|F|FSS Disabled, SO No Speaker Connected
+F|1|1|3|1|Speakers|Speaker 2 Output (SO) / Speaker 6 Center Output (SCO)
+V|0|SO Non-Tweeter Only, SCO Non-Tweeter Only
+V|1|SO Non-Tweeter Only, SCO Tweeter Only
+V|2|SO Non-Tweeter Only, SCO Speaker and Tweeter
+V|3|SO Non-Tweeter Only, SCO No Speaker Connected
+V|4|SO Tweeter Only, SCO Non-Tweeter Only
+V|5|SO Tweeter Only, SCO Tweeter Only
+V|6|SO Tweeter Only, SCO Speaker and Tweeter
+V|7|SO Tweeter Only, SCO No Speaker Connected
+V|8|SO Speaker and Tweeter, SCO Non-Tweeter Only
+V|9|SO Speaker and Tweeter, SCO Tweeter Only
+V|A|SO Speaker and Tweeter, SCO Speaker and Tweeter
+V|B|SO Speaker and Tweeter, SCO No Speaker Connected
+V|C|SO No Speaker Connected, SCO Non-Tweeter Only
+V|D|SO No Speaker Connected, SCO Tweeter Only
+V|E|SO No Speaker Connected, SCO Speaker and Tweeter
+V|F|SO No Speaker Connected, SCO No Speaker Connected
+F|1|1|4|1|Speakers|Rear Satellite Speakers (RSS) / Speaker 3 Output (SO)
+V|0|RSS Internal Amplifier, SO Non-Tweeter Only
+V|1|RSS Internal Amplifier, SO Tweeter Only
+V|2|RSS Internal Amplifier, SO Speaker and Tweeter
+V|3|RSS Internal Amplifier, SO No Speaker Connected
+V|4|RSS Reserved, SO Non-Tweeter Only
+V|5|RSS Reserved, SO Tweeter Only
+V|6|RSS Reserved, SO Speaker and Tweeter
+V|7|RSS Reserved, SO No Speaker Connected
+V|8|RSS Reserved, SO Non-Tweeter Only
+V|9|RSS Reserved, SO Tweeter Only
+V|A|RSS Reserved, SO Speaker and Tweeter
+V|B|RSS Reserved, SO No Speaker Connected
+V|C|RSS Disabled, SO Non-Tweeter Only
+V|D|RSS Disabled, SO Tweeter Only
+V|E|RSS Disabled, SO Speaker and Tweeter
+V|F|RSS Disabled, SO No Speaker Connected
+F|1|1|5|1|Speakers|Speaker 4 Output (SO) / Subwoofer (S) / Center (C)
+V|0|SO Non-Tweeter Only, S Not used, C Not used
+V|1|SO Non-Tweeter Only, S Not used, C Internal Amplifier
+V|2|SO Non-Tweeter Only, S External Sub (Vref1-4 Volt), C Not used
+V|3|SO Non-Tweeter Only, S External Sub (Vref1-4 Volt), C Internal Amplifier
+V|4|SO Tweeter Only, S Not used, C Not used
+V|5|SO Tweeter Only, S Not used, C Internal Amplifier
+V|6|SO Tweeter Only, S External Sub (Vref1-4 Volt), C Not used
+V|7|SO Tweeter Only, S External Sub (Vref1-4 Volt), C Internal Amplifier
+V|8|SO Speaker and Tweeter, S Not used, C Not used
+V|9|SO Speaker and Tweeter, S Not used, C Internal Amplifier
+V|A|SO Speaker and Tweeter, S External Sub (Vref1-4 Volt), C Not used
+V|B|SO Speaker and Tweeter, S External Sub (Vref1-4 Volt), C Internal Amplifier
+V|C|SO No Speaker Connected, S Not used, C Not used
+V|D|SO No Speaker Connected, S Not used, C Internal Amplifier
+V|E|SO No Speaker Connected, S External Sub (Vref1-4 Volt), C Not used
+V|F|SO No Speaker Connected, S External Sub (Vref1-4 Volt), C Internal Amplifier
+F|1|1|6|1|Speakers|Third Row Speaker Right Output (TRSRO) / Third Row Speaker Left Output (TRSLO)
+V|0|TRSRO Non-Tweeter Only, TRSLO Non-Tweeter Only
+V|1|TRSRO Non-Tweeter Only, TRSLO Tweeter Only
+V|2|TRSRO Non-Tweeter Only, TRSLO Speaker and Tweeter
+V|3|TRSRO Non-Tweeter Only, TRSLO No Speaker Connected
+V|4|TRSRO Tweeter Only, TRSLO Non-Tweeter Only
+V|5|TRSRO Tweeter Only, TRSLO Tweeter Only
+V|6|TRSRO Tweeter Only, TRSLO Speaker and Tweeter
+V|7|TRSRO Tweeter Only, TRSLO No Speaker Connected
+V|8|TRSRO Speaker and Tweeter, TRSLO Non-Tweeter Only
+V|9|TRSRO Speaker and Tweeter, TRSLO Tweeter Only
+V|A|TRSRO Speaker and Tweeter, TRSLO Speaker and Tweeter
+V|B|TRSRO Speaker and Tweeter, TRSLO No Speaker Connected
+V|C|TRSRO No Speaker Connected, TRSLO Non-Tweeter Only
+V|D|TRSRO No Speaker Connected, TRSLO Tweeter Only
+V|E|TRSRO No Speaker Connected, TRSLO Speaker and Tweeter
+V|F|TRSRO No Speaker Connected, TRSLO No Speaker Connected
+F|1|1|7|1|A2B|A2B Hardware (ABH) / A2B DSP (ABDSP) / Antenna Type (AT)
+V|0|ABH Disabled, ABDSP Disabled, AT Active Diversity with Phantom FM1 (SWB+ disabled)
+V|1|ABH Disabled, ABDSP Disabled, AT Passive (Antenna 2 Disabled, SWB+ Disabled, Phantom Disabled)
+V|2|ABH Disabled, ABDSP Disabled, AT Active Non-Diversity (SWB+ Disabled, Phantom Enabled, Antenna 2 Disabled)
+V|3|ABH Disabled, ABDSP Disabled, AT Active Non-Diversity (SWB+ Enabled, Phantom Disabled, Antenna 2 Disabled)
+V|4|ABH Disabled, ABDSP Enabled, AT Active Diversity with Phantom FM1 (SWB+ disabled)
+V|5|ABH Disabled, ABDSP Enabled, AT Passive (Antenna 2 Disabled, SWB+ Disabled, Phantom Disabled)
+V|6|ABH Disabled, ABDSP Enabled, AT Active Non-Diversity (SWB+ Disabled, Phantom Enabled, Antenna 2 Disabled)
+V|7|ABH Disabled, ABDSP Enabled, AT Active Non-Diversity (SWB+ Enabled, Phantom Disabled, Antenna 2 Disabled)
+V|8|ABH Enabled, ABDSP Disabled, AT Active Diversity with Phantom FM1 (SWB+ disabled)
+V|9|ABH Enabled, ABDSP Disabled, AT Passive (Antenna 2 Disabled, SWB+ Disabled, Phantom Disabled)
+V|A|ABH Enabled, ABDSP Disabled, AT Active Non-Diversity (SWB+ Disabled, Phantom Enabled, Antenna 2 Disabled)
+V|B|ABH Enabled, ABDSP Disabled, AT Active Non-Diversity (SWB+ Enabled, Phantom Disabled, Antenna 2 Disabled)
+V|C|ABH Enabled, ABDSP Enabled, AT Active Diversity with Phantom FM1 (SWB+ disabled)
+V|D|ABH Enabled, ABDSP Enabled, AT Passive (Antenna 2 Disabled, SWB+ Disabled, Phantom Disabled)
+V|E|ABH Enabled, ABDSP Enabled, AT Active Non-Diversity (SWB+ Disabled, Phantom Enabled, Antenna 2 Disabled)
+V|F|ABH Enabled, ABDSP Enabled, AT Active Non-Diversity (SWB+ Enabled, Phantom Disabled, Antenna 2 Disabled)
+F|1|1|8|1|CD|External CD (ECD) / Software Active Noise Control (SANC) / Software Engine Sound Enhancement/EV-Engine Sound Enhancement (SESEEVESE)
+V|0|ECD Not Present, SANC Disabled, SESEEVESE Disabled
+V|1|ECD Not Present, SANC Disabled, SESEEVESE Enabled
+V|2|ECD Not Present, SANC Enabled, SESEEVESE Disabled
+V|3|ECD Not Present, SANC Enabled, SESEEVESE Enabled
+V|4|ECD Present, SANC Disabled, SESEEVESE Disabled
+V|5|ECD Present, SANC Disabled, SESEEVESE Enabled
+V|6|ECD Present, SANC Enabled, SESEEVESE Disabled
+V|7|ECD Present, SANC Enabled, SESEEVESE Enabled
+F|1|1|9|1|ANC|Active Noise Control (ANC) Mic1 (ANCM) / Active Noise Control (ANC) Mic2 (ANCM) / Active Noise Control (ANC) Mic3 (ANCM)
+V|0|ANCM Disabled, ANCM Disabled, ANCM Disabled
+V|2|ANCM Disabled, ANCM Disabled, ANCM Enabled
+V|4|ANCM Disabled, ANCM Enabled, ANCM Disabled
+V|6|ANCM Disabled, ANCM Enabled, ANCM Enabled
+V|8|ANCM Enabled, ANCM Disabled, ANCM Disabled
+V|A|ANCM Enabled, ANCM Disabled, ANCM Enabled
+V|C|ANCM Enabled, ANCM Enabled, ANCM Disabled
+V|E|ANCM Enabled, ANCM Enabled, ANCM Enabled
+F|1|2|0|1|Radio|Enhanced Memory (EM) / Enable Mute Radio Configuration (EMRC) / Convertible (C)
+V|0|EM Not Present, EMRC Disable Mute Radio Configuration, C Non-Convertible
+V|2|EM Not Present, EMRC Disable Mute Radio Configuration, C Convertible
+V|4|EM Not Present, EMRC Enable Mute Radio Configuration, C Non-Convertible
+V|6|EM Not Present, EMRC Enable Mute Radio Configuration, C Convertible
+V|8|EM Present, EMRC Disable Mute Radio Configuration, C Non-Convertible
+V|A|EM Present, EMRC Disable Mute Radio Configuration, C Convertible
+V|C|EM Present, EMRC Enable Mute Radio Configuration, C Non-Convertible
+V|E|EM Present, EMRC Enable Mute Radio Configuration, C Convertible
+F|1|2|1|1|Presets|Mixed Mode Presets (MMP) / Tune Knob Acceleration (TKA) / Number of Presets (NP)
+V|0|MMP Disabled, TKA Off, NP Ten (10) Presets
+V|1|MMP Disabled, TKA Off, NP Six (6) Presets
+V|2|MMP Disabled, TKA On, NP Ten (10) Presets
+V|3|MMP Disabled, TKA On, NP Six (6) Presets
+V|8|MMP Enabled, TKA Off, NP Ten (10) Presets
+V|9|MMP Enabled, TKA Off, NP Six (6) Presets
+V|A|MMP Enabled, TKA On, NP Ten (10) Presets
+V|B|MMP Enabled, TKA On, NP Six (6) Presets
+F|1|2|2|2|EQ|EQ Selection (EQS)
+V|00|EQS Flat EQ
+V|01|EQS EQ #1
+V|02|EQS EQ #2
+V|03|EQS EQ #3
+V|04|EQS EQ #4
+V|05|EQS EQ #5
+V|06|EQS EQ #6
+V|07|EQS EQ #7
+V|08|EQS EQ #8
+V|09|EQS EQ #9
+V|0A|EQS EQ #10
+V|0B|EQS EQ #11
+V|0C|EQS EQ #12
+F|1|2|4|1|Chimes|Digital Chimes (DC)
+V|0|DC Disabled
+V|2|DC Enabled
+F|1|2|5|1|Chimes|TCU Chime Monitoring (TCUCM) / Center Channel Parallel Mid Ranges (CCPMR)
+V|0|TCUCM Disabled, CCPMR Disabled
+V|2|TCUCM Disabled, CCPMR Enabled
+V|4|TCUCM Enabled, CCPMR Disabled
+V|6|TCUCM Enabled, CCPMR Enabled
+F|1|2|6|2|A2B|A2B Slave Config 1 (ABSC)
+F|2|1|0|2||AM Station For Antenna Test (DEAMSFAT)
+F|3|1|0|2||Antenna Test Acceptance Value (DEATAV)
+F|4|1|0|2|Region|Tuner Region Value (T)
+V|00|T NA
+V|01|T GCC
+V|02|T Brazil
+V|03|T Europe
+V|04|T Asia Pacific (APA)
+V|05|T South America
+F|4|1|4|2|ANC|Active Noise Control/Engine Sound Enhancement Calibration Selection (ANCESECS)
+V|00|ANCESECS No Calibration (default)
+V|01|ANCESECS Calibration 1
+V|02|ANCESECS Calibration 2
+V|03|ANCESECS Calibration 3
+V|04|ANCESECS Calibration 4
+V|05|ANCESECS Calibration 5
+V|06|ANCESECS Calibration 6
+V|07|ANCESECS Calibration 7
+V|08|ANCESECS Calibration 8
+V|09|ANCESECS Calibration 9
+V|0A|ANCESECS Calibration 10
+V|0B|ANCESECS Calibration 11
+V|0C|ANCESECS Calibration 12
+F|4|2|2|2|Drive_Mode|SelDrvMde01
+F|4|2|4|2|Drive_Mode|SelDrvMde02
+F|4|2|6|2|Drive_Mode|SelDrvMde03
+F|4|2|8|2|Drive_Mode|SelDrvMde04
+F|4|3|0|2|Drive_Mode|SelDrvMde05
+F|4|3|2|2|Drive_Mode|SelDrvMde06
+F|4|3|4|2|Drive_Mode|SelDrvMde07
+F|4|3|6|2|Drive_Mode|SelDrvMde08
+F|4|3|8|2|Drive_Mode|SelDrvMde09
+F|4|4|0|2|Drive_Mode|SelDrvMde10
+F|4|4|2|2|Drive_Mode|SelDrvMde11
+F|4|4|4|2|Drive_Mode|SelDrvMde12
+F|4|4|6|2|Drive_Mode|SelDrvMde13
+F|4|4|8|2|Drive_Mode|SelDrvMde14
+F|4|5|0|2|Drive_Mode|SelDrvMde15
+F|4|5|2|2|Drive_Mode|SelDrvMde16
+F|4|5|4|2|Drive_Mode|SelDrvMde17
+F|4|5|6|2|Drive_Mode|SelDrvMde18
+F|4|5|8|2|Drive_Mode|SelDrvMde19
+F|4|6|0|2|Drive_Mode|SelDrvMde20
+F|4|6|2|2|Drive_Mode|SelDrvMde21
+F|4|6|4|2|Drive_Mode|SelDrvMde22
+F|4|6|6|2|Drive_Mode|SelDrvMde23
+F|4|6|8|2|Drive_Mode|SelDrvMde24
+F|4|7|0|2|Drive_Mode|SelDrvMde25
+F|4|7|2|2|Drive_Mode|SelDrvMde26
+F|4|7|4|2|Drive_Mode|SelDrvMde27
+F|4|7|6|2|Drive_Mode|SelDrvMde28
+F|4|7|8|2|Drive_Mode|SelDrvMde29
+F|4|8|0|2|Drive_Mode|SelDrvMde30
+F|4|8|2|2|Drive_Mode|SelDrvMde31
+F|4|8|4|2|Drive_Mode|SelDrvMde-Faulty
+F|5|1|0|4|Presets|AM Preset 01
+F|5|1|4|4|Presets|AM Preset 02
+F|5|1|8|2|Presets|AM Preset 03
+F|5|2|0|2|Presets|AM Preset 03
+F|5|2|2|4|Presets|AM Preset 04
+F|5|2|6|4|Presets|AM Preset 05
+F|5|3|0|4|Presets|AM Preset 06
+F|5|3|4|4|Presets|AM Preset 07
+F|5|3|8|2|Presets|AM Preset 08
+F|5|4|0|2|Presets|AM Preset 08
+F|5|4|2|4|Presets|AM Preset 09
+F|5|4|6|4|Presets|AM Preset 10
+F|5|5|0|4|Presets|AM Preset 11
+F|5|5|4|4|Presets|AM Preset 12
+F|5|5|8|2|Presets|AM Preset 13
+F|5|6|0|2|Presets|AM Preset 13
+F|5|6|2|4|Presets|AM Preset 14
+F|5|6|6|4|Presets|AM Preset 15
+F|5|7|0|4|Presets|AM Preset 16
+F|5|7|4|4|Presets|AM Preset 17
+F|5|7|8|2|Presets|AM Preset 18
+F|5|8|0|2|Presets|AM Preset 18
+F|5|8|2|4|Presets|AM Preset 19
+F|5|8|6|4|Presets|AM Preset 20
+F|5|9|0|4|Presets|AM Preset 21
+F|5|9|4|4|Presets|AM Preset 22
+F|5|9|8|2|Presets|AM Preset 23
+F|5|10|0|2|Presets|AM Preset 23
+F|5|10|2|4|Presets|AM Preset 24
+F|5|10|6|4|Presets|AM Preset 25
+F|5|11|0|4|Presets|AM Preset 26
+F|5|11|4|4|Presets|AM Preset 27
+F|5|11|8|2|Presets|AM Preset 28
+F|5|12|0|2|Presets|AM Preset 28
+F|5|12|2|4|Presets|AM Preset 29
+F|5|12|6|4|Presets|AM Preset 30
+F|6|1|0|4|Presets|FM Preset 01
+F|6|1|4|2|Presets|FM Preset 01 HD
+F|6|1|6|4|Presets|FM Preset 02
+F|6|2|0|2|Presets|FM Preset 02 HD
+F|6|2|2|4|Presets|FM Preset 03
+F|6|2|6|2|Presets|FM Preset 03 HD
+F|6|2|8|2|Presets|FM Preset 04
+F|6|3|0|2|Presets|FM Preset 04
+F|6|3|2|2|Presets|FM Preset 04 HD
+F|6|3|4|4|Presets|FM Preset 05
+F|6|3|8|2|Presets|FM Preset 05 HD
+F|6|4|0|4|Presets|FM Preset 06
+F|6|4|4|2|Presets|FM Preset 06 HD
+F|6|4|6|4|Presets|FM Preset 07
+F|6|5|0|2|Presets|FM Preset 07 HD
+F|6|5|2|4|Presets|FM Preset 08
+F|6|5|6|2|Presets|FM Preset 08 HD
+F|6|5|8|2|Presets|FM Preset 09
+F|6|6|0|2|Presets|FM Preset 09
+F|6|6|2|2|Presets|FM Preset 09 HD
+F|6|6|4|4|Presets|FM Preset 10
+F|6|6|8|2|Presets|FM Preset 10 HD
+F|6|7|0|4|Presets|FM Preset  11
+F|6|7|4|2|Presets|FM Preset 11 HD
+F|6|7|6|4|Presets|FM Preset 12
+F|6|8|0|2|Presets|FM Preset 12 HD
+F|6|8|2|4|Presets|FM Preset 13
+F|6|8|6|2|Presets|FM Preset 13 HD
+F|6|8|8|2|Presets|FM Preset 14
+F|6|9|0|2|Presets|FM Preset 14
+F|6|9|2|2|Presets|FM Preset 14 HD
+F|6|9|4|4|Presets|FM Preset 15
+F|6|9|8|2|Presets|FM Preset 15 HD
+F|6|10|0|4|Presets|FM Preset 16
+F|6|10|4|2|Presets|FM Preset 16 HD
+F|6|10|6|4|Presets|FM Preset 17
+F|6|11|0|2|Presets|FM Preset 17 HD
+F|6|11|2|4|Presets|FM Preset 18
+F|6|11|6|2|Presets|FM Preset 18 HD
+F|6|11|8|2|Presets|FM Preset 19
+F|6|12|0|2|Presets|FM Preset 19
+F|6|12|2|2|Presets|FM Preset 19 HD
+F|6|12|4|4|Presets|FM Preset 20
+F|6|12|8|2|Presets|FM Preset 20 HD
+F|6|13|0|4|Presets|FM Preset 21
+F|6|13|4|2|Presets|FM Preset 21 HD
+F|6|13|6|4|Presets|FM Preset 22
+F|6|14|0|2|Presets|FM Preset 22 HD
+F|6|14|2|4|Presets|FM Preset 23
+F|6|14|6|2|Presets|FM Preset 23 HD
+F|6|14|8|2|Presets|FM Preset 24
+F|6|15|0|2|Presets|FM Preset 24
+F|6|15|2|2|Presets|FM Preset 24 HD
+F|6|15|4|4|Presets|FM Preset 25
+F|6|15|8|2|Presets|FM Preset 25 HD
+F|6|16|0|4|Presets|FM Preset 26
+F|6|16|4|2|Presets|FM Preset 26 HD
+F|6|16|6|4|Presets|FM Preset 27
+F|6|17|0|2|Presets|FM Preset 27 HD
+F|6|17|2|4|Presets|FM Preset 28
+F|6|17|6|2|Presets|FM Preset 28 HD
+F|6|17|8|2|Presets|FM Preset 29
+F|6|18|0|2|Presets|FM Preset 29
+F|6|18|2|2|Presets|FM Preset 29 HD
+F|6|18|4|4|Presets|FM Preset 30
+F|6|18|8|2|Presets|FM Preset 30 HD
+F|7|1|0|4|Presets|SDARS 1 Preset 01
+F|7|1|4|4|Presets|SDARS 1 Preset 02
+F|7|1|8|2|Presets|SDARS 1 Preset 03
+F|7|2|0|2|Presets|SDARS 1 Preset 03
+F|7|2|2|4|Presets|SDARS 1 Preset 04
+F|7|2|6|4|Presets|SDARS 1 Preset 05
+F|7|3|0|4|Presets|SDARS 1 Preset 06
+F|7|3|4|4|Presets|SDARS 1 Preset 07
+F|7|3|8|2|Presets|SDARS 1 Preset 08
+F|7|4|0|2|Presets|SDARS 1 Preset 08
+F|7|4|2|4|Presets|SDARS 1 Preset 09
+F|7|4|6|4|Presets|SDARS 1 Preset 10
+F|7|5|0|4|Presets|SDARS 2 Preset 01
+F|7|5|4|4|Presets|SDARS 2 Preset 02
+F|7|5|8|2|Presets|SDARS 2 Preset 03
+F|7|6|0|2|Presets|SDARS 2 Preset 03
+F|7|6|2|4|Presets|SDARS 2 Preset 04
+F|7|6|6|4|Presets|SDARS 2 Preset 05
+F|7|7|0|4|Presets|SDARS 2 Preset 06
+F|7|7|4|4|Presets|SDARS 2 Preset 07
+F|7|7|8|2|Presets|SDARS 2 Preset 08
+F|7|8|0|2|Presets|SDARS 2 Preset 08
+F|7|8|2|4|Presets|SDARS 2 Preset 09
+F|7|8|6|4|Presets|SDARS 2 Preset 10
+F|7|9|0|4|Presets|SDARS 3 Preset 01
+F|7|9|4|4|Presets|SDARS 3 Preset 02
+F|7|9|8|2|Presets|SDARS 3 Preset 03
+F|7|10|0|2|Presets|SDARS 3 Preset 03
+F|7|10|2|4|Presets|SDARS 3 Preset 04
+F|7|10|6|4|Presets|SDARS 3 Preset 05
+F|7|11|0|4|Presets|SDARS 3 Preset 06
+F|7|11|4|4|Presets|SDARS 3 Preset 07
+F|7|11|8|2|Presets|SDARS 3 Preset 08
+F|7|12|0|2|Presets|SDARS 3 Preset 08
+F|7|12|2|4|Presets|SDARS 3 Preset 09
+F|7|12|6|4|Presets|SDARS 3 Preset 10
+F|8|1|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|1|0|2|Tuner|Tuner Slot (TS)
+F|8|1|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|1|2|2|Tuner|Tuner Slot (TS)
+F|8|1|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|1|4|2|Tuner|Tuner Slot (TS)
+F|8|1|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|1|6|2|Tuner|Tuner Slot (TS)
+F|8|1|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|1|8|2|Tuner|Tuner Slot (TS)
+F|8|2|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|2|0|2|Tuner|Tuner Slot (TS)
+F|8|2|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|2|2|2|Tuner|Tuner Slot (TS)
+F|8|2|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|2|4|2|Tuner|Tuner Slot (TS)
+F|8|2|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|2|6|2|Tuner|Tuner Slot (TS)
+F|8|2|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|2|8|2|Tuner|Tuner Slot (TS)
+F|8|3|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|3|0|2|Tuner|Tuner Slot (TS)
+F|8|3|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|3|2|2|Tuner|Tuner Slot (TS)
+F|8|3|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|3|4|2|Tuner|Tuner Slot (TS)
+F|8|3|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|3|6|2|Tuner|Tuner Slot (TS)
+F|8|3|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|3|8|2|Tuner|Tuner Slot (TS)
+F|8|4|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|4|0|2|Tuner|Tuner Slot (TS)
+F|8|4|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|4|2|2|Tuner|Tuner Slot (TS)
+F|8|4|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|4|4|2|Tuner|Tuner Slot (TS)
+F|8|4|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|4|6|2|Tuner|Tuner Slot (TS)
+F|8|4|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|4|8|2|Tuner|Tuner Slot (TS)
+F|8|5|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|5|0|2|Tuner|Tuner Slot (TS)
+F|8|5|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|5|2|2|Tuner|Tuner Slot (TS)
+F|8|5|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|5|4|2|Tuner|Tuner Slot (TS)
+F|8|5|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|5|6|2|Tuner|Tuner Slot (TS)
+F|8|5|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|5|8|2|Tuner|Tuner Slot (TS)
+F|8|6|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|6|0|2|Tuner|Tuner Slot (TS)
+F|8|6|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|6|2|2|Tuner|Tuner Slot (TS)
+F|8|6|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|6|4|2|Tuner|Tuner Slot (TS)
+F|8|6|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|6|6|2|Tuner|Tuner Slot (TS)
+F|8|6|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|8|6|8|2|Tuner|Tuner Slot (TS)
+F|9|1|0|4|Presets|AM Preset 01
+F|9|1|4|4|Presets|AM Preset 02
+F|9|1|8|2|Presets|AM Preset 03
+F|9|2|0|2|Presets|AM Preset 03
+F|9|2|2|4|Presets|AM Preset 04
+F|9|2|6|4|Presets|AM Preset 05
+F|9|3|0|4|Presets|AM Preset 06
+F|9|3|4|4|Presets|AM Preset 07
+F|9|3|8|2|Presets|AM Preset 08
+F|9|4|0|2|Presets|AM Preset 08
+F|9|4|2|4|Presets|AM Preset 09
+F|9|4|6|4|Presets|AM Preset 10
+F|9|5|0|4|Presets|AM Preset 11
+F|9|5|4|4|Presets|AM Preset 12
+F|9|5|8|2|Presets|AM Preset 13
+F|9|6|0|2|Presets|AM Preset 13
+F|9|6|2|4|Presets|AM Preset 14
+F|9|6|6|4|Presets|AM Preset 15
+F|9|7|0|4|Presets|AM Preset 16
+F|9|7|4|4|Presets|AM Preset 17
+F|9|7|8|2|Presets|AM Preset 18
+F|9|8|0|2|Presets|AM Preset 18
+F|9|8|2|4|Presets|AM Preset 19
+F|9|8|6|4|Presets|AM Preset 20
+F|9|9|0|4|Presets|AM Preset 21
+F|9|9|4|4|Presets|AM Preset 22
+F|9|9|8|2|Presets|AM Preset 23
+F|9|10|0|2|Presets|AM Preset 23
+F|9|10|2|4|Presets|AM Preset 24
+F|9|10|6|4|Presets|AM Preset 25
+F|9|11|0|4|Presets|AM Preset 26
+F|9|11|4|4|Presets|AM Preset 27
+F|9|11|8|2|Presets|AM Preset 28
+F|9|12|0|2|Presets|AM Preset 28
+F|9|12|2|4|Presets|AM Preset 29
+F|9|12|6|4|Presets|AM Preset 30
+F|10|1|0|4|Presets|FM Preset 01
+F|10|1|4|2|Presets|FM Preset 01 HD
+F|10|1|6|4|Presets|FM Preset 02
+F|10|2|0|2|Presets|FM Preset 02 HD
+F|10|2|2|4|Presets|FM Preset 03
+F|10|2|6|2|Presets|FM Preset 03 HD
+F|10|2|8|2|Presets|FM Preset 04
+F|10|3|0|2|Presets|FM Preset 04
+F|10|3|2|2|Presets|FM Preset 04 HD
+F|10|3|4|4|Presets|FM Preset 05
+F|10|3|8|2|Presets|FM Preset 05 HD
+F|10|4|0|4|Presets|FM Preset 06
+F|10|4|4|2|Presets|FM Preset 06 HD
+F|10|4|6|4|Presets|FM Preset 07
+F|10|5|0|2|Presets|FM Preset 07 HD
+F|10|5|2|4|Presets|FM Preset 08
+F|10|5|6|2|Presets|FM Preset 08 HD
+F|10|5|8|2|Presets|FM Preset 09
+F|10|6|0|2|Presets|FM Preset 09
+F|10|6|2|2|Presets|FM Preset 09 HD
+F|10|6|4|4|Presets|FM Preset 10
+F|10|6|8|2|Presets|FM Preset 10 HD
+F|10|7|0|4|Presets|FM Preset  11
+F|10|7|4|2|Presets|FM Preset 11 HD
+F|10|7|6|4|Presets|FM Preset 12
+F|10|8|0|2|Presets|FM Preset 12 HD
+F|10|8|2|4|Presets|FM Preset 13
+F|10|8|6|2|Presets|FM Preset 13 HD
+F|10|8|8|2|Presets|FM Preset 14
+F|10|9|0|2|Presets|FM Preset 14
+F|10|9|2|2|Presets|FM Preset 14 HD
+F|10|9|4|4|Presets|FM Preset 15
+F|10|9|8|2|Presets|FM Preset 15 HD
+F|10|10|0|4|Presets|FM Preset 16
+F|10|10|4|2|Presets|FM Preset 16 HD
+F|10|10|6|4|Presets|FM Preset 17
+F|10|11|0|2|Presets|FM Preset 17 HD
+F|10|11|2|4|Presets|FM Preset 18
+F|10|11|6|2|Presets|FM Preset 18 HD
+F|10|11|8|2|Presets|FM Preset 19
+F|10|12|0|2|Presets|FM Preset 19
+F|10|12|2|2|Presets|FM Preset 19 HD
+F|10|12|4|4|Presets|FM Preset 20
+F|10|12|8|2|Presets|FM Preset 20 HD
+F|10|13|0|4|Presets|FM Preset 21
+F|10|13|4|2|Presets|FM Preset 21 HD
+F|10|13|6|4|Presets|FM Preset 22
+F|10|14|0|2|Presets|FM Preset 22 HD
+F|10|14|2|4|Presets|FM Preset 23
+F|10|14|6|2|Presets|FM Preset 23 HD
+F|10|14|8|2|Presets|FM Preset 24
+F|10|15|0|2|Presets|FM Preset 24
+F|10|15|2|2|Presets|FM Preset 24 HD
+F|10|15|4|4|Presets|FM Preset 25
+F|10|15|8|2|Presets|FM Preset 25 HD
+F|10|16|0|4|Presets|FM Preset 26
+F|10|16|4|2|Presets|FM Preset 26 HD
+F|10|16|6|4|Presets|FM Preset 27
+F|10|17|0|2|Presets|FM Preset 27 HD
+F|10|17|2|4|Presets|FM Preset 28
+F|10|17|6|2|Presets|FM Preset 28 HD
+F|10|17|8|2|Presets|FM Preset 29
+F|10|18|0|2|Presets|FM Preset 29
+F|10|18|2|2|Presets|FM Preset 29 HD
+F|10|18|4|4|Presets|FM Preset 30
+F|10|18|8|2|Presets|FM Preset 30 HD
+F|11|1|0|4|Presets|SDARS 1 Preset 01
+F|11|1|4|4|Presets|SDARS 1 Preset 02
+F|11|1|8|2|Presets|SDARS 1 Preset 03
+F|11|2|0|2|Presets|SDARS 1 Preset 03
+F|11|2|2|4|Presets|SDARS 1 Preset 04
+F|11|2|6|4|Presets|SDARS 1 Preset 05
+F|11|3|0|4|Presets|SDARS 1 Preset 06
+F|11|3|4|4|Presets|SDARS 1 Preset 07
+F|11|3|8|2|Presets|SDARS 1 Preset 08
+F|11|4|0|2|Presets|SDARS 1 Preset 08
+F|11|4|2|4|Presets|SDARS 1 Preset 09
+F|11|4|6|4|Presets|SDARS 1 Preset 10
+F|11|5|0|4|Presets|SDARS 2 Preset 01
+F|11|5|4|4|Presets|SDARS 2 Preset 02
+F|11|5|8|2|Presets|SDARS 2 Preset 03
+F|11|6|0|2|Presets|SDARS 2 Preset 03
+F|11|6|2|4|Presets|SDARS 2 Preset 04
+F|11|6|6|4|Presets|SDARS 2 Preset 05
+F|11|7|0|4|Presets|SDARS 2 Preset 06
+F|11|7|4|4|Presets|SDARS 2 Preset 07
+F|11|7|8|2|Presets|SDARS 2 Preset 08
+F|11|8|0|2|Presets|SDARS 2 Preset 08
+F|11|8|2|4|Presets|SDARS 2 Preset 09
+F|11|8|6|4|Presets|SDARS 2 Preset 10
+F|11|9|0|4|Presets|SDARS 3 Preset 01
+F|11|9|4|4|Presets|SDARS 3 Preset 02
+F|11|9|8|2|Presets|SDARS 3 Preset 03
+F|11|10|0|2|Presets|SDARS 3 Preset 03
+F|11|10|2|4|Presets|SDARS 3 Preset 04
+F|11|10|6|4|Presets|SDARS 3 Preset 05
+F|11|11|0|4|Presets|SDARS 3 Preset 06
+F|11|11|4|4|Presets|SDARS 3 Preset 07
+F|11|11|8|2|Presets|SDARS 3 Preset 08
+F|11|12|0|2|Presets|SDARS 3 Preset 08
+F|11|12|2|4|Presets|SDARS 3 Preset 09
+F|11|12|6|4|Presets|SDARS 3 Preset 10
+F|12|1|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|1|0|2|Tuner|Tuner Slot (TS)
+F|12|1|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|1|2|2|Tuner|Tuner Slot (TS)
+F|12|1|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|1|4|2|Tuner|Tuner Slot (TS)
+F|12|1|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|1|6|2|Tuner|Tuner Slot (TS)
+F|12|1|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|1|8|2|Tuner|Tuner Slot (TS)
+F|12|2|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|2|0|2|Tuner|Tuner Slot (TS)
+F|12|2|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|2|2|2|Tuner|Tuner Slot (TS)
+F|12|2|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|2|4|2|Tuner|Tuner Slot (TS)
+F|12|2|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|2|6|2|Tuner|Tuner Slot (TS)
+F|12|2|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|2|8|2|Tuner|Tuner Slot (TS)
+F|12|3|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|3|0|2|Tuner|Tuner Slot (TS)
+F|12|3|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|3|2|2|Tuner|Tuner Slot (TS)
+F|12|3|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|3|4|2|Tuner|Tuner Slot (TS)
+F|12|3|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|3|6|2|Tuner|Tuner Slot (TS)
+F|12|3|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|3|8|2|Tuner|Tuner Slot (TS)
+F|12|4|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|4|0|2|Tuner|Tuner Slot (TS)
+F|12|4|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|4|2|2|Tuner|Tuner Slot (TS)
+F|12|4|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|4|4|2|Tuner|Tuner Slot (TS)
+F|12|4|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|4|6|2|Tuner|Tuner Slot (TS)
+F|12|4|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|4|8|2|Tuner|Tuner Slot (TS)
+F|12|5|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|5|0|2|Tuner|Tuner Slot (TS)
+F|12|5|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|5|2|2|Tuner|Tuner Slot (TS)
+F|12|5|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|5|4|2|Tuner|Tuner Slot (TS)
+F|12|5|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|5|6|2|Tuner|Tuner Slot (TS)
+F|12|5|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|5|8|2|Tuner|Tuner Slot (TS)
+F|12|6|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|6|0|2|Tuner|Tuner Slot (TS)
+F|12|6|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|6|2|2|Tuner|Tuner Slot (TS)
+F|12|6|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|6|4|2|Tuner|Tuner Slot (TS)
+F|12|6|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|6|6|2|Tuner|Tuner Slot (TS)
+F|12|6|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|12|6|8|2|Tuner|Tuner Slot (TS)
+F|13|1|0|4|Presets|AM Preset 01
+F|13|1|4|4|Presets|AM Preset 02
+F|13|1|8|2|Presets|AM Preset 03
+F|13|2|0|2|Presets|AM Preset 03
+F|13|2|2|4|Presets|AM Preset 04
+F|13|2|6|4|Presets|AM Preset 05
+F|13|3|0|4|Presets|AM Preset 06
+F|13|3|4|4|Presets|AM Preset 07
+F|13|3|8|2|Presets|AM Preset 08
+F|13|4|0|2|Presets|AM Preset 08
+F|13|4|2|4|Presets|AM Preset 09
+F|13|4|6|4|Presets|AM Preset 10
+F|13|5|0|4|Presets|AM Preset 11
+F|13|5|4|4|Presets|AM Preset 12
+F|13|5|8|2|Presets|AM Preset 13
+F|13|6|0|2|Presets|AM Preset 13
+F|13|6|2|4|Presets|AM Preset 14
+F|13|6|6|4|Presets|AM Preset 15
+F|13|7|0|4|Presets|AM Preset 16
+F|13|7|4|4|Presets|AM Preset 17
+F|13|7|8|2|Presets|AM Preset 18
+F|13|8|0|2|Presets|AM Preset 18
+F|13|8|2|4|Presets|AM Preset 19
+F|13|8|6|4|Presets|AM Preset 20
+F|13|9|0|4|Presets|AM Preset 21
+F|13|9|4|4|Presets|AM Preset 22
+F|13|9|8|2|Presets|AM Preset 23
+F|13|10|0|2|Presets|AM Preset 23
+F|13|10|2|4|Presets|AM Preset 24
+F|13|10|6|4|Presets|AM Preset 25
+F|13|11|0|4|Presets|AM Preset 26
+F|13|11|4|4|Presets|AM Preset 27
+F|13|11|8|2|Presets|AM Preset 28
+F|13|12|0|2|Presets|AM Preset 28
+F|13|12|2|4|Presets|AM Preset 29
+F|13|12|6|4|Presets|AM Preset 30
+F|14|1|0|4|Presets|FM Preset 01
+F|14|1|4|2|Presets|FM Preset 01 HD
+F|14|1|6|4|Presets|FM Preset 02
+F|14|2|0|2|Presets|FM Preset 02 HD
+F|14|2|2|4|Presets|FM Preset 03
+F|14|2|6|2|Presets|FM Preset 03 HD
+F|14|2|8|2|Presets|FM Preset 04
+F|14|3|0|2|Presets|FM Preset 04
+F|14|3|2|2|Presets|FM Preset 04 HD
+F|14|3|4|4|Presets|FM Preset 05
+F|14|3|8|2|Presets|FM Preset 05 HD
+F|14|4|0|4|Presets|FM Preset 06
+F|14|4|4|2|Presets|FM Preset 06 HD
+F|14|4|6|4|Presets|FM Preset 07
+F|14|5|0|2|Presets|FM Preset 07 HD
+F|14|5|2|4|Presets|FM Preset 08
+F|14|5|6|2|Presets|FM Preset 08 HD
+F|14|5|8|2|Presets|FM Preset 09
+F|14|6|0|2|Presets|FM Preset 09
+F|14|6|2|2|Presets|FM Preset 09 HD
+F|14|6|4|4|Presets|FM Preset 10
+F|14|6|8|2|Presets|FM Preset 10 HD
+F|14|7|0|4|Presets|FM Preset  11
+F|14|7|4|2|Presets|FM Preset 11 HD
+F|14|7|6|4|Presets|FM Preset 12
+F|14|8|0|2|Presets|FM Preset 12 HD
+F|14|8|2|4|Presets|FM Preset 13
+F|14|8|6|2|Presets|FM Preset 13 HD
+F|14|8|8|2|Presets|FM Preset 14
+F|14|9|0|2|Presets|FM Preset 14
+F|14|9|2|2|Presets|FM Preset 14 HD
+F|14|9|4|4|Presets|FM Preset 15
+F|14|9|8|2|Presets|FM Preset 15 HD
+F|14|10|0|4|Presets|FM Preset 16
+F|14|10|4|2|Presets|FM Preset 16 HD
+F|14|10|6|4|Presets|FM Preset 17
+F|14|11|0|2|Presets|FM Preset 17 HD
+F|14|11|2|4|Presets|FM Preset 18
+F|14|11|6|2|Presets|FM Preset 18 HD
+F|14|11|8|2|Presets|FM Preset 19
+F|14|12|0|2|Presets|FM Preset 19
+F|14|12|2|2|Presets|FM Preset 19 HD
+F|14|12|4|4|Presets|FM Preset 20
+F|14|12|8|2|Presets|FM Preset 20 HD
+F|14|13|0|4|Presets|FM Preset 21
+F|14|13|4|2|Presets|FM Preset 21 HD
+F|14|13|6|4|Presets|FM Preset 22
+F|14|14|0|2|Presets|FM Preset 22 HD
+F|14|14|2|4|Presets|FM Preset 23
+F|14|14|6|2|Presets|FM Preset 23 HD
+F|14|14|8|2|Presets|FM Preset 24
+F|14|15|0|2|Presets|FM Preset 24
+F|14|15|2|2|Presets|FM Preset 24 HD
+F|14|15|4|4|Presets|FM Preset 25
+F|14|15|8|2|Presets|FM Preset 25 HD
+F|14|16|0|4|Presets|FM Preset 26
+F|14|16|4|2|Presets|FM Preset 26 HD
+F|14|16|6|4|Presets|FM Preset 27
+F|14|17|0|2|Presets|FM Preset 27 HD
+F|14|17|2|4|Presets|FM Preset 28
+F|14|17|6|2|Presets|FM Preset 28 HD
+F|14|17|8|2|Presets|FM Preset 29
+F|14|18|0|2|Presets|FM Preset 29
+F|14|18|2|2|Presets|FM Preset 29 HD
+F|14|18|4|4|Presets|FM Preset 30
+F|14|18|8|2|Presets|FM Preset 30 HD
+F|15|1|0|4|Presets|SDARS 1 Preset 01
+F|15|1|4|4|Presets|SDARS 1 Preset 02
+F|15|1|8|2|Presets|SDARS 1 Preset 03
+F|15|2|0|2|Presets|SDARS 1 Preset 03
+F|15|2|2|4|Presets|SDARS 1 Preset 04
+F|15|2|6|4|Presets|SDARS 1 Preset 05
+F|15|3|0|4|Presets|SDARS 1 Preset 06
+F|15|3|4|4|Presets|SDARS 1 Preset 07
+F|15|3|8|2|Presets|SDARS 1 Preset 08
+F|15|4|0|2|Presets|SDARS 1 Preset 08
+F|15|4|2|4|Presets|SDARS 1 Preset 09
+F|15|4|6|4|Presets|SDARS 1 Preset 10
+F|15|5|0|4|Presets|SDARS 2 Preset 01
+F|15|5|4|4|Presets|SDARS 2 Preset 02
+F|15|5|8|2|Presets|SDARS 2 Preset 03
+F|15|6|0|2|Presets|SDARS 2 Preset 03
+F|15|6|2|4|Presets|SDARS 2 Preset 04
+F|15|6|6|4|Presets|SDARS 2 Preset 05
+F|15|7|0|4|Presets|SDARS 2 Preset 06
+F|15|7|4|4|Presets|SDARS 2 Preset 07
+F|15|7|8|2|Presets|SDARS 2 Preset 08
+F|15|8|0|2|Presets|SDARS 2 Preset 08
+F|15|8|2|4|Presets|SDARS 2 Preset 09
+F|15|8|6|4|Presets|SDARS 2 Preset 10
+F|15|9|0|4|Presets|SDARS 3 Preset 01
+F|15|9|4|4|Presets|SDARS 3 Preset 02
+F|15|9|8|2|Presets|SDARS 3 Preset 03
+F|15|10|0|2|Presets|SDARS 3 Preset 03
+F|15|10|2|4|Presets|SDARS 3 Preset 04
+F|15|10|6|4|Presets|SDARS 3 Preset 05
+F|15|11|0|4|Presets|SDARS 3 Preset 06
+F|15|11|4|4|Presets|SDARS 3 Preset 07
+F|15|11|8|2|Presets|SDARS 3 Preset 08
+F|15|12|0|2|Presets|SDARS 3 Preset 08
+F|15|12|2|4|Presets|SDARS 3 Preset 09
+F|15|12|6|4|Presets|SDARS 3 Preset 10
+F|16|1|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|1|0|2|Tuner|Tuner Slot (TS)
+F|16|1|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|1|2|2|Tuner|Tuner Slot (TS)
+F|16|1|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|1|4|2|Tuner|Tuner Slot (TS)
+F|16|1|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|1|6|2|Tuner|Tuner Slot (TS)
+F|16|1|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|1|8|2|Tuner|Tuner Slot (TS)
+F|16|2|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|2|0|2|Tuner|Tuner Slot (TS)
+F|16|2|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|2|2|2|Tuner|Tuner Slot (TS)
+F|16|2|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|2|4|2|Tuner|Tuner Slot (TS)
+F|16|2|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|2|6|2|Tuner|Tuner Slot (TS)
+F|16|2|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|2|8|2|Tuner|Tuner Slot (TS)
+F|16|3|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|3|0|2|Tuner|Tuner Slot (TS)
+F|16|3|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|3|2|2|Tuner|Tuner Slot (TS)
+F|16|3|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|3|4|2|Tuner|Tuner Slot (TS)
+F|16|3|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|3|6|2|Tuner|Tuner Slot (TS)
+F|16|3|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|3|8|2|Tuner|Tuner Slot (TS)
+F|16|4|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|4|0|2|Tuner|Tuner Slot (TS)
+F|16|4|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|4|2|2|Tuner|Tuner Slot (TS)
+F|16|4|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|4|4|2|Tuner|Tuner Slot (TS)
+F|16|4|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|4|6|2|Tuner|Tuner Slot (TS)
+F|16|4|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|4|8|2|Tuner|Tuner Slot (TS)
+F|16|5|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|5|0|2|Tuner|Tuner Slot (TS)
+F|16|5|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|5|2|2|Tuner|Tuner Slot (TS)
+F|16|5|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|5|4|2|Tuner|Tuner Slot (TS)
+F|16|5|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|5|6|2|Tuner|Tuner Slot (TS)
+F|16|5|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|5|8|2|Tuner|Tuner Slot (TS)
+F|16|6|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|6|0|2|Tuner|Tuner Slot (TS)
+F|16|6|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|6|2|2|Tuner|Tuner Slot (TS)
+F|16|6|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|6|4|2|Tuner|Tuner Slot (TS)
+F|16|6|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|6|6|2|Tuner|Tuner Slot (TS)
+F|16|6|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|16|6|8|2|Tuner|Tuner Slot (TS)
+F|17|1|0|4|Presets|AM Preset 01
+F|17|1|4|4|Presets|AM Preset 02
+F|17|1|8|2|Presets|AM Preset 03
+F|17|2|0|2|Presets|AM Preset 03
+F|17|2|2|4|Presets|AM Preset 04
+F|17|2|6|4|Presets|AM Preset 05
+F|17|3|0|4|Presets|AM Preset 06
+F|17|3|4|4|Presets|AM Preset 07
+F|17|3|8|2|Presets|AM Preset 08
+F|17|4|0|2|Presets|AM Preset 08
+F|17|4|2|4|Presets|AM Preset 09
+F|17|4|6|4|Presets|AM Preset 10
+F|17|5|0|4|Presets|AM Preset 11
+F|17|5|4|4|Presets|AM Preset 12
+F|17|5|8|2|Presets|AM Preset 13
+F|17|6|0|2|Presets|AM Preset 13
+F|17|6|2|4|Presets|AM Preset 14
+F|17|6|6|4|Presets|AM Preset 15
+F|17|7|0|4|Presets|AM Preset 16
+F|17|7|4|4|Presets|AM Preset 17
+F|17|7|8|2|Presets|AM Preset 18
+F|17|8|0|2|Presets|AM Preset 18
+F|17|8|2|4|Presets|AM Preset 19
+F|17|8|6|4|Presets|AM Preset 20
+F|17|9|0|4|Presets|AM Preset 21
+F|17|9|4|4|Presets|AM Preset 22
+F|17|9|8|2|Presets|AM Preset 23
+F|17|10|0|2|Presets|AM Preset 23
+F|17|10|2|4|Presets|AM Preset 24
+F|17|10|6|4|Presets|AM Preset 25
+F|17|11|0|4|Presets|AM Preset 26
+F|17|11|4|4|Presets|AM Preset 27
+F|17|11|8|2|Presets|AM Preset 28
+F|17|12|0|2|Presets|AM Preset 28
+F|17|12|2|4|Presets|AM Preset 29
+F|17|12|6|4|Presets|AM Preset 30
+F|18|1|0|4|Presets|FM Preset 01
+F|18|1|4|2|Presets|FM Preset 01 HD
+F|18|1|6|4|Presets|FM Preset 02
+F|18|2|0|2|Presets|FM Preset 02 HD
+F|18|2|2|4|Presets|FM Preset 03
+F|18|2|6|2|Presets|FM Preset 03 HD
+F|18|2|8|2|Presets|FM Preset 04
+F|18|3|0|2|Presets|FM Preset 04
+F|18|3|2|2|Presets|FM Preset 04 HD
+F|18|3|4|4|Presets|FM Preset 05
+F|18|3|8|2|Presets|FM Preset 05 HD
+F|18|4|0|4|Presets|FM Preset 06
+F|18|4|4|2|Presets|FM Preset 06 HD
+F|18|4|6|4|Presets|FM Preset 07
+F|18|5|0|2|Presets|FM Preset 07 HD
+F|18|5|2|4|Presets|FM Preset 08
+F|18|5|6|2|Presets|FM Preset 08 HD
+F|18|5|8|2|Presets|FM Preset 09
+F|18|6|0|2|Presets|FM Preset 09
+F|18|6|2|2|Presets|FM Preset 09 HD
+F|18|6|4|4|Presets|FM Preset 10
+F|18|6|8|2|Presets|FM Preset 10 HD
+F|18|7|0|4|Presets|FM Preset  11
+F|18|7|4|2|Presets|FM Preset 11 HD
+F|18|7|6|4|Presets|FM Preset 12
+F|18|8|0|2|Presets|FM Preset 12 HD
+F|18|8|2|4|Presets|FM Preset 13
+F|18|8|6|2|Presets|FM Preset 13 HD
+F|18|8|8|2|Presets|FM Preset 14
+F|18|9|0|2|Presets|FM Preset 14
+F|18|9|2|2|Presets|FM Preset 14 HD
+F|18|9|4|4|Presets|FM Preset 15
+F|18|9|8|2|Presets|FM Preset 15 HD
+F|18|10|0|4|Presets|FM Preset 16
+F|18|10|4|2|Presets|FM Preset 16 HD
+F|18|10|6|4|Presets|FM Preset 17
+F|18|11|0|2|Presets|FM Preset 17 HD
+F|18|11|2|4|Presets|FM Preset 18
+F|18|11|6|2|Presets|FM Preset 18 HD
+F|18|11|8|2|Presets|FM Preset 19
+F|18|12|0|2|Presets|FM Preset 19
+F|18|12|2|2|Presets|FM Preset 19 HD
+F|18|12|4|4|Presets|FM Preset 20
+F|18|12|8|2|Presets|FM Preset 20 HD
+F|18|13|0|4|Presets|FM Preset 21
+F|18|13|4|2|Presets|FM Preset 21 HD
+F|18|13|6|4|Presets|FM Preset 22
+F|18|14|0|2|Presets|FM Preset 22 HD
+F|18|14|2|4|Presets|FM Preset 23
+F|18|14|6|2|Presets|FM Preset 23 HD
+F|18|14|8|2|Presets|FM Preset 24
+F|18|15|0|2|Presets|FM Preset 24
+F|18|15|2|2|Presets|FM Preset 24 HD
+F|18|15|4|4|Presets|FM Preset 25
+F|18|15|8|2|Presets|FM Preset 25 HD
+F|18|16|0|4|Presets|FM Preset 26
+F|18|16|4|2|Presets|FM Preset 26 HD
+F|18|16|6|4|Presets|FM Preset 27
+F|18|17|0|2|Presets|FM Preset 27 HD
+F|18|17|2|4|Presets|FM Preset 28
+F|18|17|6|2|Presets|FM Preset 28 HD
+F|18|17|8|2|Presets|FM Preset 29
+F|18|18|0|2|Presets|FM Preset 29
+F|18|18|2|2|Presets|FM Preset 29 HD
+F|18|18|4|4|Presets|FM Preset 30
+F|18|18|8|2|Presets|FM Preset 30 HD
+F|19|1|0|4|Presets|SDARS 1 Preset 01
+F|19|1|4|4|Presets|SDARS 1 Preset 02
+F|19|1|8|2|Presets|SDARS 1 Preset 03
+F|19|2|0|2|Presets|SDARS 1 Preset 03
+F|19|2|2|4|Presets|SDARS 1 Preset 04
+F|19|2|6|4|Presets|SDARS 1 Preset 05
+F|19|3|0|4|Presets|SDARS 1 Preset 06
+F|19|3|4|4|Presets|SDARS 1 Preset 07
+F|19|3|8|2|Presets|SDARS 1 Preset 08
+F|19|4|0|2|Presets|SDARS 1 Preset 08
+F|19|4|2|4|Presets|SDARS 1 Preset 09
+F|19|4|6|4|Presets|SDARS 1 Preset 10
+F|19|5|0|4|Presets|SDARS 2 Preset 01
+F|19|5|4|4|Presets|SDARS 2 Preset 02
+F|19|5|8|2|Presets|SDARS 2 Preset 03
+F|19|6|0|2|Presets|SDARS 2 Preset 03
+F|19|6|2|4|Presets|SDARS 2 Preset 04
+F|19|6|6|4|Presets|SDARS 2 Preset 05
+F|19|7|0|4|Presets|SDARS 2 Preset 06
+F|19|7|4|4|Presets|SDARS 2 Preset 07
+F|19|7|8|2|Presets|SDARS 2 Preset 08
+F|19|8|0|2|Presets|SDARS 2 Preset 08
+F|19|8|2|4|Presets|SDARS 2 Preset 09
+F|19|8|6|4|Presets|SDARS 2 Preset 10
+F|19|9|0|4|Presets|SDARS 3 Preset 01
+F|19|9|4|4|Presets|SDARS 3 Preset 02
+F|19|9|8|2|Presets|SDARS 3 Preset 03
+F|19|10|0|2|Presets|SDARS 3 Preset 03
+F|19|10|2|4|Presets|SDARS 3 Preset 04
+F|19|10|6|4|Presets|SDARS 3 Preset 05
+F|19|11|0|4|Presets|SDARS 3 Preset 06
+F|19|11|4|4|Presets|SDARS 3 Preset 07
+F|19|11|8|2|Presets|SDARS 3 Preset 08
+F|19|12|0|2|Presets|SDARS 3 Preset 08
+F|19|12|2|4|Presets|SDARS 3 Preset 09
+F|19|12|6|4|Presets|SDARS 3 Preset 10
+F|20|1|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|1|0|2|Tuner|Tuner Slot (TS)
+F|20|1|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|1|2|2|Tuner|Tuner Slot (TS)
+F|20|1|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|1|4|2|Tuner|Tuner Slot (TS)
+F|20|1|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|1|6|2|Tuner|Tuner Slot (TS)
+F|20|1|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|1|8|2|Tuner|Tuner Slot (TS)
+F|20|2|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|2|0|2|Tuner|Tuner Slot (TS)
+F|20|2|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|2|2|2|Tuner|Tuner Slot (TS)
+F|20|2|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|2|4|2|Tuner|Tuner Slot (TS)
+F|20|2|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|2|6|2|Tuner|Tuner Slot (TS)
+F|20|2|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|2|8|2|Tuner|Tuner Slot (TS)
+F|20|3|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|3|0|2|Tuner|Tuner Slot (TS)
+F|20|3|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|3|2|2|Tuner|Tuner Slot (TS)
+F|20|3|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|3|4|2|Tuner|Tuner Slot (TS)
+F|20|3|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|3|6|2|Tuner|Tuner Slot (TS)
+F|20|3|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|3|8|2|Tuner|Tuner Slot (TS)
+F|20|4|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|4|0|2|Tuner|Tuner Slot (TS)
+F|20|4|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|4|2|2|Tuner|Tuner Slot (TS)
+F|20|4|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|4|4|2|Tuner|Tuner Slot (TS)
+F|20|4|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|4|6|2|Tuner|Tuner Slot (TS)
+F|20|4|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|4|8|2|Tuner|Tuner Slot (TS)
+F|20|5|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|5|0|2|Tuner|Tuner Slot (TS)
+F|20|5|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|5|2|2|Tuner|Tuner Slot (TS)
+F|20|5|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|5|4|2|Tuner|Tuner Slot (TS)
+F|20|5|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|5|6|2|Tuner|Tuner Slot (TS)
+F|20|5|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|5|8|2|Tuner|Tuner Slot (TS)
+F|20|6|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|6|0|2|Tuner|Tuner Slot (TS)
+F|20|6|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|6|2|2|Tuner|Tuner Slot (TS)
+F|20|6|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|6|4|2|Tuner|Tuner Slot (TS)
+F|20|6|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|6|6|2|Tuner|Tuner Slot (TS)
+F|20|6|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|20|6|8|2|Tuner|Tuner Slot (TS)
+F|21|1|0|4|Presets|AM Preset 01
+F|21|1|4|4|Presets|AM Preset 02
+F|21|1|8|2|Presets|AM Preset 03
+F|21|2|0|2|Presets|AM Preset 03
+F|21|2|2|4|Presets|AM Preset 04
+F|21|2|6|4|Presets|AM Preset 05
+F|21|3|0|4|Presets|AM Preset 06
+F|21|3|4|4|Presets|AM Preset 07
+F|21|3|8|2|Presets|AM Preset 08
+F|21|4|0|2|Presets|AM Preset 08
+F|21|4|2|4|Presets|AM Preset 09
+F|21|4|6|4|Presets|AM Preset 10
+F|21|5|0|4|Presets|AM Preset 11
+F|21|5|4|4|Presets|AM Preset 12
+F|21|5|8|2|Presets|AM Preset 13
+F|21|6|0|2|Presets|AM Preset 13
+F|21|6|2|4|Presets|AM Preset 14
+F|21|6|6|4|Presets|AM Preset 15
+F|21|7|0|4|Presets|AM Preset 16
+F|21|7|4|4|Presets|AM Preset 17
+F|21|7|8|2|Presets|AM Preset 18
+F|21|8|0|2|Presets|AM Preset 18
+F|21|8|2|4|Presets|AM Preset 19
+F|21|8|6|4|Presets|AM Preset 20
+F|21|9|0|4|Presets|AM Preset 21
+F|21|9|4|4|Presets|AM Preset 22
+F|21|9|8|2|Presets|AM Preset 23
+F|21|10|0|2|Presets|AM Preset 23
+F|21|10|2|4|Presets|AM Preset 24
+F|21|10|6|4|Presets|AM Preset 25
+F|21|11|0|4|Presets|AM Preset 26
+F|21|11|4|4|Presets|AM Preset 27
+F|21|11|8|2|Presets|AM Preset 28
+F|21|12|0|2|Presets|AM Preset 28
+F|21|12|2|4|Presets|AM Preset 29
+F|21|12|6|4|Presets|AM Preset 30
+F|22|1|0|4|Presets|FM Preset 01
+F|22|1|4|2|Presets|FM Preset 01 HD
+F|22|1|6|4|Presets|FM Preset 02
+F|22|2|0|2|Presets|FM Preset 02 HD
+F|22|2|2|4|Presets|FM Preset 03
+F|22|2|6|2|Presets|FM Preset 03 HD
+F|22|2|8|2|Presets|FM Preset 04
+F|22|3|0|2|Presets|FM Preset 04
+F|22|3|2|2|Presets|FM Preset 04 HD
+F|22|3|4|4|Presets|FM Preset 05
+F|22|3|8|2|Presets|FM Preset 05 HD
+F|22|4|0|4|Presets|FM Preset 06
+F|22|4|4|2|Presets|FM Preset 06 HD
+F|22|4|6|4|Presets|FM Preset 07
+F|22|5|0|2|Presets|FM Preset 07 HD
+F|22|5|2|4|Presets|FM Preset 08
+F|22|5|6|2|Presets|FM Preset 08 HD
+F|22|5|8|2|Presets|FM Preset 09
+F|22|6|0|2|Presets|FM Preset 09
+F|22|6|2|2|Presets|FM Preset 09 HD
+F|22|6|4|4|Presets|FM Preset 10
+F|22|6|8|2|Presets|FM Preset 10 HD
+F|22|7|0|4|Presets|FM Preset  11
+F|22|7|4|2|Presets|FM Preset 11 HD
+F|22|7|6|4|Presets|FM Preset 12
+F|22|8|0|2|Presets|FM Preset 12 HD
+F|22|8|2|4|Presets|FM Preset 13
+F|22|8|6|2|Presets|FM Preset 13 HD
+F|22|8|8|2|Presets|FM Preset 14
+F|22|9|0|2|Presets|FM Preset 14
+F|22|9|2|2|Presets|FM Preset 14 HD
+F|22|9|4|4|Presets|FM Preset 15
+F|22|9|8|2|Presets|FM Preset 15 HD
+F|22|10|0|4|Presets|FM Preset 16
+F|22|10|4|2|Presets|FM Preset 16 HD
+F|22|10|6|4|Presets|FM Preset 17
+F|22|11|0|2|Presets|FM Preset 17 HD
+F|22|11|2|4|Presets|FM Preset 18
+F|22|11|6|2|Presets|FM Preset 18 HD
+F|22|11|8|2|Presets|FM Preset 19
+F|22|12|0|2|Presets|FM Preset 19
+F|22|12|2|2|Presets|FM Preset 19 HD
+F|22|12|4|4|Presets|FM Preset 20
+F|22|12|8|2|Presets|FM Preset 20 HD
+F|22|13|0|4|Presets|FM Preset 21
+F|22|13|4|2|Presets|FM Preset 21 HD
+F|22|13|6|4|Presets|FM Preset 22
+F|22|14|0|2|Presets|FM Preset 22 HD
+F|22|14|2|4|Presets|FM Preset 23
+F|22|14|6|2|Presets|FM Preset 23 HD
+F|22|14|8|2|Presets|FM Preset 24
+F|22|15|0|2|Presets|FM Preset 24
+F|22|15|2|2|Presets|FM Preset 24 HD
+F|22|15|4|4|Presets|FM Preset 25
+F|22|15|8|2|Presets|FM Preset 25 HD
+F|22|16|0|4|Presets|FM Preset 26
+F|22|16|4|2|Presets|FM Preset 26 HD
+F|22|16|6|4|Presets|FM Preset 27
+F|22|17|0|2|Presets|FM Preset 27 HD
+F|22|17|2|4|Presets|FM Preset 28
+F|22|17|6|2|Presets|FM Preset 28 HD
+F|22|17|8|2|Presets|FM Preset 29
+F|22|18|0|2|Presets|FM Preset 29
+F|22|18|2|2|Presets|FM Preset 29 HD
+F|22|18|4|4|Presets|FM Preset 30
+F|22|18|8|2|Presets|FM Preset 30 HD
+F|23|1|0|4|Presets|SDARS 1 Preset 01
+F|23|1|4|4|Presets|SDARS 1 Preset 02
+F|23|1|8|2|Presets|SDARS 1 Preset 03
+F|23|2|0|2|Presets|SDARS 1 Preset 03
+F|23|2|2|4|Presets|SDARS 1 Preset 04
+F|23|2|6|4|Presets|SDARS 1 Preset 05
+F|23|3|0|4|Presets|SDARS 1 Preset 06
+F|23|3|4|4|Presets|SDARS 1 Preset 07
+F|23|3|8|2|Presets|SDARS 1 Preset 08
+F|23|4|0|2|Presets|SDARS 1 Preset 08
+F|23|4|2|4|Presets|SDARS 1 Preset 09
+F|23|4|6|4|Presets|SDARS 1 Preset 10
+F|23|5|0|4|Presets|SDARS 2 Preset 01
+F|23|5|4|4|Presets|SDARS 2 Preset 02
+F|23|5|8|2|Presets|SDARS 2 Preset 03
+F|23|6|0|2|Presets|SDARS 2 Preset 03
+F|23|6|2|4|Presets|SDARS 2 Preset 04
+F|23|6|6|4|Presets|SDARS 2 Preset 05
+F|23|7|0|4|Presets|SDARS 2 Preset 06
+F|23|7|4|4|Presets|SDARS 2 Preset 07
+F|23|7|8|2|Presets|SDARS 2 Preset 08
+F|23|8|0|2|Presets|SDARS 2 Preset 08
+F|23|8|2|4|Presets|SDARS 2 Preset 09
+F|23|8|6|4|Presets|SDARS 2 Preset 10
+F|23|9|0|4|Presets|SDARS 3 Preset 01
+F|23|9|4|4|Presets|SDARS 3 Preset 02
+F|23|9|8|2|Presets|SDARS 3 Preset 03
+F|23|10|0|2|Presets|SDARS 3 Preset 03
+F|23|10|2|4|Presets|SDARS 3 Preset 04
+F|23|10|6|4|Presets|SDARS 3 Preset 05
+F|23|11|0|4|Presets|SDARS 3 Preset 06
+F|23|11|4|4|Presets|SDARS 3 Preset 07
+F|23|11|8|2|Presets|SDARS 3 Preset 08
+F|23|12|0|2|Presets|SDARS 3 Preset 08
+F|23|12|2|4|Presets|SDARS 3 Preset 09
+F|23|12|6|4|Presets|SDARS 3 Preset 10
+F|24|1|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|1|0|2|Tuner|Tuner Slot (TS)
+F|24|1|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|1|2|2|Tuner|Tuner Slot (TS)
+F|24|1|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|1|4|2|Tuner|Tuner Slot (TS)
+F|24|1|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|1|6|2|Tuner|Tuner Slot (TS)
+F|24|1|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|1|8|2|Tuner|Tuner Slot (TS)
+F|24|2|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|2|0|2|Tuner|Tuner Slot (TS)
+F|24|2|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|2|2|2|Tuner|Tuner Slot (TS)
+F|24|2|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|2|4|2|Tuner|Tuner Slot (TS)
+F|24|2|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|2|6|2|Tuner|Tuner Slot (TS)
+F|24|2|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|2|8|2|Tuner|Tuner Slot (TS)
+F|24|3|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|3|0|2|Tuner|Tuner Slot (TS)
+F|24|3|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|3|2|2|Tuner|Tuner Slot (TS)
+F|24|3|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|3|4|2|Tuner|Tuner Slot (TS)
+F|24|3|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|3|6|2|Tuner|Tuner Slot (TS)
+F|24|3|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|3|8|2|Tuner|Tuner Slot (TS)
+F|24|4|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|4|0|2|Tuner|Tuner Slot (TS)
+F|24|4|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|4|2|2|Tuner|Tuner Slot (TS)
+F|24|4|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|4|4|2|Tuner|Tuner Slot (TS)
+F|24|4|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|4|6|2|Tuner|Tuner Slot (TS)
+F|24|4|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|4|8|2|Tuner|Tuner Slot (TS)
+F|24|5|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|5|0|2|Tuner|Tuner Slot (TS)
+F|24|5|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|5|2|2|Tuner|Tuner Slot (TS)
+F|24|5|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|5|4|2|Tuner|Tuner Slot (TS)
+F|24|5|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|5|6|2|Tuner|Tuner Slot (TS)
+F|24|5|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|5|8|2|Tuner|Tuner Slot (TS)
+F|24|6|0|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|6|0|2|Tuner|Tuner Slot (TS)
+F|24|6|2|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|6|2|2|Tuner|Tuner Slot (TS)
+F|24|6|4|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|6|4|2|Tuner|Tuner Slot (TS)
+F|24|6|6|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|6|6|2|Tuner|Tuner Slot (TS)
+F|24|6|8|1|Tuner|Tuner Block (TB)
+V|0|TB AM
+V|4|TB FM
+V|8|TB SDARS/DAB (If not config assume FM)
+V|C|TB Reserved (Assume FM)
+F|24|6|8|2|Tuner|Tuner Slot (TS)

@@ -1,0 +1,40 @@
+D|pscm|PSCM (2011-2016) Database|730
+F|1|1|0|2||Vehicle Variant Tune Selector
+V|01|2.0L GTDi 18" & 20" Pirelli Tire
+V|02|2.0L GTDi 17" & 20" Hankook Tire
+V|03|3.5L TiVCT FWD Base
+V|04|3.5L TiVCT AWD Base
+V|05|3.7L TiVCT FWD Police
+V|06|3.7L TiVCT AWD Police
+V|07|3.5L GTDi Sport 20" Hankook Tire
+V|07|3.5L GTDi Sport 20" Continental Tire
+V|0D|3.5L GTDi AWD Sport 20" Hankook Tire-2016
+V|0F|3.5L GTDi AWD Platinum 20" Hankook Tire-2016
+V|AA|EOLT Vehicle Tune
+V|99|No Tune Selected
+F|1|1|2|2||Tire Size
+V|01|16" Tire
+V|02|17" Tire
+V|03|18" Tire
+V|04|19" Tire
+V|05|20" Tire
+V|06|21" Tire
+V|07|22" Tire
+F|1|1|4|2||Active Park Assist
+V|00|Disabled
+V|01|Enabled
+F|1|1|6|2||Active Nibble Control
+V|00|Disabled
+V|01|Enabled
+F|1|1|8|2||Lane Assist
+V|00|Not Present
+V|01|Present
+F|1|2|0|2||Torque Steer Compensation
+V|00|Disabled
+V|01|Enabled
+F|1|3|0|2||Dynamic Lines Rear Camera Equipped
+V|00|Not Present
+V|01|Present
+F|1|3|2|2||Personalization/CCD Equipped
+V|00|Not Present
+V|01|Present

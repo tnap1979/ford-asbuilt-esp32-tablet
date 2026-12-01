@@ -1,0 +1,134 @@
+D|sync-1-1-apim-database|Sync 1.1 APIM Database|7D0
+F|1|1|0|1|Radio|Alternate Gain Set / Brand / I-CAN Diagnostics (ICAN)
+V|0|Normal, Ford, ICAN Off
+V|1|Normal, Ford, ICAN On
+V|2|Normal, Mercury, ICAN Off
+V|3|Normal, Mercury, ICAN On
+V|4|Normal, Lincoln, ICAN Off
+V|5|Normal, Lincoln, ICAN On
+V|6|Normal, Reserved, ICAN Off
+V|7|Normal, Reserved ICAN On
+V|8|Alternate, Ford, ICAN Off
+V|9|Alternate, Ford, ICAN On
+V|A|Alternate, Mercury, ICAN Off
+V|B|Alternate, Mercury, ICAN On
+V|C|Alternate, Lincoln, ICAN Off
+V|D|Alternate, Lincoln, ICAN On
+V|E|Alternate, Reserved, ICAN Off
+V|F|Alternate, Reserved ICAN On
+F|1|1|1|1|SDLC|Prompt Mixing (PM) / Smart Data Link Connector (SDLC) / ECALL Message Strategy (ECALL) / Driver Distration Rules (DD)
+V|0|PM Off, SDLC Not Present, ECALL 4A, DD Enabled
+V|1|PM Off, SDLC Not Present, ECALL 4A, DD Disabled
+V|2|PM Off, SDLC Not Present, ECALL 340, DD Enabled
+V|3|PM Off, SDLC Not Present, ECALL 340, DD Disabled
+V|4|PM Off, SDLC Present, ECALL 4A, DD Enabled
+V|5|PM Off, SDLC Present, ECALL 4A, DD Disabled
+V|6|PM Off, SDLC Present, ECALL 340, DD Enabled
+V|7|PM Off, SDLC Present, ECALL 340, DD Disabled
+V|8|PM On, SDLC Not Present, ECALL 4A, DD Enabled
+V|9|PM On, SDLC Not Present, ECALL 4A, DD Disabled
+V|A|PM On, SDLC Not Present, ECALL 340, DD Enabled
+V|B|PM On, SDLC Not Present, ECALL 340, DD Disabled
+V|C|PM On, SDLC Present, ECALL 4A, DD Enabled
+V|D|PM On, SDLC Present, ECALL 4A, DD Disabled
+V|E|PM On, SDLC Present, ECALL 340, DD Enabled
+V|F|PM On, SDLC Present, ECALL 340, DD Disabled
+F|1|1|2|1|USB|HS1 Forced Sleep / USB2 / Global Positioning System Module (GPSM) / Voice Radio Control AM/FM (VRCAMFM)
+V|0|HS1 Sleep Disabled, USB2 Not Available, GPSM Not Available, VRCAMFM On
+V|1|HS1 Sleep Disabled, USB2 Not Available, GPSM Not Available, VRCAMFM Off
+V|2|HS1 Sleep Disabled, USB2 Not Available, GPSM Available, VRCAMFM On
+V|3|HS1 Sleep Disabled, USB2 Not Available, GPSM Available, VRCAMFM Off
+V|4|HS1 Sleep Disabled, USB2 Available, GPSM Not Available, VRCAMFM On
+V|5|HS1 Sleep Disabled, USB2 Available, GPSM Not Available, VRCAMFM Off
+V|6|HS1 Sleep Disabled, USB2 Available, GPSM Available, VRCAMFM On
+V|7|HS1 Sleep Disabled, USB2 Available, GPSM Available, VRCAMFM Off
+V|8|HS1 Sleep Enabled, USB2 Not Available, GPSM Not Available, VRCAMFM On
+V|9|HS1 Sleep Enabled, USB2 Not Available, GPSM Not Available, VRCAMFM Off
+V|A|HS1 Sleep Enabled, USB2 Not Available, GPSM Available, VRCAMFM On
+V|B|HS1 Sleep Enabled, USB2 Not Available, GPSM Available, VRCAMFM Off
+V|C|HS1 Sleep Enabled, USB2 Available, GPSM Not Available, VRCAMFM On
+V|D|HS1 Sleep Enabled, USB2 Available, GPSM Not Available, VRCAMFM Off
+V|E|HS1 Sleep Enabled, USB2 Available, GPSM Available, VRCAMFM On
+V|F|HS1 Sleep Enabled, USB2 Available, GPSM Available, VRCAMFM Off
+F|1|1|3|1|Radio|Voice Radio Control CD (VRCCD) / Voice Radio Control DAB (VRCDAB) / Voice Radio Control SDARS (VRCSDARS) / Voice Radio Control HD (VRCHD)
+V|0|VRCCD On, VRCDAB On, VRCSDARS On, VRCHD On
+V|1|VRCCD On, VRCDAB On, VRCSDARS On, VRCHD Off
+V|2|VRCCD On, VRCDAB On, VRCSDARS Off, VRCHD On
+V|3|VRCCD On, VRCDAB On, VRCSDARS Off, VRCHD Off
+V|4|VRCCD On, VRCDAB Off, VRCSDARS On, VRCHD On
+V|5|VRCCD On, VRCDAB Off, VRCSDARS On, VRCHD Off
+V|6|VRCCD On, VRCDAB Off, VRCSDARS Off, VRCHD On
+V|7|VRCCD On, VRCDAB Off, VRCSDARS Off, VRCHD Off
+V|8|VRCCD Off, VRCDAB On, VRCSDARS On, VRCHD On
+V|9|VRCCD Off, VRCDAB On, VRCSDARS On, VRCHD Off
+V|A|VRCCD Off, VRCDAB On, VRCSDARS Off, VRCHD On
+V|B|VRCCD Off, VRCDAB On, VRCSDARS Off, VRCHD Off
+V|C|VRCCD Off, VRCDAB Off, VRCSDARS On, VRCHD On
+V|D|VRCCD Off, VRCDAB Off, VRCSDARS On, VRCHD Off
+V|E|VRCCD Off, VRCDAB Off, VRCSDARS Off, VRCHD On
+V|F|VRCCD Off, VRCDAB Off, VRCSDARS Off, VRCHD Off
+F|1|1|4|1|ECALL|ECALL / Vehicle Health Report (VHR) / SYNC Services (SS) / TBT
+V|0|ECALL Disabled, VHR Disabled, SS Disabled, TBT Disabled
+V|1|ECALL Disabled, VHR Disabled, SS Disabled, TBT Enabled
+V|2|ECALL Disabled, VHR Disabled, SS Enabled, TBT Disabled
+V|3|ECALL Disabled, VHR Disabled, SS Enabled, TBT Enabled
+V|4|ECALL Disabled, VHR Enabled, SS Disabled, TBT Disabled
+V|5|ECALL Disabled, VHR Enabled, SS Disabled, TBT Enabled
+V|6|ECALL Disabled, VHR Enabled, SS Enabled, TBT Disabled
+V|7|ECALL Disabled, VHR Enabled, SS Enabled, TBT Enabled
+V|8|ECALL Enabled, VHR Disabled, SS Disabled, TBT Disabled
+V|9|ECALL Enabled, VHR Disabled, SS Disabled, TBT Enabled
+V|A|ECALL Enabled, VHR Disabled, SS Enabled, TBT Disabled
+V|B|ECALL Enabled, VHR Disabled, SS Enabled, TBT Enabled
+V|C|ECALL Enabled, VHR Enabled, SS Disabled, TBT Disabled
+V|D|ECALL Enabled, VHR Enabled, SS Disabled, TBT Enabled
+V|E|ECALL Enabled, VHR Enabled, SS Enabled, TBT Disabled
+V|F|ECALL Enabled, VHR Enabled, SS Enabled, TBT Enabled
+F|1|1|5|1|Apps|Mobile Apps (MA) / Engine Type (ET)
+V|0|MA Disabled, ET Gas
+V|1|MA Disabled, ET Diesel
+V|2|MA Disabled, ET BEV
+V|3|MA Disabled, ET PHEV
+V|4|MA Disabled, ET HEV
+V|8|MA Enabled, ET Gas
+V|9|MA Enabled, ET Diesel
+V|A|MA Enabled, ET BEV
+V|B|MA Enabled, ET PHEV
+V|C|MA Enabled, ET HEV
+F|1|1|6|1|GPS|GPS Messages from MFD (GPS) / 40A (VIN) Network / Steering Wheel Control 2 (SWC2)
+V|0|GPS Disabled, 40A Powertrain Network, SWC2 Hardwired Not Connected to APIM
+V|2|GPS Disabled, 40A Powertrain Network, SWC2 Hardwired Connected to APIM
+V|4|GPS Disabled, 40A ICAN Network, SWC2 Hardwired Not Connected to APIM
+V|6|GPS Disabled, 40A ICAN Network, SWC2 Hardwired Connected to APIM
+V|8|GPS Enabled, 40A Powertrain Network, SWC2 Hardwired Not Connected to APIM
+V|A|GPS Enabled, 40A Powertrain Network, SWC2 Hardwired Connected to APIM
+V|C|GPS Enabled, 40A ICAN Network, SWC2 Hardwired Not Connected to APIM
+V|E|GPS Enabled, 40A ICAN Network, SWC2 Hardwired Connected to APIM
+F|1|1|9|1|Display|Display Feature Set (DF)
+V|0|DF Invalid
+V|1|DF MFD 3
+V|2|DF MFD 4
+V|3|DF MFD 5
+F|1|2|1|1|CGEA|Architecture Type (AT) / Language Lock (LL)
+N|00=AT CGEA 1.3, No Language Lock / 01=AT CGEA 1.3, Language 1 Locked / 02=AT CGEA 1.3, Language 2 Locked / 03=AT CGEA 1.3, Language 3 Locked / 04=AT CGEA 1.3, Language 4 Locked / 05=AT CGEA 1.3, Language 5 Locked / 06=AT CGEA 1.3, Language 6 Locked / 07=AT CGEA 1.3, Language 7 Locked / 08=AT CGEA 1.3, Language 8 Locked / 09=AT CGEA 1.3, Language 9 Locked / 0A=AT CGEA 1.3, Language 10 Locked / 0B=AT CGEA 1.3, Language 11 Locked / 0C=AT CGEA 1.3, Language 12 Locked / 0D=AT CGEA 1.3, Language 13 Locked / 0E=AT CGEA 1.3, Language 14 Locked / 0F=AT CGEA 1.3, Language 15 Locked / 10=AT CGEA 1.3, Language 16 Locked / 11=AT CGEA 1.3, Language 17 Locked / 12=AT CGEA 1.3, Language 18 Locked / 13=AT CGEA 1.3, Language 19 Locked / 14=AT CGEA 1.3, Language 20 Locked / 15=AT CGEA 1.3, Language 21 Locked / 16=AT CGEA 1.3, Language 22 Locked / 17=AT CGEA 1.3, Language 23 Locked / 18=AT CGEA 1.3, Language 24 Locked / 19=AT CGEA 1.3, Language 25 Locked / 1A=AT CGEA 1.3, Language 26 Locked / 1B=AT CGEA 1.3, Language 27 Locked / 1C=AT CGEA 1.3, Language 28 Locked / 1D=AT CGEA 1.3, Language 29 Locked / 1E=AT CGEA 1.3, Language 30 Locked / 1F=AT CGEA 1.3, Language 31 Locked / 20=AT CGEA 1.2, No Language Lock / 21=AT CGEA 1.2, Language 1 Locked / 22=AT CGEA 1.2, Language 2 Locked / 23=AT CGEA 1.2, Language 3 Locked / 24=AT CGEA 1.2, Language 4 Locked / 25=AT CGEA 1.2, Language 5 Locked / 26=AT CGEA 1.2, Language 6 Locked / 27=AT CGEA 1.2, Language 7 Locked / 28=AT CGEA 1.2, Language 8 Locked / 29=AT CGEA 1.2, Language 9 Locked / 2A=AT CGEA 1.2, Language 10 Locked / 2B=AT CGEA 1.2, Language 11 Locked / 2C=AT CGEA 1.2, Language 12 Locked / 2D=AT CGEA 1.2, Language 13 Locked / 2E=AT CGEA 1.2, Language 14 Locked / 2F=AT CGEA 1.2, Language 15 Locked / 30=AT CGEA 1.2, Language 16 Locked / 31=AT CGEA 1.2, Language 17 Locked / 32=AT CGEA 1.2, Language 18 Locked / 33=AT CGEA 1.2, Language 19 Locked / 34=AT CGEA 1.2, Language 20 Locked / 35=AT CGEA 1.2, Language 21 Locked / 36=AT CGEA 1.2, Language 22 Locked / 37=AT CGEA 1.2, Language 23 Locked / 38=AT CGEA 1.2, Language 24 Locked / 39=AT CGEA 1.2, Language 25 Locked / 3A=AT CGEA 1.2, Language 26 Locked / 3B=AT CGEA 1.2, Language 27 Locked / 3C=AT CGEA 1.2, Language 28 Locked / 3D=AT CGEA 1.2, Language 29 Locked / 3E=AT CGEA 1.2, Language 30 Locked / 3F=AT CGEA 1.2, Language 31 Locked / 40=AT C1CMA, No Language Lock / 41=AT C1CMA, Language 1 Locked / 42=AT C1CMA, Language 2 Locked / 43=AT C1CMA, Language 3 Locked / 44=AT C1CMA, Language 4 Locked / 45=AT C1CMA, Language 5 Locked / 46=AT C1CMA, Language 6 Locked / 47=AT C1CMA, Language 7 Locked / 48=AT C1CMA, Language 8 Locked / 49=AT C1CMA, Language 9 Locked / 4A=AT C1CMA, Language 10 Locked / 4B=AT C1CMA, Language 11 Locked / 4C=AT C1CMA, Language 12 Locked / 4D=AT C1CMA, Language 13 Locked / 4E=AT C1CMA, Language 14 Locked / 4F=AT C1CMA, Language 15 Locked / 50=AT C1CMA, Language 16 Locked / 51=AT C1CMA, Language 17 Locked / 52=AT C1CMA, Language 18 Locked / 53=AT C1CMA, Language 19 Locked / 54=AT C1CMA, Language 20 Locked / 55=AT C1CMA, Language 21 Locked / 56=AT C1CMA, Language 22 Locked / 57=AT C1CMA, Language 23 Locked / 58=AT C1CMA, Language 24 Locked / 59=AT C1CMA, Language 25 Locked / 5A=AT C1CMA, Language 26 Locked / 5B=AT C1CMA, Language 27 Locked / 5C=AT C1CMA, Language 28 Locked / 5D=AT C1CMA, Language 29 Locked / 5E=AT C1CMA, Language 30 Locked / 5F=AT C1CMA, Language 31 Locked
+F|1|2|2|1|ECALL|Alternative ECALL Strategy (AECALL)
+V|0|AECALL Disabled
+V|8|AECALL Enabled
+F|1|2|3|3||Reserved
+N|Reserved
+F|2|1|1|1||Microphone Type
+V|0|Unconfigured: Operation as GENTEX
+V|1|GENTEX
+V|2|MagnaDonnelley
+V|3|Peiker Headliner Microphone
+V|4|VDA
+F|2|1|2|4|Region|Country Code
+N|Country Code
+F|2|1|6|4||Reserved
+N|Reserved
+F|3|1|0|2|MIC|MIC/SPK Gain
+N|MIC/SPK Gain (dB)
+F|3|1|2|2|MIC|AGC Target Gain
+N|AGC Target Gain (dB)
+F|3|1|4|6||Reserved
+N|Reserved

@@ -1,0 +1,2221 @@
+D|sync4-apim|Sync 4 APIM Database 2021-2024|7D0
+F|1|1|0|1|Audio|Smart DSP (SDSP) / Auxiliary Audio Module (AAM) / Satellite Digital Audio Radio Service (SDARS) / Rear Seat Entertainment (RSEM)
+V|0|SDSP Do not log missing DSP Messages, AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Do not log missing RSEM messages
+V|1|SDSP Do not log missing DSP Messages, AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Log Missing RSEM messages
+V|2|SDSP Do not log missing DSP Messages, AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Do not log missing RSEM messages
+V|3|SDSP Do not log missing DSP Messages, AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Log Missing RSEM messages
+V|4|SDSP Do not log missing DSP Messages, AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Do not log missing RSEM messages
+V|5|SDSP Do not log missing DSP Messages, AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Log Missing RSEM messages
+V|6|SDSP Do not log missing DSP Messages, AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Do not log missing RSEM messages
+V|7|SDSP Do not log missing DSP Messages, AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Log Missing RSEM messages
+V|8|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Do not log missing RSEM messages
+V|9|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Log Missing RSEM messages
+V|A|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Do not log missing RSEM messages
+V|B|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Do not log missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Log Missing RSEM messages
+V|C|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Do not log missing RSEM messages
+V|D|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Disabled, RSEM Log Missing RSEM messages
+V|E|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Do not log missing RSEM messages
+V|F|SDSP Log missing DSP Messages (When configured for Smart DSP and Lincoln then enable THX Deep Note), AAM Log Missing AAM messages, SDARS SDARS HMI and DTCs Enabled, RSEM Log Missing RSEM messages
+F|1|1|1|1|Audio|Fader in Sound Menu (FSM) / Tuner Type (TT) / Traffic Message Channel (TMC) / Digital Audio Broadcast (DAB)
+V|0|FSM Fader in Sound Menu, TT Single Tuner, TMC Not Available (Disable TMC menu), DAB Not Available
+V|1|FSM Fader in Sound Menu, TT Single Tuner, TMC Not Available (Disable TMC menu), DAB Available (Always Enhanced DAB)
+V|2|FSM Fader in Sound Menu, TT Single Tuner, TMC Available (Enable TMC menu), DAB Not Available
+V|3|FSM Fader in Sound Menu, TT Single Tuner, TMC Available (Enable TMC menu), DAB Available (Always Enhanced DAB)
+V|4|FSM Fader in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Not Available (Disable TMC menu), DAB Not Available
+V|5|FSM Fader in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Not Available (Disable TMC menu), DAB Available (Always Enhanced DAB)
+V|6|FSM Fader in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Available (Enable TMC menu), DAB Not Available
+V|7|FSM Fader in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Available (Enable TMC menu), DAB Available (Always Enhanced DAB)
+V|8|FSM Fader not in Sound Menu, TT Single Tuner, TMC Not Available (Disable TMC menu), DAB Not Available
+V|9|FSM Fader not in Sound Menu, TT Single Tuner, TMC Not Available (Disable TMC menu), DAB Available (Always Enhanced DAB)
+V|A|FSM Fader not in Sound Menu, TT Single Tuner, TMC Available (Enable TMC menu), DAB Not Available
+V|B|FSM Fader not in Sound Menu, TT Single Tuner, TMC Available (Enable TMC menu), DAB Available (Always Enhanced DAB)
+V|C|FSM Fader not in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Not Available (Disable TMC menu), DAB Not Available
+V|D|FSM Fader not in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Not Available (Disable TMC menu), DAB Available (Always Enhanced DAB)
+V|E|FSM Fader not in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Available (Enable TMC menu), DAB Not Available
+V|F|FSM Fader not in Sound Menu, TT Dual Tuner or Single Tuner + Data Tune, TMC Available (Enable TMC menu), DAB Available (Always Enhanced DAB)
+F|1|1|2|1|Audio|HD Radio (HDR) / Radio Tuner Market (RTM) / Rear Electronic Feature Panel (REFP) / Surround Sound Available in Occupancy Mode (SSAOM)
+V|0|HDR Not Available, RTM Non RDS Market (NA), REFP Not Available, SSAOM Available
+V|1|HDR Not Available, RTM Non RDS Market (NA), REFP Not Available, SSAOM Not Available
+V|2|HDR Not Available, RTM Non RDS Market (NA), REFP Available, SSAOM Available
+V|3|HDR Not Available, RTM Non RDS Market (NA), REFP Available, SSAOM Not Available
+V|4|HDR Not Available, RTM RDS Market (Europe, APA, SA), REFP Not Available, SSAOM Available
+V|5|HDR Not Available, RTM RDS Market (Europe, APA, SA), REFP Not Available, SSAOM Not Available
+V|6|HDR Not Available, RTM RDS Market (Europe, APA, SA), REFP Available, SSAOM Available
+V|7|HDR Not Available, RTM RDS Market (Europe, APA, SA), REFP Available, SSAOM Not Available
+V|8|HDR Available, RTM Non RDS Market (NA), REFP Not Available, SSAOM Available
+V|9|HDR Available, RTM Non RDS Market (NA), REFP Not Available, SSAOM Not Available
+V|A|HDR Available, RTM Non RDS Market (NA), REFP Available, SSAOM Available
+V|B|HDR Available, RTM Non RDS Market (NA), REFP Available, SSAOM Not Available
+V|C|HDR Available, RTM RDS Market (Europe, APA, SA), REFP Not Available, SSAOM Available
+V|D|HDR Available, RTM RDS Market (Europe, APA, SA), REFP Not Available, SSAOM Not Available
+V|E|HDR Available, RTM RDS Market (Europe, APA, SA), REFP Available, SSAOM Available
+V|F|HDR Available, RTM RDS Market (Europe, APA, SA), REFP Available, SSAOM Not Available
+F|1|1|3|1|Audio|Ford B&O Tone Touch HMI (BOTTHMI) / Lincoln REVEL Sound System (REVELSS) / Autostore (Normal/Mixed Mode Presets) (A)
+V|0|BOTTHMI Disabled, REVELSS Not Present, A Enabled (Normal Presets)
+V|1|BOTTHMI Disabled, REVELSS Not Present, A Disabled (Mixed Mode Presets)
+V|2|BOTTHMI Disabled, REVELSS Present, A Enabled (Normal Presets)
+V|3|BOTTHMI Disabled, REVELSS Present, A Disabled (Mixed Mode Presets)
+V|8|BOTTHMI Enabled, REVELSS Not Present, A Enabled (Normal Presets)
+V|9|BOTTHMI Enabled, REVELSS Not Present, A Disabled (Mixed Mode Presets)
+V|A|BOTTHMI Enabled, REVELSS Present, A Enabled (Normal Presets)
+V|B|BOTTHMI Enabled, REVELSS Present, A Disabled (Mixed Mode Presets)
+F|1|1|4|1|Radio|Brazil Frequency (BF)
+V|0|BF Non-Brazil or Brazil Frequency is not Supported by Radio
+V|8|BF Brazil Frequency Supported by Radio
+F|1|1|5|1|Radio|X40 Radio Present (XRP) / Sound Immersion (SI) / USB1 Self Test Detection (USBSTD)
+V|0|XRP Pre X40 SDARS, SI Disabled, USBSTD Enabled
+V|2|XRP Pre X40 SDARS, SI Disabled, USBSTD Disabled
+V|4|XRP Pre X40 SDARS, SI Enabled, USBSTD Enabled
+V|6|XRP Pre X40 SDARS, SI Enabled, USBSTD Disabled
+V|8|XRP X40 SDARS, SI Disabled, USBSTD Enabled
+V|A|XRP X40 SDARS, SI Disabled, USBSTD Disabled
+V|C|XRP X40 SDARS, SI Enabled, USBSTD Enabled
+V|E|XRP X40 SDARS, SI Enabled, USBSTD Disabled
+F|1|1|6|1|Radio|Extended Play (EP) / Extended Play Time (EPT) / FM Tuner (FMT)
+V|0|EP On, EPT 20 minutes, FMT Available
+V|1|EP On, EPT 20 minutes, FMT Not Available
+V|2|EP On, EPT 30 minutes (FNA), FMT Available
+V|3|EP On, EPT 30 minutes (FNA), FMT Not Available
+V|4|EP On, EPT 40 minutes, FMT Available
+V|5|EP On, EPT 40 minutes, FMT Not Available
+V|6|EP On, EPT 60 minutes (FoE), FMT Available
+V|7|EP On, EPT 60 minutes (FoE), FMT Not Available
+V|8|EP Off, EPT 20 minutes, FMT Available
+V|9|EP Off, EPT 20 minutes, FMT Not Available
+V|A|EP Off, EPT 30 minutes (FNA), FMT Available
+V|B|EP Off, EPT 30 minutes (FNA), FMT Not Available
+V|C|EP Off, EPT 40 minutes, FMT Available
+V|D|EP Off, EPT 40 minutes, FMT Not Available
+V|E|EP Off, EPT 60 minutes (FoE), FMT Available
+V|F|EP Off, EPT 60 minutes (FoE), FMT Not Available
+F|1|1|7|1|Radio|AM Tuner (AMT) / Number of Mixed Mode Presets Per Page (NMMPPP) / VR for Radio Tuner (VRRT)
+V|0|AMT Available, NMMPPP 6 Presets per Page, VRRT Disabled
+V|1|AMT Available, NMMPPP 6 Presets per Page, VRRT Enabled
+V|2|AMT Available, NMMPPP 5 Presets per Page, VRRT Disabled
+V|3|AMT Available, NMMPPP 5 Presets per Page, VRRT Enabled
+V|4|AMT Available, NMMPPP 10 Presets per Page, VRRT Disabled
+V|5|AMT Available, NMMPPP 10 Presets per Page, VRRT Enabled
+V|6|AMT Available, NMMPPP Reserved, VRRT Disabled
+V|7|AMT Available, NMMPPP Reserved, VRRT Enabled
+V|8|AMT Not Available, NMMPPP 6 Presets per Page, VRRT Disabled
+V|9|AMT Not Available, NMMPPP 6 Presets per Page, VRRT Enabled
+V|A|AMT Not Available, NMMPPP 5 Presets per Page, VRRT Disabled
+V|B|AMT Not Available, NMMPPP 5 Presets per Page, VRRT Enabled
+V|C|AMT Not Available, NMMPPP 10 Presets per Page, VRRT Disabled
+V|D|AMT Not Available, NMMPPP 10 Presets per Page, VRRT Enabled
+V|E|AMT Not Available, NMMPPP Reserved, VRRT Disabled
+V|F|AMT Not Available, NMMPPP Reserved, VRRT Enabled
+N|Autostore is normal presets with discreete banks for each source such as AM or FM radio, SiriusXM, DAB, etc. / Mixed Mode presets does not utilize the discrete banks, rather you can store any source in any position. / To utilize mixed mode presets, you must turn off autostore.
+F|1|2|0|1|Camera|Aux Camera (AC) / Rear View Camera Split View Camera (RVCSVC) / 360 Offset Views (OV) / Steering Angle (SA)
+V|0|AC Disabled, RVCSVC Not Present, OV Not Present, SA Pinion
+V|1|AC Disabled, RVCSVC Not Present, OV Not Present, SA Wheel
+V|2|AC Disabled, RVCSVC Not Present, OV Present, SA Pinion
+V|3|AC Disabled, RVCSVC Not Present, OV Present, SA Wheel
+V|4|AC Disabled, RVCSVC Present, OV Not Present, SA Pinion
+V|5|AC Disabled, RVCSVC Present, OV Not Present, SA Wheel
+V|6|AC Disabled, RVCSVC Present, OV Present, SA Pinion
+V|7|AC Disabled, RVCSVC Present, OV Present, SA Wheel
+V|8|AC Enabled, RVCSVC Not Present, OV Not Present, SA Pinion
+V|9|AC Enabled, RVCSVC Not Present, OV Not Present, SA Wheel
+V|A|AC Enabled, RVCSVC Not Present, OV Present, SA Pinion
+V|B|AC Enabled, RVCSVC Not Present, OV Present, SA Wheel
+V|C|AC Enabled, RVCSVC Present, OV Not Present, SA Pinion
+V|D|AC Enabled, RVCSVC Present, OV Not Present, SA Wheel
+V|E|AC Enabled, RVCSVC Present, OV Present, SA Pinion
+V|F|AC Enabled, RVCSVC Present, OV Present, SA Wheel
+F|1|2|1|1|Camera|Driver Restriction Images (DRI) / Park Hold (PH) / Type of Rear View Camera (TRVCC)
+V|0|DRI Allowed, PH Disabled, TRVCC Analog
+V|1|DRI Allowed, PH Disabled, TRVCC Digital
+V|2|DRI Allowed, PH Enabled (Hitch Improvement Feature), TRVCC Analog
+V|3|DRI Allowed, PH Enabled (Hitch Improvement Feature), TRVCC Digital
+V|4|DRI Allowed, PH Reserved, TRVCC Analog
+V|5|DRI Allowed, PH Reserved, TRVCC Digital
+V|6|DRI Allowed, PH Reserved, TRVCC Analog
+V|7|DRI Allowed, PH Reserved, TRVCC Digital
+V|8|DRI Restricted, PH Disabled, TRVCC Analog
+V|9|DRI Restricted, PH Disabled, TRVCC Digital
+V|A|DRI Restricted, PH Enabled (Hitch Improvement Feature), TRVCC Analog
+V|B|DRI Restricted, PH Enabled (Hitch Improvement Feature), TRVCC Digital
+V|C|DRI Restricted, PH Reserved, TRVCC Analog
+V|D|DRI Restricted, PH Reserved, TRVCC Digital
+V|E|DRI Restricted, PH Reserved, TRVCC Analog
+V|F|DRI Restricted, PH Reserved, TRVCC Digital
+F|1|2|2|2|Camera|Digital Camera Vehicle Setting (DCVS) / Front Rock Crawl (FRC) / Rear Rock Crawl (RRC)
+V|00|DCVS Vehicle 1, FRC Not Present, RRC Not Present
+V|01|DCVS Vehicle 1, FRC Not Present, RRC Present
+V|02|DCVS Vehicle 1, FRC Present, RRC Not Present
+V|03|DCVS Vehicle 1, FRC Present, RRC Present
+V|04|DCVS Vehicle 2, FRC Not Present, RRC Not Present
+V|05|DCVS Vehicle 2, FRC Not Present, RRC Present
+V|06|DCVS Vehicle 2, FRC Present, RRC Not Present
+V|07|DCVS Vehicle 2, FRC Present, RRC Present
+V|08|DCVS Vehicle 3, FRC Not Present, RRC Not Present
+V|09|DCVS Vehicle 3, FRC Not Present, RRC Present
+V|0A|DCVS Vehicle 3, FRC Present, RRC Not Present
+V|0B|DCVS Vehicle 3, FRC Present, RRC Present
+V|0C|DCVS Vehicle 4, FRC Not Present, RRC Not Present
+V|0D|DCVS Vehicle 4, FRC Not Present, RRC Present
+V|0E|DCVS Vehicle 4, FRC Present, RRC Not Present
+N|0F-FF=DCVS Vehicle 4-Vehicle 64, FRC Present, RRC Present
+F|1|2|4|1|Seats|CAN Steering Wheel Controls (SWC) (CANSWC) / Ignition Type (IT) / WOW Seat (WOWS) / Start/Stop Vehicle (SSV)
+V|0|CANSWC Not Available, IT Key Start, WOWS Not Present, SSV Non Start/Stop
+V|1|CANSWC Not Available, IT Key Start, WOWS Not Present, SSV Start/Stop
+V|2|CANSWC Not Available, IT Key Start, WOWS Present, SSV Non Start/Stop
+V|3|CANSWC Not Available, IT Key Start, WOWS Present, SSV Start/Stop
+V|4|CANSWC Not Available, IT Push Button Start, WOWS Not Present, SSV Non Start/Stop
+V|5|CANSWC Not Available, IT Push Button Start, WOWS Not Present, SSV Start/Stop
+V|6|CANSWC Not Available, IT Push Button Start, WOWS Present, SSV Non Start/Stop
+V|7|CANSWC Not Available, IT Push Button Start, WOWS Present, SSV Start/Stop
+V|8|CANSWC Available, IT Key Start, WOWS Not Present, SSV Non Start/Stop
+V|9|CANSWC Available, IT Key Start, WOWS Not Present, SSV Start/Stop
+V|A|CANSWC Available, IT Key Start, WOWS Present, SSV Non Start/Stop
+V|B|CANSWC Available, IT Key Start, WOWS Present, SSV Start/Stop
+V|C|CANSWC Available, IT Push Button Start, WOWS Not Present, SSV Non Start/Stop
+V|D|CANSWC Available, IT Push Button Start, WOWS Not Present, SSV Start/Stop
+V|E|CANSWC Available, IT Push Button Start, WOWS Present, SSV Non Start/Stop
+V|F|CANSWC Available, IT Push Button Start, WOWS Present, SSV Start/Stop
+F|1|2|5|1|Transmission|Transmission Type (TT) / Ambient Lighting (AL) / Door Keypad Code (DKC) / Legacy Multi-contoured Seats (LMS)
+V|0|TT Automatic, AL Not Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Not Available
+V|1|TT Automatic, AL Not Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Available
+V|2|TT Automatic, AL Not Available, DKC Available (Door Keypad menu button shall be displayed), LMS Not Available
+V|3|TT Automatic, AL Not Available, DKC Available (Door Keypad menu button shall be displayed), LMS Available
+V|4|TT Automatic, AL Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Not Available
+V|5|TT Automatic, AL Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Available
+V|6|TT Automatic, AL Available, DKC Available (Door Keypad menu button shall be displayed), LMS Not Available
+V|7|TT Automatic, AL Available, DKC Available (Door Keypad menu button shall be displayed), LMS Available
+V|8|TT Manual, AL Not Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Not Available
+V|9|TT Manual, AL Not Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Available
+V|A|TT Manual, AL Not Available, DKC Available (Door Keypad menu button shall be displayed), LMS Not Available
+V|B|TT Manual, AL Not Available, DKC Available (Door Keypad menu button shall be displayed), LMS Available
+V|C|TT Manual, AL Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Not Available
+V|D|TT Manual, AL Available, DKC Not Available (Door Keypad menu button shall not be displayed), LMS Available
+V|E|TT Manual, AL Available, DKC Available (Door Keypad menu button shall be displayed), LMS Not Available
+V|F|TT Manual, AL Available, DKC Available (Door Keypad menu button shall be displayed), LMS Available
+F|1|2|6|1|Seats|HW Steering Wheel Controls (HWSWC) / Number of Bladders (NB)
+V|0|HWSWC Not Available, NB Other
+V|1|HWSWC Not Available, NB 3 Bladders
+V|2|HWSWC Not Available, NB 7 Bladders
+V|3|HWSWC Not Available, NB 11 Bladders
+V|4|HWSWC SWAC with volume, PTT.... (Variant C), NB Other
+V|5|HWSWC SWAC with volume, PTT.... (Variant C), NB 3 Bladders
+V|6|HWSWC SWAC with volume, PTT.... (Variant C), NB 7 Bladders
+V|7|HWSWC SWAC with volume, PTT.... (Variant C), NB 11 Bladders
+V|8|HWSWC SWAC with Mode, Seek, etc... (Variant A), NB Other
+V|9|HWSWC SWAC with Mode, Seek, etc... (Variant A), NB 3 Bladders
+V|A|HWSWC SWAC with Mode, Seek, etc... (Variant A), NB 7 Bladders
+V|B|HWSWC SWAC with Mode, Seek, etc... (Variant A), NB 11 Bladders
+V|C|HWSWC Reserved, NB Other
+V|D|HWSWC Reserved, NB 3 Bladders
+V|E|HWSWC Reserved, NB 7 Bladders
+V|F|HWSWC Reserved, NB 11 Bladders
+F|1|2|7|1|Trailer|Park Brake Type (PBT) / Trailer Backup Assist (TBA) / Enhanced Memory (EM) / Cross-Traffic Alert (CTA)
+V|0|PBT Mechanical Park Brake, TBA Not Available, EM Disabled, CTA Disabled
+V|1|PBT Mechanical Park Brake, TBA Not Available, EM Disabled, CTA Enabled
+V|2|PBT Mechanical Park Brake, TBA Not Available, EM Enabled, CTA Disabled
+V|3|PBT Mechanical Park Brake, TBA Not Available, EM Enabled, CTA Enabled
+V|4|PBT Mechanical Park Brake, TBA Available, EM Disabled, CTA Disabled
+V|5|PBT Mechanical Park Brake, TBA Available, EM Disabled, CTA Enabled
+V|6|PBT Mechanical Park Brake, TBA Available, EM Enabled, CTA Disabled
+V|7|PBT Mechanical Park Brake, TBA Available, EM Enabled, CTA Enabled
+V|8|PBT Electronic Park Brake, TBA Not Available, EM Disabled, CTA Disabled
+V|9|PBT Electronic Park Brake, TBA Not Available, EM Disabled, CTA Enabled
+V|A|PBT Electronic Park Brake, TBA Not Available, EM Enabled, CTA Disabled
+V|B|PBT Electronic Park Brake, TBA Not Available, EM Enabled, CTA Enabled
+V|C|PBT Electronic Park Brake, TBA Available, EM Disabled, CTA Disabled
+V|D|PBT Electronic Park Brake, TBA Available, EM Disabled, CTA Enabled
+V|E|PBT Electronic Park Brake, TBA Available, EM Enabled, CTA Disabled
+V|F|PBT Electronic Park Brake, TBA Available, EM Enabled, CTA Enabled
+F|1|3|0|1|Lighting|Boundary Alert (BA) / Reverse Brake Assist (RBA) / Enhanced MCS (EMCS) / Ambient Lighting System Strategy (ALSS)
+V|0|BA Disabled, RBA Disabled, EMCS Disabled, ALSS Variant 1
+V|1|BA Disabled, RBA Disabled, EMCS Disabled, ALSS Variant 2
+V|2|BA Disabled, RBA Disabled, EMCS Enabled, ALSS Variant 1
+V|3|BA Disabled, RBA Disabled, EMCS Enabled, ALSS Variant 2
+V|4|BA Disabled, RBA Enabled, EMCS Disabled, ALSS Variant 1
+V|5|BA Disabled, RBA Enabled, EMCS Disabled, ALSS Variant 2
+V|6|BA Disabled, RBA Enabled, EMCS Enabled, ALSS Variant 1
+V|7|BA Disabled, RBA Enabled, EMCS Enabled, ALSS Variant 2
+V|8|BA Enabled, RBA Disabled, EMCS Disabled, ALSS Variant 1
+V|9|BA Enabled, RBA Disabled, EMCS Disabled, ALSS Variant 2
+V|A|BA Enabled, RBA Disabled, EMCS Enabled, ALSS Variant 1
+V|B|BA Enabled, RBA Disabled, EMCS Enabled, ALSS Variant 2
+V|C|BA Enabled, RBA Enabled, EMCS Disabled, ALSS Variant 1
+V|D|BA Enabled, RBA Enabled, EMCS Disabled, ALSS Variant 2
+V|E|BA Enabled, RBA Enabled, EMCS Enabled, ALSS Variant 1
+V|F|BA Enabled, RBA Enabled, EMCS Enabled, ALSS Variant 2
+F|1|3|1|1|Seats|Power Lumbar (PL) / Parking Hot Key (PHK) / Camera Hot Key (CHK)
+V|0|PL Disabled, PHK Disabled, CHK Disabled
+V|1|PL Disabled, PHK Disabled, CHK Enabled
+V|2|PL Disabled, PHK Enabled, CHK Disabled
+V|3|PL Disabled, PHK Enabled, CHK Enabled
+V|4|PL 2 Way Lumbar, PHK Disabled, CHK Disabled
+V|5|PL 2 Way Lumbar, PHK Disabled, CHK Enabled
+V|6|PL 2 Way Lumbar, PHK Enabled, CHK Disabled
+V|7|PL 2 Way Lumbar, PHK Enabled, CHK Enabled
+V|8|PL 4 Way Lumbar, PHK Disabled, CHK Disabled
+V|9|PL 4 Way Lumbar, PHK Disabled, CHK Enabled
+V|A|PL 4 Way Lumbar, PHK Enabled, CHK Disabled
+V|B|PL 4 Way Lumbar, PHK Enabled, CHK Enabled
+V|C|PL Reserved, PHK Disabled, CHK Disabled
+V|D|PL Reserved, PHK Disabled, CHK Enabled
+V|E|PL Reserved, PHK Enabled, CHK Disabled
+V|F|PL Reserved, PHK Enabled, CHK Enabled
+F|1|3|2|1|DAS|Driver Assist Hot Key (DAHK) / Auto Hold (AH) / Video On Demand (VOD) / Driver Only MCS (DOMCS)
+V|0|DAHK Disabled, AH Disabled, VOD Disabled, DOMCS Disabled
+V|1|DAHK Disabled, AH Disabled, VOD Disabled, DOMCS Enabled
+V|2|DAHK Disabled, AH Disabled, VOD Enabled, DOMCS Disabled
+V|3|DAHK Disabled, AH Disabled, VOD Enabled, DOMCS Enabled
+V|4|DAHK Disabled, AH Enabled, VOD Disabled, DOMCS Disabled
+V|5|DAHK Disabled, AH Enabled, VOD Disabled, DOMCS Enabled
+V|6|DAHK Disabled, AH Enabled, VOD Enabled, DOMCS Disabled
+V|7|DAHK Disabled, AH Enabled, VOD Enabled, DOMCS Enabled
+V|8|DAHK Enabled, AH Disabled, VOD Disabled, DOMCS Disabled
+V|9|DAHK Enabled, AH Disabled, VOD Disabled, DOMCS Enabled
+V|A|DAHK Enabled, AH Disabled, VOD Enabled, DOMCS Disabled
+V|B|DAHK Enabled, AH Disabled, VOD Enabled, DOMCS Enabled
+V|C|DAHK Enabled, AH Enabled, VOD Disabled, DOMCS Disabled
+V|D|DAHK Enabled, AH Enabled, VOD Disabled, DOMCS Enabled
+V|E|DAHK Enabled, AH Enabled, VOD Enabled, DOMCS Disabled
+V|F|DAHK Enabled, AH Enabled, VOD Enabled, DOMCS Enabled
+F|1|3|3|1|Lighting|360 Lighting (L) / 360 Lighting: Number of Zones (LNZ) / Architecture Version (AV)
+V|0|L Disabled, LNZ 2 Zones, AV Reserved
+V|1|L Disabled, LNZ 2 Zones, AV FNV2
+V|2|L Disabled, LNZ 2 Zones, AV Reserved
+V|3|L Disabled, LNZ 2 Zones, AV Reserved
+V|4|L Disabled, LNZ 4 Zones, AV Reserved
+V|5|L Disabled, LNZ 4 Zones, AV FNV2
+V|6|L Disabled, LNZ 4 Zones, AV Reserved
+V|7|L Disabled, LNZ 4 Zones, AV Reserved
+V|8|L Enabled, LNZ 2 Zones, AV Reserved
+V|9|L Enabled, LNZ 2 Zones, AV FNV2
+V|A|L Enabled, LNZ 2 Zones, AV Reserved
+V|B|L Enabled, LNZ 2 Zones, AV Reserved
+V|C|L Enabled, LNZ 4 Zones, AV Reserved
+V|D|L Enabled, LNZ 4 Zones, AV FNV2
+V|E|L Enabled, LNZ 4 Zones, AV Reserved
+V|F|L Enabled, LNZ 4 Zones, AV Reserved
+F|1|3|4|1|Trailer|Backup Start Passcode (BSP) / Redcap (R) / Trailer Backup Assist 2 Feature (TBAF)
+V|0|BSP Disabled, R Disabled, TBAF Not Available
+V|2|BSP Disabled, R Disabled, TBAF Available
+V|4|BSP Disabled, R Enabled, TBAF Not Available
+V|6|BSP Disabled, R Enabled, TBAF Available
+V|8|BSP Enabled, R Disabled, TBAF Not Available
+V|A|BSP Enabled, R Disabled, TBAF Available
+V|C|BSP Enabled, R Enabled, TBAF Not Available
+V|E|BSP Enabled, R Enabled, TBAF Available
+N|Dark Car Mode (DCM), Power to the Box (PB), Trailer Reverse Guidance 2 Feature (TRGF) / 00=DCM Disabled, PB Disabled, TRGF Not Available / 01=DCM Disabled, PB Disabled, TRGF Available / 02=DCM Disabled, PB Enabled with 1 Dial, TRGF Not Available / 10=DCM Enabled (Version 2.0), PB Disabled, TRGF Not Available / 11=DCM Enabled (Version 2.0), PB Disabled, TRGF Available / 12=DCM Enabled (Version 2.0), PB Enabled with 1 Dial, TRGF Not Available
+F|1|3|4|2|Trailer|Dark Car Mode (DCM) / Power to the Box (PB) / Trailer Reverse Guidance 2 Feature (TRGF)
+V|00|DCM Disabled, PB Disabled, TRGF Not Available
+V|01|DCM Disabled, PB Disabled, TRGF Available
+V|02|DCM Disabled, PB Enabled with 1 Dial, TRGF Not Available
+V|03|DCM Disabled, PB Enabled with 1 Dial, TRGF Available
+V|04|DCM Disabled, PB Enabled with 2 Dials, TRGF Not Available
+V|05|DCM Disabled, PB Enabled with 2 Dials, TRGF Available
+V|06|DCM Disabled, PB Reserved, TRGF Not Available
+V|07|DCM Disabled, PB Reserved, TRGF Available
+V|08|DCM Enabled (Legacy), PB Disabled, TRGF Not Available
+V|09|DCM Enabled (Legacy), PB Disabled, TRGF Available
+V|0A|DCM Enabled (Legacy), PB Enabled with 1 Dial, TRGF Not Available
+V|0B|DCM Enabled (Legacy), PB Enabled with 1 Dial, TRGF Available
+V|0C|DCM Enabled (Legacy), PB Enabled with 2 Dials, TRGF Not Available
+V|0D|DCM Enabled (Legacy), PB Enabled with 2 Dials, TRGF Available
+V|0E|DCM Enabled (Legacy), PB Reserved, TRGF Not Available
+V|0F|DCM Enabled (Legacy), PB Reserved, TRGF Available
+V|10|DCM Enabled (Version 2.0), PB Disabled, TRGF Not Available
+V|11|DCM Enabled (Version 2.0), PB Disabled, TRGF Available
+V|12|DCM Enabled (Version 2.0), PB Enabled with 1 Dial, TRGF Not Available
+V|13|DCM Enabled (Version 2.0), PB Enabled with 1 Dial, TRGF Available
+V|14|DCM Enabled (Version 2.0), PB Enabled with 2 Dials, TRGF Not Available
+V|15|DCM Enabled (Version 2.0), PB Enabled with 2 Dials, TRGF Available
+V|16|DCM Enabled (Version 2.0), PB Reserved, TRGF Not Available
+V|17|DCM Enabled (Version 2.0), PB Reserved, TRGF Available
+V|18|DCM Reserved, PB Disabled, TRGF Not Available
+V|19|DCM Reserved, PB Disabled, TRGF Available
+V|1A|DCM Reserved, PB Enabled with 1 Dial, TRGF Not Available
+V|1B|DCM Reserved, PB Enabled with 1 Dial, TRGF Available
+V|1C|DCM Reserved, PB Enabled with 2 Dials, TRGF Not Available
+V|1D|DCM Reserved, PB Enabled with 2 Dials, TRGF Available
+V|1E|DCM Reserved, PB Reserved, TRGF Not Available
+V|1F|DCM Reserved, PB Reserved, TRGF Available
+F|1|3|6|1|Trailer|Trailer Settings Feature (TSF) / Trailer Setup Configuration (TSC) / Trailer Vehicle Style (TVS) / Autohitch (A)
+V|0|TSF Disabled, TSC Disabled, TVS SUV, A Disabled
+V|1|TSF Disabled, TSC Disabled, TVS SUV, A Enabled
+V|2|TSF Disabled, TSC Disabled, TVS Truck, A Disabled
+V|3|TSF Disabled, TSC Disabled, TVS Truck, A Enabled
+V|4|TSF Disabled, TSC Enabled, TVS SUV, A Disabled
+V|5|TSF Disabled, TSC Enabled, TVS SUV, A Enabled
+V|6|TSF Disabled, TSC Enabled, TVS Truck, A Disabled
+V|7|TSF Disabled, TSC Enabled, TVS Truck, A Enabled
+V|8|TSF Enabled, TSC Disabled, TVS SUV, A Disabled
+V|9|TSF Enabled, TSC Disabled, TVS SUV, A Enabled
+V|A|TSF Enabled, TSC Disabled, TVS Truck, A Disabled
+V|B|TSF Enabled, TSC Disabled, TVS Truck, A Enabled
+V|C|TSF Enabled, TSC Enabled, TVS SUV, A Disabled
+V|D|TSF Enabled, TSC Enabled, TVS SUV, A Enabled
+V|E|TSF Enabled, TSC Enabled, TVS Truck, A Disabled
+V|F|TSF Enabled, TSC Enabled, TVS Truck, A Enabled
+F|1|3|7|1|Trailer|Autofeature (A) / Trailer Lighting (TL) / TBA Fifth Wheel Support (TBAFWS) / Integrated Trailer Module (ITM)
+V|0|A Disabled, TL Disabled, TBAFWS Disabled, ITM Not Present
+V|1|A Disabled, TL Disabled, TBAFWS Disabled, ITM Present
+V|2|A Disabled, TL Disabled, TBAFWS Enabled, ITM Not Present
+V|3|A Disabled, TL Disabled, TBAFWS Enabled, ITM Present
+V|4|A Disabled, TL Enabled, TBAFWS Disabled, ITM Not Present
+V|5|A Disabled, TL Enabled, TBAFWS Disabled, ITM Present
+V|6|A Disabled, TL Enabled, TBAFWS Enabled, ITM Not Present
+V|7|A Disabled, TL Enabled, TBAFWS Enabled, ITM Present
+V|8|A Enabled, TL Disabled, TBAFWS Disabled, ITM Not Present
+V|9|A Enabled, TL Disabled, TBAFWS Disabled, ITM Present
+V|A|A Enabled, TL Disabled, TBAFWS Enabled, ITM Not Present
+V|B|A Enabled, TL Disabled, TBAFWS Enabled, ITM Present
+V|C|A Enabled, TL Enabled, TBAFWS Disabled, ITM Not Present
+V|D|A Enabled, TL Enabled, TBAFWS Disabled, ITM Present
+V|E|A Enabled, TL Enabled, TBAFWS Enabled, ITM Not Present
+V|F|A Enabled, TL Enabled, TBAFWS Enabled, ITM Present
+F|1|4|0|2|IOD|360 Lighting Vehicle HMI (LVHMI) / Information On Demand (Dashcards) - Navigation (IODN) / Information On Demand (Dashcards) - On Board Generator (IODOBG)
+V|00|LVHMI Vehicle 1 (P702), IODN Disabled, IODOBG Disabled
+V|01|LVHMI Vehicle 1 (P702), IODN Disabled, IODOBG Enabled
+V|02|LVHMI Vehicle 1 (P702), IODN Enabled, IODOBG Disabled
+V|03|LVHMI Vehicle 1 (P702), IODN Enabled, IODOBG Enabled
+V|04|LVHMI Vehicle 2 (U725), IODN Disabled, IODOBG Disabled
+V|05|LVHMI Vehicle 2 (U725), IODN Disabled, IODOBG Enabled
+V|06|LVHMI Vehicle 2 (U725), IODN Enabled, IODOBG Disabled
+V|07|LVHMI Vehicle 2 (U725), IODN Enabled, IODOBG Enabled
+V|08|LVHMI Vehicle 3 (P703), IODN Disabled, IODOBG Disabled
+V|09|LVHMI Vehicle 3 (P703), IODN Disabled, IODOBG Enabled
+V|0A|LVHMI Vehicle 3 (P703), IODN Enabled, IODOBG Disabled
+V|0B|LVHMI Vehicle 3 (P703), IODN Enabled, IODOBG Enabled
+V|0C|LVHMI Vehicle 4 (U704), IODN Disabled, IODOBG Disabled
+V|0D|LVHMI Vehicle 4 (U704), IODN Disabled, IODOBG Enabled
+V|0E|LVHMI Vehicle 4 (U704), IODN Enabled, IODOBG Disabled
+V|0F|LVHMI Vehicle 4 (U704), IODN Enabled, IODOBG Enabled
+V|10|LVHMI Vehicle 5 (P702 VEV), IODN Disabled, IODOBG Disabled
+V|11|LVHMI Vehicle 5 (P702 VEV), IODN Disabled, IODOBG Enabled
+V|12|LVHMI Vehicle 5 (P702 VEV), IODN Enabled, IODOBG Disabled
+V|13|LVHMI Vehicle 5 (P702 VEV), IODN Enabled, IODOBG Enabled
+V|14|LVHMI Vehicle 6 (U553), IODN Disabled, IODOBG Disabled
+V|15|LVHMI Vehicle 6 (U553), IODN Disabled, IODOBG Enabled
+V|16|LVHMI Vehicle 6 (U553), IODN Enabled, IODOBG Disabled
+V|17|LVHMI Vehicle 6 (U553), IODN Enabled, IODOBG Enabled
+V|18|LVHMI Vehicle 7 (P708), IODN Disabled, IODOBG Disabled
+V|19|LVHMI Vehicle 7 (P708), IODN Disabled, IODOBG Enabled
+V|1A|LVHMI Vehicle 7 (P708), IODN Enabled, IODOBG Disabled
+V|1B|LVHMI Vehicle 7 (P708), IODN Enabled, IODOBG Enabled
+N|Information On Demand (Dashcards) / https://players.brightcove.net/2379864788001/DgAzBz7W_default/index.html?videoId=6160386791001
+F|1|4|2|1|IOD|Information On Demand (Dashcards) - Phone (IODP) / Information On Demand (Dashcards) - Audio (IODA) / Information On Demand (Dashcards) - TPMS (IODTPMS) / Eco-Idle (EI)
+V|0|IODP Disabled, IODA Disabled, IODTPMS Disabled, EI Disabled
+V|1|IODP Disabled, IODA Disabled, IODTPMS Disabled, EI Enabled
+V|2|IODP Disabled, IODA Disabled, IODTPMS Enabled, EI Disabled
+V|3|IODP Disabled, IODA Disabled, IODTPMS Enabled, EI Enabled
+V|4|IODP Disabled, IODA Enabled, IODTPMS Disabled, EI Disabled
+V|5|IODP Disabled, IODA Enabled, IODTPMS Disabled, EI Enabled
+V|6|IODP Disabled, IODA Enabled, IODTPMS Enabled, EI Disabled
+V|7|IODP Disabled, IODA Enabled, IODTPMS Enabled, EI Enabled
+V|8|IODP Enabled, IODA Disabled, IODTPMS Disabled, EI Disabled
+V|9|IODP Enabled, IODA Disabled, IODTPMS Disabled, EI Enabled
+V|A|IODP Enabled, IODA Disabled, IODTPMS Enabled, EI Disabled
+V|B|IODP Enabled, IODA Disabled, IODTPMS Enabled, EI Enabled
+V|C|IODP Enabled, IODA Enabled, IODTPMS Disabled, EI Disabled
+V|D|IODP Enabled, IODA Enabled, IODTPMS Disabled, EI Enabled
+V|E|IODP Enabled, IODA Enabled, IODTPMS Enabled, EI Disabled
+V|F|IODP Enabled, IODA Enabled, IODTPMS Enabled, EI Enabled
+N|Information On Demand (Dashcards) / https://players.brightcove.net/2379864788001/DgAzBz7W_default/index.html?videoId=6160386791001
+F|1|4|3|1|Trailer|Advanced HUD (AHUD) / 4 Pin/7 Pin Trailer Connector (PPTC) / IPD-Off-Road #2 (IPDOR) / Seats Hot Key (SHK)
+V|0|AHUD Disabled, PPTC No Connecter/4 Pin, IPDOR Disabled, SHK Disabled
+V|1|AHUD Disabled, PPTC No Connecter/4 Pin, IPDOR Disabled, SHK Enabled
+V|2|AHUD Disabled, PPTC No Connecter/4 Pin, IPDOR Enabled, SHK Disabled
+V|3|AHUD Disabled, PPTC No Connecter/4 Pin, IPDOR Enabled, SHK Enabled
+V|4|AHUD Disabled, PPTC 7 Pin, IPDOR Disabled, SHK Disabled
+V|5|AHUD Disabled, PPTC 7 Pin, IPDOR Disabled, SHK Enabled
+V|6|AHUD Disabled, PPTC 7 Pin, IPDOR Enabled, SHK Disabled
+V|7|AHUD Disabled, PPTC 7 Pin, IPDOR Enabled, SHK Enabled
+V|8|AHUD Enabled, PPTC No Connecter/4 Pin, IPDOR Disabled, SHK Disabled
+V|9|AHUD Enabled, PPTC No Connecter/4 Pin, IPDOR Disabled, SHK Enabled
+V|A|AHUD Enabled, PPTC No Connecter/4 Pin, IPDOR Enabled, SHK Disabled
+V|B|AHUD Enabled, PPTC No Connecter/4 Pin, IPDOR Enabled, SHK Enabled
+V|C|AHUD Enabled, PPTC 7 Pin, IPDOR Disabled, SHK Disabled
+V|D|AHUD Enabled, PPTC 7 Pin, IPDOR Disabled, SHK Enabled
+V|E|AHUD Enabled, PPTC 7 Pin, IPDOR Enabled, SHK Disabled
+V|F|AHUD Enabled, PPTC 7 Pin, IPDOR Enabled, SHK Enabled
+F|1|4|4|1|Camera|Rear Camera on Demand View (RCODV) / Hitch View (HV) / Center High Mounted Stop Lamps (CHMSL) View at Speed (CHMSLVS) / Aux View at Speed (AVS)
+V|0|RCODV Disabled, HV Disabled, CHMSLVS Disabled, AVS Disabled
+V|1|RCODV Disabled, HV Disabled, CHMSLVS Disabled, AVS Enabled
+V|2|RCODV Disabled, HV Disabled, CHMSLVS Enabled, AVS Disabled
+V|3|RCODV Disabled, HV Disabled, CHMSLVS Enabled, AVS Enabled
+V|4|RCODV Disabled, HV Enabled, CHMSLVS Disabled, AVS Disabled
+V|5|RCODV Disabled, HV Enabled, CHMSLVS Disabled, AVS Enabled
+V|6|RCODV Disabled, HV Enabled, CHMSLVS Enabled, AVS Disabled
+V|7|RCODV Disabled, HV Enabled, CHMSLVS Enabled, AVS Enabled
+V|8|RCODV Enabled, HV Disabled, CHMSLVS Disabled, AVS Disabled
+V|9|RCODV Enabled, HV Disabled, CHMSLVS Disabled, AVS Enabled
+V|A|RCODV Enabled, HV Disabled, CHMSLVS Enabled, AVS Disabled
+V|B|RCODV Enabled, HV Disabled, CHMSLVS Enabled, AVS Enabled
+V|C|RCODV Enabled, HV Enabled, CHMSLVS Disabled, AVS Disabled
+V|D|RCODV Enabled, HV Enabled, CHMSLVS Disabled, AVS Enabled
+V|E|RCODV Enabled, HV Enabled, CHMSLVS Enabled, AVS Disabled
+V|F|RCODV Enabled, HV Enabled, CHMSLVS Enabled, AVS Enabled
+F|1|4|5|1|Camera|Rear Camera on Demand View at Speed (RCODVS) / Hitch View at Speed (HVS) / 1 Pedal Drive (PD) / Off Road Views at Speed (OVS)
+V|0|RCODVS Disabled, HVS Disabled, PD Disabled, OVS Disabled
+V|1|RCODVS Disabled, HVS Disabled, PD Disabled, OVS Enabled
+V|2|RCODVS Disabled, HVS Disabled, PD Enabled, OVS Disabled
+V|3|RCODVS Disabled, HVS Disabled, PD Enabled, OVS Enabled
+V|4|RCODVS Disabled, HVS Enabled, PD Disabled, OVS Disabled
+V|5|RCODVS Disabled, HVS Enabled, PD Disabled, OVS Enabled
+V|6|RCODVS Disabled, HVS Enabled, PD Enabled, OVS Disabled
+V|7|RCODVS Disabled, HVS Enabled, PD Enabled, OVS Enabled
+V|8|RCODVS Enabled, HVS Disabled, PD Disabled, OVS Disabled
+V|9|RCODVS Enabled, HVS Disabled, PD Disabled, OVS Enabled
+V|A|RCODVS Enabled, HVS Disabled, PD Enabled, OVS Disabled
+V|B|RCODVS Enabled, HVS Disabled, PD Enabled, OVS Enabled
+V|C|RCODVS Enabled, HVS Enabled, PD Disabled, OVS Disabled
+V|D|RCODVS Enabled, HVS Enabled, PD Disabled, OVS Enabled
+V|E|RCODVS Enabled, HVS Enabled, PD Enabled, OVS Disabled
+V|F|RCODVS Enabled, HVS Enabled, PD Enabled, OVS Enabled
+F|1|4|6|1|Camera|Selectable Drive Modes (SDM) / Camera Soft Button (CSB) / DSM (DSM) / Rocket Setup (RS)
+V|0|SDM Disabled, CSB Disabled, DSM Not Present, RS Disabled
+V|1|SDM Disabled, CSB Disabled, DSM Not Present, RS Enabled
+V|2|SDM Disabled, CSB Disabled, DSM Present, RS Disabled
+V|3|SDM Disabled, CSB Disabled, DSM Present, RS Enabled
+V|4|SDM Disabled, CSB Enabled, DSM Not Present, RS Disabled
+V|5|SDM Disabled, CSB Enabled, DSM Not Present, RS Enabled
+V|6|SDM Disabled, CSB Enabled, DSM Present, RS Disabled
+V|7|SDM Disabled, CSB Enabled, DSM Present, RS Enabled
+V|8|SDM Enabled, CSB Disabled, DSM Not Present, RS Disabled
+V|9|SDM Enabled, CSB Disabled, DSM Not Present, RS Enabled
+V|A|SDM Enabled, CSB Disabled, DSM Present, RS Disabled
+V|B|SDM Enabled, CSB Disabled, DSM Present, RS Enabled
+V|C|SDM Enabled, CSB Enabled, DSM Not Present, RS Disabled
+V|D|SDM Enabled, CSB Enabled, DSM Not Present, RS Enabled
+V|E|SDM Enabled, CSB Enabled, DSM Present, RS Disabled
+V|F|SDM Enabled, CSB Enabled, DSM Present, RS Enabled
+F|1|4|7|1|Camera|Number of Bladders Continued (NBC) / 360 Camera View Format (CVF)
+V|0|NBC 21 Bladders, CVF Horizontal
+V|1|NBC 21 Bladders, CVF Vertical (360 top)
+V|2|NBC 21 Bladders, CVF Reserved
+V|3|NBC 21 Bladders, CVF Reserved
+V|4|NBC 17 Bladders, CVF Horizontal
+V|5|NBC 17 Bladders, CVF Vertical (360 top)
+V|6|NBC 17 Bladders, CVF Reserved
+V|7|NBC 17 Bladders, CVF Reserved
+V|8|NBC Reserved, CVF Horizontal
+V|9|NBC Reserved, CVF Vertical (360 top)
+V|A|NBC Reserved, CVF Reserved
+V|B|NBC Reserved, CVF Reserved
+V|C|NBC Reserved, CVF Horizontal
+V|D|NBC Reserved, CVF Vertical (360 top)
+V|E|NBC Reserved, CVF Reserved
+V|F|NBC Reserved, CVF Reserved
+F|2|1|0|1|Brand|TRG Picture in Picture (TRGPP) / Vehicle Driver Location (VDL) / Brand (B)
+V|0|TRGPP Disabled, VDL Left Hand Drive (When user selects Driver HMI button, send driver occupancy mode CAN signal), B Ford
+V|2|TRGPP Disabled, VDL Left Hand Drive (When user selects Driver HMI button, send driver occupancy mode CAN signal), B Lincoln
+V|4|TRGPP Disabled, VDL Right Hand Drive (When user selects Driver HMI button, send passenger occupancy mode CAN signal), B Ford
+V|6|TRGPP Disabled, VDL Right Hand Drive (When user selects Driver HMI button, send passenger occupancy mode CAN signal), B Lincoln
+V|8|TRGPP Enabled, VDL Left Hand Drive (When user selects Driver HMI button, send driver occupancy mode CAN signal), B Ford
+V|A|TRGPP Enabled, VDL Left Hand Drive (When user selects Driver HMI button, send driver occupancy mode CAN signal), B Lincoln
+V|C|TRGPP Enabled, VDL Right Hand Drive (When user selects Driver HMI button, send passenger occupancy mode CAN signal), B Ford
+V|E|TRGPP Enabled, VDL Right Hand Drive (When user selects Driver HMI button, send passenger occupancy mode CAN signal), B Lincoln
+F|2|1|0|2|Calm_Screen|List Browser (LB) / Calm Screen (CS) / 4.2 HMI Menu Controller (HMIMC) / Gracenote (G)
+V|00|LB Navigation and Media, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|01|LB Navigation and Media, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|02|LB Navigation and Media, CS Disabled, HMIMC 5-Way Controller, G Enabled
+V|03|LB Navigation and Media, CS Disabled, HMIMC 5-Way Controller, G Disabled
+V|04|LB Navigation and Media, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|05|LB Navigation and Media, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|06|LB Navigation and Media, CS Enabled, HMIMC 5-Way Controller, G Enabled
+V|07|LB Navigation and Media, CS Enabled, HMIMC 5-Way Controller, G Disabled
+V|08|LB Navigation Only, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|09|LB Navigation Only, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|0A|LB Navigation Only, CS Disabled, HMIMC 5-Way Controller, G Enabled
+V|0B|LB Navigation Only, CS Disabled, HMIMC 5-Way Controller, G Disabled
+V|0C|LB Navigation Only, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|0D|LB Navigation Only, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|0E|LB Navigation Only, CS Enabled, HMIMC 5-Way Controller, G Enabled
+V|0F|LB Navigation Only, CS Enabled, HMIMC 5-Way Controller, G Disabled
+V|10|LB None, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|11|LB None, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|12|LB None, CS Disabled, HMIMC 5-Way Controller, G Enabled
+V|13|LB None, CS Disabled, HMIMC 5-Way Controller, G Disabled
+V|14|LB None, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|15|LB None, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|16|LB None, CS Enabled, HMIMC 5-Way Controller, G Enabled
+V|17|LB None, CS Enabled, HMIMC 5-Way Controller, G Disabled
+V|18|LB Reserved, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|19|LB Reserved, CS Disabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|1A|LB Reserved, CS Disabled, HMIMC 5-Way Controller, G Enabled
+V|1B|LB Reserved, CS Disabled, HMIMC 5-Way Controller, G Disabled
+V|1C|LB Reserved, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Enabled
+V|1D|LB Reserved, CS Enabled, HMIMC Rotary Tune Knob with OK Button, G Disabled
+V|1E|LB Reserved, CS Enabled, HMIMC 5-Way Controller, G Enabled
+V|1F|LB Reserved, CS Enabled, HMIMC 5-Way Controller, G Disabled
+F|2|1|2|1|Alexa|Alexa HMI (AHMI) / OTA Automatic Updates HMI (OTAAUHMI) / Features Domain Button (FDB)
+V|0|AHMI Disabled, OTAAUHMI HMI Enabled, FDB Not Present
+V|1|AHMI Disabled, OTAAUHMI HMI Enabled, FDB Present
+V|2|AHMI Disabled, OTAAUHMI HMI Disabled, FDB Not Present
+V|3|AHMI Disabled, OTAAUHMI HMI Disabled, FDB Present
+V|4|AHMI Disabled, OTAAUHMI Reserved, FDB Not Present
+V|5|AHMI Disabled, OTAAUHMI Reserved, FDB Present
+V|6|AHMI Disabled, OTAAUHMI Reserved, FDB Not Present
+V|7|AHMI Disabled, OTAAUHMI Reserved, FDB Present
+V|8|AHMI Enabled, OTAAUHMI HMI Enabled, FDB Not Present
+V|9|AHMI Enabled, OTAAUHMI HMI Enabled, FDB Present
+V|A|AHMI Enabled, OTAAUHMI HMI Disabled, FDB Not Present
+V|B|AHMI Enabled, OTAAUHMI HMI Disabled, FDB Present
+V|C|AHMI Enabled, OTAAUHMI Reserved, FDB Not Present
+V|D|AHMI Enabled, OTAAUHMI Reserved, FDB Present
+V|E|AHMI Enabled, OTAAUHMI Reserved, FDB Not Present
+V|F|AHMI Enabled, OTAAUHMI Reserved, FDB Present
+F|2|1|3|1||Favorite Domain (FD) / Display Off (DO) / Off-Road Turn Assist (ORTA)
+V|0|FD No Favorite Domain, DO Disabled, ORTA Disabled
+V|1|FD No Favorite Domain, DO Disabled, ORTA Enabled
+V|2|FD No Favorite Domain, DO Enabled, ORTA Disabled
+V|3|FD No Favorite Domain, DO Enabled, ORTA Enabled
+V|4|FD 1 Favorite Domain Button, DO Disabled, ORTA Disabled
+V|5|FD 1 Favorite Domain Button, DO Disabled, ORTA Enabled
+V|6|FD 1 Favorite Domain Button, DO Enabled, ORTA Disabled
+V|7|FD 1 Favorite Domain Button, DO Enabled, ORTA Enabled
+V|8|FD 2 Favorite Domain Buttons, DO Disabled, ORTA Disabled
+V|9|FD 2 Favorite Domain Buttons, DO Disabled, ORTA Enabled
+V|A|FD 2 Favorite Domain Buttons, DO Enabled, ORTA Disabled
+V|B|FD 2 Favorite Domain Buttons, DO Enabled, ORTA Enabled
+V|C|FD Reserved, DO Disabled, ORTA Disabled
+V|D|FD Reserved, DO Disabled, ORTA Enabled
+V|E|FD Reserved, DO Enabled, ORTA Disabled
+V|F|FD Reserved, DO Enabled, ORTA Enabled
+F|2|1|4|1|Climate|Climate Front Zones (CFZ) / Smart Auto (SA) / Rear Climate (RC) / Heated Steering Wheel (HSW)
+V|0|CFZ Dual Zone, SA Disabled, RC Not Available, HSW Not Available (or Hard Button Control)
+V|1|CFZ Dual Zone, SA Disabled, RC Not Available, HSW Available
+V|2|CFZ Dual Zone, SA Disabled, RC Available, HSW Not Available (or Hard Button Control)
+V|3|CFZ Dual Zone, SA Disabled, RC Available, HSW Available
+V|4|CFZ Dual Zone, SA Enabled, RC Not Available, HSW Not Available (or Hard Button Control)
+V|5|CFZ Dual Zone, SA Enabled, RC Not Available, HSW Available
+V|6|CFZ Dual Zone, SA Enabled, RC Available, HSW Not Available (or Hard Button Control)
+V|7|CFZ Dual Zone, SA Enabled, RC Available, HSW Available
+V|8|CFZ Single Zone, SA Disabled, RC Not Available, HSW Not Available (or Hard Button Control)
+V|9|CFZ Single Zone, SA Disabled, RC Not Available, HSW Available
+V|A|CFZ Single Zone, SA Disabled, RC Available, HSW Not Available (or Hard Button Control)
+V|B|CFZ Single Zone, SA Disabled, RC Available, HSW Available
+V|C|CFZ Single Zone, SA Enabled, RC Not Available, HSW Not Available (or Hard Button Control)
+V|D|CFZ Single Zone, SA Enabled, RC Not Available, HSW Available
+V|E|CFZ Single Zone, SA Enabled, RC Available, HSW Not Available (or Hard Button Control)
+V|F|CFZ Single Zone, SA Enabled, RC Available, HSW Available
+F|2|1|5|1|Climate|Heated Seats HMI (HSHMI) / Mode Man (MM) / Climate Control Type (CCT)
+V|0|HSHMI None (Hard buttons or No Heated or Cooled Seats), MM Disabled, CCT Automatic
+V|1|HSHMI None (Hard buttons or No Heated or Cooled Seats), MM Disabled, CCT Manual (or if Climate is controlled via hardbuttons)
+V|2|HSHMI None (Hard buttons or No Heated or Cooled Seats), MM Enabled, CCT Automatic
+V|3|HSHMI None (Hard buttons or No Heated or Cooled Seats), MM Enabled, CCT Manual (or if Climate is controlled via hardbuttons)
+V|4|HSHMI Cooled Only, MM Disabled, CCT Automatic
+V|5|HSHMI Cooled Only, MM Disabled, CCT Manual (or if Climate is controlled via hardbuttons)
+V|6|HSHMI Cooled Only, MM Enabled, CCT Automatic
+V|7|HSHMI Cooled Only, MM Enabled, CCT Manual (or if Climate is controlled via hardbuttons)
+V|8|HSHMI Heated and Cooled, MM Disabled, CCT Automatic
+V|9|HSHMI Heated and Cooled, MM Disabled, CCT Manual (or if Climate is controlled via hardbuttons)
+V|A|HSHMI Heated and Cooled, MM Enabled, CCT Automatic
+V|B|HSHMI Heated and Cooled, MM Enabled, CCT Manual (or if Climate is controlled via hardbuttons)
+V|C|HSHMI Heated Only (3-Level), MM Disabled, CCT Automatic
+V|D|HSHMI Heated Only (3-Level), MM Disabled, CCT Manual (or if Climate is controlled via hardbuttons)
+V|E|HSHMI Heated Only (3-Level), MM Enabled, CCT Automatic
+V|F|HSHMI Heated Only (3-Level), MM Enabled, CCT Manual (or if Climate is controlled via hardbuttons)
+F|2|1|6|1|Climate|Recirc Icon (RI) / Heated Windshield HMI (HWHMI) / Rear Climate Type (RCT)
+V|0|RI Disabled, HWHMI Not present, RCT Rear Manual w/o Air Flow Mode
+V|1|RI Disabled, HWHMI Not present, RCT Rear Manual w/ Air Flow Mode
+V|2|RI Disabled, HWHMI Not present, RCT Automatic
+V|3|RI Disabled, HWHMI Not present, RCT Fan Only
+V|4|RI Disabled, HWHMI Present, RCT Rear Manual w/o Air Flow Mode
+V|5|RI Disabled, HWHMI Present, RCT Rear Manual w/ Air Flow Mode
+V|6|RI Disabled, HWHMI Present, RCT Automatic
+V|7|RI Disabled, HWHMI Present, RCT Fan Only
+V|8|RI Enabled, HWHMI Not present, RCT Rear Manual w/o Air Flow Mode
+V|9|RI Enabled, HWHMI Not present, RCT Rear Manual w/ Air Flow Mode
+V|A|RI Enabled, HWHMI Not present, RCT Automatic
+V|B|RI Enabled, HWHMI Not present, RCT Fan Only
+V|C|RI Enabled, HWHMI Present, RCT Rear Manual w/o Air Flow Mode
+V|D|RI Enabled, HWHMI Present, RCT Rear Manual w/ Air Flow Mode
+V|E|RI Enabled, HWHMI Present, RCT Automatic
+V|F|RI Enabled, HWHMI Present, RCT Fan Only
+F|2|1|7|1|Climate|Outside Air Temperature HMI (OATHMI) / Rear Defrost (RD) / Climate Domain (CD) / Fan Repeater (FR)
+V|0|OATHMI Off, RD On, CD On, FR On
+V|1|OATHMI Off, RD On, CD On, FR Off
+V|2|OATHMI Off, RD On, CD Off, FR On
+V|3|OATHMI Off, RD On, CD Off, FR Off
+V|4|OATHMI Off, RD Off, CD On, FR On
+V|5|OATHMI Off, RD Off, CD On, FR Off
+V|6|OATHMI Off, RD Off, CD Off, FR On
+V|7|OATHMI Off, RD Off, CD Off, FR Off
+V|8|OATHMI On, RD On, CD On, FR On
+V|9|OATHMI On, RD On, CD On, FR Off
+V|A|OATHMI On, RD On, CD Off, FR On
+V|B|OATHMI On, RD On, CD Off, FR Off
+V|C|OATHMI On, RD Off, CD On, FR On
+V|D|OATHMI On, RD Off, CD On, FR Off
+V|E|OATHMI On, RD Off, CD Off, FR On
+V|F|OATHMI On, RD Off, CD Off, FR Off
+F|2|2|0|1|Climate|Max A/C (MAC) / Status Bar Temperature (SBT) / Driver Focused Climate (DFC) / Climate Auto Seats (CAS)
+V|0|MAC Disabled, SBT On, DFC Disabled, CAS Disabled
+V|1|MAC Disabled, SBT On, DFC Disabled, CAS Enabled
+V|2|MAC Disabled, SBT On, DFC Enabled, CAS Disabled
+V|3|MAC Disabled, SBT On, DFC Enabled, CAS Enabled
+V|4|MAC Disabled, SBT Off, DFC Disabled, CAS Disabled
+V|5|MAC Disabled, SBT Off, DFC Disabled, CAS Enabled
+V|6|MAC Disabled, SBT Off, DFC Enabled, CAS Disabled
+V|7|MAC Disabled, SBT Off, DFC Enabled, CAS Enabled
+V|8|MAC Enabled, SBT On, DFC Disabled, CAS Disabled
+V|9|MAC Enabled, SBT On, DFC Disabled, CAS Enabled
+V|A|MAC Enabled, SBT On, DFC Enabled, CAS Disabled
+V|B|MAC Enabled, SBT On, DFC Enabled, CAS Enabled
+V|C|MAC Enabled, SBT Off, DFC Disabled, CAS Disabled
+V|D|MAC Enabled, SBT Off, DFC Disabled, CAS Enabled
+V|E|MAC Enabled, SBT Off, DFC Enabled, CAS Disabled
+V|F|MAC Enabled, SBT Off, DFC Enabled, CAS Enabled
+F|2|2|1|1|Climate|Climate Auto Heated Steering Wheel (CAHSW) / Mirror Defrost (MD)
+V|0|CAHSW Disabled, MD Off
+V|2|CAHSW Disabled, MD On
+V|4|CAHSW Enabled, MD Off
+V|6|CAHSW Enabled, MD On
+F|2|2|2|1|Hybrid|Hybrid (H) / PHEV (PHEV) / Charge Port Lock (CPL)
+V|0|H Not a Hybrid (HEV) Vehicle, PHEV Not Available, CPL Not Present
+V|2|H Not a Hybrid (HEV) Vehicle, PHEV Not Available, CPL Present
+V|4|H Not a Hybrid (HEV) Vehicle, PHEV Available, CPL Not Present
+V|6|H Not a Hybrid (HEV) Vehicle, PHEV Available, CPL Present
+V|8|H Hybrid (HEV) Vehicle, PHEV Not Available, CPL Not Present
+V|A|H Hybrid (HEV) Vehicle, PHEV Not Available, CPL Present
+V|C|H Hybrid (HEV) Vehicle, PHEV Available, CPL Not Present
+V|E|H Hybrid (HEV) Vehicle, PHEV Available, CPL Present
+F|2|2|3|1|Hybrid|Powerflow Type (PT)
+V|0|PT None
+V|4|PT MHT
+V|8|PT PS
+V|C|PT PS w/ ERAD 4WD
+F|2|2|4|2|Hybrid|Charge Port Type (CPT) / Battery Pack Size (BPS)
+V|00|CPT No Charge Port, BPS 3P
+V|01|CPT No Charge Port, BPS 4P
+V|02|CPT No Charge Port, BPS Reserved
+V|03|CPT No Charge Port, BPS Reserved
+V|04|CPT No Charge Port, BPS Reserved
+V|05|CPT No Charge Port, BPS Reserved
+V|06|CPT No Charge Port, BPS Reserved
+V|07|CPT No Charge Port, BPS Reserved
+V|08|CPT Type 1, BPS 3P
+V|09|CPT Type 1, BPS 4P
+V|0A|CPT Type 1, BPS Reserved
+V|0B|CPT Type 1, BPS Reserved
+V|0C|CPT Type 1, BPS Reserved
+V|0D|CPT Type 1, BPS Reserved
+V|0E|CPT Type 1, BPS Reserved
+V|0F|CPT Type 1, BPS Reserved
+V|10|CPT Type 1 Combo, BPS 3P
+V|11|CPT Type 1 Combo, BPS 4P
+V|12|CPT Type 1 Combo, BPS Reserved
+V|13|CPT Type 1 Combo, BPS Reserved
+V|14|CPT Type 1 Combo, BPS Reserved
+V|15|CPT Type 1 Combo, BPS Reserved
+V|16|CPT Type 1 Combo, BPS Reserved
+V|17|CPT Type 1 Combo, BPS Reserved
+V|18|CPT Type 2, BPS 3P
+V|19|CPT Type 2, BPS 4P
+V|1A|CPT Type 2, BPS Reserved
+V|1B|CPT Type 2, BPS Reserved
+V|1C|CPT Type 2, BPS Reserved
+V|1D|CPT Type 2, BPS Reserved
+V|1E|CPT Type 2, BPS Reserved
+V|1F|CPT Type 2, BPS Reserved
+V|20|CPT Type 2 Combo, BPS 3P
+V|21|CPT Type 2 Combo, BPS 4P
+V|22|CPT Type 2 Combo, BPS Reserved
+V|23|CPT Type 2 Combo, BPS Reserved
+V|24|CPT Type 2 Combo, BPS Reserved
+V|25|CPT Type 2 Combo, BPS Reserved
+V|26|CPT Type 2 Combo, BPS Reserved
+V|27|CPT Type 2 Combo, BPS Reserved
+V|28|CPT China AC, BPS 3P
+V|29|CPT China AC, BPS 4P
+V|2A|CPT China AC, BPS Reserved
+V|2B|CPT China AC, BPS Reserved
+V|2C|CPT China AC, BPS Reserved
+V|2D|CPT China AC, BPS Reserved
+V|2E|CPT China AC, BPS Reserved
+V|2F|CPT China AC, BPS Reserved
+V|30|CPT China DC, BPS 3P
+V|31|CPT China DC, BPS 4P
+V|32|CPT China DC, BPS Reserved
+V|33|CPT China DC, BPS Reserved
+V|34|CPT China DC, BPS Reserved
+V|35|CPT China DC, BPS Reserved
+V|36|CPT China DC, BPS Reserved
+V|37|CPT China DC, BPS Reserved
+V|38|CPT Reserved, BPS 3P
+V|39|CPT Reserved, BPS 4P
+V|3A|CPT Reserved, BPS Reserved
+V|3B|CPT Reserved, BPS Reserved
+V|3C|CPT Reserved, BPS Reserved
+V|3D|CPT Reserved, BPS Reserved
+V|3E|CPT Reserved, BPS Reserved
+V|3F|CPT Reserved, BPS Reserved
+V|40|CPT Reserved, BPS 3P
+V|41|CPT Reserved, BPS 4P
+V|42|CPT Reserved, BPS Reserved
+V|43|CPT Reserved, BPS Reserved
+V|44|CPT Reserved, BPS Reserved
+V|45|CPT Reserved, BPS Reserved
+V|46|CPT Reserved, BPS Reserved
+V|47|CPT Reserved, BPS Reserved
+V|48|CPT Reserved, BPS 3P
+V|49|CPT Reserved, BPS 4P
+V|4A|CPT Reserved, BPS Reserved
+V|4B|CPT Reserved, BPS Reserved
+V|4C|CPT Reserved, BPS Reserved
+V|4D|CPT Reserved, BPS Reserved
+V|4E|CPT Reserved, BPS Reserved
+V|4F|CPT Reserved, BPS Reserved
+V|50|CPT Reserved, BPS 3P
+V|51|CPT Reserved, BPS 4P
+V|52|CPT Reserved, BPS Reserved
+V|53|CPT Reserved, BPS Reserved
+V|54|CPT Reserved, BPS Reserved
+V|55|CPT Reserved, BPS Reserved
+V|56|CPT Reserved, BPS Reserved
+V|57|CPT Reserved, BPS Reserved
+V|58|CPT Reserved, BPS 3P
+V|59|CPT Reserved, BPS 4P
+V|5A|CPT Reserved, BPS Reserved
+V|5B|CPT Reserved, BPS Reserved
+V|5C|CPT Reserved, BPS Reserved
+V|5D|CPT Reserved, BPS Reserved
+V|5E|CPT Reserved, BPS Reserved
+V|5F|CPT Reserved, BPS Reserved
+V|60|CPT Reserved, BPS 3P
+V|61|CPT Reserved, BPS 4P
+V|62|CPT Reserved, BPS Reserved
+V|63|CPT Reserved, BPS Reserved
+V|64|CPT Reserved, BPS Reserved
+V|65|CPT Reserved, BPS Reserved
+V|66|CPT Reserved, BPS Reserved
+V|67|CPT Reserved, BPS Reserved
+V|68|CPT Reserved, BPS 3P
+V|69|CPT Reserved, BPS 4P
+V|6A|CPT Reserved, BPS Reserved
+V|6B|CPT Reserved, BPS Reserved
+V|6C|CPT Reserved, BPS Reserved
+V|6D|CPT Reserved, BPS Reserved
+V|6E|CPT Reserved, BPS Reserved
+V|6F|CPT Reserved, BPS Reserved
+V|70|CPT Reserved, BPS 3P
+V|71|CPT Reserved, BPS 4P
+V|72|CPT Reserved, BPS Reserved
+V|73|CPT Reserved, BPS Reserved
+V|74|CPT Reserved, BPS Reserved
+V|75|CPT Reserved, BPS Reserved
+V|76|CPT Reserved, BPS Reserved
+V|77|CPT Reserved, BPS Reserved
+V|78|CPT Reserved, BPS 3P
+V|79|CPT Reserved, BPS 4P
+V|7A|CPT Reserved, BPS Reserved
+V|7B|CPT Reserved, BPS Reserved
+V|7C|CPT Reserved, BPS Reserved
+V|7D|CPT Reserved, BPS Reserved
+V|7E|CPT Reserved, BPS Reserved
+V|7F|CPT Reserved, BPS Reserved
+V|80|CPT Reserved, BPS 3P
+V|81|CPT Reserved, BPS 4P
+V|82|CPT Reserved, BPS Reserved
+V|83|CPT Reserved, BPS Reserved
+V|84|CPT Reserved, BPS Reserved
+V|85|CPT Reserved, BPS Reserved
+V|86|CPT Reserved, BPS Reserved
+V|87|CPT Reserved, BPS Reserved
+V|88|CPT Reserved, BPS 3P
+V|89|CPT Reserved, BPS 4P
+V|8A|CPT Reserved, BPS Reserved
+V|8B|CPT Reserved, BPS Reserved
+V|8C|CPT Reserved, BPS Reserved
+V|8D|CPT Reserved, BPS Reserved
+V|8E|CPT Reserved, BPS Reserved
+V|8F|CPT Reserved, BPS Reserved
+V|90|CPT Reserved, BPS 3P
+V|91|CPT Reserved, BPS 4P
+V|92|CPT Reserved, BPS Reserved
+V|93|CPT Reserved, BPS Reserved
+V|94|CPT Reserved, BPS Reserved
+V|95|CPT Reserved, BPS Reserved
+V|96|CPT Reserved, BPS Reserved
+V|97|CPT Reserved, BPS Reserved
+V|98|CPT Reserved, BPS 3P
+V|99|CPT Reserved, BPS 4P
+V|9A|CPT Reserved, BPS Reserved
+V|9B|CPT Reserved, BPS Reserved
+V|9C|CPT Reserved, BPS Reserved
+V|9D|CPT Reserved, BPS Reserved
+V|9E|CPT Reserved, BPS Reserved
+V|9F|CPT Reserved, BPS Reserved
+V|A0|CPT Reserved, BPS 3P
+V|A1|CPT Reserved, BPS 4P
+V|A2|CPT Reserved, BPS Reserved
+V|A3|CPT Reserved, BPS Reserved
+V|A4|CPT Reserved, BPS Reserved
+V|A5|CPT Reserved, BPS Reserved
+V|A6|CPT Reserved, BPS Reserved
+V|A7|CPT Reserved, BPS Reserved
+V|A8|CPT Reserved, BPS 3P
+V|A9|CPT Reserved, BPS 4P
+V|AA|CPT Reserved, BPS Reserved
+V|AB|CPT Reserved, BPS Reserved
+V|AC|CPT Reserved, BPS Reserved
+V|AD|CPT Reserved, BPS Reserved
+V|AE|CPT Reserved, BPS Reserved
+V|AF|CPT Reserved, BPS Reserved
+F|2|2|6|1|TCU|Telematics Control Unit (TCU) / Hotspot Capable Modem (HCM) / HS4 Network (HSN) / Customer Connectivity Setting (CCS)
+V|0|TCU Not Present, HCM Not Present, HSN Disabled, CCS Disabled
+V|1|TCU Not Present, HCM Not Present, HSN Disabled, CCS Enabled
+V|2|TCU Not Present, HCM Not Present, HSN Enabled, CCS Disabled
+V|3|TCU Not Present, HCM Not Present, HSN Enabled, CCS Enabled
+V|4|TCU Not Present, HCM Present, HSN Disabled, CCS Disabled
+V|5|TCU Not Present, HCM Present, HSN Disabled, CCS Enabled
+V|6|TCU Not Present, HCM Present, HSN Enabled, CCS Disabled
+V|7|TCU Not Present, HCM Present, HSN Enabled, CCS Enabled
+V|8|TCU Present, HCM Not Present, HSN Disabled, CCS Disabled
+V|9|TCU Present, HCM Not Present, HSN Disabled, CCS Enabled
+V|A|TCU Present, HCM Not Present, HSN Enabled, CCS Disabled
+V|B|TCU Present, HCM Not Present, HSN Enabled, CCS Enabled
+V|C|TCU Present, HCM Present, HSN Disabled, CCS Disabled
+V|D|TCU Present, HCM Present, HSN Disabled, CCS Enabled
+V|E|TCU Present, HCM Present, HSN Enabled, CCS Disabled
+V|F|TCU Present, HCM Present, HSN Enabled, CCS Enabled
+F|2|2|7|1|TCU|Telematics Control Unit Reset (TCUR) / GPS from TCU (GPSTCU) / Other Brand (OB)
+V|0|TCUR Disabled, GPSTCU Not Present, OB Standard (Ford/Lincoln)
+V|1|TCUR Disabled, GPSTCU Not Present, OB Other Brand 1
+V|2|TCUR Disabled, GPSTCU Not Present, OB Other Brand 2
+V|3|TCUR Disabled, GPSTCU Not Present, OB Other Brand 3
+V|4|TCUR Disabled, GPSTCU Present, OB Standard (Ford/Lincoln)
+V|5|TCUR Disabled, GPSTCU Present, OB Other Brand 1
+V|6|TCUR Disabled, GPSTCU Present, OB Other Brand 2
+V|7|TCUR Disabled, GPSTCU Present, OB Other Brand 3
+V|8|TCUR Enabled, GPSTCU Not Present, OB Standard (Ford/Lincoln)
+V|9|TCUR Enabled, GPSTCU Not Present, OB Other Brand 1
+V|A|TCUR Enabled, GPSTCU Not Present, OB Other Brand 2
+V|B|TCUR Enabled, GPSTCU Not Present, OB Other Brand 3
+V|C|TCUR Enabled, GPSTCU Present, OB Standard (Ford/Lincoln)
+V|D|TCUR Enabled, GPSTCU Present, OB Other Brand 1
+V|E|TCUR Enabled, GPSTCU Present, OB Other Brand 2
+V|F|TCUR Enabled, GPSTCU Present, OB Other Brand 3
+F|2|3|0|1|ICP|ICP Type (ICPT) / ICP Branding (ICPB) / ICP Network (ICPN) / ICP Present (ICPP)
+V|0|ICPT EFP, ICPB Non-Branded, ICPN CAN, ICPP Present
+V|1|ICPT EFP, ICPB Non-Branded, ICPN CAN, ICPP Not Present (Touchscreen HMI On Button)
+V|2|ICPT EFP, ICPB Non-Branded, ICPN LIN, ICPP Present
+V|3|ICPT EFP, ICPB Non-Branded, ICPN LIN, ICPP Not Present (Touchscreen HMI On Button)
+V|4|ICPT EFP, ICPB Branded, ICPN CAN, ICPP Present
+V|5|ICPT EFP, ICPB Branded, ICPN CAN, ICPP Not Present (Touchscreen HMI On Button)
+V|6|ICPT EFP, ICPB Branded, ICPN LIN, ICPP Present
+V|7|ICPT EFP, ICPB Branded, ICPN LIN, ICPP Not Present (Touchscreen HMI On Button)
+V|8|ICPT ICP, ICPB Non-Branded, ICPN CAN, ICPP Present
+V|9|ICPT ICP, ICPB Non-Branded, ICPN CAN, ICPP Not Present (Touchscreen HMI On Button)
+V|A|ICPT ICP, ICPB Non-Branded, ICPN LIN, ICPP Present
+V|B|ICPT ICP, ICPB Non-Branded, ICPN LIN, ICPP Not Present (Touchscreen HMI On Button)
+V|C|ICPT ICP, ICPB Branded, ICPN CAN, ICPP Present
+V|D|ICPT ICP, ICPB Branded, ICPN CAN, ICPP Not Present (Touchscreen HMI On Button)
+V|E|ICPT ICP, ICPB Branded, ICPN LIN, ICPP Present
+V|F|ICPT ICP, ICPB Branded, ICPN LIN, ICPP Not Present (Touchscreen HMI On Button)
+F|2|3|1|1||Rear Seat Occupant (RSO)
+V|0|RSO Disabled
+V|8|RSO Enabled
+F|2|3|2|1|Lighting|Illumination Change Step/Gradual (ICSG) / Illumination (I)
+V|0|ICSG Step Change, I On
+V|2|ICSG Step Change, I Off
+V|4|ICSG Gradual Change, I On
+V|6|ICSG Gradual Change, I Off
+F|2|3|2|2|Interface|Keypad (K)
+V|00|K 5 Numbers
+V|08|K 7 Numbers
+V|10|K Reserved
+V|18|K Reserved
+F|3|1|0|4|Region|Country Code
+N|Changing the country code is inherently problematic, as differences in hardware revisions and firmware will likely cause issues. Users frequently report issues after changing the country code, so expect the same. Change of country code will also affect other already configured options.
+F|3|1|4|2|Interface|Boot Screen Animations/Splash Screen (SS)
+V|00|SS Default/not programmed
+V|01|SS Stock Ford/Lincoln Splash Screen, as determined by Brand at 7D0-02-01 *xxx xxxx xx--
+V|02|SS F150
+V|03|SS Raptor
+V|04|SS Black Label
+V|05|SS Presidential
+V|06|SS Non-Shelby Mustang
+V|07|SS Shelby Mustang
+V|08|SS Mustang Shelby R1
+V|09|SS Mustang EVO
+V|0A|SS Base Ford (Europe)
+V|0B|SS ST
+V|0C|SS RS
+V|0D|SS Ford GT
+V|0E|SS Continental
+V|0F|SS Navigator
+V|10|SS Aviator
+V|11|SS Escape
+V|12|SS Explorer
+V|13|SS Expedition
+V|14|SS Bronco
+V|15|SS Maverick (CX430)
+V|16|SS Vignale
+V|17|SS Active
+V|18|SS ST Line
+V|19|SS CX727
+V|20|SS Corsair (CX483)
+V|21|SS Nautilus (U540)
+F|3|1|6|2|Interface|Vehicle Style (VS)
+V|00|VS Undefined
+V|01|VS Sedan PDC_Generic_Car
+V|02|VS Coupe/Convertible
+V|03|VS Pickup Truck PDC_Truck
+V|04|VS SUV/CUV
+V|05|VS Large VAN PDC_Lg_Comm_Van
+V|06|VS Hatchback
+V|07|VS Wagon
+V|08|VS Small Commuter Van PDC_Sm_Comm_Van
+V|09|VS EcoSport PDC_EcoSport
+V|0A|VS Fiesta PDC_Fiesta
+V|0B|VS Focus PDC_Focus
+V|0C|VS Bronco
+V|0D|VS Muscle Car
+V|0E|VS Reserved
+V|0F|VS Reserved
+F|3|2|0|2|Interface|Vehicle
+V|00|Non Program
+V|01|C344
+V|02|C346/C519
+V|03|CD391
+V|04|CD533
+V|05|U611
+V|06|U625
+V|07|CX482
+V|08|CX483
+V|09|CX727
+V|0A|P758
+V|0B|P702
+V|0C|CD539
+V|0D|U725
+V|0E|U540
+V|0F|CX482N
+V|10|P558
+V|11|P702 ICA (Raptor)
+V|12|U553
+V|13|U554
+V|14|CD542
+V|15|V363
+V|16|P702 BEV
+V|17|U704
+V|18|P703
+V|19|V713
+F|3|2|2|4|Bluetooth|Bluetooth Audio Profile Index (BAPI)
+V|0000|BAPI Profile 1
+V|0001|BAPI U502 - Ford Explorer (Ext Amp)
+V|0002|BAPI MKZ (Ext Amp)
+V|0003|BAPI U387 - Edge
+V|0004|BAPI C344 - CMAX (Int Amp)
+V|0005|BAPI D258 - Taurus (Ext Amp)
+V|0006|BAPI C520 - Escape (Ext Amp)
+V|0007|BAPI B299 - Fiesta (Ext Amp)
+V|0008|BAPI U222 - Expedition (Ext Amp)
+V|0009|BAPI S550 - Mustang (Ext Amp)
+V|000A|BAPI V363N - Transit (Int Amp)
+V|000B|BAPI C346N - Focus / Generic Compact
+V|000C|BAPI Generic Small Xover (Int Amp)
+V|000D|BAPI Generic Small Xover (Ext Amp)
+V|000E|BAPI Generic Large Sedan
+V|000F|BAPI Generic Large SUV
+V|0010|BAPI U228 - Lincoln Navigator
+V|0011|BAPI D471 - Flex (Ext Amp)
+V|0012|BAPI D472 - MKT (Ext Amp)
+V|0013|BAPI C346N - Focus ST (Int Amp)
+V|0014|BAPI P552 - F-150 with Sony
+V|0016|BAPI EU CMAX C344E
+V|0017|BAPI EU Edge CD539X
+V|0018|BAPI EU Explorer U502
+V|0019|BAPI EU Fiesta B299
+V|001A|BAPI EU Focus C346E
+V|001B|BAPI EU Galaxy CD390E Smax CD539E
+V|001C|BAPI EU Kuga C520E
+V|001D|BAPI EU Mondeo CD391E
+V|001E|BAPI EU Mustang S550
+V|001F|BAPI EU Transit 363E
+V|0020|BAPI EU Transit Connect V408
+V|0021|BAPI MKX U540
+V|0022|BAPI D568C
+V|0023|BAPI U375A LHD
+V|0024|BAPI U375A RHD
+V|0025|BAPI P375A LHD
+V|0026|BAPI P375A RHD
+V|0029|BAPI Ford GT
+V|002A|BAPI V362 OHC mic
+V|002B|BAPI V362 HL mic
+V|002C|BAPI B460
+V|002D|BAPI B562 HL
+V|002E|BAPI B562 OHC
+V|002F|BAPI P375 Ranger-DoubleCab
+V|0030|BAPI U375 Everest MoonRoof
+V|0031|BAPI U375 Everest Standard Roof
+V|0032|BAPI P473 - Superduty
+V|0033|BAPI P375 Ranger DBL (Branded)
+V|0034|BAPI P375 Ranger DBL (Unbranded)
+V|0035|BAPI MY19 D568 Branded (New Mic Location)
+V|0036|BAPI MY19 D568 Unbranded (New Mic Location)
+V|0037|BAPI V363N - Transit HL mic
+V|0038|BAPI CX727
+V|0039|BAPI U725
+V|FFFF|BAPI Use Method 3 provisioned profile table
+F|3|2|6|2|Bluetooth|BT Vehicle Nameplate ID (BTVNID)
+V|00|SYNC
+V|01|Ford Fiesta
+V|02|Ford Focus
+V|03|Ford Fusion
+V|04|Ford C-Max
+V|05|Ford Taurus
+V|06|Ford Mustang
+V|07|Ford EcoSport
+V|08|Ford Escape
+V|09|Ford Edge
+V|0A|Ford Flex
+V|0B|Ford Explorer
+V|0C|Ford Expedition
+V|0D|Ford Ranger
+V|0E|Ford F150
+V|0F|Ford F250
+V|10|Ford F350
+V|11|Ford F450
+V|12|Ford F550
+V|13|Ford Transit Connect
+V|14|Ford Transit
+V|15|Ford E150
+V|16|Ford E350
+V|17|Ford F650
+V|18|Ford F750
+V|19|Lincoln MKZ
+V|1A|Lincoln MKS
+V|1B|Lincoln MKC
+V|1C|Lincoln MKX
+V|1D|Lincoln MKT
+V|1E|Lincoln Navigator
+V|1F|Ford Ka
+V|20|Ford Fiesta
+V|21|Ford Transit Courier
+V|22|Ford B-Max
+V|23|Ford Grand C-Max
+V|24|Ford Mondeo
+V|25|Ford Kuga
+V|26|Ford S-Max
+V|27|Ford Galaxy
+V|28|Ford Figo
+V|29|Ford Escort
+V|2A|Ford Falcon
+V|2B|Ford Everest
+V|2C|Ford Territory
+V|2D|Ford Raptor
+V|2E|Lincoln Continental
+V|2F|Ford GT
+V|30|Ford Endeavour
+V|31|Ford Fiesta ST
+V|32|Ford Focus ST
+V|33|Ford Focus RS
+V|34|Lincoln Aviator
+V|35|Lincoln Corsair
+V|36|Ford Endura.
+V|37|Ford Bronco
+V|38|Lincoln Nautilus
+V|39|Ford Puma
+V|3A|Lincoln Aviator Coupe
+V|3B|Ford Tourneo Connect
+V|3C|Ford Tourneo Custom
+V|3D|Shelby GT350
+V|3E|Shelby GT500
+V|3F|Ford Bronco Sport
+V|40|Not Used
+V|41|Ford Maverick
+F|3|2|0|1||LIN13-Z (LINZ)
+F|3|3|1|1||SDM Max Response Timer (SDMMRT) / SDM Max Feedback Errors (SDMMFE)
+V|0|SDMMRT None, SDMMFE None
+V|1|SDMMRT None, SDMMFE 3
+V|2|SDMMRT None, SDMMFE Reserved
+V|3|SDMMRT None, SDMMFE Reserved
+V|4|SDMMRT 200 ms, SDMMFE None
+V|5|SDMMRT 200 ms, SDMMFE 3
+V|6|SDMMRT 200 ms, SDMMFE Reserved
+V|7|SDMMRT 200 ms, SDMMFE Reserved
+V|8|SDMMRT 500 ms, SDMMFE None
+V|9|SDMMRT 500 ms, SDMMFE 3
+V|A|SDMMRT 500 ms, SDMMFE Reserved
+V|B|SDMMRT 500 ms, SDMMFE Reserved
+V|C|SDMMRT Reserved, SDMMFE None
+V|D|SDMMRT Reserved, SDMMFE 3
+V|E|SDMMRT Reserved, SDMMFE Reserved
+V|F|SDMMRT Reserved, SDMMFE Reserved
+F|3|3|2|1||SDM Program HMI (SDMPHMI)
+V|0|SDMPHMI Ford HMI Names
+V|4|SDMPHMI Lincoln HMI Names
+V|8|SDMPHMI BEV HMI Names
+V|C|SDMPHMI Program HMI Names
+F|3|3|4|2||Massage Pattern (MP)
+V|00|MP Pattern Set 1
+V|01|MP Pattern Set 2
+V|02|MP Pattern Set 3
+V|03|MP Pattern Set 4
+V|04|MP Pattern Set 5
+V|05|MP Pattern Set 6
+V|06|MP Pattern Set 7
+V|07|MP Pattern Set 8
+V|08|MP Pattern Set 9
+V|09|MP Pattern Set 10
+V|0A|MP Pattern Set 11
+V|0B|MP Pattern Set 12
+V|0C|MP Pattern Set 13
+V|0D|MP Pattern Set 14
+V|0E|MP Pattern Set 15
+N|0F-FF=MP Reserved
+F|4|1|0|2|Bluetooth|BT Pairing Timeout (BTPT)
+N|BT Pairing Timeout in Seconds
+F|4|1|2|2||Reserved
+F|5|1|0|1|Vehicle_Settings|Display Speed LImit in HMI (DSLIHMI)
+V|0|DSLIHMI Speed Limit in HMI
+V|2|DSLIHMI Speed Limit not in HMI (Traffic Sign Recognition)
+F|5|1|1|1|Navigation|Fuel Type (FT) / NAV Repeater Conformance (NAVRC)
+V|0|FT Gasoline, NAVRC Off
+V|1|FT Gasoline, NAVRC Current
+V|2|FT Gasoline, NAVRC HUD Support
+V|3|FT Gasoline, NAVRC Reserved
+V|4|FT Diesel, NAVRC Off
+V|5|FT Diesel, NAVRC Current
+V|6|FT Diesel, NAVRC HUD Support
+V|7|FT Diesel, NAVRC Reserved
+V|8|FT CNG, NAVRC Off
+V|9|FT CNG, NAVRC Current
+V|A|FT CNG, NAVRC HUD Support
+V|B|FT CNG, NAVRC Reserved
+V|C|FT BEV, NAVRC Off
+V|D|FT BEV, NAVRC Current
+V|E|FT BEV, NAVRC HUD Support
+V|F|FT BEV, NAVRC Reserved
+F|5|1|2|1|Vehicle_Settings|Electric Horizon (EH) / Electric Horizon Type (EHT)
+V|0|EH Electronic horizon Off, EHT MPP + Stubs
+V|4|EH Electronic horizon Off, EHT MPP + First Level Sub Paths
+V|8|EH Electronic horizon EH, EHT MPP + Stubs
+V|C|EH Electronic horizon EH, EHT MPP + First Level Sub Paths
+F|5|1|3|1|Vehicle_Settings|Online Traffic (OT) / Internal Gyro (IG) / Gyro on Bus (GB)
+V|0|OT Online Traffic (TPEG) Not Available, IG Not Present, GB Not Present
+V|1|OT Online Traffic (TPEG) Not Available, IG Not Present, GB Present
+V|2|OT Online Traffic (TPEG) Not Available, IG Present, GB Not Present
+V|3|OT Online Traffic (TPEG) Not Available, IG Present, GB Present
+V|4|OT Online Traffic Modem (TPEG) Available, IG Not Present, GB Not Present
+V|5|OT Online Traffic Modem (TPEG) Available, IG Not Present, GB Present
+V|6|OT Online Traffic Modem (TPEG) Available, IG Present, GB Not Present
+V|7|OT Online Traffic Modem (TPEG) Available, IG Present, GB Present
+V|8|OT Online Traffic App (TPEG) Available, IG Not Present, GB Not Present
+V|9|OT Online Traffic App (TPEG) Available, IG Not Present, GB Present
+V|A|OT Online Traffic App (TPEG) Available, IG Present, GB Not Present
+V|B|OT Online Traffic App (TPEG) Available, IG Present, GB Present
+V|C|OT Reserved, IG Not Present, GB Not Present
+V|D|OT Reserved, IG Not Present, GB Present
+V|E|OT Reserved, IG Present, GB Not Present
+V|F|OT Reserved, IG Present, GB Present
+F|5|1|4|1|Telematics|Local Hazard Information (LHI) / Cloud Based Routing (CBR) / Cloud Based Routing Fuel (CBRF)
+V|0|LHI Off, CBR Enabled, CBRF Enabled
+V|1|LHI Off, CBR Enabled, CBRF Disabled
+V|2|LHI Off, CBR Disabled, CBRF Enabled
+V|3|LHI Off, CBR Disabled, CBRF Disabled
+V|4|LHI IPC Support Only, CBR Enabled, CBRF Enabled
+V|5|LHI IPC Support Only, CBR Enabled, CBRF Disabled
+V|6|LHI IPC Support Only, CBR Disabled, CBRF Enabled
+V|7|LHI IPC Support Only, CBR Disabled, CBRF Disabled
+V|8|LHI IPC + HUD Support, CBR Enabled, CBRF Enabled
+V|9|LHI IPC + HUD Support, CBR Enabled, CBRF Disabled
+V|A|LHI IPC + HUD Support, CBR Disabled, CBRF Enabled
+V|B|LHI IPC + HUD Support, CBR Disabled, CBRF Disabled
+V|C|LHI Reserved, CBR Enabled, CBRF Enabled
+V|D|LHI Reserved, CBR Enabled, CBRF Disabled
+V|E|LHI Reserved, CBR Disabled, CBRF Enabled
+V|F|LHI Reserved, CBR Disabled, CBRF Disabled
+F|5|1|5|1|Telematics|Cloud Based Routing Weather (CBRW)
+V|0|CBRW Disabled
+V|8|CBRW Enabled
+F|5|2|0|1|Vehicle_Settings|Wheel Tick Frequency (WTF)
+V|0|WTF 20ms
+V|1|WTF 30ms
+V|2|WTF 40ms
+V|3|WTF 50ms
+V|4|WTF 60ms
+V|5|WTF 70ms
+V|6|WTF 80ms
+V|7|WTF Reserved
+V|8|WTF Reserved
+V|9|WTF Reserved
+V|A|WTF Reserved
+V|B|WTF Reserved
+V|C|WTF Reserved
+V|D|WTF Reserved
+V|E|WTF Reserved
+V|F|WTF Reserved
+F|5|2|1|1|Vehicle_Settings|GPS Mount Type (GPSMT)
+V|0|GPSMT Roof Mount
+V|1|GPSMT IP Mount (No Heated windshield)
+V|2|GPSMT IP Mount (Heated windshield)
+V|3|GPSMT Windshield (Non Heated)
+V|4|GPSMT Windshield (Heated)
+V|5|GPSMT Reserved
+V|6|GPSMT Reserved
+V|7|GPSMT Reserved
+V|8|GPSMT Reserved
+V|9|GPSMT Reserved
+V|A|GPSMT Reserved
+V|B|GPSMT Reserved
+V|C|GPSMT Reserved
+V|D|GPSMT Reserved
+V|E|GPSMT Reserved
+V|F|GPSMT Reserved
+F|5|2|2|2|Vehicle_Settings|Drive Type (DT)
+V|00|DT FWD
+V|01|DT RWD
+V|02|DT AWD
+V|03|DT 4WD
+V|04|DT Dually 2WD
+V|05|DT Dually 4WD
+V|06|DT Reserved
+V|07|DT Reserved
+V|08|DT Reserved
+V|09|DT Reserved
+V|0A|DT Reserved
+V|0B|DT Reserved
+V|0C|DT Reserved
+V|0D|DT Reserved
+V|0E|DT Reserved
+N|0F-FF=DT Reserved
+F|5|2|4|4|Vehicle_Settings|Vehicle Length (VL)
+N|Vehicle Length (cm) / HEX=DECx0.01+0=Value (cm) x0.393701=Value (in)
+F|5|3|0|4|Vehicle_Settings|Vehicle Height (VH)
+N|Vehicle Height (cm) / HEX=DECx0.01+0=Value (cm) x0.393701=Value (in)
+F|6|1|0|4|Vehicle_Settings|Front Track (FT)
+N|Front Track (Inches) / (HEX=DECx0.01+0=Value)
+F|6|1|4|4|Vehicle_Settings|Rear Track (RT)
+N|Rear Track (Inches) / (HEX=DECx0.01+0=Value)
+F|7|1|0|2|Vehicle_Settings|Vehicle Weight (VW)
+N|Vehicle Weight (Kg) / HEX=DECx100+0=Value (Kg)/0.45359237=Value (Lbs)
+F|7|1|2|2|Vehicle_Settings|ECO Route Curve (ECORC)
+N|ECO Route Curve / HEX=DECx1+1=Value (unitless)
+F|7|1|4|2|Vehicle_Settings|Powertrain Efficiency (PE)
+N|Powertrain Efficiency (%) / HEX=DECx0.39215+0=Value (%)
+F|7|1|6|2|Vehicle_Settings|Regenerative Braking Efficiency Highway (RBEH)
+N|Regenerative Braking Efficiency Highway (%) / HEX=DECx0.39215+0=Value (%)
+F|7|2|0|4|Vehicle_Settings|Install Angle of APIM for Accelerometer X (IAAPIMAX)
+N|Install Angle of APIM for Accelerometer X (Deg) / HEX=DECx0.006+0=Value (degrees)
+F|7|2|4|4|Vehicle_Settings|Install Angle of APIM for Accelerometer Y (IAAPIMAY)
+N|Install Angle of APIM for Accelerometer Y (Deg) / HEX=DECx0.006+0=Value (degrees)
+F|7|3|0|2|Vehicle_Settings|Install Angle of APIM for Accelerometer Z (IAAPIMAZ)
+N|Install Angle of APIM for Accelerometer Z (Deg) is the value of 7D0-07-02 xxxx-xxxx-**-- and 7D0-07-03 **xx-xxxx-xx-- / Install Angle of APIM for Accelerometer Z (Deg) / HEX=DECx0.006+0=Value (degrees)
+F|7|3|2|2|Vehicle_Settings|Wheel Ticks to Revolution Front (WTRF)
+N|Wheel Ticks to Revolution Front / HEX=DECx1+40=Value (unitless)
+F|7|3|4|2|Vehicle_Settings|Wheel Ticks to Revolution Rear (WTRR)
+N|Wheel Ticks to Revolution Rear / HEX=DECx1+40=Value (unitless)
+F|7|3|6|2|Vehicle_Settings|Tire Circumference (TC)
+N|Tire Circumference (cm) / HEX=DECx1+100=Value (cm) x0.393701=Value (in)
+F|8|1|0|1|Parking|Parking Distance Control (PDC) HMI (PDCHMI) / Steering Wheel Angle Sensor (SWAS) / Flank Guard HMI (FGHMI) / Front Park Aid Adjustable Chimes (FPAAC)
+V|0|PDCHMI Off, SWAS Relative, FGHMI Off, FPAAC Disabled
+V|1|PDCHMI Off, SWAS Relative, FGHMI Off, FPAAC Enabled
+V|2|PDCHMI Off, SWAS Relative, FGHMI On, FPAAC Disabled
+V|3|PDCHMI Off, SWAS Relative, FGHMI On, FPAAC Enabled
+V|4|PDCHMI Off, SWAS Absolute, FGHMI Off, FPAAC Disabled
+V|5|PDCHMI Off, SWAS Absolute, FGHMI Off, FPAAC Enabled
+V|6|PDCHMI Off, SWAS Absolute, FGHMI On, FPAAC Disabled
+V|7|PDCHMI Off, SWAS Absolute, FGHMI On, FPAAC Enabled
+V|8|PDCHMI On, SWAS Relative, FGHMI Off, FPAAC Disabled
+V|9|PDCHMI On, SWAS Relative, FGHMI Off, FPAAC Enabled
+V|A|PDCHMI On, SWAS Relative, FGHMI On, FPAAC Disabled
+V|B|PDCHMI On, SWAS Relative, FGHMI On, FPAAC Enabled
+V|C|PDCHMI On, SWAS Absolute, FGHMI Off, FPAAC Disabled
+V|D|PDCHMI On, SWAS Absolute, FGHMI Off, FPAAC Enabled
+V|E|PDCHMI On, SWAS Absolute, FGHMI On, FPAAC Disabled
+V|F|PDCHMI On, SWAS Absolute, FGHMI On, FPAAC Enabled
+F|8|1|1|1|Parking|Rear Park Aid Adjustable Chimes (RPAAC) / APACSI Signal Strategy (APACSISS)
+V|0|RPAAC Disabled, APACSISS Disabled (All APACSI Signals are supported)
+V|2|RPAAC Disabled, APACSISS Enable (ApaTrgtDist_D_Stat is not supported)
+V|4|RPAAC Disabled, APACSISS Enable (ApaMsgTxt_D_Rq is not supported)
+V|6|RPAAC Disabled, APACSISS Enabled (Both ApaMsgTxt_D_Rq and ApaTrgtDist_D_Stat are not supported)
+V|8|RPAAC Enabled, APACSISS Disabled (All APACSI Signals are supported)
+V|A|RPAAC Enabled, APACSISS Enable (ApaTrgtDist_D_Stat is not supported)
+V|C|RPAAC Enabled, APACSISS Enable (ApaMsgTxt_D_Rq is not supported)
+V|E|RPAAC Enabled, APACSISS Enabled (Both ApaMsgTxt_D_Rq and ApaTrgtDist_D_Stat are not supported)
+F|8|1|6|2|Parking|Parking Distance Control (PDC)/Parking Assistance (PA): / Active Park Assist (APA) / Park Out Assist (POA) / Perpendicular Park Assist (PPA) / Semi-Auto Parallel Park Assist (SAPP)
+V|00|PA No PDC/PSM/SAPP
+V|01|PA Rear PDC (4 Sensors)
+V|02|PA Rear/Front PDC (8 Sensors)
+V|03|PA Rear/Front PDC SAPP (NA HMI)
+V|04|PA Rear SAPP (NA HMI)
+V|05|PA Front/Rear PDC SAPP (EU HMI)
+V|06|PA Rear SAPP (EU HMI)
+V|07|PA Rear/Front PDC with APA (12 Sensors) (APA + SAAP + PPA + POA)
+V|08|PA APA Lite (SAPP) (10 or less Sensors) (Parallel Park Only)
+V|09|PA APA Lite Plus (SAPP/POA) (10 Sensors) (Parallel and Park Out Only)
+V|0A|PA APACSI (12 Sensors) (APA + SAAP + PPA + POA)
+V|0B|PA FAPA (12 Sensors) (APA + SAAP + PPA + POA)
+V|0C|PA Reserved
+V|0D|PA Reserved
+V|0E|PA Reserved
+N|0F-FF=PA Reserved
+F|9|1|0|1|Vehicle_Settings|AEIS Without Override (AEISWO) / AEIS with Override (AEISO) / ACC Menu (ACCM) / Adaptive Head Lamps Control Function (AHLCF)
+V|0|AEISWO Disabled, AEISO Disabled, ACCM Disabled, AHLCF Disabled
+V|1|AEISWO Disabled, AEISO Disabled, ACCM Disabled, AHLCF Enabled
+V|2|AEISWO Disabled, AEISO Disabled, ACCM Enabled, AHLCF Disabled
+V|3|AEISWO Disabled, AEISO Disabled, ACCM Enabled, AHLCF Enabled
+V|4|AEISWO Disabled, AEISO Enabled, ACCM Disabled, AHLCF Disabled
+V|5|AEISWO Disabled, AEISO Enabled, ACCM Disabled, AHLCF Enabled
+V|6|AEISWO Disabled, AEISO Enabled, ACCM Enabled, AHLCF Disabled
+V|7|AEISWO Disabled, AEISO Enabled, ACCM Enabled, AHLCF Enabled
+V|8|AEISWO Enabled, AEISO Disabled, ACCM Disabled, AHLCF Disabled
+V|9|AEISWO Enabled, AEISO Disabled, ACCM Disabled, AHLCF Enabled
+V|A|AEISWO Enabled, AEISO Disabled, ACCM Enabled, AHLCF Disabled
+V|B|AEISWO Enabled, AEISO Disabled, ACCM Enabled, AHLCF Enabled
+V|C|AEISWO Enabled, AEISO Enabled, ACCM Disabled, AHLCF Disabled
+V|D|AEISWO Enabled, AEISO Enabled, ACCM Disabled, AHLCF Enabled
+V|E|AEISWO Enabled, AEISO Enabled, ACCM Enabled, AHLCF Disabled
+V|F|AEISWO Enabled, AEISO Enabled, ACCM Enabled, AHLCF Enabled
+F|9|1|1|1|Vehicle_Settings|Adjustable Speed Limiter Device (ASLD) / AdvanceTrac Control Function (ATCF) / Auto High Beam Control Function (AHBCF) / Autolamp Delay (AD)
+V|0|ASLD Disabled, ATCF Disabled, AHBCF Disabled, AD Disabled
+V|1|ASLD Disabled, ATCF Disabled, AHBCF Disabled, AD Enabled
+V|2|ASLD Disabled, ATCF Disabled, AHBCF Enabled, AD Disabled
+V|3|ASLD Disabled, ATCF Disabled, AHBCF Enabled, AD Enabled
+V|4|ASLD Disabled, ATCF Enabled, AHBCF Disabled, AD Disabled
+V|5|ASLD Disabled, ATCF Enabled, AHBCF Disabled, AD Enabled
+V|6|ASLD Disabled, ATCF Enabled, AHBCF Enabled, AD Disabled
+V|7|ASLD Disabled, ATCF Enabled, AHBCF Enabled, AD Enabled
+V|8|ASLD Enabled, ATCF Disabled, AHBCF Disabled, AD Disabled
+V|9|ASLD Enabled, ATCF Disabled, AHBCF Disabled, AD Enabled
+V|A|ASLD Enabled, ATCF Disabled, AHBCF Enabled, AD Disabled
+V|B|ASLD Enabled, ATCF Disabled, AHBCF Enabled, AD Enabled
+V|C|ASLD Enabled, ATCF Enabled, AHBCF Disabled, AD Disabled
+V|D|ASLD Enabled, ATCF Enabled, AHBCF Disabled, AD Enabled
+V|E|ASLD Enabled, ATCF Enabled, AHBCF Enabled, AD Disabled
+V|F|ASLD Enabled, ATCF Enabled, AHBCF Enabled, AD Enabled
+F|9|1|2|1|Vehicle_Settings|Autolock Control Function (ACF) / Adaptive Head Lamps Traffic (AHLT) / Auto Relock (AR) / Autounlock Control Function (ACF)
+V|0|ACF Disabled, AHLT Disabled, AR Disabled, ACF Disabled
+V|1|ACF Disabled, AHLT Disabled, AR Disabled, ACF Enabled
+V|2|ACF Disabled, AHLT Disabled, AR Enabled, ACF Disabled
+V|3|ACF Disabled, AHLT Disabled, AR Enabled, ACF Enabled
+V|4|ACF Disabled, AHLT Enabled, AR Disabled, ACF Disabled
+V|5|ACF Disabled, AHLT Enabled, AR Disabled, ACF Enabled
+V|6|ACF Disabled, AHLT Enabled, AR Enabled, ACF Disabled
+V|7|ACF Disabled, AHLT Enabled, AR Enabled, ACF Enabled
+V|8|ACF Enabled, AHLT Disabled, AR Disabled, ACF Disabled
+V|9|ACF Enabled, AHLT Disabled, AR Disabled, ACF Enabled
+V|A|ACF Enabled, AHLT Disabled, AR Enabled, ACF Disabled
+V|B|ACF Enabled, AHLT Disabled, AR Enabled, ACF Enabled
+V|C|ACF Enabled, AHLT Enabled, AR Disabled, ACF Disabled
+V|D|ACF Enabled, AHLT Enabled, AR Disabled, ACF Enabled
+V|E|ACF Enabled, AHLT Enabled, AR Enabled, ACF Disabled
+V|F|ACF Enabled, AHLT Enabled, AR Enabled, ACF Enabled
+F|9|1|3|1|Vehicle_Settings|City Safety (CS) / Approach Detection Control Function (ADCF) / Courtesy Wipe After Wash (CWAW) / Driver Alert System (DAS)
+V|0|CS Disabled, ADCF Disabled, CWAW Disabled, DAS Disabled
+V|1|CS Disabled, ADCF Disabled, CWAW Disabled, DAS Enabled
+V|2|CS Disabled, ADCF Disabled, CWAW Enabled, DAS Disabled
+V|3|CS Disabled, ADCF Disabled, CWAW Enabled, DAS Enabled
+V|4|CS Disabled, ADCF Enabled, CWAW Disabled, DAS Disabled
+V|5|CS Disabled, ADCF Enabled, CWAW Disabled, DAS Enabled
+V|6|CS Disabled, ADCF Enabled, CWAW Enabled, DAS Disabled
+V|7|CS Disabled, ADCF Enabled, CWAW Enabled, DAS Enabled
+V|8|CS Enabled, ADCF Disabled, CWAW Disabled, DAS Disabled
+V|9|CS Enabled, ADCF Disabled, CWAW Disabled, DAS Enabled
+V|A|CS Enabled, ADCF Disabled, CWAW Enabled, DAS Disabled
+V|B|CS Enabled, ADCF Disabled, CWAW Enabled, DAS Enabled
+V|C|CS Enabled, ADCF Enabled, CWAW Disabled, DAS Disabled
+V|D|CS Enabled, ADCF Enabled, CWAW Disabled, DAS Enabled
+V|E|CS Enabled, ADCF Enabled, CWAW Enabled, DAS Disabled
+V|F|CS Enabled, ADCF Enabled, CWAW Enabled, DAS Enabled
+F|9|1|4|1|Vehicle_Settings|Easy Entry/Exit (EEE) / Forward Collision Warning (FCW) / Fuel Operated Heater (FOH)
+V|0|EEE Disabled, FCW None, FOH Disabled
+V|1|EEE Disabled, FCW None, FOH Enabled
+V|2|EEE Disabled, FCW FCW, FOH Disabled
+V|3|EEE Disabled, FCW FCW, FOH Enabled
+V|4|EEE Disabled, FCW FCW + FDA, FOH Disabled
+V|5|EEE Disabled, FCW FCW + FDA, FOH Enabled
+V|6|EEE Disabled, FCW Unused, FOH Disabled
+V|7|EEE Disabled, FCW Unused, FOH Enabled
+V|8|EEE Enabled, FCW None, FOH Disabled
+V|9|EEE Enabled, FCW None, FOH Enabled
+V|A|EEE Enabled, FCW FCW, FOH Disabled
+V|B|EEE Enabled, FCW FCW, FOH Enabled
+V|C|EEE Enabled, FCW FCW + FDA, FOH Disabled
+V|D|EEE Enabled, FCW FCW + FDA, FOH Enabled
+V|E|EEE Enabled, FCW Unused, FOH Disabled
+V|F|EEE Enabled, FCW Unused, FOH Enabled
+F|9|1|5|1|Vehicle_Settings|Global Window Open (GWO) / Global Window Close (GWC) / Daytime Running Lamps Control Function (DRLCF) / Temporary Mobility Kit (TMK)
+V|0|GWO Disabled, GWC Disabled, DRLCF Disabled, TMK Disabled
+V|1|GWO Disabled, GWC Disabled, DRLCF Disabled, TMK Enabled
+V|2|GWO Disabled, GWC Disabled, DRLCF Enabled, TMK Disabled
+V|3|GWO Disabled, GWC Disabled, DRLCF Enabled, TMK Enabled
+V|4|GWO Disabled, GWC Enabled, DRLCF Disabled, TMK Disabled
+V|5|GWO Disabled, GWC Enabled, DRLCF Disabled, TMK Enabled
+V|6|GWO Disabled, GWC Enabled, DRLCF Enabled, TMK Disabled
+V|7|GWO Disabled, GWC Enabled, DRLCF Enabled, TMK Enabled
+V|8|GWO Enabled, GWC Disabled, DRLCF Disabled, TMK Disabled
+V|9|GWO Enabled, GWC Disabled, DRLCF Disabled, TMK Enabled
+V|A|GWO Enabled, GWC Disabled, DRLCF Enabled, TMK Disabled
+V|B|GWO Enabled, GWC Disabled, DRLCF Enabled, TMK Enabled
+V|C|GWO Enabled, GWC Enabled, DRLCF Disabled, TMK Disabled
+V|D|GWO Enabled, GWC Enabled, DRLCF Disabled, TMK Enabled
+V|E|GWO Enabled, GWC Enabled, DRLCF Enabled, TMK Disabled
+V|F|GWO Enabled, GWC Enabled, DRLCF Enabled, TMK Enabled
+F|9|1|6|1|Vehicle_Settings|Mirrors Autofold (MA) / Mirrors Reverse Tilt (MRT) / Do Not Disturb (DND) / Fuel Operated Park Heater (FOPH)
+V|0|MA Disabled, MRT Disabled, DND Disabled, FOPH Disabled
+V|1|MA Disabled, MRT Disabled, DND Disabled, FOPH Enabled
+V|2|MA Disabled, MRT Disabled, DND Enabled, FOPH Disabled
+V|3|MA Disabled, MRT Disabled, DND Enabled, FOPH Enabled
+V|4|MA Disabled, MRT Enabled, DND Disabled, FOPH Disabled
+V|5|MA Disabled, MRT Enabled, DND Disabled, FOPH Enabled
+V|6|MA Disabled, MRT Enabled, DND Enabled, FOPH Disabled
+V|7|MA Disabled, MRT Enabled, DND Enabled, FOPH Enabled
+V|8|MA Enabled, MRT Disabled, DND Disabled, FOPH Disabled
+V|9|MA Enabled, MRT Disabled, DND Disabled, FOPH Enabled
+V|A|MA Enabled, MRT Disabled, DND Enabled, FOPH Disabled
+V|B|MA Enabled, MRT Disabled, DND Enabled, FOPH Enabled
+V|C|MA Enabled, MRT Enabled, DND Disabled, FOPH Disabled
+V|D|MA Enabled, MRT Enabled, DND Disabled, FOPH Enabled
+V|E|MA Enabled, MRT Enabled, DND Enabled, FOPH Disabled
+V|F|MA Enabled, MRT Enabled, DND Enabled, FOPH Enabled
+F|9|1|7|1|Vehicle_Settings|One/Two Stage Unlocking (OTSU) / Perimeter Alarm w/ Reduced Guard Control Function (PARGCF) / Power Liftgate Control Function (PLCF) / Rear Reverse Gear Wipe (RRGW)
+V|0|OTSU Disabled, PARGCF Disabled, PLCF Disabled, RRGW Disabled
+V|1|OTSU Disabled, PARGCF Disabled, PLCF Disabled, RRGW Enabled
+V|2|OTSU Disabled, PARGCF Disabled, PLCF Enabled, RRGW Disabled
+V|3|OTSU Disabled, PARGCF Disabled, PLCF Enabled, RRGW Enabled
+V|4|OTSU Disabled, PARGCF Enabled, PLCF Disabled, RRGW Disabled
+V|5|OTSU Disabled, PARGCF Enabled, PLCF Disabled, RRGW Enabled
+V|6|OTSU Disabled, PARGCF Enabled, PLCF Enabled, RRGW Disabled
+V|7|OTSU Disabled, PARGCF Enabled, PLCF Enabled, RRGW Enabled
+V|8|OTSU Enabled, PARGCF Disabled, PLCF Disabled, RRGW Disabled
+V|9|OTSU Enabled, PARGCF Disabled, PLCF Disabled, RRGW Enabled
+V|A|OTSU Enabled, PARGCF Disabled, PLCF Enabled, RRGW Disabled
+V|B|OTSU Enabled, PARGCF Disabled, PLCF Enabled, RRGW Enabled
+V|C|OTSU Enabled, PARGCF Enabled, PLCF Disabled, RRGW Disabled
+V|D|OTSU Enabled, PARGCF Enabled, PLCF Disabled, RRGW Enabled
+V|E|OTSU Enabled, PARGCF Enabled, PLCF Enabled, RRGW Disabled
+V|F|OTSU Enabled, PARGCF Enabled, PLCF Enabled, RRGW Enabled
+F|9|2|0|1|Vehicle_Settings|Trailer Sway (TS) / Front Collision Warning On Menu (FCWOM) / Intelligent Access Menu (IAM) / Silent Mode Control Function (SMCF)
+V|0|TS Disabled, FCWOM Disabled, IAM Disabled, SMCF Disabled
+V|1|TS Disabled, FCWOM Disabled, IAM Disabled, SMCF Enabled
+V|2|TS Disabled, FCWOM Disabled, IAM Enabled, SMCF Disabled
+V|3|TS Disabled, FCWOM Disabled, IAM Enabled, SMCF Enabled
+V|4|TS Disabled, FCWOM Enabled, IAM Disabled, SMCF Disabled
+V|5|TS Disabled, FCWOM Enabled, IAM Disabled, SMCF Enabled
+V|6|TS Disabled, FCWOM Enabled, IAM Enabled, SMCF Disabled
+V|7|TS Disabled, FCWOM Enabled, IAM Enabled, SMCF Enabled
+V|8|TS Enabled, FCWOM Disabled, IAM Disabled, SMCF Disabled
+V|9|TS Enabled, FCWOM Disabled, IAM Disabled, SMCF Enabled
+V|A|TS Enabled, FCWOM Disabled, IAM Enabled, SMCF Disabled
+V|B|TS Enabled, FCWOM Disabled, IAM Enabled, SMCF Enabled
+V|C|TS Enabled, FCWOM Enabled, IAM Disabled, SMCF Disabled
+V|D|TS Enabled, FCWOM Enabled, IAM Disabled, SMCF Enabled
+V|E|TS Enabled, FCWOM Enabled, IAM Enabled, SMCF Disabled
+V|F|TS Enabled, FCWOM Enabled, IAM Enabled, SMCF Enabled
+F|9|2|1|1|Vehicle_Settings|Police Max Speed (PMS)
+V|0|PMS Off
+V|1|PMS Reserved
+V|2|PMS Reserved
+V|3|PMS Reserved
+V|4|PMS Reserved
+V|5|PMS 90 mph
+V|6|PMS 95 mph
+V|7|PMS 100 mph
+V|8|PMS 105 mph
+V|9|PMS 110 mph
+V|A|PMS 115 mph
+V|B|PMS 120 mph
+V|C|PMS 125 mph
+V|D|PMS 130 mph
+V|E|PMS 135 mph
+V|F|PMS 140 mph
+F|9|2|2|1|Vehicle_Settings|Police Enhanced Feature Speed (PEFS) / Forward Collision Warning Braking On/Off (FCWBOO) / Locking Feedback Audible (LFA) / Locking Feedback Visual (LFV)
+V|0|PEFS Disabled, FCWBOO Disabled, LFA Disabled, LFV Disabled
+V|1|PEFS Disabled, FCWBOO Disabled, LFA Disabled, LFV Enabled
+V|2|PEFS Disabled, FCWBOO Disabled, LFA Enabled, LFV Disabled
+V|3|PEFS Disabled, FCWBOO Disabled, LFA Enabled, LFV Enabled
+V|4|PEFS Disabled, FCWBOO Enabled, LFA Disabled, LFV Disabled
+V|5|PEFS Disabled, FCWBOO Enabled, LFA Disabled, LFV Enabled
+V|6|PEFS Disabled, FCWBOO Enabled, LFA Enabled, LFV Disabled
+V|7|PEFS Disabled, FCWBOO Enabled, LFA Enabled, LFV Enabled
+V|8|PEFS Enabled, FCWBOO Disabled, LFA Disabled, LFV Disabled
+V|9|PEFS Enabled, FCWBOO Disabled, LFA Disabled, LFV Enabled
+V|A|PEFS Enabled, FCWBOO Disabled, LFA Enabled, LFV Disabled
+V|B|PEFS Enabled, FCWBOO Disabled, LFA Enabled, LFV Enabled
+V|C|PEFS Enabled, FCWBOO Enabled, LFA Disabled, LFV Disabled
+V|D|PEFS Enabled, FCWBOO Enabled, LFA Disabled, LFV Enabled
+V|E|PEFS Enabled, FCWBOO Enabled, LFA Enabled, LFV Disabled
+V|F|PEFS Enabled, FCWBOO Enabled, LFA Enabled, LFV Enabled
+F|9|2|3|1|Vehicle_Settings|Evasive Steering Assist (ESA) / Lane Assist Haptic Intensity (LAHI) / Intelligent Adaptive Cruise Control (IACC) / Adaptive Headlamps Feature (AHF)
+V|0|ESA Disabled, LAHI Disabled, IACC Disabled, AHF Disabled
+V|1|ESA Disabled, LAHI Disabled, IACC Disabled, AHF Enabled
+V|2|ESA Disabled, LAHI Disabled, IACC Enabled, AHF Disabled
+V|3|ESA Disabled, LAHI Disabled, IACC Enabled, AHF Enabled
+V|4|ESA Disabled, LAHI Enabled, IACC Disabled, AHF Disabled
+V|5|ESA Disabled, LAHI Enabled, IACC Disabled, AHF Enabled
+V|6|ESA Disabled, LAHI Enabled, IACC Enabled, AHF Disabled
+V|7|ESA Disabled, LAHI Enabled, IACC Enabled, AHF Enabled
+V|8|ESA Enabled, LAHI Disabled, IACC Disabled, AHF Disabled
+V|9|ESA Enabled, LAHI Disabled, IACC Disabled, AHF Enabled
+V|A|ESA Enabled, LAHI Disabled, IACC Enabled, AHF Disabled
+V|B|ESA Enabled, LAHI Disabled, IACC Enabled, AHF Enabled
+V|C|ESA Enabled, LAHI Enabled, IACC Disabled, AHF Disabled
+V|D|ESA Enabled, LAHI Enabled, IACC Disabled, AHF Enabled
+V|E|ESA Enabled, LAHI Enabled, IACC Enabled, AHF Disabled
+V|F|ESA Enabled, LAHI Enabled, IACC Enabled, AHF Enabled
+F|9|2|4|1|Vehicle_Settings|Lane Change Assist (LCA) / Lane Keeping Sensitivity (LKS) / Advanced Trac Hard Button Control (ATHBC)
+V|0|LCA Disabled, LKS Disabled, ATHBC Disabled
+V|1|LCA Disabled, LKS Disabled, ATHBC Enabled
+V|2|LCA Disabled, LKS Enabled, ATHBC Disabled
+V|3|LCA Disabled, LKS Enabled, ATHBC Enabled
+V|4|LCA Enabled, LKS Disabled, ATHBC Disabled
+V|5|LCA Enabled, LKS Disabled, ATHBC Enabled
+V|6|LCA Enabled, LKS Enabled, ATHBC Disabled
+V|7|LCA Enabled, LKS Enabled, ATHBC Enabled
+V|8|LCA Euro N Cap, LKS Disabled, ATHBC Disabled
+V|9|LCA Euro N Cap, LKS Disabled, ATHBC Enabled
+V|A|LCA Euro N Cap, LKS Enabled, ATHBC Disabled
+V|B|LCA Euro N Cap, LKS Enabled, ATHBC Enabled
+V|C|LCA Reserved, LKS Disabled, ATHBC Disabled
+V|D|LCA Reserved, LKS Disabled, ATHBC Enabled
+V|E|LCA Reserved, LKS Enabled, ATHBC Disabled
+V|F|LCA Reserved, LKS Enabled, ATHBC Enabled
+F|9|2|5|1|Vehicle_Settings|Traction Control/IVD/RSC (TCIVDRSC) / Adaptive Cruise (AC) / TSR NCAP Adaptations (TSRNCAPA)
+V|0|TCIVDRSC Disabled, AC Disabled, TSRNCAPA Disabled
+V|1|TCIVDRSC Disabled, AC Disabled, TSRNCAPA Enabled
+V|2|TCIVDRSC Disabled, AC Enabled, TSRNCAPA Disabled
+V|3|TCIVDRSC Disabled, AC Enabled, TSRNCAPA Enabled
+V|4|TCIVDRSC TC, AC Disabled, TSRNCAPA Disabled
+V|5|TCIVDRSC TC, AC Disabled, TSRNCAPA Enabled
+V|6|TCIVDRSC TC, AC Enabled, TSRNCAPA Disabled
+V|7|TCIVDRSC TC, AC Enabled, TSRNCAPA Enabled
+V|8|TCIVDRSC IVD, AC Disabled, TSRNCAPA Disabled
+V|9|TCIVDRSC IVD, AC Disabled, TSRNCAPA Enabled
+V|A|TCIVDRSC IVD, AC Enabled, TSRNCAPA Disabled
+V|B|TCIVDRSC IVD, AC Enabled, TSRNCAPA Enabled
+V|C|TCIVDRSC RSC, AC Disabled, TSRNCAPA Disabled
+V|D|TCIVDRSC RSC, AC Disabled, TSRNCAPA Enabled
+V|E|TCIVDRSC RSC, AC Enabled, TSRNCAPA Disabled
+V|F|TCIVDRSC RSC, AC Enabled, TSRNCAPA Enabled
+F|9|2|6|1|Vehicle_Settings|TSR Overspeed Chime (TSROC) / Tow Haul (TH) / Trailer Blind Spot (TBS) / Wrong Way Alert (WWA)
+V|0|TSROC Disabled, TH Disabled, TBS Disabled, WWA Disabled
+V|1|TSROC Disabled, TH Disabled, TBS Disabled, WWA Enabled
+V|2|TSROC Disabled, TH Disabled, TBS Enabled, WWA Disabled
+V|3|TSROC Disabled, TH Disabled, TBS Enabled, WWA Enabled
+V|4|TSROC Disabled, TH Enabled, TBS Disabled, WWA Disabled
+V|5|TSROC Disabled, TH Enabled, TBS Disabled, WWA Enabled
+V|6|TSROC Disabled, TH Enabled, TBS Enabled, WWA Disabled
+V|7|TSROC Disabled, TH Enabled, TBS Enabled, WWA Enabled
+V|8|TSROC Enabled, TH Disabled, TBS Disabled, WWA Disabled
+V|9|TSROC Enabled, TH Disabled, TBS Disabled, WWA Enabled
+V|A|TSROC Enabled, TH Disabled, TBS Enabled, WWA Disabled
+V|B|TSROC Enabled, TH Disabled, TBS Enabled, WWA Enabled
+V|C|TSROC Enabled, TH Enabled, TBS Disabled, WWA Disabled
+V|D|TSROC Enabled, TH Enabled, TBS Disabled, WWA Enabled
+V|E|TSROC Enabled, TH Enabled, TBS Enabled, WWA Disabled
+V|F|TSROC Enabled, TH Enabled, TBS Enabled, WWA Enabled
+F|9|2|7|1|Vehicle_Settings|Hill Descent Control (HDC) / Snow Plow (SP) / Select Mode (SM) / Running Board Control Function (RBCF)
+V|0|HDC Disabled, SP Not Present, SM Disabled, RBCF Disabled
+V|1|HDC Disabled, SP Not Present, SM Disabled, RBCF Enabled
+V|2|HDC Disabled, SP Not Present, SM Enabled, RBCF Disabled
+V|3|HDC Disabled, SP Not Present, SM Enabled, RBCF Enabled
+V|4|HDC Disabled, SP Present, SM Disabled, RBCF Disabled
+V|5|HDC Disabled, SP Present, SM Disabled, RBCF Enabled
+V|6|HDC Disabled, SP Present, SM Enabled, RBCF Disabled
+V|7|HDC Disabled, SP Present, SM Enabled, RBCF Enabled
+V|8|HDC Enabled, SP Not Present, SM Disabled, RBCF Disabled
+V|9|HDC Enabled, SP Not Present, SM Disabled, RBCF Enabled
+V|A|HDC Enabled, SP Not Present, SM Enabled, RBCF Disabled
+V|B|HDC Enabled, SP Not Present, SM Enabled, RBCF Enabled
+V|C|HDC Enabled, SP Present, SM Disabled, RBCF Disabled
+V|D|HDC Enabled, SP Present, SM Disabled, RBCF Enabled
+V|E|HDC Enabled, SP Present, SM Enabled, RBCF Disabled
+V|F|HDC Enabled, SP Present, SM Enabled, RBCF Enabled
+F|9|3|0|1|Vehicle_Settings|Predictive Lights (PL) / LaneAssist NCAP Aid (LANCAPA)
+V|0|PL Disabled, LANCAPA Disabled (Aid menu not displayed)
+V|2|PL Disabled, LANCAPA Menu 1 (Reduced, Enhanced)
+V|4|PL Disabled, LANCAPA Menu 2 (Off, Reduced, Enhanced)
+V|6|PL Disabled, LANCAPA Menu 3 (Off, On)
+V|8|PL Enabled, LANCAPA Disabled (Aid menu not displayed)
+V|A|PL Enabled, LANCAPA Menu 1 (Reduced, Enhanced)
+V|C|PL Enabled, LANCAPA Menu 2 (Off, Reduced, Enhanced)
+V|E|PL Enabled, LANCAPA Menu 3 (Off, On)
+F|9|3|0|2|Vehicle_Settings|LaneAssist NCAP Alert (LANCAPA) / Key Free (KF) / Grade Assist (GA) / One/Two Stage Unlocking Passenger/Commercial (OTSUPC)
+V|00|LANCAPA Disabled (Alert menu not displayed), KF Intelligent Access, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|01|LANCAPA Disabled (Alert menu not displayed), KF Intelligent Access, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|02|LANCAPA Disabled (Alert menu not displayed), KF Intelligent Access, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|03|LANCAPA Disabled (Alert menu not displayed), KF Intelligent Access, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+V|04|LANCAPA Disabled (Alert menu not displayed), KF Key Free, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|05|LANCAPA Disabled (Alert menu not displayed), KF Key Free, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|06|LANCAPA Disabled (Alert menu not displayed), KF Key Free, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|07|LANCAPA Disabled (Alert menu not displayed), KF Key Free, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+V|08|LANCAPA Menu 1 (High, Normal, Low, Off), KF Intelligent Access, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|09|LANCAPA Menu 1 (High, Normal, Low, Off), KF Intelligent Access, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|0A|LANCAPA Menu 1 (High, Normal, Low, Off), KF Intelligent Access, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|0B|LANCAPA Menu 1 (High, Normal, Low, Off), KF Intelligent Access, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+V|0C|LANCAPA Menu 1 (High, Normal, Low, Off), KF Key Free, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|0D|LANCAPA Menu 1 (High, Normal, Low, Off), KF Key Free, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|0E|LANCAPA Menu 1 (High, Normal, Low, Off), KF Key Free, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|0F|LANCAPA Menu 1 (High, Normal, Low, Off), KF Key Free, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+V|10|LANCAPA Menu 2 (On, Off), KF Intelligent Access, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|11|LANCAPA Menu 2 (On, Off), KF Intelligent Access, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|12|LANCAPA Menu 2 (On, Off), KF Intelligent Access, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|13|LANCAPA Menu 2 (On, Off), KF Intelligent Access, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+V|14|LANCAPA Menu 2 (On, Off), KF Key Free, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|15|LANCAPA Menu 2 (On, Off), KF Key Free, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|16|LANCAPA Menu 2 (On, Off), KF Key Free, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|17|LANCAPA Menu 2 (On, Off), KF Key Free, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+V|18|LANCAPA Menu 3 (High, Normal, Low), KF Intelligent Access, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|19|LANCAPA Menu 3 (High, Normal, Low), KF Intelligent Access, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|1A|LANCAPA Menu 3 (High, Normal, Low), KF Intelligent Access, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|1B|LANCAPA Menu 3 (High, Normal, Low), KF Intelligent Access, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+V|1C|LANCAPA Menu 3 (High, Normal, Low), KF Key Free, GA Disabled, OTSUPC Passenger (One/Two State HMI)
+V|1D|LANCAPA Menu 3 (High, Normal, Low), KF Key Free, GA Disabled, OTSUPC Commercial (Global Unlock HMI)
+V|1E|LANCAPA Menu 3 (High, Normal, Low), KF Key Free, GA Enabled, OTSUPC Passenger (One/Two State HMI)
+V|1F|LANCAPA Menu 3 (High, Normal, Low), KF Key Free, GA Enabled, OTSUPC Commercial (Global Unlock HMI)
+F|9|3|2|1|Vehicle_Settings|Auto High Beam Menu (AHBM) / Air Suspension SUMA Control Function (ASSUMACF) / Air Suspension Auto Height SUMA (ASAHSUMA)
+V|0|AHBM Disabled, ASSUMACF Disabled, ASAHSUMA Disabled
+V|1|AHBM Disabled, ASSUMACF Disabled, ASAHSUMA Enabled
+V|2|AHBM Disabled, ASSUMACF Enabled, ASAHSUMA Disabled
+V|3|AHBM Disabled, ASSUMACF Enabled, ASAHSUMA Enabled
+V|4|AHBM Auto High Beams, ASSUMACF Disabled, ASAHSUMA Disabled
+V|5|AHBM Auto High Beams, ASSUMACF Disabled, ASAHSUMA Enabled
+V|6|AHBM Auto High Beams, ASSUMACF Enabled, ASAHSUMA Disabled
+V|7|AHBM Auto High Beams, ASSUMACF Enabled, ASAHSUMA Enabled
+V|8|AHBM Glare free High Beams, ASSUMACF Disabled, ASAHSUMA Disabled
+V|9|AHBM Glare free High Beams, ASSUMACF Disabled, ASAHSUMA Enabled
+V|A|AHBM Glare free High Beams, ASSUMACF Enabled, ASAHSUMA Disabled
+V|B|AHBM Glare free High Beams, ASSUMACF Enabled, ASAHSUMA Enabled
+V|C|AHBM Adaptive Driving Beams, ASSUMACF Disabled, ASAHSUMA Disabled
+V|D|AHBM Adaptive Driving Beams, ASSUMACF Disabled, ASAHSUMA Enabled
+V|E|AHBM Adaptive Driving Beams, ASSUMACF Enabled, ASAHSUMA Disabled
+V|F|AHBM Adaptive Driving Beams, ASSUMACF Enabled, ASAHSUMA Enabled
+F|9|3|3|1|Vehicle_Settings|Blindspot Trailer Tow  Lite (BTTL) / Passenger Airbag Settings (PAS) / mHEV Start Stop Threshold Control Function (HEVSSTCF) / Air Suspension Cargo Loading SUMA (ASCLSUMA)
+V|0|BTTL Disabled, PAS Disabled, HEVSSTCF Disabled, ASCLSUMA Disabled
+V|1|BTTL Disabled, PAS Disabled, HEVSSTCF Disabled, ASCLSUMA Enabled
+V|2|BTTL Disabled, PAS Disabled, HEVSSTCF Enabled, ASCLSUMA Disabled
+V|3|BTTL Disabled, PAS Disabled, HEVSSTCF Enabled, ASCLSUMA Enabled
+V|4|BTTL Disabled, PAS Enabled, HEVSSTCF Disabled, ASCLSUMA Disabled
+V|5|BTTL Disabled, PAS Enabled, HEVSSTCF Disabled, ASCLSUMA Enabled
+V|6|BTTL Disabled, PAS Enabled, HEVSSTCF Enabled, ASCLSUMA Disabled
+V|7|BTTL Disabled, PAS Enabled, HEVSSTCF Enabled, ASCLSUMA Enabled
+V|8|BTTL Enabled, PAS Disabled, HEVSSTCF Disabled, ASCLSUMA Disabled
+V|9|BTTL Enabled, PAS Disabled, HEVSSTCF Disabled, ASCLSUMA Enabled
+V|A|BTTL Enabled, PAS Disabled, HEVSSTCF Enabled, ASCLSUMA Disabled
+V|B|BTTL Enabled, PAS Disabled, HEVSSTCF Enabled, ASCLSUMA Enabled
+V|C|BTTL Enabled, PAS Enabled, HEVSSTCF Disabled, ASCLSUMA Disabled
+V|D|BTTL Enabled, PAS Enabled, HEVSSTCF Disabled, ASCLSUMA Enabled
+V|E|BTTL Enabled, PAS Enabled, HEVSSTCF Enabled, ASCLSUMA Disabled
+V|F|BTTL Enabled, PAS Enabled, HEVSSTCF Enabled, ASCLSUMA Enabled
+F|9|3|4|1|Vehicle_Settings|MyColor (MC) / MyColor HMI Type (MCHMIT) / MyColor Green Type (MCGT)
+V|0|MC Disabled, MCHMIT Disabled, MCGT Green
+V|1|MC Disabled, MCHMIT Disabled, MCGT Highland Green
+V|2|MC Disabled, MCHMIT 12 Inch Cluster HMI, MCGT Green
+V|3|MC Disabled, MCHMIT 12 Inch Cluster HMI, MCGT Highland Green
+V|4|MC Disabled, MCHMIT 4 Inch Cluster HMI, MCGT Green
+V|5|MC Disabled, MCHMIT 4 Inch Cluster HMI, MCGT Highland Green
+V|6|MC Disabled, MCHMIT Reserved, MCGT Green
+V|7|MC Disabled, MCHMIT Reserved, MCGT Highland Green
+V|8|MC Enabled, MCHMIT Disabled, MCGT Green
+V|9|MC Enabled, MCHMIT Disabled, MCGT Highland Green
+V|A|MC Enabled, MCHMIT 12 Inch Cluster HMI, MCGT Green
+V|B|MC Enabled, MCHMIT 12 Inch Cluster HMI, MCGT Highland Green
+V|C|MC Enabled, MCHMIT 4 Inch Cluster HMI, MCGT Green
+V|D|MC Enabled, MCHMIT 4 Inch Cluster HMI, MCGT Highland Green
+V|E|MC Enabled, MCHMIT Reserved, MCGT Green
+V|F|MC Enabled, MCHMIT Reserved, MCGT Highland Green
+F|9|3|5|1|Vehicle_Settings|Power Liftgate Handsfree Menu (PLHM) / Power Liftgate/Decklid HMI (PLDHMI) / Auto Regen Control (ARC) / Adaptive Steering Manual Menu (ASMM)
+V|0|PLHM Disabled, PLDHMI Liftgate, ARC Disabled, ASMM Disabled
+V|1|PLHM Disabled, PLDHMI Liftgate, ARC Disabled, ASMM Enabled
+V|2|PLHM Disabled, PLDHMI Liftgate, ARC Enabled, ASMM Disabled
+V|3|PLHM Disabled, PLDHMI Liftgate, ARC Enabled, ASMM Enabled
+V|4|PLHM Disabled, PLDHMI Decklid, ARC Disabled, ASMM Disabled
+V|5|PLHM Disabled, PLDHMI Decklid, ARC Disabled, ASMM Enabled
+V|6|PLHM Disabled, PLDHMI Decklid, ARC Enabled, ASMM Disabled
+V|7|PLHM Disabled, PLDHMI Decklid, ARC Enabled, ASMM Enabled
+V|8|PLHM Enabled, PLDHMI Liftgate, ARC Disabled, ASMM Disabled
+V|9|PLHM Enabled, PLDHMI Liftgate, ARC Disabled, ASMM Enabled
+V|A|PLHM Enabled, PLDHMI Liftgate, ARC Enabled, ASMM Disabled
+V|B|PLHM Enabled, PLDHMI Liftgate, ARC Enabled, ASMM Enabled
+V|C|PLHM Enabled, PLDHMI Decklid, ARC Disabled, ASMM Disabled
+V|D|PLHM Enabled, PLDHMI Decklid, ARC Disabled, ASMM Enabled
+V|E|PLHM Enabled, PLDHMI Decklid, ARC Enabled, ASMM Disabled
+V|F|PLHM Enabled, PLDHMI Decklid, ARC Enabled, ASMM Enabled
+F|9|3|6|1|Vehicle_Settings|Adaptive Steering Menu (ASM) / Adaptive Steering System Menu (ASSM) / Adaptive System Comfort Menu (ASCM) / Adaptive Drive Menu (ADM)
+V|0|ASM Disabled, ASSM Disabled, ASCM Disabled, ADM Disabled
+V|1|ASM Disabled, ASSM Disabled, ASCM Disabled, ADM Enabled
+V|2|ASM Disabled, ASSM Disabled, ASCM Enabled, ADM Disabled
+V|3|ASM Disabled, ASSM Disabled, ASCM Enabled, ADM Enabled
+V|4|ASM Disabled, ASSM Enabled, ASCM Disabled, ADM Disabled
+V|5|ASM Disabled, ASSM Enabled, ASCM Disabled, ADM Enabled
+V|6|ASM Disabled, ASSM Enabled, ASCM Enabled, ADM Disabled
+V|7|ASM Disabled, ASSM Enabled, ASCM Enabled, ADM Enabled
+V|8|ASM Enabled, ASSM Disabled, ASCM Disabled, ADM Disabled
+V|9|ASM Enabled, ASSM Disabled, ASCM Disabled, ADM Enabled
+V|A|ASM Enabled, ASSM Disabled, ASCM Enabled, ADM Disabled
+V|B|ASM Enabled, ASSM Disabled, ASCM Enabled, ADM Enabled
+V|C|ASM Enabled, ASSM Enabled, ASCM Disabled, ADM Disabled
+V|D|ASM Enabled, ASSM Enabled, ASCM Disabled, ADM Enabled
+V|E|ASM Enabled, ASSM Enabled, ASCM Enabled, ADM Disabled
+V|F|ASM Enabled, ASSM Enabled, ASCM Enabled, ADM Enabled
+F|9|3|7|1|Vehicle_Settings|Drive Control Menu (DCM) / Trailer Brake Controller (TBC) / Tunable Exhausts (TE) / Engine Rev Match (ERM)
+V|0|DCM Disabled, TBC Disabled, TE Disabled, ERM Disabled
+V|1|DCM Disabled, TBC Disabled, TE Disabled, ERM Enabled
+V|2|DCM Disabled, TBC Disabled, TE Enabled, ERM Disabled
+V|3|DCM Disabled, TBC Disabled, TE Enabled, ERM Enabled
+V|4|DCM Disabled, TBC Enabled, TE Disabled, ERM Disabled
+V|5|DCM Disabled, TBC Enabled, TE Disabled, ERM Enabled
+V|6|DCM Disabled, TBC Enabled, TE Enabled, ERM Disabled
+V|7|DCM Disabled, TBC Enabled, TE Enabled, ERM Enabled
+V|8|DCM Enabled, TBC Disabled, TE Disabled, ERM Disabled
+V|9|DCM Enabled, TBC Disabled, TE Disabled, ERM Enabled
+V|A|DCM Enabled, TBC Disabled, TE Enabled, ERM Disabled
+V|B|DCM Enabled, TBC Disabled, TE Enabled, ERM Enabled
+V|C|DCM Enabled, TBC Enabled, TE Disabled, ERM Disabled
+V|D|DCM Enabled, TBC Enabled, TE Disabled, ERM Enabled
+V|E|DCM Enabled, TBC Enabled, TE Enabled, ERM Disabled
+V|F|DCM Enabled, TBC Enabled, TE Enabled, ERM Enabled
+F|9|4|0|1|Vehicle_Settings|Vehicle Settings (VS) / Hill Start Assist (HSA) / ESP Setting (ESPS) / ESP Hard Button Timer (ESPHBT)
+V|0|VS Off, HSA Off, ESPS Off, ESPHBT FoE
+V|1|VS Off, HSA Off, ESPS Off, ESPHBT FNA
+V|2|VS Off, HSA Off, ESPS On, ESPHBT FoE
+V|3|VS Off, HSA Off, ESPS On, ESPHBT FNA
+V|4|VS Off, HSA On, ESPS Off, ESPHBT FoE
+V|5|VS Off, HSA On, ESPS Off, ESPHBT FNA
+V|6|VS Off, HSA On, ESPS On, ESPHBT FoE
+V|7|VS Off, HSA On, ESPS On, ESPHBT FNA
+V|8|VS On, HSA Off, ESPS Off, ESPHBT FoE
+V|9|VS On, HSA Off, ESPS Off, ESPHBT FNA
+V|A|VS On, HSA Off, ESPS On, ESPHBT FoE
+V|B|VS On, HSA Off, ESPS On, ESPHBT FNA
+V|C|VS On, HSA On, ESPS Off, ESPHBT FoE
+V|D|VS On, HSA On, ESPS Off, ESPHBT FNA
+V|E|VS On, HSA On, ESPS On, ESPHBT FoE
+V|F|VS On, HSA On, ESPS On, ESPHBT FNA
+F|9|4|1|1|Vehicle_Settings|Message Center HMI (MCHMI) / Electronic Stability Control (ESC) / Rain Sensor (RS) / MyKey Settings (MKS)
+V|0|MCHMI Off, ESC Not Available, RS Not Available, MKS Not Available
+V|1|MCHMI Off, ESC Not Available, RS Not Available, MKS Available
+V|2|MCHMI Off, ESC Not Available, RS Available, MKS Not Available
+V|3|MCHMI Off, ESC Not Available, RS Available, MKS Available
+V|4|MCHMI Off, ESC Available, RS Not Available, MKS Not Available
+V|5|MCHMI Off, ESC Available, RS Not Available, MKS Available
+V|6|MCHMI Off, ESC Available, RS Available, MKS Not Available
+V|7|MCHMI Off, ESC Available, RS Available, MKS Available
+V|8|MCHMI On, ESC Not Available, RS Not Available, MKS Not Available
+V|9|MCHMI On, ESC Not Available, RS Not Available, MKS Available
+V|A|MCHMI On, ESC Not Available, RS Available, MKS Not Available
+V|B|MCHMI On, ESC Not Available, RS Available, MKS Available
+V|C|MCHMI On, ESC Available, RS Not Available, MKS Not Available
+V|D|MCHMI On, ESC Available, RS Not Available, MKS Available
+V|E|MCHMI On, ESC Available, RS Available, MKS Not Available
+V|F|MCHMI On, ESC Available, RS Available, MKS Available
+F|9|4|2|1|Vehicle_Settings|Powerfold Mirrors (PM) / Lane Change Indicator (LCI) / Deflation Detection System (DDS) / Park Lock Control (PLC)
+V|0|PM Off, LCI Off, DDS Off, PLC Off
+V|1|PM Off, LCI Off, DDS Off, PLC On
+V|2|PM Off, LCI Off, DDS On, PLC Off
+V|3|PM Off, LCI Off, DDS On, PLC On
+V|4|PM Off, LCI On, DDS Off, PLC Off
+V|5|PM Off, LCI On, DDS Off, PLC On
+V|6|PM Off, LCI On, DDS On, PLC Off
+V|7|PM Off, LCI On, DDS On, PLC On
+V|8|PM On, LCI Off, DDS Off, PLC Off
+V|9|PM On, LCI Off, DDS Off, PLC On
+V|A|PM On, LCI Off, DDS On, PLC Off
+V|B|PM On, LCI Off, DDS On, PLC On
+V|C|PM On, LCI On, DDS Off, PLC Off
+V|D|PM On, LCI On, DDS Off, PLC On
+V|E|PM On, LCI On, DDS On, PLC Off
+V|F|PM On, LCI On, DDS On, PLC On
+F|9|4|3|1|Vehicle_Settings|Information Chimes (IC) / Warning Chimes (WC) / Active City Stop (ACS) / Alarm on Exit (AE)
+V|0|IC Off, WC Off, ACS Off, AE Off
+V|1|IC Off, WC Off, ACS Off, AE On
+V|2|IC Off, WC Off, ACS On, AE Off
+V|3|IC Off, WC Off, ACS On, AE On
+V|4|IC Off, WC On, ACS Off, AE Off
+V|5|IC Off, WC On, ACS Off, AE On
+V|6|IC Off, WC On, ACS On, AE Off
+V|7|IC Off, WC On, ACS On, AE On
+V|8|IC On, WC Off, ACS Off, AE Off
+V|9|IC On, WC Off, ACS Off, AE On
+V|A|IC On, WC Off, ACS On, AE Off
+V|B|IC On, WC Off, ACS On, AE On
+V|C|IC On, WC On, ACS Off, AE Off
+V|D|IC On, WC On, ACS Off, AE On
+V|E|IC On, WC On, ACS On, AE Off
+V|F|IC On, WC On, ACS On, AE On
+F|9|4|4|1|Vehicle_Settings|Moodlight Mode (MM) / TPMS (TPMS) / ECO Mode (ECOM) / Power Running Board Kickswitch (PRBK)
+V|0|MM Off, TPMS Off, ECOM Not Present, PRBK Not Present
+V|1|MM Off, TPMS Off, ECOM Not Present, PRBK Present
+V|2|MM Off, TPMS Off, ECOM Present, PRBK Not Present
+V|3|MM Off, TPMS Off, ECOM Present, PRBK Present
+V|4|MM Off, TPMS On, ECOM Not Present, PRBK Not Present
+V|5|MM Off, TPMS On, ECOM Not Present, PRBK Present
+V|6|MM Off, TPMS On, ECOM Present, PRBK Not Present
+V|7|MM Off, TPMS On, ECOM Present, PRBK Present
+V|8|MM On, TPMS Off, ECOM Not Present, PRBK Not Present
+V|9|MM On, TPMS Off, ECOM Not Present, PRBK Present
+V|A|MM On, TPMS Off, ECOM Present, PRBK Not Present
+V|B|MM On, TPMS Off, ECOM Present, PRBK Present
+V|C|MM On, TPMS On, ECOM Not Present, PRBK Not Present
+V|D|MM On, TPMS On, ECOM Not Present, PRBK Present
+V|E|MM On, TPMS On, ECOM Present, PRBK Not Present
+V|F|MM On, TPMS On, ECOM Present, PRBK Present
+F|9|4|5|1|Vehicle_Settings|Power Tailgate (PT) / SLIF (SLIF) / Blindspot Trailer Tow  Full (BTTF) / Power Running Board Auto Timer (PRBAT)
+V|0|PT Not Present, SLIF Disabled, BTTF Disabled, PRBAT Off
+V|1|PT Not Present, SLIF Disabled, BTTF Disabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+V|2|PT Not Present, SLIF Disabled, BTTF Enabled, PRBAT Off
+V|3|PT Not Present, SLIF Disabled, BTTF Enabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+V|4|PT Not Present, SLIF Enabled, BTTF Disabled, PRBAT Off
+V|5|PT Not Present, SLIF Enabled, BTTF Disabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+V|6|PT Not Present, SLIF Enabled, BTTF Enabled, PRBAT Off
+V|7|PT Not Present, SLIF Enabled, BTTF Enabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+V|8|PT Present, SLIF Disabled, BTTF Disabled, PRBAT Off
+V|9|PT Present, SLIF Disabled, BTTF Disabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+V|A|PT Present, SLIF Disabled, BTTF Enabled, PRBAT Off
+V|B|PT Present, SLIF Disabled, BTTF Enabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+V|C|PT Present, SLIF Enabled, BTTF Disabled, PRBAT Off
+V|D|PT Present, SLIF Enabled, BTTF Disabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+V|E|PT Present, SLIF Enabled, BTTF Enabled, PRBAT Off
+V|F|PT Present, SLIF Enabled, BTTF Enabled, PRBAT On (only valid if Running Board Control Function is Enabled)
+F|9|4|6|1|Vehicle_Settings|Power Running Board Max Permissible Speed (PRBMPS)
+V|0|PRBMPS 0 KPH
+V|1|PRBMPS 1 KPH
+V|2|PRBMPS 2 KPH
+V|3|PRBMPS 3 KPH
+V|4|PRBMPS 4 KPH
+V|5|PRBMPS 5 KPH
+V|6|PRBMPS 6 KPH
+V|7|PRBMPS 7 KPH
+V|8|PRBMPS 8 KPH
+V|9|PRBMPS 9 KPH
+V|A|PRBMPS 10 KPH
+V|B|PRBMPS 11 KPH
+V|C|PRBMPS 12 KPH
+V|D|PRBMPS 13 KPH
+V|E|PRBMPS 14 KPH
+V|F|PRBMPS 15 KPH
+F|9|4|7|1|Vehicle_Settings|Park Aid Control Rear (PACR) / Liftgate Softswitch (LS) / Frunk Softswitch (FS)
+V|0|PACR Disabled, LS Off, FS Disabled
+V|1|PACR Disabled, LS Off, FS Enabled
+V|2|PACR Disabled, LS Power Liftgate, FS Disabled
+V|3|PACR Disabled, LS Power Liftgate, FS Enabled
+V|4|PACR Disabled, LS Manual Liftgate/Decklid, FS Disabled
+V|5|PACR Disabled, LS Manual Liftgate/Decklid, FS Enabled
+V|6|PACR Disabled, LS Reserved, FS Disabled
+V|7|PACR Disabled, LS Reserved, FS Enabled
+V|8|PACR Enabled, LS Off, FS Disabled
+V|9|PACR Enabled, LS Off, FS Enabled
+V|A|PACR Enabled, LS Power Liftgate, FS Disabled
+V|B|PACR Enabled, LS Power Liftgate, FS Enabled
+V|C|PACR Enabled, LS Manual Liftgate/Decklid, FS Disabled
+V|D|PACR Enabled, LS Manual Liftgate/Decklid, FS Enabled
+V|E|PACR Enabled, LS Reserved, FS Disabled
+V|F|PACR Enabled, LS Reserved, FS Enabled
+F|9|5|0|1|Vehicle_Settings|Eco Coach - Coasting Support Setting (ECCSS) / Ambient Light Auto/Manual Setting (ALAMS) / Drive Control Version (DCV) / Brake Coach Setting (BCS)
+V|0|ECCSS Disabled, ALAMS Disabled, DCV Version 1 (Cluster Middle Man), BCS Disabled
+V|1|ECCSS Disabled, ALAMS Disabled, DCV Version 1 (Cluster Middle Man), BCS Enabled
+V|2|ECCSS Disabled, ALAMS Disabled, DCV Version 2 (SDM), BCS Disabled
+V|3|ECCSS Disabled, ALAMS Disabled, DCV Version 2 (SDM), BCS Enabled
+V|4|ECCSS Disabled, ALAMS Enabled, DCV Version 1 (Cluster Middle Man), BCS Disabled
+V|5|ECCSS Disabled, ALAMS Enabled, DCV Version 1 (Cluster Middle Man), BCS Enabled
+V|6|ECCSS Disabled, ALAMS Enabled, DCV Version 2 (SDM), BCS Disabled
+V|7|ECCSS Disabled, ALAMS Enabled, DCV Version 2 (SDM), BCS Enabled
+V|8|ECCSS Enabled, ALAMS Disabled, DCV Version 1 (Cluster Middle Man), BCS Disabled
+V|9|ECCSS Enabled, ALAMS Disabled, DCV Version 1 (Cluster Middle Man), BCS Enabled
+V|A|ECCSS Enabled, ALAMS Disabled, DCV Version 2 (SDM), BCS Disabled
+V|B|ECCSS Enabled, ALAMS Disabled, DCV Version 2 (SDM), BCS Enabled
+V|C|ECCSS Enabled, ALAMS Enabled, DCV Version 1 (Cluster Middle Man), BCS Disabled
+V|D|ECCSS Enabled, ALAMS Enabled, DCV Version 1 (Cluster Middle Man), BCS Enabled
+V|E|ECCSS Enabled, ALAMS Enabled, DCV Version 2 (SDM), BCS Disabled
+V|F|ECCSS Enabled, ALAMS Enabled, DCV Version 2 (SDM), BCS Enabled
+F|9|5|1|1|Vehicle_Settings|Neutral Tow Setting (NTS) / Nav Repeater in Cluster Setting (NRCS) / Maps in Cluster Setting (MCS) / Drive History Reset Setting (DHRS)
+V|0|NTS Disabled, NRCS Disabled, MCS Disabled, DHRS Disabled
+V|1|NTS Disabled, NRCS Disabled, MCS Disabled, DHRS Enabled
+V|2|NTS Disabled, NRCS Disabled, MCS Enabled, DHRS Disabled
+V|3|NTS Disabled, NRCS Disabled, MCS Enabled, DHRS Enabled
+V|4|NTS Disabled, NRCS Enabled, MCS Disabled, DHRS Disabled
+V|5|NTS Disabled, NRCS Enabled, MCS Disabled, DHRS Enabled
+V|6|NTS Disabled, NRCS Enabled, MCS Enabled, DHRS Disabled
+V|7|NTS Disabled, NRCS Enabled, MCS Enabled, DHRS Enabled
+V|8|NTS Enabled, NRCS Disabled, MCS Disabled, DHRS Disabled
+V|9|NTS Enabled, NRCS Disabled, MCS Disabled, DHRS Enabled
+V|A|NTS Enabled, NRCS Disabled, MCS Enabled, DHRS Disabled
+V|B|NTS Enabled, NRCS Disabled, MCS Enabled, DHRS Enabled
+V|C|NTS Enabled, NRCS Enabled, MCS Disabled, DHRS Disabled
+V|D|NTS Enabled, NRCS Enabled, MCS Disabled, DHRS Enabled
+V|E|NTS Enabled, NRCS Enabled, MCS Enabled, DHRS Disabled
+V|F|NTS Enabled, NRCS Enabled, MCS Enabled, DHRS Enabled
+F|9|5|2|1|Vehicle_Settings|Low Battery Alert Setting (LBAS) / Propulsion Sound Setting (PSS) / Speedometer Unit Setting (SUS) / LCWA (LCWA)
+V|0|LBAS Disabled, PSS Disabled, SUS Disabled, LCWA Disabled
+V|1|LBAS Disabled, PSS Disabled, SUS Disabled, LCWA Enabled
+V|2|LBAS Disabled, PSS Disabled, SUS Enabled, LCWA Disabled
+V|3|LBAS Disabled, PSS Disabled, SUS Enabled, LCWA Enabled
+V|4|LBAS Disabled, PSS Enabled, SUS Disabled, LCWA Disabled
+V|5|LBAS Disabled, PSS Enabled, SUS Disabled, LCWA Enabled
+V|6|LBAS Disabled, PSS Enabled, SUS Enabled, LCWA Disabled
+V|7|LBAS Disabled, PSS Enabled, SUS Enabled, LCWA Enabled
+V|8|LBAS Enabled, PSS Disabled, SUS Disabled, LCWA Disabled
+V|9|LBAS Enabled, PSS Disabled, SUS Disabled, LCWA Enabled
+V|A|LBAS Enabled, PSS Disabled, SUS Enabled, LCWA Disabled
+V|B|LBAS Enabled, PSS Disabled, SUS Enabled, LCWA Enabled
+V|C|LBAS Enabled, PSS Enabled, SUS Disabled, LCWA Disabled
+V|D|LBAS Enabled, PSS Enabled, SUS Disabled, LCWA Enabled
+V|E|LBAS Enabled, PSS Enabled, SUS Enabled, LCWA Disabled
+V|F|LBAS Enabled, PSS Enabled, SUS Enabled, LCWA Enabled
+F|9|5|3|1|Vehicle_Settings|Liftgate Max Permissible Speed (LMPS)
+V|0|LMPS 0 KPH
+V|1|LMPS 1 KPH
+V|2|LMPS 2 KPH
+V|3|LMPS 3 KPH
+V|4|LMPS 4 KPH
+V|5|LMPS 5 KPH
+V|6|LMPS 6 KPH
+V|7|LMPS 7 KPH
+V|8|LMPS 8 KPH
+V|9|LMPS 9 KPH
+V|A|LMPS 10 KPH
+V|B|LMPS 11 KPH
+V|C|LMPS 12 KPH
+V|D|LMPS 13 KPH
+V|E|LMPS 14 KPH
+V|F|LMPS 15 KPH
+F|9|5|4|1|Vehicle_Settings|Walk Away Lock (WAL) / Walk Away Lock Feedback (WALF) / Double Lock Reminder (DLR) / Steering Gear Ratio (SGR)
+V|0|WAL Disabled, WALF Disabled, DLR Disabled, SGR 17:1
+V|1|WAL Disabled, WALF Disabled, DLR Disabled, SGR 20:1
+V|2|WAL Disabled, WALF Disabled, DLR Enabled, SGR 17:1
+V|3|WAL Disabled, WALF Disabled, DLR Enabled, SGR 20:1
+V|4|WAL Disabled, WALF Enabled, DLR Disabled, SGR 17:1
+V|5|WAL Disabled, WALF Enabled, DLR Disabled, SGR 20:1
+V|6|WAL Disabled, WALF Enabled, DLR Enabled, SGR 17:1
+V|7|WAL Disabled, WALF Enabled, DLR Enabled, SGR 20:1
+V|8|WAL Enabled, WALF Disabled, DLR Disabled, SGR 17:1
+V|9|WAL Enabled, WALF Disabled, DLR Disabled, SGR 20:1
+V|A|WAL Enabled, WALF Disabled, DLR Enabled, SGR 17:1
+V|B|WAL Enabled, WALF Disabled, DLR Enabled, SGR 20:1
+V|C|WAL Enabled, WALF Enabled, DLR Disabled, SGR 17:1
+V|D|WAL Enabled, WALF Enabled, DLR Disabled, SGR 20:1
+V|E|WAL Enabled, WALF Enabled, DLR Enabled, SGR 17:1
+V|F|WAL Enabled, WALF Enabled, DLR Enabled, SGR 20:1
+F|9|5|5|1|Vehicle_Settings|FoE Seatbelt Warning Strategy (FESWS) / Quiet Time Exhaust Mode (QTEM) / Clear Exit Assist (CEA)
+V|0|FESWS Disabled, QTEM Disabled, CEA Disabled
+V|1|FESWS Disabled, QTEM Disabled, CEA Enabled - Egress Warning
+V|2|FESWS Disabled, QTEM Disabled, CEA Enabled - Egress Prevention
+V|3|FESWS Disabled, QTEM Disabled, CEA Enabled - Menu Setting Disabled
+V|4|FESWS Disabled, QTEM Enabled, CEA Disabled
+V|5|FESWS Disabled, QTEM Enabled, CEA Enabled - Egress Warning
+V|6|FESWS Disabled, QTEM Enabled, CEA Enabled - Egress Prevention
+V|7|FESWS Disabled, QTEM Enabled, CEA Enabled - Menu Setting Disabled
+V|8|FESWS Enabled, QTEM Disabled, CEA Disabled
+V|9|FESWS Enabled, QTEM Disabled, CEA Enabled - Egress Warning
+V|A|FESWS Enabled, QTEM Disabled, CEA Enabled - Egress Prevention
+V|B|FESWS Enabled, QTEM Disabled, CEA Enabled - Menu Setting Disabled
+V|C|FESWS Enabled, QTEM Enabled, CEA Disabled
+V|D|FESWS Enabled, QTEM Enabled, CEA Enabled - Egress Warning
+V|E|FESWS Enabled, QTEM Enabled, CEA Enabled - Egress Prevention
+V|F|FESWS Enabled, QTEM Enabled, CEA Enabled - Menu Setting Disabled
+F|9|5|6|1|Vehicle_Settings|Frunk Restricted Determination (FRD) / Lane Biasing (LB)
+V|0|FRD External, LB Disabled
+V|4|FRD External, LB Enabled
+V|8|FRD Internal, LB Disabled
+V|C|FRD Internal, LB Enabled
+F|9|5|7|1|Vehicle_Settings|Frunk Softswitch Max Permissible Speed (FSMPS)
+V|0|FSMPS 0 KPH
+V|1|FSMPS 1 KPH
+V|2|FSMPS 2 KPH
+V|3|FSMPS 3 KPH
+V|4|FSMPS 4 KPH
+V|5|FSMPS 5 KPH
+V|6|FSMPS 6 KPH
+V|7|FSMPS 7 KPH
+V|8|FSMPS 8 KPH
+V|9|FSMPS 9 KPH
+V|A|FSMPS 10 KPH
+V|B|FSMPS 11 KPH
+V|C|FSMPS 12 KPH
+V|D|FSMPS 13 KPH
+V|E|FSMPS 14 KPH
+V|F|FSMPS 15 KPH
+F|10|1|0|1|Vehicle_Settings|EcoCoach in Eco Mode (ECEM) / Engine Oil Temp Gauge Cluster menu (EOTGC) / Power Gauge Cluster menu (PGC) / Tachometer Gauge Cluster menu (TGC)
+V|0|ECEM Disabled, EOTGC Disabled, PGC Disabled, TGC Disabled
+V|1|ECEM Disabled, EOTGC Disabled, PGC Disabled, TGC Enabled
+V|2|ECEM Disabled, EOTGC Disabled, PGC Enabled, TGC Disabled
+V|3|ECEM Disabled, EOTGC Disabled, PGC Enabled, TGC Enabled
+V|4|ECEM Disabled, EOTGC Enabled, PGC Disabled, TGC Disabled
+V|5|ECEM Disabled, EOTGC Enabled, PGC Disabled, TGC Enabled
+V|6|ECEM Disabled, EOTGC Enabled, PGC Enabled, TGC Disabled
+V|7|ECEM Disabled, EOTGC Enabled, PGC Enabled, TGC Enabled
+V|8|ECEM Enabled, EOTGC Disabled, PGC Disabled, TGC Disabled
+V|9|ECEM Enabled, EOTGC Disabled, PGC Disabled, TGC Enabled
+V|A|ECEM Enabled, EOTGC Disabled, PGC Enabled, TGC Disabled
+V|B|ECEM Enabled, EOTGC Disabled, PGC Enabled, TGC Enabled
+V|C|ECEM Enabled, EOTGC Enabled, PGC Disabled, TGC Disabled
+V|D|ECEM Enabled, EOTGC Enabled, PGC Disabled, TGC Enabled
+V|E|ECEM Enabled, EOTGC Enabled, PGC Enabled, TGC Disabled
+V|F|ECEM Enabled, EOTGC Enabled, PGC Enabled, TGC Enabled
+F|10|1|1|1|Vehicle_Settings|Oil Life (OL) / Calm Screen Cluster IoD config (CSCID) / Trip 1 Cluster IoD config (TCID) / Trip 2 Cluster IoD config (TCID)
+V|0|OL Disabled, CSCID Disabled, TCID Disabled, TCID Disabled
+V|1|OL Disabled, CSCID Disabled, TCID Disabled, TCID Enabled
+V|2|OL Disabled, CSCID Disabled, TCID Enabled, TCID Disabled
+V|3|OL Disabled, CSCID Disabled, TCID Enabled, TCID Enabled
+V|4|OL Disabled, CSCID Enabled, TCID Disabled, TCID Disabled
+V|5|OL Disabled, CSCID Enabled, TCID Disabled, TCID Enabled
+V|6|OL Disabled, CSCID Enabled, TCID Enabled, TCID Disabled
+V|7|OL Disabled, CSCID Enabled, TCID Enabled, TCID Enabled
+V|8|OL Enabled, CSCID Disabled, TCID Disabled, TCID Disabled
+V|9|OL Enabled, CSCID Disabled, TCID Disabled, TCID Enabled
+V|A|OL Enabled, CSCID Disabled, TCID Enabled, TCID Disabled
+V|B|OL Enabled, CSCID Disabled, TCID Enabled, TCID Enabled
+V|C|OL Enabled, CSCID Enabled, TCID Disabled, TCID Disabled
+V|D|OL Enabled, CSCID Enabled, TCID Disabled, TCID Enabled
+V|E|OL Enabled, CSCID Enabled, TCID Enabled, TCID Disabled
+V|F|OL Enabled, CSCID Enabled, TCID Enabled, TCID Enabled
+F|10|1|2|1|Vehicle_Settings|This Trip Cluster IoD config (TTCID) / Fuel Economy Cluster IoD config (FECID) / Electric Efficiency Cluster IoD config (EECID) / Eco Behaviors Cluster IoD config (EBCID)
+V|0|TTCID Disabled, FECID Disabled, EECID Disabled, EBCID Disabled
+V|1|TTCID Disabled, FECID Disabled, EECID Disabled, EBCID Enabled
+V|2|TTCID Disabled, FECID Disabled, EECID Enabled, EBCID Disabled
+V|3|TTCID Disabled, FECID Disabled, EECID Enabled, EBCID Enabled
+V|4|TTCID Disabled, FECID Enabled, EECID Disabled, EBCID Disabled
+V|5|TTCID Disabled, FECID Enabled, EECID Disabled, EBCID Enabled
+V|6|TTCID Disabled, FECID Enabled, EECID Enabled, EBCID Disabled
+V|7|TTCID Disabled, FECID Enabled, EECID Enabled, EBCID Enabled
+V|8|TTCID Enabled, FECID Disabled, EECID Disabled, EBCID Disabled
+V|9|TTCID Enabled, FECID Disabled, EECID Disabled, EBCID Enabled
+V|A|TTCID Enabled, FECID Disabled, EECID Enabled, EBCID Disabled
+V|B|TTCID Enabled, FECID Disabled, EECID Enabled, EBCID Enabled
+V|C|TTCID Enabled, FECID Enabled, EECID Disabled, EBCID Disabled
+V|D|TTCID Enabled, FECID Enabled, EECID Disabled, EBCID Enabled
+V|E|TTCID Enabled, FECID Enabled, EECID Enabled, EBCID Disabled
+V|F|TTCID Enabled, FECID Enabled, EECID Enabled, EBCID Enabled
+F|10|1|3|1|Vehicle_Settings|EV Coach Cluster IoD config (EVCCID) / Auto Start Stop Cluster IoD config (ASSCID) / Seatbelt Status Cluster IoD config (SSCID) / TPMS Cluster IoD config (TPMSCID)
+V|0|EVCCID Disabled, ASSCID Disabled, SSCID Disabled, TPMSCID Disabled
+V|1|EVCCID Disabled, ASSCID Disabled, SSCID Disabled, TPMSCID Enabled
+V|2|EVCCID Disabled, ASSCID Disabled, SSCID Enabled, TPMSCID Disabled
+V|3|EVCCID Disabled, ASSCID Disabled, SSCID Enabled, TPMSCID Enabled
+V|4|EVCCID Disabled, ASSCID Enabled, SSCID Disabled, TPMSCID Disabled
+V|5|EVCCID Disabled, ASSCID Enabled, SSCID Disabled, TPMSCID Enabled
+V|6|EVCCID Disabled, ASSCID Enabled, SSCID Enabled, TPMSCID Disabled
+V|7|EVCCID Disabled, ASSCID Enabled, SSCID Enabled, TPMSCID Enabled
+V|8|EVCCID Enabled, ASSCID Disabled, SSCID Disabled, TPMSCID Disabled
+V|9|EVCCID Enabled, ASSCID Disabled, SSCID Disabled, TPMSCID Enabled
+V|A|EVCCID Enabled, ASSCID Disabled, SSCID Enabled, TPMSCID Disabled
+V|B|EVCCID Enabled, ASSCID Disabled, SSCID Enabled, TPMSCID Enabled
+V|C|EVCCID Enabled, ASSCID Enabled, SSCID Disabled, TPMSCID Disabled
+V|D|EVCCID Enabled, ASSCID Enabled, SSCID Disabled, TPMSCID Enabled
+V|E|EVCCID Enabled, ASSCID Enabled, SSCID Enabled, TPMSCID Disabled
+V|F|EVCCID Enabled, ASSCID Enabled, SSCID Enabled, TPMSCID Enabled
+F|10|1|4|1|Vehicle_Settings|Eco Coach Cluster IoD config (ECCID) / Now Playing Cluster IoD config (NPCID) / Nav / Compass Cluster IoD config (NCCID) / Average Speed Cluster IoD config (ASCID)
+V|0|ECCID Disabled, NPCID Disabled, NCCID Disabled, ASCID Disabled
+V|1|ECCID Disabled, NPCID Disabled, NCCID Disabled, ASCID Enabled
+V|2|ECCID Disabled, NPCID Disabled, NCCID Enabled, ASCID Disabled
+V|3|ECCID Disabled, NPCID Disabled, NCCID Enabled, ASCID Enabled
+V|4|ECCID Disabled, NPCID Enabled, NCCID Disabled, ASCID Disabled
+V|5|ECCID Disabled, NPCID Enabled, NCCID Disabled, ASCID Enabled
+V|6|ECCID Disabled, NPCID Enabled, NCCID Enabled, ASCID Disabled
+V|7|ECCID Disabled, NPCID Enabled, NCCID Enabled, ASCID Enabled
+V|8|ECCID Enabled, NPCID Disabled, NCCID Disabled, ASCID Disabled
+V|9|ECCID Enabled, NPCID Disabled, NCCID Disabled, ASCID Enabled
+V|A|ECCID Enabled, NPCID Disabled, NCCID Enabled, ASCID Disabled
+V|B|ECCID Enabled, NPCID Disabled, NCCID Enabled, ASCID Enabled
+V|C|ECCID Enabled, NPCID Enabled, NCCID Disabled, ASCID Disabled
+V|D|ECCID Enabled, NPCID Enabled, NCCID Disabled, ASCID Enabled
+V|E|ECCID Enabled, NPCID Enabled, NCCID Enabled, ASCID Disabled
+V|F|ECCID Enabled, NPCID Enabled, NCCID Enabled, ASCID Enabled
+F|10|1|5|1|Vehicle_Settings|Battery Charge Cluster IoD config (BCCID) / Maps / Augmented Reality Cluster IoD config (MARCID) / Classic View Cluster IoD config (CVCID) / Reset All values for Trip 1 (RAT)
+V|0|BCCID Disabled, MARCID Disabled, CVCID Disabled, RAT Disabled
+V|1|BCCID Disabled, MARCID Disabled, CVCID Disabled, RAT Enabled
+V|2|BCCID Disabled, MARCID Disabled, CVCID Enabled, RAT Disabled
+V|3|BCCID Disabled, MARCID Disabled, CVCID Enabled, RAT Enabled
+V|4|BCCID Disabled, MARCID Enabled, CVCID Disabled, RAT Disabled
+V|5|BCCID Disabled, MARCID Enabled, CVCID Disabled, RAT Enabled
+V|6|BCCID Disabled, MARCID Enabled, CVCID Enabled, RAT Disabled
+V|7|BCCID Disabled, MARCID Enabled, CVCID Enabled, RAT Enabled
+V|8|BCCID Enabled, MARCID Disabled, CVCID Disabled, RAT Disabled
+V|9|BCCID Enabled, MARCID Disabled, CVCID Disabled, RAT Enabled
+V|A|BCCID Enabled, MARCID Disabled, CVCID Enabled, RAT Disabled
+V|B|BCCID Enabled, MARCID Disabled, CVCID Enabled, RAT Enabled
+V|C|BCCID Enabled, MARCID Enabled, CVCID Disabled, RAT Disabled
+V|D|BCCID Enabled, MARCID Enabled, CVCID Disabled, RAT Enabled
+V|E|BCCID Enabled, MARCID Enabled, CVCID Enabled, RAT Disabled
+V|F|BCCID Enabled, MARCID Enabled, CVCID Enabled, RAT Enabled
+F|10|1|6|1|Vehicle_Settings|Reset Trip 1 Odometer (RTO) / Reset Trip 1 Average Speed (RTAS) / Reset Trip 1 Average Fuel (RTAF) / Set to Default configure Cluster Trip 1 view (SDCT)
+V|0|RTO Disabled, RTAS Disabled, RTAF Disabled, SDCT Disabled
+V|1|RTO Disabled, RTAS Disabled, RTAF Disabled, SDCT Enabled
+V|2|RTO Disabled, RTAS Disabled, RTAF Enabled, SDCT Disabled
+V|3|RTO Disabled, RTAS Disabled, RTAF Enabled, SDCT Enabled
+V|4|RTO Disabled, RTAS Enabled, RTAF Disabled, SDCT Disabled
+V|5|RTO Disabled, RTAS Enabled, RTAF Disabled, SDCT Enabled
+V|6|RTO Disabled, RTAS Enabled, RTAF Enabled, SDCT Disabled
+V|7|RTO Disabled, RTAS Enabled, RTAF Enabled, SDCT Enabled
+V|8|RTO Enabled, RTAS Disabled, RTAF Disabled, SDCT Disabled
+V|9|RTO Enabled, RTAS Disabled, RTAF Disabled, SDCT Enabled
+V|A|RTO Enabled, RTAS Disabled, RTAF Enabled, SDCT Disabled
+V|B|RTO Enabled, RTAS Disabled, RTAF Enabled, SDCT Enabled
+V|C|RTO Enabled, RTAS Enabled, RTAF Disabled, SDCT Disabled
+V|D|RTO Enabled, RTAS Enabled, RTAF Disabled, SDCT Enabled
+V|E|RTO Enabled, RTAS Enabled, RTAF Enabled, SDCT Disabled
+V|F|RTO Enabled, RTAS Enabled, RTAF Enabled, SDCT Enabled
+F|10|1|7|1|Vehicle_Settings|Trip 1 Odometer configure Cluster Trip 1 view (TOCT) / Trip 1 Timer configure Cluster Trip 1 view (TTCT) / Average Speed configure Cluster Trip 1 view (ASCT) / Average Fuel configure Cluster Trip 1 view (AFCT)
+V|0|TOCT Disabled, TTCT Disabled, ASCT Disabled, AFCT Disabled
+V|1|TOCT Disabled, TTCT Disabled, ASCT Disabled, AFCT Enabled
+V|2|TOCT Disabled, TTCT Disabled, ASCT Enabled, AFCT Disabled
+V|3|TOCT Disabled, TTCT Disabled, ASCT Enabled, AFCT Enabled
+V|4|TOCT Disabled, TTCT Enabled, ASCT Disabled, AFCT Disabled
+V|5|TOCT Disabled, TTCT Enabled, ASCT Disabled, AFCT Enabled
+V|6|TOCT Disabled, TTCT Enabled, ASCT Enabled, AFCT Disabled
+V|7|TOCT Disabled, TTCT Enabled, ASCT Enabled, AFCT Enabled
+V|8|TOCT Enabled, TTCT Disabled, ASCT Disabled, AFCT Disabled
+V|9|TOCT Enabled, TTCT Disabled, ASCT Disabled, AFCT Enabled
+V|A|TOCT Enabled, TTCT Disabled, ASCT Enabled, AFCT Disabled
+V|B|TOCT Enabled, TTCT Disabled, ASCT Enabled, AFCT Enabled
+V|C|TOCT Enabled, TTCT Enabled, ASCT Disabled, AFCT Disabled
+V|D|TOCT Enabled, TTCT Enabled, ASCT Disabled, AFCT Enabled
+V|E|TOCT Enabled, TTCT Enabled, ASCT Enabled, AFCT Disabled
+V|F|TOCT Enabled, TTCT Enabled, ASCT Enabled, AFCT Enabled
+F|10|2|0|1||Average Speed configure Cluster Trip 2 view (ASCT) / Average Fuel configure Cluster Trip 2 view (AFCT) / Instantaneous Fuel configure Cluster Trip 2 view (IFCT) / Classic View Cluster Speedo view Cluster Menu (CVCSCM)
+V|0|ASCT Disabled, AFCT Disabled, IFCT Disabled, CVCSCM Disabled
+V|1|ASCT Disabled, AFCT Disabled, IFCT Disabled, CVCSCM Enabled
+V|2|ASCT Disabled, AFCT Disabled, IFCT Enabled, CVCSCM Disabled
+V|3|ASCT Disabled, AFCT Disabled, IFCT Enabled, CVCSCM Enabled
+V|4|ASCT Disabled, AFCT Enabled, IFCT Disabled, CVCSCM Disabled
+V|5|ASCT Disabled, AFCT Enabled, IFCT Disabled, CVCSCM Enabled
+V|6|ASCT Disabled, AFCT Enabled, IFCT Enabled, CVCSCM Disabled
+V|7|ASCT Disabled, AFCT Enabled, IFCT Enabled, CVCSCM Enabled
+V|8|ASCT Enabled, AFCT Disabled, IFCT Disabled, CVCSCM Disabled
+V|9|ASCT Enabled, AFCT Disabled, IFCT Disabled, CVCSCM Enabled
+V|A|ASCT Enabled, AFCT Disabled, IFCT Enabled, CVCSCM Disabled
+V|B|ASCT Enabled, AFCT Disabled, IFCT Enabled, CVCSCM Enabled
+V|C|ASCT Enabled, AFCT Enabled, IFCT Disabled, CVCSCM Disabled
+V|D|ASCT Enabled, AFCT Enabled, IFCT Disabled, CVCSCM Enabled
+V|E|ASCT Enabled, AFCT Enabled, IFCT Enabled, CVCSCM Disabled
+V|F|ASCT Enabled, AFCT Enabled, IFCT Enabled, CVCSCM Enabled
+F|10|2|1|1|Vehicle_Settings|Classic Gauge - Cluster View (CGCV)
+V|0|CGCV Disabled
+V|8|CGCV Enabled
+F|10|2|6|1|Vehicle_Settings|Off Road Menu (ORM) / Off Road Menu Rear Diff Lock (OMRDL) / Off Road Menu Front Diff Lock (OMFDL)
+V|0|ORM Not Available, OMRDL Not Present, OMFDL Not Present
+V|1|ORM Not Available, OMRDL Not Present, OMFDL Present
+V|2|ORM Not Available, OMRDL Present, OMFDL Not Present
+V|3|ORM Not Available, OMRDL Present, OMFDL Present
+V|4|ORM Series I, OMRDL Not Present, OMFDL Not Present
+V|5|ORM Series I, OMRDL Not Present, OMFDL Present
+V|6|ORM Series I, OMRDL Present, OMFDL Not Present
+V|7|ORM Series I, OMRDL Present, OMFDL Present
+V|8|ORM Series II, OMRDL Not Present, OMFDL Not Present
+V|9|ORM Series II, OMRDL Not Present, OMFDL Present
+V|A|ORM Series II, OMRDL Present, OMFDL Not Present
+V|B|ORM Series II, OMRDL Present, OMFDL Present
+V|C|ORM Series III, OMRDL Not Present, OMFDL Not Present
+V|D|ORM Series III, OMRDL Not Present, OMFDL Present
+V|E|ORM Series III, OMRDL Present, OMFDL Not Present
+V|F|ORM Series III, OMRDL Present, OMFDL Present
+F|10|2|7|1|Vehicle_Settings|Off Road Menu Sta Bar Connect (OMSBC) / Off Road Menu Trail Turn Assist (OMTTA) / Off Road Menu Hill Decent Control (OMHDC) / Off Road Menu Trail Control (OMTC)
+V|0|OMSBC Not Present, OMTTA Not Present, OMHDC Not Present, OMTC Not Present
+V|1|OMSBC Not Present, OMTTA Not Present, OMHDC Not Present, OMTC Present
+V|2|OMSBC Not Present, OMTTA Not Present, OMHDC Present, OMTC Not Present
+V|3|OMSBC Not Present, OMTTA Not Present, OMHDC Present, OMTC Present
+V|4|OMSBC Not Present, OMTTA Present, OMHDC Not Present, OMTC Not Present
+V|5|OMSBC Not Present, OMTTA Present, OMHDC Not Present, OMTC Present
+V|6|OMSBC Not Present, OMTTA Present, OMHDC Present, OMTC Not Present
+V|7|OMSBC Not Present, OMTTA Present, OMHDC Present, OMTC Present
+V|8|OMSBC Present, OMTTA Not Present, OMHDC Not Present, OMTC Not Present
+V|9|OMSBC Present, OMTTA Not Present, OMHDC Not Present, OMTC Present
+V|A|OMSBC Present, OMTTA Not Present, OMHDC Present, OMTC Not Present
+V|B|OMSBC Present, OMTTA Not Present, OMHDC Present, OMTC Present
+V|C|OMSBC Present, OMTTA Present, OMHDC Not Present, OMTC Not Present
+V|D|OMSBC Present, OMTTA Present, OMHDC Not Present, OMTC Present
+V|E|OMSBC Present, OMTTA Present, OMHDC Present, OMTC Not Present
+V|F|OMSBC Present, OMTTA Present, OMHDC Present, OMTC Present
+F|10|5|0|2|Vehicle_Settings|Front Axle Load Restoration Lower (FALRL)
+F|10|5|2|3|Trailer|Max Hitch Trailer Weight (MHTW)
+F|10|5|6|2|Trailer|Max Bed Trailer Weight (MBTW)

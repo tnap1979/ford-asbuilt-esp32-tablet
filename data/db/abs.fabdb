@@ -1,0 +1,98 @@
+D|abs|ABS (2015-2017) Database|760
+F|1|4|0|4||VIN #: (character 16-17 of VIN in ASCII converted to Hex)
+F|2|1|0|1||Wheelbase (Inches)
+V|0|Reserved
+V|1|122in
+V|2|141in
+V|3|145in
+V|4|157in
+V|5|163in
+V|7|133in
+F|2|1|1|1||Payload Package
+V|0|Reserved
+V|1|Base Payload
+V|2|Mid Payload
+V|3|Heavy Duty Payload
+F|2|1|2|1||Engine
+V|0|Reserved
+V|1|2.7L GTDI
+V|2|3.5L PFI
+V|3|3.5L GTDI
+V|4|5.0L PFI
+F|2|1|3|1||Steering Gear
+V|0|Reserved
+V|1|EPAS 17:1
+V|2|EPAS 21:1
+F|2|1|4|1||Tire Size
+V|0|Reserved
+V|1|17/18
+V|2|20
+V|3|22
+V|4|SVT (LT315/70R17)
+F|2|1|5|1||Trailer Tow
+V|0|Reserved
+V|1|Base Medium Heavy Duty
+V|2|Max Duty
+F|2|1|6|3||Reserved
+F|2|1|9|1||Driveline
+V|0|Reserved
+V|1|4x2 [MFAL FMLAA (Less Transfer Case)]
+V|2|ESOF [MFAL FMLAS (Electric Transfer Case w/IWE's)]
+V|3|2TOD [MFAL FMLAT (4x4 2spd Trans Case w/TOD)]
+V|4|2TOD4H [MFAL FMLAX (2spd TOD w/4HI-LOC)]
+F|2|2|0|1||Transmission
+V|0|Reserved
+V|1|6R80 [MFAL TR-C3 (6spd Auto Trans)]
+V|2|10R80 [MFAL TR-EU (10spd Auto Trans)]
+F|2|2|1|5||Reserved
+F|3|1|0|1||Reserved & eLocker (eLoc) / ACC (Adaptive Cruise Control) / CMbB (Collision Mitigation by Braking)
+V|0|Reserved, Without eloc, Without ACC, Without CmbB
+V|1|Reserved, Without eloc, Without ACC, With CmbB
+V|2|Reserved, Without eloc, With ACC, Without CmbB
+V|3|Reserved, Without eloc, With ACC, With CmbB
+V|4|Reserved, With eloc, Without ACC, Without CmbB
+V|5|Reserved, With eloc, Without ACC, With CmbB
+V|6|Reserved, With eloc, With ACC, Without CmbB
+V|7|Reserved, With eloc, With ACC, With CmbB
+V|8|Reserved, Without eloc, Without ACC, Without CmbB
+V|9|Reserved, Without eloc, Without ACC, With CmbB
+V|A|Reserved, Without eloc, With ACC, Without CmbB
+V|B|Reserved, Without eloc, With ACC, With CmbB
+V|C|Reserved, With eloc, Without ACC, Without CmbB
+V|D|Reserved, With eloc, Without ACC, With CmbB
+V|E|Reserved, With eloc, With ACC, Without CmbB
+V|F|Reserved, With eloc, With ACC, With CmbB
+F|3|1|1|1||Stop / Start (SS) / EPB (Electric Parking Brake) / HDC (Hill Descent Control) / Reserved
+V|0|Without SS, Without EPB, Without HDC, Reserved
+V|1|Without SS, Without EPB, Without HDC, Reserved
+V|2|Without SS, Without EPB, With HDC, Reserved
+V|3|Without SS, Without EPB, With HDC, Reserved
+V|4|Without SS, With EPB, Without HDC, Reserved
+V|5|Without SS, With EPB, Without HDC, Reserved
+V|6|Without SS, With EPB, With HDC, Reserved
+V|7|Without SS, With EPB, With HDC, Reserved
+V|8|With SS, Without EPB, Without HDC, Reserved
+V|9|With SS, Without EPB, Without HDC, Reserved
+V|A|With SS, Without EPB, With HDC, Reserved
+V|B|With SS, Without EPB, With HDC, Reserved
+V|C|With SS, With EPB, Without HDC, Reserved
+V|D|With SS, With EPB, Without HDC, Reserved
+V|E|With SS, With EPB, With HDC, Reserved
+V|F|With SS, With EPB, With HDC, Reserved
+F|3|1|2|1||Trailer Backup Assist (TBA)
+V|0|Without TBA
+V|1|Without TBA
+V|2|Without TBA
+V|3|Without TBA
+V|4|With TBA
+V|5|With TBA
+V|6|With TBA
+V|7|With TBA
+V|8|Without TBA
+V|9|Without TBA
+V|A|Without TBA
+V|B|Without TBA
+V|C|With TBA
+V|D|With TBA
+V|E|With TBA
+V|F|With TBA

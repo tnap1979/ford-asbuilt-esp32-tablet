@@ -1,0 +1,173 @@
+D|abs2|ABS (2018-2020) Database|760
+F|1|4|0|4||VIN #: (character 16-17 of VIN in ASCII converted to Hex)
+F|2|1|0|1||Wheelbase (Inches)
+V|0|Reserved
+V|1|122in
+V|2|141in
+V|3|145in
+V|4|157in
+V|5|163in
+V|7|133in
+F|2|1|1|1||Payload Package
+V|0|Reserved
+V|1|Base Payload
+V|2|Mid Payload
+V|3|Heavy Duty Payload
+F|2|1|2|1||Engine
+V|0|Reserved
+V|1|2.7L GTDI
+V|2|3.3L NA
+V|3|3.5L GTDI
+V|4|5.0L NA
+V|5|3.0L TD (diesel)
+V|6|3.5L GTDI High Output
+V|7|Reserved
+F|2|1|3|1||Steering Gear
+V|0|Reserved
+V|1|EPAS 17:1
+V|2|EPAS 21:1
+F|2|1|4|1||Tire Size
+V|0|Reserved
+V|1|17/18
+V|2|20
+V|3|22
+V|4|SVT (LT315/70R17)
+F|2|1|5|1||Trailer Tow
+V|0|Reserved
+V|1|Base Medium Heavy Duty
+V|2|Max Duty
+F|2|1|6|1||Suspension
+N|Not Used
+F|2|1|7|1||Vehicle Line
+V|0|BaseMFAL AAAHB
+V|1|PoliceMFAL AAAHB
+V|2|RaptorMFAL AAAPN
+F|2|1|8|1||Rear Axle
+V|0|Reserved
+V|1|Open MFAL EGJAB (non-limited slip)
+V|2|eLocker MFAL EGJAL (electric locking)
+F|2|1|9|1||Driveline
+V|0|Reserved
+V|1|4x2 [MFAL FMLAA (Less Transfer Case)]
+V|2|ESOF [MFAL FMLAS (Electric Transfer Case w/IWE's)]
+V|3|2TOD [MFAL FMLAT (4x4 2spd Trans Case w/TOD)]
+V|4|2TOD4H [MFAL FMLAX (2spd TOD w/4HI-LOC)]
+F|2|2|0|1||Transmission
+V|0|Reserved
+V|1|6R80 [MFAL TR-C3 (6spd Auto Trans)]
+V|2|10R80 [MFAL TR-EU (10spd Auto Trans)]
+F|2|2|1|1||Parking Brake
+V|0|Reserved
+V|1|ElectricLight MFAL FAJAK
+V|2|ElectricMedium MFAL FAJAL
+F|2|2|2|1||Gear Shift Type
+N|Not Used
+F|3|1|0|1||ACC (Adaptive Cruise Control) / CMbB (Collision Mitigation by Braking) / HDC (Hill Descent Control) / TBA (Trailer Backup Assist)
+V|0|ACC Without, CMbB Without, HDC Without, TBA Without
+V|1|ACC Without, CMbB Without, HDC Without, TBA With
+V|2|ACC Without, CMbB Without, HDC With, TBA Without
+V|3|ACC Without, CMbB Without, HDC With, TBA With
+V|4|ACC Without, CMbB With, HDC Without, TBA Without
+V|5|ACC Without, CMbB With, HDC Without, TBA With
+V|6|ACC Without, CMbB With, HDC With, TBA Without
+V|7|ACC Without, CMbB With, HDC With, TBA With
+V|8|ACC With, CMbB Without, HDC Without, TBA Without
+V|9|ACC With, CMbB Without, HDC Without, TBA With
+V|A|ACC With, CMbB Without, HDC With, TBA Without
+V|B|ACC With, CMbB Without, HDC With, TBA With
+V|C|ACC With, CMbB With, HDC Without, TBA Without
+V|D|ACC With, CMbB With, HDC Without, TBA With
+V|E|ACC With, CMbB With, HDC With, TBA Without
+V|F|ACC With, CMbB With, HDC With, TBA With
+F|3|1|1|1||EPB DAR (Drive Away Release)
+V|0|Without
+V|1|With
+F|3|1|2|2||Reserved
+F|4|1|0|1||SDM OnOff (SOO) / SDC TCCM Configured (STCCM) / SDM ABS Configured (SABS) / SDM EPAS Configured (SEPAS)
+V|0|SOO Disabled, STCCM Disabled, SABS Disabled, SEPAS Disabled
+V|1|SOO Disabled, STCCM Disabled, SABS Disabled, SEPAS Enabled
+V|2|SOO Disabled, STCCM Disabled, SABS Enabled, SEPAS Disabled
+V|3|SOO Disabled, STCCM Disabled, SABS Enabled, SEPAS Enabled
+V|4|SOO Disabled, STCCM Enabled, SABS Disabled, SEPAS Disabled
+V|5|SOO Disabled, STCCM Enabled, SABS Disabled, SEPAS Enabled
+V|6|SOO Disabled, STCCM Enabled, SABS Enabled, SEPAS Disabled
+V|7|SOO Disabled, STCCM Enabled, SABS Enabled, SEPAS Enabled
+V|8|SOO Enabled, STCCM Disabled, SABS Disabled, SEPAS Disabled
+V|9|SOO Enabled, STCCM Disabled, SABS Disabled, SEPAS Enabled
+V|A|SOO Enabled, STCCM Disabled, SABS Enabled, SEPAS Disabled
+V|B|SOO Enabled, STCCM Disabled, SABS Enabled, SEPAS Enabled
+V|C|SOO Enabled, STCCM Enabled, SABS Disabled, SEPAS Disabled
+V|D|SOO Enabled, STCCM Enabled, SABS Disabled, SEPAS Enabled
+V|E|SOO Enabled, STCCM Enabled, SABS Enabled, SEPAS Disabled
+V|F|SOO Enabled, STCCM Enabled, SABS Enabled, SEPAS Enabled
+F|4|1|1|1||SDM AFS Configured (SAFS) / SDM PT Configured (SPT) / SDM CCD Configured (SCCD) / SDM MyKey Configured (SMK)
+V|0|SAFS Disabled, SPT Disabled, SCCD Disabled, SMK Disabled
+V|1|SAFS Disabled, SPT Disabled, SCCD Disabled, SMK Enabled
+V|2|SAFS Disabled, SPT Disabled, SCCD Enabled, SMK Disabled
+V|3|SAFS Disabled, SPT Disabled, SCCD Enabled, SMK Enabled
+V|4|SAFS Disabled, SPT Enabled, SCCD Disabled, SMK Disabled
+V|5|SAFS Disabled, SPT Enabled, SCCD Disabled, SMK Enabled
+V|6|SAFS Disabled, SPT Enabled, SCCD Enabled, SMK Disabled
+V|7|SAFS Disabled, SPT Enabled, SCCD Enabled, SMK Enabled
+V|8|SAFS Enabled, SPT Disabled, SCCD Disabled, SMK Disabled
+V|9|SAFS Enabled, SPT Disabled, SCCD Disabled, SMK Enabled
+V|A|SAFS Enabled, SPT Disabled, SCCD Enabled, SMK Disabled
+V|B|SAFS Enabled, SPT Disabled, SCCD Enabled, SMK Enabled
+V|C|SAFS Enabled, SPT Enabled, SCCD Disabled, SMK Disabled
+V|D|SAFS Enabled, SPT Enabled, SCCD Disabled, SMK Enabled
+V|E|SAFS Enabled, SPT Enabled, SCCD Enabled, SMK Disabled
+V|F|SAFS Enabled, SPT Enabled, SCCD Enabled, SMK Enabled
+F|4|1|2|2||SDM Switch Type (SST) / SDM PushButton TxECU (SPB)
+V|24|SST Rotary, SPB N/A
+V|28|SST Rotary, SPB TCM
+V|30|SST Rotary, SPB HVAC
+V|44|SST PushButton, SPB N/A
+V|48|SST PushButton, SPB TCM
+V|50|SST PushButton, SPB HVAC
+V|84|SST Rocker, SPB N/A
+V|88|SST Rocker, SPB TCM
+V|90|SST Rocker, SPB HVAC
+N|These are EOL values where EOL=end of line
+F|4|1|4|6||SDM Generic Mode 31 thru Mode 9: Disabled.
+F|4|2|0|1||SDM Generic Mode8 (SGM8) / SDM Generic Mode7 (SGM7) / SDM Generic Mode6 (SGM6) / SDM Generic Mode5 (SGM5)
+V|0|SGM8 Disabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Disabled, SGM5 Disabled
+V|1|SGM8 Disabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Disabled, SGM5 Enabled
+V|2|SGM8 Disabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Enabled, SGM5 Disabled
+V|3|SGM8 Disabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Enabled, SGM5 Enabled
+V|4|SGM8 Disabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Disabled, SGM5 Disabled
+V|5|SGM8 Disabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Disabled, SGM5 Enabled
+V|6|SGM8 Disabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Enabled, SGM5 Disabled
+V|7|SGM8 Disabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Enabled, SGM5 Enabled
+V|8|SGM8 Enabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Disabled, SGM5 Disabled
+V|9|SGM8 Enabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Disabled, SGM5 Enabled
+V|A|SGM8 Enabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Enabled, SGM5 Disabled
+V|B|SGM8 Enabled, SGM7 Tow/Haul Mode Disabled, SGM6 Low Mu Mode Enabled, SGM5 Enabled
+V|C|SGM8 Enabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Disabled, SGM5 Disabled
+V|D|SGM8 Enabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Disabled, SGM5 Enabled
+V|E|SGM8 Enabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Enabled, SGM5 Disabled
+V|F|SGM8 Enabled, SGM7 Tow/Haul Mode Enabled, SGM6 Low Mu Mode Enabled, SGM5 Enabled
+F|4|2|1|1||SDM Generic Mode4 (SGM4) / SDM Generic Mode3 (SGM3) / SDM Generic Mode2 (SGM2) / SDM Generic Mode1 (SGM1)
+V|0|SGM4 Economy Mode Disabled, SGM3 mode Disabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Disabled
+V|1|SGM4 Economy Mode Disabled, SGM3 mode Disabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Enabled
+V|2|SGM4 Economy Mode Disabled, SGM3 mode Disabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Disabled
+V|3|SGM4 Economy Mode Disabled, SGM3 mode Disabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Enabled
+V|4|SGM4 Economy Mode Disabled, SGM3 mode Enabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Disabled
+V|5|SGM4 Economy Mode Disabled, SGM3 mode Enabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Enabled
+V|6|SGM4 Economy Mode Disabled, SGM3 mode Enabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Disabled
+V|7|SGM4 Economy Mode Disabled, SGM3 mode Enabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Enabled
+V|8|SGM4 Economy Mode Enabled, SGM3 mode Disabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Disabled
+V|9|SGM4 Economy Mode Enabled, SGM3 mode Disabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Enabled
+V|A|SGM4 Economy Mode Enabled, SGM3 mode Disabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Disabled
+V|B|SGM4 Economy Mode Enabled, SGM3 mode Disabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Enabled
+V|C|SGM4 Economy Mode Enabled, SGM3 mode Enabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Disabled
+V|D|SGM4 Economy Mode Enabled, SGM3 mode Enabled, SGM2 Sport Mode Disabled, SGM1 Normal Mode Enabled
+V|E|SGM4 Economy Mode Enabled, SGM3 mode Enabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Disabled
+V|F|SGM4 Economy Mode Enabled, SGM3 mode Enabled, SGM2 Sport Mode Enabled, SGM1 Normal Mode Enabled
+F|4|2|2|1||EOL SDM Adaptive Algorithm Configured
+V|1|Adaptive Disabled
+V|2|Adaptive CH Enabled
+V|4|Adaptive PT Enabled
+V|8|Adaptive CH & PT Enabled
+F|4|2|3|1||EOL SDM Air Suspension Configured
+V|0|Disabled
+V|1|Enabled

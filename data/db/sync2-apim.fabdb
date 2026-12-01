@@ -1,0 +1,635 @@
+D|sync2-apim|Sync 2 APIM Database|7D0
+F|1|1|0|1|Sound|Smart DSP / FES / Satellite Digital Audio Radio Service (SDARS) / Rear Seat Entertainment (RSEM)
+V|0|DSP Disabled, FES Disabled, SDARS Disabled, Rear Seat Entertainment Disabled
+V|1|DSP Disabled, FES Disabled, SDARS Disabled, Rear Seat Entertainment Enabled
+V|2|DSP Disabled, FES Disabled, SDARS Enabled, Rear Seat Entertainment Disabled
+V|3|DSP Disabled, FES Disabled, SDARS Enabled, Rear Seat Entertainment Enabled
+V|4|DSP Disabled, FES Enabled, SDARS Disabled, Rear Seat Entertainment Disabled
+V|5|DSP Disabled, FES Enabled, SDARS Disabled, Rear Seat Entertainment Enabled
+V|6|DSP Disabled, FES Enabled, SDARS Enabled, Rear Seat Entertainment Disabled
+V|7|DSP Disabled, FES Enabled, SDARS Enabled, Rear Seat Entertainment Enabled
+V|8|DSP Enabled, FES Disabled, SDARS Disabled, Rear Seat Entertainment Disabled
+V|9|DSP Enabled, FES Disabled, SDARS Disabled, Rear Seat Entertainment Enabled
+V|A|DSP Enabled, FES Disabled, SDARS Enabled, Rear Seat Entertainment Disabled
+V|B|DSP Enabled, FES Disabled, SDARS Enabled, Rear Seat Entertainment Enabled
+V|C|DSP Enabled, FES Enabled, SDARS Disabled, Rear Seat Entertainment Disabled
+V|D|DSP Enabled, FES Enabled, SDARS Disabled, Rear Seat Entertainment Enabled
+V|E|DSP Enabled, FES Enabled, SDARS Enabled, Rear Seat Entertainment Disabled
+V|F|DSP Enabled, FES Enabled, SDARS Enabled, Rear Seat Entertainment Enabled
+F|1|1|1|1|Parking|Parking Distance Control (PDC) HMI / Reverse View Camera (RVC 8" screen Only) / Illumination Strategy
+V|0|Parking Sensor Display Disabled & Camera Disabled & DC HMI Disabled Illumination FNA
+V|1|Parking Sensor Display Disabled & Camera Disabled DC HMI Disabled Illumination FoE
+V|2|Parking Sensor Display Disabled & Camera Enabled DC HMI Disabled Illumination FNA
+V|3|Parking Sensor Display Disabled & Camera Enabled DC HMI Disabled Illumination FoE
+V|8|Parking Sensor Display Enabled & Camera Disabled DC HMI Enabled Illumination FNA
+V|9|Parking Sensor Display Enabled & Camera Disabled DC HMI Enabled Illumination FoE
+V|A|Parking Sensor Display Enabled, Camera Enabled, DC HMI Enabled, Illumination FNA
+V|B|Parking Sensor Display Enabled, Camera Enabled, DC HMI Enabled, Illumination FoE
+F|1|1|2|2|Radio|Extended Play (EP) / Extended Play Time (EPT) / Clock Master (CM) / 10 Minute Clock (MC) / CAN Steering Wheel Control Switches (SWC)
+V|00|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC Not Available
+V|01|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC CGEA SCCM
+V|02|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWMT
+V|03|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWFC
+V|04|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC Not Available
+V|05|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC CGEA SCCM
+V|06|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWMT
+V|07|EP On, EPT 20mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWFC
+V|08|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC Not Available
+V|09|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC CGEA SCCM
+V|0A|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWMT
+V|0B|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWFC
+V|0C|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC Not Available
+V|0D|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC CGEA SCCM
+V|0E|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWMT
+V|0F|EP On, EPT 20mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWFC
+V|10|EP On, EPT 20mins, CM IPC, MC Disabled, SWC Not Available
+V|11|EP On, EPT 20mins, CM IPC, MC Disabled, SWC CGEA SCCM
+V|12|EP On, EPT 20mins, CM IPC, MC Disabled, SWC SWMT
+V|13|EP On, EPT 20mins, CM IPC, MC Disabled, SWC SWFC
+V|14|EP On, EPT 20mins, CM IPC, MC Enabled, SWC Not Available
+V|15|EP On, EPT 20mins, CM IPC, MC Enabled, SWC CGEA SCCM
+V|16|EP On, EPT 20mins, CM IPC, MC Enabled, SWC SWMT
+V|17|EP On, EPT 20mins, CM IPC, MC Enabled, SWC SWFC
+V|18|EP On, EPT 20mins, CM reserved, MC Disabled, SWC Not Available
+V|19|EP On, EPT 20mins, CM reserved, MC Disabled, SWC CGEA SCCM
+V|1A|EP On, EPT 20mins, CM reserved, MC Disabled, SWC SWMT
+V|1B|EP On, EPT 20mins, CM reserved, MC Disabled, SWC SWFC
+V|1C|EP On, EPT 20mins, CM reserved, MC Enabled, SWC Not Available
+V|1D|EP On, EPT 20mins, CM reserved, MC Enabled, SWC CGEA SCCM
+V|1E|EP On, EPT 20mins, CM reserved, MC Enabled, SWC SWMT
+V|1F|EP On, EPT 20mins, CM reserved, MC Enabled, SWC SWFC
+V|20|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC Not Available
+V|21|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC CGEA SCCM
+V|22|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWMT
+V|23|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWFC
+V|24|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC Not Available
+V|25|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC CGEA SCCM
+V|26|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWMT
+V|27|EP On, EPT 30mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWFC
+V|28|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC Not Available
+V|29|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC CGEA SCCM
+V|2A|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWMT
+V|2B|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWFC
+V|2C|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC Not Available
+V|2D|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC CGEA SCCM
+V|2E|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWMT
+V|2F|EP On, EPT 30mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWFC
+V|30|EP On, EPT 30mins, CM IPC, MC Disabled, SWC Not Available
+V|31|EP On, EPT 30mins, CM IPC, MC Disabled, SWC CGEA SCCM
+V|32|EP On, EPT 30mins, CM IPC, MC Disabled, SWC SWMT
+V|33|EP On, EPT 30mins, CM IPC, MC Disabled, SWC SWFC
+V|34|EP On, EPT 30mins, CM IPC, MC Enabled, SWC Not Available
+V|35|EP On, EPT 30mins, CM IPC, MC Enabled, SWC CGEA SCCM
+V|36|EP On, EPT 30mins, CM IPC, MC Enabled, SWC SWMT
+V|37|EP On, EPT 30mins, CM IPC, MC Enabled, SWC SWFC
+V|38|EP On, EPT 30mins, CM reserved, MC Disabled, SWC Not Available
+V|39|EP On, EPT 30mins, CM reserved, MC Disabled, SWC CGEA SCCM
+V|3A|EP On, EPT 30mins, CM reserved, MC Disabled, SWC SWMT
+V|3B|EP On, EPT 30mins, CM reserved, MC Disabled, SWC SWFC
+V|3C|EP On, EPT 30mins, CM reserved, MC Enabled, SWC Not Available
+V|3D|EP On, EPT 30mins, CM reserved, MC Enabled, SWC CGEA SCCM
+V|3E|EP On, EPT 30mins, CM reserved, MC Enabled, SWC SWMT
+V|3F|EP On, EPT 30mins, CM reserved, MC Enabled, SWC SWFC
+V|40|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC Not Available
+V|41|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC CGEA SCCM
+V|42|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWMT
+V|43|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWFC
+V|44|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC Not Available
+V|45|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC CGEA SCCM
+V|46|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWMT
+V|47|EP On, EPT 40mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWFC
+V|48|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC Not Available
+V|49|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC CGEA SCCM
+V|4A|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWMT
+V|4B|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWFC
+V|4C|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC Not Available
+V|4D|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC CGEA SCCM
+V|4E|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWMT
+V|4F|EP On, EPT 40mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWFC
+V|50|EP On, EPT 40mins, CM IPC, MC Disabled, SWC Not Available
+V|51|EP On, EPT 40mins, CM IPC, MC Disabled, SWC CGEA SCCM
+V|52|EP On, EPT 40mins, CM IPC, MC Disabled, SWC SWMT
+V|53|EP On, EPT 40mins, CM IPC, MC Disabled, SWC SWFC
+V|54|EP On, EPT 40mins, CM IPC, MC Enabled, SWC Not Available
+V|55|EP On, EPT 40mins, CM IPC, MC Enabled, SWC CGEA SCCM
+V|56|EP On, EPT 40mins, CM IPC, MC Enabled, SWC SWMT
+V|57|EP On, EPT 40mins, CM IPC, MC Enabled, SWC SWFC
+V|58|EP On, EPT 40mins, CM reserved, MC Disabled, SWC Not Available
+V|59|EP On, EPT 40mins, CM reserved, MC Disabled, SWC CGEA SCCM
+V|5A|EP On, EPT 40mins, CM reserved, MC Disabled, SWC SWMT
+V|5B|EP On, EPT 40mins, CM reserved, MC Disabled, SWC SWFC
+V|5C|EP On, EPT 40mins, CM reserved, MC Enabled, SWC Not Available
+V|5D|EP On, EPT 40mins, CM reserved, MC Enabled, SWC CGEA SCCM
+V|5E|EP On, EPT 40mins, CM reserved, MC Enabled, SWC SWMT
+V|5F|EP On, EPT 40mins, CM reserved, MC Enabled, SWC SWFC
+V|60|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC Not Available
+V|61|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC CGEA SCCM
+V|62|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWMT
+V|63|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Disabled, SWC SWFC
+V|64|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC Not Available
+V|65|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC CGEA SCCM
+V|66|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWMT
+V|67|EP On, EPT 60mins, CM APIM (NA Market CGEA 1.2), MC Enabled, SWC SWFC
+V|68|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC Not Available
+V|69|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC CGEA SCCM
+V|6A|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWMT
+V|6B|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Disabled, SWC SWFC
+V|6C|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC Not Available
+V|6D|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC CGEA SCCM
+V|6E|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWMT
+V|6F|EP On, EPT 60mins, CM BCM (C1MCA and CGEA 1.3), MC Enabled, SWC SWFC
+V|70|EP On, EPT 60mins, CM IPC, MC Disabled, SWC Not Available
+V|71|EP On, EPT 60mins, CM IPC, MC Disabled, SWC CGEA SCCM
+V|72|EP On, EPT 60mins, CM IPC, MC Disabled, SWC SWMT
+V|73|EP On, EPT 60mins, CM IPC, MC Disabled, SWC SWFC
+V|74|EP On, EPT 60mins, CM IPC, MC Enabled, SWC Not Available
+V|75|EP On, EPT 60mins, CM IPC, MC Enabled, SWC CGEA SCCM
+V|76|EP On, EPT 60mins, CM IPC, MC Enabled, SWC SWMT
+V|77|EP On, EPT 60mins, CM IPC, MC Enabled, SWC SWFC
+V|78|EP On, EPT 60mins, CM reserved, MC Disabled, SWC Not Available
+V|79|EP On, EPT 60mins, CM reserved, MC Disabled, SWC CGEA SCCM
+V|7A|EP On, EPT 60mins, CM reserved, MC Disabled, SWC SWMT
+V|7B|EP On, EPT 60mins, CM reserved, MC Disabled, SWC SWFC
+V|7C|EP On, EPT 60mins, CM reserved, MC Enabled, SWC Not Available
+V|7D|EP On, EPT 60mins, CM reserved, MC Enabled, SWC CGEA SCCM
+V|7E|EP On, EPT 60mins, CM reserved, MC Enabled, SWC SWMT
+V|7F|EP On, EPT 60mins, CM reserved, MC Enabled, SWC SWFC
+N|NOTE: 80 thru FF is the same as above except EP Off / Not available: (do not log missing messages - also HW SWC) / SWC CGEA SCCM: (log missing messages against SWC) / SWMT = C1MCA and CGEA 1.3: (Cursors and OK Button over CAN) / SWFC = C1MCA: (has Function Buttons) / CGEA = Common Global Electrical Architecture
+F|1|1|4|1|Audio|Auxiliary Input / Climate Control / Chime Strategy / Tow Capable Vehicle
+V|0|Aux Audio Only, CGEA NA Climate Strategy, Chimes NA Strategy, Non-Tow Vehicle
+V|1|Aux Audio Only, CGEA NA Climate Strategy, Chimes NA Strategy, Tow Vehicle
+V|2|Aux Audio Only, CGEA NA Climate Strategy, Chimes EU Strategy, Non-Tow Vehicle
+V|3|Aux Audio Only, CGEA NA Climate Strategy, Chimes EU Strategy, Tow Vehicle
+V|4|Aux Audio Only, C1MCA EU Climate Strategy, Chimes NA Strategy, Non-Tow Vehicle
+V|5|Aux Audio Only, C1MCA EU Climate Strategy, Chimes NA Strategy, Tow Vehicle
+V|6|Aux Audio Only, C1MCA EU Climate Strategy, Chimes EU Strategy, Non-Tow Vehicle
+V|7|Aux Audio Only, C1MCA EU Climate Strategy, Chimes EU Strategy, Tow Vehicle
+V|8|Aux Audio/Video, CGEA NA Climate Strategy, Chimes NA Strategy, Non-Tow Vehicle
+V|9|Aux Audio/Video, CGEA NA Climate Strategy, Chimes NA Strategy, Tow Vehicle
+V|A|Aux Audio/Video, CGEA NA Climate Strategy, Chimes EU Strategy, Non-Tow Vehicle
+V|B|Aux Audio/Video, CGEA NA Climate Strategy, Chimes EU Strategy, Tow Vehicle
+V|C|Aux Audio/Video, C1MCA EU Climate Strategy, Chimes NA Strategy, Non-Tow Vehicle
+V|D|Aux Audio/Video, C1MCA EU Climate Strategy, Chimes NA Strategy, Tow Vehicle
+V|E|Aux Audio/Video, C1MCA EU Climate Strategy, Chimes EU Strategy, Non-Tow Vehicle
+V|F|Aux Audio/Video, C1MCA EU Climate Strategy, Chimes EU Strategy, Tow Vehicle
+F|1|1|5|1|Audio|Speaker Fader in Menu / CD Compression / Date Format / Ignition Type (IT)
+V|0|Fader in Sound Menu, CD Comp Available (NA), Month/Day/Year, IT Key
+V|1|Fader in Sound Menu, CD Comp Available (NA), Month/Day/Year, IT Push Button
+V|2|Fader in Sound Menu, CD Comp Available (NA), Day/Month/Year, IT Key
+V|3|Fader in Sound Menu, CD Comp Available (NA), Day/Month/Year, IT Push Button
+V|4|Fader in Sound Menu, CD Comp Not Available (EU, APA, SA), Month/Day/Year, IT Key
+V|5|Fader in Sound Menu, CD Comp Not Available (EU, APA, SA), Month/Day/Year, IT Push Button
+V|6|Fader in Sound Menu, CD Comp Not Available (EU, APA, SA), Day/Month/Year, IT Key
+V|7|Fader in Sound Menu, CD Comp Not Available (EU, APA, SA), Day/Month/Year, IT Push Button
+V|8|Fader Not in Sound Menu, CD Comp Available (NA), Month/Day/Year, IT Key
+V|9|Fader Not in Sound Menu, CD Comp Available (NA), Month/Day/Year, IT Push Button
+V|A|Fader Not in Sound Menu, CD Comp Available (NA), Day/Month/Year, IT Key
+V|B|Fader Not in Sound Menu, CD Comp Available (NA), Day/Month/Year, IT Push Button
+V|C|Fader Not in Sound Menu, CD Comp Not Available (EU, APA, SA), Month/Day/Year, IT Key
+V|D|Fader Not in Sound Menu, CD Comp Not Available (EU, APA, SA), Month/Day/Year, IT Push Button
+V|E|Fader Not in Sound Menu, CD Comp Not Available (EU, APA, SA), Day/Month/Year, IT Key
+V|F|Fader Not in Sound Menu, CD Comp Not Available (EU, APA, SA), Day/Month/Year, IT Push Button
+F|1|1|6|1|Radio|Tuner Type [Dual Tuner or Single Tuner + Data Tuner] (TT) / Vehicle Driver Location (VDL) / Trailer Module / TMC (Traffic Message Channel)
+V|0|TT Single, VDL: LHD, Trailer Module Not Available, TMC Not Available
+V|1|TT Single, VDL: LHD, Trailer Module Not Available, TMC Available
+V|2|TT Single, VDL: LHD, Trailer Module Available, TMC Not Available
+V|3|TT Single, VDL: LHD, Trailer Module Available, TMC Available
+V|4|TT Single, VDL: RHD, Trailer Module Not Available, TMC Not Available
+V|5|TT Single, VDL: RHD, Trailer Module Not Available, TMC Available
+V|6|TT Single, VDL: RHD, Trailer Module Available, TMC Not Available
+V|7|TT Single, VDL: RHD, Trailer Module Available, TMC Available
+V|8|TT Dual, VDL: LHD, Trailer Module Not Available, TMC Not Available
+V|9|TT Dual, VDL: LHD, Trailer Module Not Available, TMC Available
+V|A|TT Dual, VDL: LHD, Trailer Module Available, TMC Not Available
+V|B|TT Dual, VDL: LHD, Trailer Module Available, TMC Available
+V|C|TT Dual, VDL: RHD, Trailer Module Not Available, TMC Not Available
+V|D|TT Dual, VDL: RHD, Trailer Module Not Available, TMC Available
+V|E|TT Dual, VDL: RHD, Trailer Module Available, TMC Not Available
+V|F|TT Dual, VDL: RHD, Trailer Module Available, TMC Available
+N|Left Hand Drive (When user selects Driver HMI button, send driver occupancy mode CAN signal). / Right Hand Drive (When user selects Driver HMI button, send passenger occupancy mode CAN signal).
+F|1|1|7|1|Climate|Digital Audio Broadcast (DAB) / Climate Front Zones / Steering Wheel Angle Sensor / HD Radio
+V|0|DAB Disabled, Dual Zone, Steering Wheel Angle Relative, HD Radio Disabled
+V|1|DAB Disabled, Dual Zone, Steering Wheel Angle Relative, HD Radio Enabled
+V|2|DAB Disabled, Dual Zone, Steering Wheel Angle Absolute, HD Radio Disabled
+V|3|DAB Disabled, Dual Zone, Steering Wheel Angle Absolute, HD Radio Enabled
+V|4|DAB Disabled, Single Zone, Steering Wheel Angle Relative, HD Radio Disabled
+V|5|DAB Disabled, Single Zone, Steering Wheel Angle Relative, HD Radio Enabled
+V|6|DAB Disabled, Single Zone, Steering Wheel Angle Absolute, HD Radio Disabled
+V|7|DAB Disabled, Single Zone, Steering Wheel Angle Absolute, HD Radio Enabled
+V|8|DAB Enabled, Dual Zone, Steering Wheel Angle Relative, HD Radio Disabled
+V|9|DAB Enabled, Dual Zone, Steering Wheel Angle Relative, HD Radio Enabled
+V|A|DAB Enabled, Dual Zone, Steering Wheel Angle Absolute, HD Radio Disabled
+V|B|DAB Enabled, Dual Zone, Steering Wheel Angle Absolute, HD Radio Enabled
+V|C|DAB Enabled, Single Zone, Steering Wheel Angle Relative, HD Radio Disabled
+V|D|DAB Enabled, Single Zone, Steering Wheel Angle Relative, HD Radio Enabled
+V|E|DAB Enabled, Single Zone, Steering Wheel Angle Absolute, HD Radio Disabled
+V|F|DAB Enabled, Single Zone, Steering Wheel Angle Absolute, HD Radio Enabled
+F|1|1|8|1|Diagnostics|HDR Song Tagging / Sirius Song Tagging / My Temp EFP Hard Button Present / Radio Tuner Market: Non RDS Market (NA)/RDS Market (Europe, APA, SA)
+V|0|HDR Not Available, Sirius Not Available, My Temp Not Available, Non RDS Market (NA)
+V|1|HDR Not Available, Sirius Not Available, My Temp Not Available, RDS Market (Europe, APA, SA)
+V|2|HDR Not Available, Sirius Not Available, My Temp Available, Non RDS Market (NA)
+V|3|HDR Not Available, Sirius Not Available, My Temp Available, RDS Market (Europe, APA, SA)
+V|4|HDR Not Available, Sirius Available, My Temp Not Available, Non RDS Market (NA)
+V|5|HDR Not Available, Sirius Available, My Temp Not Available, RDS Market (Europe, APA, SA)
+V|6|HDR Not Available, Sirius Available, My Temp Available, Non RDS Market (NA)
+V|7|HDR Not Available, Sirius Available, My Temp Available, RDS Market (Europe, APA, SA)
+V|8|HDR Available, Sirius Not Available, My Temp Not Available, Non RDS Market (NA)
+V|9|HDR Available, Sirius Not Available, My Temp Not Available, RDS Market (Europe, APA, SA)
+V|A|HDR Available, Sirius Not Available, My Temp Available, Non RDS Market (NA)
+V|B|HDR Available, Sirius Not Available, My Temp Available, RDS Market (Europe, APA, SA)
+V|C|HDR Available, Sirius Available, My Temp Not Available, Non RDS Market (NA)
+V|D|HDR Available, Sirius Available, My Temp Not Available, RDS Market (Europe, APA, SA)
+V|E|HDR Available, Sirius Available, My Temp Available, Non RDS Market (NA)
+V|F|HDR Available, Sirius Available, My Temp Available, RDS Market (Europe, APA, SA)
+F|1|1|9|1|Seats|Rear Climate Controls / Heated Steering Wheel (HSW) / Heated/Cooled Seats HMI
+V|0|Rear Climate Not Available, HSW Not Available (or Hard Button Control), None (Hard Buttons Only or None)
+V|1|Rear Climate Not Available, HSW Not Available (or Hard Button Control), Heated Only
+V|2|Rear Climate Not Available, HSW Not Available (or Hard Button Control), Heated/Cooled
+V|3|Rear Climate Not Available, HSW Not Available (or Hard Button Control), Heated Only (3-LEVEL)
+V|4|Rear Climate Not Available, HSW Available, None (Hard Buttons Only or None)
+V|5|Rear Climate Not Available, HSW Available, Heated Only
+V|6|Rear Climate Not Available, HSW Available, Heated/Cooled
+V|7|Rear Climate Not Available, HSW Available, Heated Only (3-LEVEL)
+V|8|Rear Climate Available, HSW Not Available (or Hard Button Control), None (Hard Buttons Only or None)
+V|9|Rear Climate Available, HSW Not Available (or Hard Button Control), Heated Only
+V|A|Rear Climate Available, HSW Not Available (or Hard Button Control), Heated/Cooled
+V|B|Rear Climate Available, HSW Not Available (or Hard Button Control), Heated Only (3-LEVEL)
+V|C|Rear Climate Available, HSW Available, None (Hard Buttons Only or None)
+V|D|Rear Climate Available, HSW Available, Heated Only
+V|E|Rear Climate Available, HSW Available, Heated/Cooled
+V|F|Rear Climate Available, HSW Available, Heated Only (3-LEVEL)
+F|1|2|0|1|Branding|Brand Identification / Hybrid (HEV) / Microphone 2
+V|0|Ford, Not HEV, Microphone 2 Disabled
+V|1|Ford, Not HEV, Microphone 2 Enabled
+V|2|Ford, HEV, Microphone 2 Disabled
+V|3|Ford, HEV, Microphone 2 Enabled
+V|0|Mercury, Not HEV, Microphone 2 Disabled
+V|1|Mercury, Not HEV, Microphone 2 Enabled
+V|2|Mercury, HEV, Microphone 2 Disabled
+V|3|Mercury, HEV, Microphone 2 Enabled
+V|8|Lincoln, Not HEV, Microphone 2 Disabled
+V|9|Lincoln, Not HEV, Microphone 2 Enabled
+V|A|Lincoln, HEV, Microphone 2 Disabled
+V|B|Lincoln, HEV, Microphone 2 Enabled
+V|8|Configurable Splash Screen, Not HEV, Microphone 2 Disabled
+V|9|Configurable Splash Screen, Not HEV, Microphone 2 Enabled
+V|A|Configurable Splash Screen, HEV, Microphone 2 Disabled
+V|B|Configurable Splash Screen, HEV, Microphone 2 Enabled
+F|1|2|1|1|USB|USB2 HMI / Navigation Application / Clock Display
+V|0|USB2 Disabled, Navigation Disabled, Clock Display Time
+V|1|USB2 Disabled, Navigation Disabled, Clock Display Date
+V|2|USB2 Disabled, Navigation Disabled, Clock Display Off
+V|3|USB2 Disabled, Navigation Disabled, Reserved
+V|4|USB2 Disabled, Navigation Enabled, Clock Display Time
+V|5|USB2 Disabled, Navigation Enabled, Clock Display Date
+V|6|USB2 Disabled, Navigation Enabled, Clock Display Off
+V|7|USB2 Disabled, Navigation Enabled, Reserved
+V|8|USB2 Enabled, Navigation Disabled, Clock Display Time
+V|9|USB2 Enabled, Navigation Disabled, Clock Display Date
+V|A|USB2 Enabled, Navigation Disabled, Clock Display Off
+V|B|USB2 Enabled, Navigation Disabled, Reserved
+V|C|USB2 Enabled, Navigation Enabled, Clock Display Time
+V|D|USB2 Enabled, Navigation Enabled, Clock Display Date
+V|E|USB2 Enabled, Navigation Enabled, Clock Display Off
+V|F|USB2 Enabled, Navigation Enabled, Reserved
+F|1|2|2|1|Transmission|Number of Personalizations / Audio Visualizer / Transmission Type (TT)
+V|0|NOP Disabled, AV On, Automatic
+V|1|NOP Disabled, AV On, Manual
+V|2|NOP Disabled, AV Off, Automatic
+V|3|NOP Disabled, AV Off, Manual
+V|4|NOP Two, AV On, Automatic
+V|5|NOP Two, AV On, Manual
+V|6|NOP Two, AV Off, Automatic
+V|7|NOP Two, AV Off, Manual
+V|8|NOP Three, AV On, Automatic
+V|9|NOP Three, AV On, Manual
+V|A|NOP Three, AV Off, Automatic
+V|B|NOP Three, AV Off, Manual
+V|C|NOP Four, AV On, Automatic
+V|D|NOP Four, AV On, Manual
+V|E|NOP Four, AV Off, Automatic
+V|F|NOP Four, AV Off, Manual
+F|1|2|3|1|Interface|ECALL Message Stratergy / Non-Metric Units for Nav / Ambient Lighting (AL) / Door Keypad Menu (DKM)
+V|0|ECALL NA Strategy (CGEA 1.2), Miles/Feet, AL Not Available, DKM Not Available
+V|1|ECALL NA Strategy (CGEA 1.2), Miles/Feet, AL Not Available, DKM Available
+V|2|ECALL NA Strategy (CGEA 1.2), Miles/Feet, AL Available, DKM Not Available
+V|3|ECALL NA Strategy (CGEA 1.2), Miles/Feet, AL Available, DKM Available
+V|4|ECALL NA Strategy (CGEA 1.2), Miles/Yards, AL Not Available, DKM Not Available
+V|5|ECALL NA Strategy (CGEA 1.2), Miles/Yards, AL Not Available, DKM Available
+V|6|ECALL NA Strategy (CGEA 1.2), Miles/Yards, AL Available, DKM Not Available
+V|7|ECALL NA Strategy (CGEA 1.2), Miles/Yards, AL Available, DKM Available
+V|8|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Feet, AL Not Available, DKM Not Available
+V|9|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Feet, AL Not Available, DKM Available
+V|A|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Feet, AL Available, DKM Not Available
+V|B|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Feet, AL Available, DKM Available
+V|C|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Yards, AL Not Available, DKM Not Available
+V|D|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Yards, AL Not Available, DKM Available
+V|E|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Yards, AL Available, DKM Not Available
+V|F|ECALL EU Strategy (CGEA 1.3 or C1MCA), Miles/Yards, AL Available, DKM Available
+F|1|2|4|1|TPMS|TPMS / HW Steering Wheel Controls (SWC)
+V|0|TPMS Enabled, SWAC Not Available
+V|1|TPMS Enabled, SWAC with Volume, PTT, etc. (Variant C)
+V|2|TPMS Enabled, SWAC with Mode, Seek, etc. (Variant A)
+V|3|TPMS Enabled, Reserved
+V|8|TPMS Disabled, SWAC Not Available
+V|9|TPMS Disabled, SWAC with Volume, PTT, etc. (Variant C)
+V|A|TPMS Disabled, SWAC with Mode, Seek, etc. (Variant A)
+V|B|TPMS Disabled, Reserved
+F|1|2|5|1|Navigation|EQ Mode / Climate Control Type (CCT) / Surround Sound Available in Occupancy Mode (SSA) / Nav Repeater Format (NRF)
+V|0|EQ Disabled, CCT Automatic, SSA Available, NRF Motorola Format
+V|1|EQ Disabled, CCT Automatic, SSA Available, NRF Intel Format
+V|2|EQ Disabled, CCT Automatic, SSA Not Available, NRF Motorola Format
+V|3|EQ Disabled, CCT Automatic, SSA Not Available, NRF Intel Format
+V|4|EQ Disabled, CCT Manual, SSA Available, NRF Motorola Format
+V|5|EQ Disabled, CCT Manual, SSA Available, NRF Intel Format
+V|6|EQ Disabled, CCT Manual, SSA Not Available, NRF Motorola Format
+V|7|EQ Disabled, CCT Manual, SSA Not Available, NRF Intel Format
+V|8|EQ Enabled, CCT Automatic, SSA Available, NRF Motorola Format
+V|9|EQ Enabled, CCT Automatic, SSA Available, NRF Intel Format
+V|A|EQ Enabled, CCT Automatic, SSA Not Available, NRF Motorola Format
+V|B|EQ Enabled, CCT Automatic, SSA Not Available, NRF Intel Format
+V|C|EQ Enabled, CCT Manual, SSA Available, NRF Motorola Format
+V|D|EQ Enabled, CCT Manual, SSA Available, NRF Intel Format
+V|E|EQ Enabled, CCT Manual, SSA Not Available, NRF Motorola Format
+V|F|EQ Enabled, CCT Manual, SSA Not Available, NRF Intel Format
+F|1|2|6|1|Vehicle_Settings|Plug-in High Efficiency Vehicle (PHEV) / Battery Electric Vehicle (BEV) / Ford Works (FW) / Front Camera (FC)
+V|0|PHEV Not Available, BEV Not Available, FW Not Available, FC Not Available
+V|1|PHEV Not Available, BEV Not Available, FW Not Available, FC Available
+V|2|PHEV Not Available, BEV Not Available, FW Available, FC Not Available
+V|3|PHEV Not Available, BEV Not Available, FW Available, FC Available
+V|4|PHEV Not Available, BEV Available, FW Not Available, FC Not Available
+V|5|PHEV Not Available, BEV Available, FW Not Available, FC Available
+V|6|PHEV Not Available, BEV Available, FW Available, FC Not Available
+V|7|PHEV Not Available, BEV Available, FW Available, FC Available
+V|8|PHEV Available, BEV Not Available, FW Not Available, FC Not Available
+V|9|PHEV Available, BEV Not Available, FW Not Available, FC Available
+V|A|PHEV Available, BEV Not Available, FW Available, FC Not Available
+V|B|PHEV Available, BEV Not Available, FW Available, FC Available
+V|C|PHEV Available, BEV Available, FW Not Available, FC Not Available
+V|D|PHEV Available, BEV Available, FW Not Available, FC Available
+V|E|PHEV Available, BEV Available, FW Available, FC Not Available
+V|F|PHEV Available, BEV Available, FW Available, FC Available
+F|1|2|7|1|Audio|DM6 HMI / Number of Bladders [MCS or WOW Seat] / External CD (ECD)
+V|0|DM6 Off, 9 Bladders, ECD Not Present
+V|1|DM6 Off, 9 Bladders, ECD Present
+V|2|DM6 Off, 3 Bladders, ECD Not Present
+V|3|DM6 Off, 3 Bladders, ECD Present
+V|4|DM6 Off, 7 Bladders, ECD Not Present
+V|5|DM6 Off, 7 Bladders, ECD Present
+V|6|DM6 Off, 11 Bladders, ECD Not Present
+V|7|DM6 Off, 11 Bladders, ECD Present
+V|8|DM6 On, 9 Bladders, ECD Not Present
+V|9|DM6 On, 9 Bladders, ECD Present
+V|A|DM6 On, 3 Bladders, ECD Not Present
+V|B|DM6 On, 3 Bladders, ECD Present
+V|C|DM6 On, 7 Bladders, ECD Not Present
+V|D|DM6 On, 7 Bladders, ECD Present
+V|E|DM6 On, 11 Bladders, ECD Not Present
+V|F|DM6 On, 11 Bladders, ECD Present
+F|1|2|8|1|Vehicle_Settings|CGEA Version / Heated Windshield / Rear Climate Type (Only Applicable when Rear Climate Configured)
+V|0|CGEA Ver. 1.2/C1MCA, Heated Windshield Disabled, Rear Climate Manual w/o Air Flow Mode
+V|1|CGEA Ver. 1.2/C1MCA, Heated Windshield Disabled, Rear Climate Manual w/Air Flow Mode
+V|2|CGEA Ver. 1.2/C1MCA, Heated Windshield Disabled, Rear Climate Automatic
+V|3|CGEA Ver. 1.2/C1MCA, Heated Windshield Disabled, Rear Climate Fan Only
+V|4|CGEA Ver. 1.2/C1MCA, Heated Windshield Enabled, Rear Climate Manual w/o Air Flow Mode
+V|5|CGEA Ver. 1.2/C1MCA, Heated Windshield Enabled, Rear Climate Manual w/Air Flow Mode
+V|6|CGEA Ver. 1.2/C1MCA, Heated Windshield Enabled, Rear Climate Automatic
+V|7|CGEA Ver. 1.2/C1MCA, Heated Windshield Enabled, Rear Climate Fan Only
+V|8|CGEA Ver. 1.3, Heated Windshield Disabled, Rear Climate Manual w/o Air Flow Mode
+V|9|CGEA Ver. 1.3, Heated Windshield Disabled, Rear Climate Manual w/Air Flow Mode
+V|A|CGEA Ver. 1.3, Heated Windshield Disabled, Rear Climate Automatic
+V|B|CGEA Ver. 1.3, Heated Windshield Disabled, Rear Climate Fan Only
+V|C|CGEA Ver. 1.3, Heated Windshield Enabled, Rear Climate Manual w/o Air Flow Mode
+V|D|CGEA Ver. 1.3, Heated Windshield Enabled, Rear Climate Manual w/Air Flow Mode
+V|E|CGEA Ver. 1.3, Heated Windshield Enabled, Rear Climate Automatic
+V|F|CGEA Ver. 1.3, Heated Windshield Enabled, Rear Climate Fan Only
+F|1|2|9|1|Radio|Sirius Travel Link (TL) / Vehicle Speed Network (VS) / Multi-Contour Seats (MCS)
+V|0|Travel Link Disabled, VS I-CAN, Multi-Contour Seats Disabled
+V|1|Travel Link Disabled, VS I-CAN, Multi-Contour Seats Enabled
+V|2|Travel Link Disabled, VS MS-CAN (425), Multi-Contour Seats Disabled
+V|3|Travel Link Disabled, VS MS-CAN (425), Multi-Contour Seats Enabled
+V|4|Travel Link Disabled, VS MS-CAN (3A), Multi-Contour Seats Disabled
+V|5|Travel Link Disabled, VS MS-CAN (3A), Multi-Contour Seats Enabled
+V|6|Travel Link Disabled, Undefined, Multi-Contour Seats Disabled
+V|7|Travel Link Disabled, Undefined, Multi-Contour Seats Enabled
+V|8|Travel Link Enabled, VS I-CAN, Multi-Contour Seats Disabled
+V|9|Travel Link Enabled, VS I-CAN, Multi-Contour Seats Enabled
+V|A|Travel Link Enabled, VS MS-CAN (425), Multi-Contour Seats Disabled
+V|B|Travel Link Enabled, VS MS-CAN (425), Multi-Contour Seats Enabled
+V|C|Travel Link Enabled, VS MS-CAN (3A), Multi-Contour Seats Disabled
+V|D|Travel Link Enabled, VS MS-CAN (3A), Multi-Contour Seats Enabled
+V|E|Travel Link Enabled, Undefined, Multi-Contour Seats Disabled
+V|F|Travel Link Enabled, Undefined, Multi-Contour Seats Enabled
+F|2|1|0|4|Region|Country Code / Region Setting
+F|2|1|4|2|Theme|Boot Screen Animations Sync Version 2 (Splash Screens)
+V|00|Default/Not Programmed
+V|01|Ford/Lincoln
+V|02|Not Used
+V|03|Lincoln Black Label
+V|04|Lincoln Presidential
+V|05|Raptor
+V|06|Non-Shelby Mustang
+V|07|Shelby Mustang
+V|08|Vignale
+V|09|Shelby Mustang R1
+V|0A|Revised Ford Welcome Animation Strategy
+V|0B|Unknown
+V|0C|RS
+V|0D|Unknown
+V|0E|Unknown
+V|0F|Unknown
+F|2|1|6|2|Camera|Vehicle Style in Camera Views
+V|00|None
+V|01|Sedan
+V|02|Convertible/Coupe
+V|03|Pickup Truck
+V|04|SUV/CUV
+V|05|Van
+V|06|Hatchback
+F|2|1|8|1|Camera|Smart Data Link Connector (SDLC) / Vehicle settings - B-car Only / Rear View Camera (RVC) Split View / 360 Camera View
+V|0|SDLC Not Present, B-car On, RVC SV Not Available, 360 CV Not Available
+V|1|SDLC Not Present, B-car On, RVC SV Not Available, 360 CV Available
+V|2|SDLC Not Present, B-car On, RVC SV Available, 360 CV Not Available
+V|3|SDLC Not Present, B-car On, RVC SV Available, 360 CV Available
+V|4|SDLC Not Present, B-car Off, RVC SV Not Available, 360 CV Not Available
+V|5|SDLC Not Present, B-car Off, RVC SV Not Available, 360 CV Available
+V|6|SDLC Not Present, B-car Off, RVC SV Available, 360 CV Not Available
+V|7|SDLC Not Present, B-car Off, RVC SV Available, 360 CV Available
+V|8|SDLC Present, B-car On, RVC SV Not Available, 360 CV Not Available
+V|9|SDLC Present, B-car On, RVC SV Not Available, 360 CV Available
+V|A|SDLC Present, B-car On, RVC SV Available, 360 CV Not Available
+V|B|SDLC Present, B-car On, RVC SV Available, 360 CV Available
+V|C|SDLC Present, B-car Off, RVC SV Not Available, 360 CV Not Available
+V|D|SDLC Present, B-car Off, RVC SV Not Available, 360 CV Available
+V|E|SDLC Present, B-car Off, RVC SV Available, 360 CV Not Available
+V|F|SDLC Present, B-car Off, RVC SV Available, 360 CV Available
+N|SDLC: If present, I-CAN Diag will be turned off regardless of setting for I-CAN diagnostics.
+F|2|1|9|1|Vehicle_Settings|B299 Platform (Subcompact) Strategy / DAFVC Split View / Hill Start Assist (B-Car Only) / ESP Setting (B-Car Only)
+V|0|B299 Strategy Not Available, DAFVC Not Available, Hill Start (B-Car) Off, ESP (B-Car) Off
+V|1|B299 Strategy Not Available, DAFVC Not Available, Hill Start (B-Car) Off, ESP (B-Car) On
+V|2|B299 Strategy Not Available, DAFVC Not Available, Hill Start (B-Car) On, ESP (B-Car) Off
+V|3|B299 Strategy Not Available, DAFVC Not Available, Hill Start (B-Car) On, ESP (B-Car) On
+V|4|B299 Strategy Not Available, DAFVC Available, Hill Start (B-Car) Off, ESP (B-Car) Off
+V|5|B299 Strategy Not Available, DAFVC Available, Hill Start (B-Car) Off, ESP (B-Car) On
+V|6|B299 Strategy Not Available, DAFVC Available, Hill Start (B-Car) On, ESP (B-Car) Off
+V|7|B299 Strategy Not Available, DAFVC Available, Hill Start (B-Car) On, ESP (B-Car) On
+V|8|B299 Strategy Available, DAFVC Not Available, Hill Start (B-Car) Off, ESP (B-Car) Off
+V|9|B299 Strategy Available, DAFVC Not Available, Hill Start (B-Car) Off, ESP (B-Car) On
+V|A|B299 Strategy Available, DAFVC Not Available, Hill Start (B-Car) On, ESP (B-Car) Off
+V|B|B299 Strategy Available, DAFVC Not Available, Hill Start (B-Car) On, ESP (B-Car) On
+V|C|B299 Strategy Available, DAFVC Available, Hill Start (B-Car) Off, ESP (B-Car) Off
+V|D|B299 Strategy Available, DAFVC Available, Hill Start (B-Car) Off, ESP (B-Car) On
+V|E|B299 Strategy Available, DAFVC Available, Hill Start (B-Car) On, ESP (B-Car) Off
+V|F|B299 Strategy Available, DAFVC Available, Hill Start (B-Car) On, ESP (B-Car) On
+F|2|2|0|1|Radio|ESP Hard Button Timer - B-Car Platform (Subcompact) Only / Message Center HMI - B-Car Platform (Subcompact) Only / List Browser
+V|0|ESP Hard Button Timer FoE, Message Center HMI Off, List Browser Navigation and Media
+V|1|ESP Hard Button Timer FoE, Message Center HMI Off, List Browser Navigation Only
+V|2|ESP Hard Button Timer FoE, Message Center HMI Off, List Browser None
+V|3|Reserved
+V|4|ESP Hard Button Timer FoE, Message Center HMI On, List Browser Navigation and Media
+V|5|ESP Hard Button Timer FoE, Message Center HMI On, List Browser Navigation Only
+V|6|ESP Hard Button Timer FoE, Message Center HMI On, List Browser None
+V|7|Reserved
+V|8|ESP Hard Button Timer FNA, Message Center HMI Off, List Browser Navigation and Media
+V|9|ESP Hard Button Timer FNA, Message Center HMI Off, List Browser Navigation Only
+V|A|ESP Hard Button Timer FNA, Message Center HMI Off, List Browser None
+V|B|Reserved
+V|C|ESP Hard Button Timer FNA, Message Center HMI On, List Browser Navigation and Media
+V|D|ESP Hard Button Timer FNA, Message Center HMI On, List Browser Navigation Only
+V|E|ESP Hard Button Timer FNA, Message Center HMI On, List Browser None
+V|F|Reserved
+F|2|2|1|1|HUD|Electronic Horizon / Outside Temperature HMI / Flank Guard HMI
+V|0|Electronic Horizon Off, Outside Temp Display Off, Flank Guard Side Sensors Off
+V|1|Electronic Horizon Off, Outside Temp Display Off, Flank Guard Side Sensors On
+V|2|Electronic Horizon Off, Outside Temp Display On, Flank Guard Side Sensors Off
+V|3|Electronic Horizon Off, Outside Temp Display On, Flank Guard Side Sensors On
+V|4|Electronic Horizon EH, Outside Temp Display Off, Flank Guard Side Sensors Off
+V|5|Electronic Horizon EH, Outside Temp Display Off, Flank Guard Side Sensors On
+V|6|Electronic Horizon EH, Outside Temp Display On, Flank Guard Side Sensors Off
+V|7|Electronic Horizon EH, Outside Temp Display On, Flank Guard Side Sensors On
+V|8|Electronic Horizon On/SpeedLimit On, Outside Temp Display Off, Flank Guard Side Sensors Off
+V|9|Electronic Horizon On/SpeedLimit On, Outside Temp Display Off, Flank Guard Side Sensors On
+V|A|Electronic Horizon On/SpeedLimit On, Outside Temp Display On, Flank Guard Side Sensors Off
+V|B|Electronic Horizon On/SpeedLimit On, Outside Temp Display On, Flank Guard Side Sensors On
+V|C|Electronic Horizon On/SpeedLimit Off, Outside Temp Display Off, Flank Guard Side Sensors Off
+V|D|Electronic Horizon On/SpeedLimit Off, Outside Temp Display Off, Flank Guard Side Sensors On
+V|E|Electronic Horizon On/SpeedLimit Off, Outside Temp Display On, Flank Guard Side Sensors Off
+V|F|Electronic Horizon On/SpeedLimit Off, Outside Temp Display On, Flank Guard Side Sensors On
+F|2|2|2|1|Vehicle_Settings|ECO Mode / Parking Brake Type / Electronic Stability Control (ESC) (ST Vehicles Only) / Rain Sensor (B-Car Platform (Subcompact) Only)
+V|0|ECO Disabled, Park Brake Type Mechanical, ESC Disabled, Rain Sensor Disabled
+V|1|ECO Disabled, Park Brake Type Mechanical, ESC Disabled, Rain Sensor Enabled
+V|2|ECO Disabled, Park Brake Type Mechanical, ESC Enabled, Rain Sensor Disabled
+V|3|ECO Disabled, Park Brake Type Mechanical, ESC Enabled, Rain Sensor Enabled
+V|4|ECO Disabled, Park Brake Type Electronic, ESC Disabled, Rain Sensor Disabled
+V|5|ECO Disabled, Park Brake Type Electronic, ESC Disabled, Rain Sensor Enabled
+V|6|ECO Disabled, Park Brake Type Electronic, ESC Enabled, Rain Sensor Disabled
+V|7|ECO Disabled, Park Brake Type Electronic, ESC Enabled, Rain Sensor Enabled
+V|8|ECO Enabled, Park Brake Type Mechanical, ESC Disabled, Rain Sensor Disabled
+V|9|ECO Enabled, Park Brake Type Mechanical, ESC Disabled, Rain Sensor Enabled
+V|A|ECO Enabled, Park Brake Type Mechanical, ESC Enabled, Rain Sensor Disabled
+V|B|ECO Enabled, Park Brake Type Mechanical, ESC Enabled, Rain Sensor Enabled
+V|C|ECO Enabled, Park Brake Type Electronic, ESC Disabled, Rain Sensor Disabled
+V|D|ECO Enabled, Park Brake Type Electronic, ESC Disabled, Rain Sensor Enabled
+V|E|ECO Enabled, Park Brake Type Electronic, ESC Enabled, Rain Sensor Disabled
+V|F|ECO Enabled, Park Brake Type Electronic, ESC Enabled, Rain Sensor Enabled
+F|2|2|3|1|Interface|Hazard Spot Warning / MyKey Settings - B-Car Platform (Subcompact) Only / Trailer Backup Assist (TBA) / Rear Defrost (RD)
+V|0|Hazard Spot Not Available, MyKey Not Available, TBA Not Available, RD On
+V|1|Hazard Spot Not Available, MyKey Not Available, TBA Not Available, RD Off
+V|2|Hazard Spot Not Available, MyKey Not Available, TBA Available, RD On
+V|3|Hazard Spot Not Available, MyKey Not Available, TBA Available, RD Off
+V|4|Hazard Spot Not Available, MyKey Available, TBA Not Available, RD On
+V|5|Hazard Spot Not Available, MyKey Available, TBA Not Available, RD Off
+V|6|Hazard Spot Not Available, MyKey Available, TBA Available, RD On
+V|7|Hazard Spot Not Available, MyKey Available, TBA Available, RD Off
+V|8|Hazard Spot Available, MyKey Not Available, TBA Not Available, RD On
+V|9|Hazard Spot Available, MyKey Not Available, TBA Not Available, RD Off
+V|A|Hazard Spot Available, MyKey Not Available, TBA Available, RD On
+V|B|Hazard Spot Available, MyKey Not Available, TBA Available, RD Off
+V|C|Hazard Spot Available, MyKey Available, TBA Not Available, RD On
+V|D|Hazard Spot Available, MyKey Available, TBA Not Available, RD Off
+V|E|Hazard Spot Available, MyKey Available, TBA Available, RD On
+V|F|Hazard Spot Available, MyKey Available, TBA Available, RD Off
+F|2|2|4|1|Parking|Deep Sleep (DS) / Revel Sound System / Parking Distance Control (PDC) Architecture (CGEA 1.3 / CIMCA) / Telematic Control Unit (TCU)
+V|0|DS Off, RSS/B&O Not Present, PDC CGEA 1.3, TCU Not Present
+V|1|DS Off, RSS/B&O Not Present, PDC CGEA 1.3, TCU Present
+V|2|DS Off, RSS/B&O Not Present, PDC CIMCA, TCU Not Present
+V|3|DS Off, RSS/B&O Not Present, PDC CIMCA, TCU Present
+V|4|DS Off, RSS/B&O Present, PDC CGEA 1.3, TCU Not Present
+V|5|DS Off, RSS/B&O Present, PDC CGEA 1.3, TCU Present
+V|6|DS Off, RSS/B&O Present, PDC CIMCA, TCU Not Present
+V|7|DS Off, RSS/B&O Present, PDC CIMCA, TCU Present
+V|8|DS On, RSS/B&O Not Present, PDC CGEA 1.3, TCU Not Present
+V|9|DS On, RSS/B&O Not Present, PDC CGEA 1.3, TCU Present
+V|A|DS On, RSS/B&O Not Present, PDC CIMCA, TCU Not Present
+V|B|DS On, RSS/B&O Not Present, PDC CIMCA, TCU Present
+V|C|DS On, RSS/B&O Present, PDC CGEA 1.3, TCU Not Present
+V|D|DS On, RSS/B&O Present, PDC CGEA 1.3, TCU Present
+V|E|DS On, RSS/B&O Present, PDC CIMCA, TCU Not Present
+V|F|DS On, RSS/B&O Present, PDC CIMCA, TCU Present
+F|2|2|5|1|Radio|A/V Input
+V|0|A/V Input Enabled
+V|8|A/V Input Disabled
+F|2|2|6|4||Not Defined
+N|Not Defined
+F|2|3|0|4||Not Defined
+N|Not Defined
+F|3|1|0|2||Vehicle Format
+N|Vehicle Format
+F|3|1|2|2|Vehicle_Settings|WERS Engine Code (First Letter)
+N|WERS Engine Code (First Letter)
+F|3|1|4|2|Vehicle_Settings|WERS Engine Code (Second Letter)
+N|WERS Engine Code (Second Letter)
+F|3|1|6|2|Vehicle_Settings|Drivetrain Type
+N|0=FWD / 1=RWD / 2=AWD / 3=4WD / 4=Dually 2WD / 5=Dually 4WD
+F|3|1|8|2||Not Defined
+N|Not Defined
+F|4|1|0|2|Radio|Audio Player Type
+V|00|No Media
+V|01|CD/MP3
+V|02|CD Changer MP3
+V|03|DVD MP3
+V|04|CD Harddrive
+F|4|1|2|2|USB|USB / IPod
+V|01|Show USB in Device List
+V|02|Show IPod in Device List
+V|03|Show USB & IPod in Device List
+V|04|Show USB in Device List (Interface in IAM)
+V|05|Show IPod in Device List (Interface in IAM)
+V|06|Show USB & Ipod in Device List (Interface in IAM)
+N|00-No USB/Ipod in Device List
+F|4|1|4|2|Bluetooth|Bluetooth (BT)
+V|00|Disable BT Phone in Display, Disable BT Audio in Device List, Disable BT Navigation Support
+V|01|Enable BT Phone in Display, Disable BT Audio in Device List, Disable BT Navigation Support
+V|02|Enable BT Phone in Display, Enable BT Audio in Device List, Disable BT Navigation Support
+V|03|Reserved
+V|04|Enable BT Phone in Display, Enable BT Audio in Device List, Disable BT Navigation Support
+V|05|Enable BT Phone in Display, Enable BT Audio in Device List, Enable BT Navigation Support
+V|06|Disable BT Phone in Display, Enable BT Audio in Device List, Disable BT Navigation Support
+V|07|Reserved
+F|4|1|6|2|Climate|Climate Quadrant (Climate Control Repeater (CCR) for Automatic Domain)
+V|00|Enable Climate Control Repeater for Dual Climate Control
+V|01|Disable Climate Control Repeater
+V|02|Enable Climate Control Repeater for Single Climate Control
+V|03|Disable Climate Control Repeater
+F|4|1|8|2||Not Defined
+N|Not Defined
+F|4|2|0|1|Lighting|MCM
+V|0|MFD_ConICPConfiguration Invalid
+V|1|MFD_ConICPConfiguration ICP Level 1
+V|2|MFD_ConICPConfiguration ICP Level 2
+V|3|MFD_ConICPConfiguration ICP LowNAVMED
+V|4|MFD_ConICPConfiguration ICP Level 4
+F|4|2|1|1|Lighting|Dimming
+V|0|MFDDimmLvl (LIN) = Ill BEZ ACU (CAN)
+V|1|MFDDimmLvl (LIN) = Ill BEZ HLA (CAN)
+F|4|2|2|2|Parking|Active Park Assist (APA) / Park Out Assist (POA) / Perpendicular Park Assist (PPA) / Semi-Auto Parallel Park Assist (SAPP)
+V|00|No PDC/PSM/SAPP
+V|01|Rear PDC (4 Sensors)
+V|02|Rear/Front PDC (8 Sensors)
+V|03|Rear/Front PDC SAPP (NA HMI)
+V|04|Rear SAPP (NA HMI)
+V|05|Front/Rear PDC SAPP (EU HMI)
+V|06|Rear SAPP (EU HMI)
+V|07|Rear/Front PDC with APA (12 Sensors) (APA + SAAP + PPA + POA)
+V|08|APA Lite (SAPP) (10 or less Sensors) (Parallel Park Only)
+V|09|APA Lite Plus (SAPP/POA) (10 Sensors) (Parallel and Park Out Only)
