@@ -1063,6 +1063,46 @@ static void tool_bms(lv_obj_t* parent) {
 }
 
 // ---- Tool: Cluster-swap wizard (Fusion Sport -> Mondeo/MKZ digital cluster) ----
+// Verified module-720 as-built for a 2017 Fusion Sport 2.7TT AWD running the LP5T-10849-CA
+// digital cluster. Template for other CGEA models - the values differ where the options
+// (fuel tank, drive, country, features) differ. The on-device "Apply" button writes these.
+static const char* const kClusterTargets720[] = {
+  "720-01-01  CF27 7E68 F6FB", "720-01-02  0E1F 99F0",
+  "720-02-01  79B4 3C55 1E0C", "720-02-02  2A80 FFD4",
+  "720-03-01  E002 AA00 00B7", "720-03-02  888C 2868",
+  "720-04-01  E280 03C0 0051", "720-04-02  4341 02B3",
+  "720-05-01  C038 0100 0026", "720-05-02  7000 009E",
+  "720-06-01  69B7 8000 A06E", "720-06-02  4C00 007B",
+  "720-07-01  0001 0054 40C4", "720-07-02  B100 8364",
+};
+static const int kClusterTargets720N = (int)(sizeof(kClusterTargets720) / sizeof(kClusterTargets720[0]));
+
+static void cluster_apply_go_cb(lv_event_t*) {
+  ui_modal_close();
+  app_apply_ab_preset(0x720, kClusterTargets720, kClusterTargets720N, "Fusion Sport cluster as-built");
+}
+static void cluster_apply_cb(lv_event_t*) {
+  const Pal& p = pal();
+  lv_obj_t* body = ui_modal_open("Apply cluster as-built now?", false);
+  lv_obj_t* list = ui_col(body, 6);
+  lv_obj_set_flex_grow(list, 1);
+  lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  ui_wrap_label(list,
+                "This reads module 720 now, overlays the verified Fusion Sport AWD values, saves the "
+                "original to a backup file, then writes and reads back every changed block to confirm it - "
+                "right here on the device, no FORScan.", F16, p.text);
+  ui_wrap_label(list,
+                "Apply this only on a 2017 Fusion Sport 2.7 AWD, or a car you've confirmed uses the same "
+                "values. On any other model, use the list as a template and set your own values in the "
+                "As-Built tab instead - wrong fuel/tank bits will double or dead the fuel gauge.", F14, p.red);
+  ui_wrap_label(list, "Ignition ON, engine OFF, battery healthy. Don't power anything off until it finishes.", F14, p.text2);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+  ui_button(btns, LV_SYMBOL_UPLOAD "  Apply now", BTN_RED, cluster_apply_go_cb);
+}
+
 static int s_wizStep = 0;
 static const int kWizSteps = 6;
 static void wiz_prev_cb(lv_event_t*) { if (s_wizStep > 0) { s_wizStep--; ui_refresh(); } }
@@ -1153,7 +1193,12 @@ static void tool_cluster_wizard(lv_obj_t* parent) {
         "720-06-01  69B7 8000 A06E", "720-06-02  4C00 007B",
         "720-07-01  0001 0054 40C4", "720-07-02  B100 8364",
       };
-      for (auto* s : kTargets) ui_label(body, s, F14, p.text);
+      for (auto* s : kClusterTargets720) ui_label(body, s, F14, p.text);
+      ui_button(body, LV_SYMBOL_UPLOAD "  Apply these to the cluster now", BTN_GOLD, cluster_apply_cb);
+      ui_wrap_label(body,
+                    "Writes the values above straight to module 720 on this device (reads it, backs up the "
+                    "original, writes, verifies) - no FORScan. Fusion Sport AWD template only; see the dialog.",
+                    F12, p.text2);
       ui_label(body, "Firmware (saddle-tank / AWD cars)", F16, p.gold);
       ui_wrap_label(body,
                     "If your car has a dual-sender saddle tank (most AWD), the donor's FWD strategy "
@@ -1247,6 +1292,144 @@ static void tool_gauges(lv_obj_t* parent) {
   app_start_live();  // begin / continue polling (no-op if already running)
 }
 
+// ---- Tool: PATS / key programming ----
+static void pats_read_cb(lv_event_t*) { app_pats_read(); }
+
+static void tool_pats(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_SETTINGS, "PATS / Keys");
+  lv_obj_t* body = tool_body(parent);
+  ui_wrap_label(body,
+                "PATS is Ford's passive anti-theft (immobilizer). This reads how keys and PATS are set up on "
+                "your car and walks the key-add methods. Legal on vehicles you own - the same job FORScan and "
+                "your Autel KM100 do.", F16, p.text);
+
+  ui_label(body, "Immobilizer configuration", F16, p.gold);
+  if (g_app.pats.read) {
+    ui_label(body, g_app.pats.securityAccessAllowed ? LV_SYMBOL_OK "  Timed security access: Allowed"
+                                                     : LV_SYMBOL_CLOSE "  Timed security access: Not allowed",
+             F14, p.text2);
+    ui_label(body, g_app.pats.keyReadFeature ? LV_SYMBOL_OK "  Key read feature: On"
+                                             : LV_SYMBOL_CLOSE "  Key read feature: Off", F14, p.text2);
+    if (g_app.pats.immobilizerType >= 0) {
+      char s[48];
+      snprintf(s, sizeof(s), LV_SYMBOL_LIST "  Transceiver type cfg: %d", g_app.pats.immobilizerType);
+      ui_label(body, s, F14, p.text2);
+    }
+  } else {
+    ui_wrap_label(body, "Read the body control module to see how PATS is configured on this car.", F14, p.text2);
+  }
+  ui_button(body, LV_SYMBOL_DOWNLOAD "  Read PATS config", BTN_GOLD, pats_read_cb);
+
+  ui_label(body, "Add a key - manual method (needs 2 working keys)", F16, p.gold);
+  ui_wrap_label(body,
+                "Ford's published owner procedure - no tool, no codes:\n"
+                "1.  Insert the 1st already-programmed key, turn to ON (engine off), then OFF. Remove it.\n"
+                "2.  Within ~5 s insert the 2nd already-programmed key, ON, then OFF. Remove it.\n"
+                "3.  Within ~10 s insert the NEW key and turn ON. The theft light glows a few seconds then "
+                "goes out - the key is programmed.\n"
+                "Repeat for each extra key (most Fords hold up to 8).", F14, p.text2);
+
+  ui_label(body, "Erase all / add with one or no keys", F16, p.gold);
+  ui_wrap_label(body,
+                "That path needs PATS security access: the module gives a seed (outcode) and you enter the "
+                "matching incode. Your KM100 / FORScan already compute that incode, so the device just relays "
+                "it - it doesn't need Ford's algorithm, and I won't reproduce that algorithm in open firmware "
+                "(that's the part that would turn any dongle into a theft tool).", F14, p.text2);
+  ui_wrap_label(body,
+                "The seed level and erase/program routine differ per platform, and I won't send a guessed "
+                "routine to your immobilizer. Run a key-add in FORScan or the KM100 with CAN logging on your "
+                "Fusion / F-150 / Focus, send me the trace, and I'll wire the exact verified sequence here - "
+                "the UDS plumbing (session, 0x27 security access, 0x31 routines) is already in place.",
+                F12, p.text2);
+}
+
+// ---- Tool: SYNC 1/2 -> SYNC 3 retrofit wizard ----
+static int s_syncStep = 0;
+static const int kSyncSteps = 5;
+static void sync_prev_cb(lv_event_t*) { if (s_syncStep > 0) { s_syncStep--; ui_refresh(); } }
+static void sync_next_cb(lv_event_t*) { if (s_syncStep + 1 < kSyncSteps) { s_syncStep++; ui_refresh(); } }
+// Jump to the As-Built tab preset to the APIM so the user can load/edit/write 7D0 there.
+static void sync_open_asbuilt_cb(lv_event_t*) {
+  for (int i = 0; i < g_app.moduleCount; i++)
+    if (g_app.modules[i].addr == 0x7D0) { app_select_module(i); break; }
+  g_app.page = Page::AsBuilt;
+  ui_refresh();
+}
+
+static void tool_sync3(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_t* head = tool_header(parent, LV_SYMBOL_AUDIO, "SYNC 3 Retrofit");
+  char sp[16];
+  snprintf(sp, sizeof(sp), "Step %d / %d", s_syncStep + 1, kSyncSteps);
+  ui_chip(head, sp, p.goldSoft, p.gold);
+  lv_obj_t* body = tool_body(parent);
+
+  switch (s_syncStep) {
+    case 0:
+      ui_label(body, "SYNC 1 / 2 -> SYNC 3 retrofit", F20, p.text);
+      ui_wrap_label(body,
+                    "Guides swapping an older SYNC (or MyFord Touch) head unit to SYNC 3 on CGEA cars. You "
+                    "supply the SYNC 3 APIM (7D0), screen and the right harness/USB hub for your car; this "
+                    "tablet does the as-built so the APIM boots as YOUR vehicle - no FORScan.", F16, p.text2);
+      ui_wrap_label(body,
+                    "You need: a SYNC 3 APIM with a part/version that suits your car, the matching touchscreen, "
+                    "the correct APIM connector/harness and USB hub, and this tablet on the car. Keep your old "
+                    "APIM until it all works.", F14, p.text2);
+      break;
+    case 1:
+      ui_label(body, "1. Back up the current APIM", F20, p.text);
+      ui_wrap_label(body,
+                    "With the ORIGINAL head unit still fitted: open the As-Built tab, read module 7D0 (APIM) "
+                    "and press Backup. That stores the factory config so you can always go back.", F16, p.text2);
+      ui_button(body, LV_SYMBOL_LIST "  Open As-Built (7D0)", BTN_OUTLINE, sync_open_asbuilt_cb);
+      break;
+    case 2:
+      ui_label(body, "2. Fit the SYNC 3 hardware", F20, p.text);
+      ui_wrap_label(body,
+                    "Ignition off. Fit the SYNC 3 APIM, touchscreen and USB hub with the correct harness for "
+                    "your car. Seat every connector. Then ignition ON (engine off) and reconnect the tablet.",
+                    F16, p.text2);
+      ui_wrap_label(body,
+                    "At first boot SYNC 3 may show a wrong variant, no nav, missing steering-wheel audio, or "
+                    "set U-codes until the as-built and gateway config match your car - the next step fixes it.",
+                    F14, p.text2);
+      break;
+    case 3:
+      ui_label(body, "3. Apply the APIM as-built (on-device)", F20, p.text);
+      ui_wrap_label(body,
+                    "Set module 7D0 for YOUR car and write it here - no FORScan. Pick a source:", F16, p.text2);
+      ui_wrap_label(body,
+                    "- From a file: generate your SYNC 3 APIM config (e.g. CyanLabs), copy it to the SD card, "
+                    "then in the As-Built tab use Restore to load it and Write to apply.\n"
+                    "- By hand: in the As-Built tab read 7D0 and edit the lines (variant, nav on/off, "
+                    "steering-wheel controls, bezel type, cameras) to match your car, then Write.",
+                    F14, p.text2);
+      ui_button(body, LV_SYMBOL_LIST "  Open As-Built (7D0)", BTN_GOLD, sync_open_asbuilt_cb);
+      ui_wrap_label(body,
+                    "Both routes read-modify-write and verify on the device. Send me your target APIM part and "
+                    "options and I'll add a verified one-tap preset here, like the cluster wizard has. (Pulling "
+                    "the stock as-built straight from your VIN online is coming too.)", F12, p.text2);
+      break;
+    case 4:
+      ui_label(body, "4. Finish & master reset", F20, p.text);
+      ui_wrap_label(body,
+                    "After the as-built takes: do a SYNC 3 Master Reset (Settings > General), set clock, units "
+                    "and language, and confirm steering-wheel audio, reverse camera and USB all work. If a "
+                    "gateway/VIN mismatch throws U-codes, set the VIN/config as-built on the gateway too, then "
+                    "clear codes from the DTCs tab.", F16, p.text2);
+      break;
+  }
+
+  lv_obj_t* pager = ui_row(body);
+  lv_obj_set_flex_align(pager, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_top(pager, 6, 0);
+  lv_obj_t* prev = ui_button(pager, LV_SYMBOL_LEFT "  Back", BTN_OUTLINE, sync_prev_cb);
+  ui_set_enabled(prev, s_syncStep > 0);
+  if (s_syncStep + 1 < kSyncSteps) ui_button(pager, "Next  " LV_SYMBOL_RIGHT, BTN_GOLD, sync_next_cb);
+  else ui_button(pager, LV_SYMBOL_OK "  Done", BTN_GOLD, tool_back_cb);
+}
+
 // Launcher card
 static void tool_card(lv_obj_t* parent, int idx, const char* icon, const char* title, const char* desc,
                       bool enabled) {
@@ -1289,6 +1472,8 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 1) { tool_bms(parent); return; }
   if (g_app.toolSel == 2) { if (s_wizStep < 0 || s_wizStep >= kWizSteps) s_wizStep = 0; tool_cluster_wizard(parent); return; }
   if (g_app.toolSel == 3) { tool_gauges(parent); return; }
+  if (g_app.toolSel == 4) { tool_pats(parent); return; }
+  if (g_app.toolSel == 5) { if (s_syncStep < 0 || s_syncStep >= kSyncSteps) s_syncStep = 0; tool_sync3(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1297,6 +1482,8 @@ void page_tools(lv_obj_t* parent) {
   tool_card(parent, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
   tool_card(parent, 2, LV_SYMBOL_LIST, "Cluster-Swap Wizard", "Guided CGEA digital-cluster retrofit.", true);
   tool_card(parent, 3, LV_SYMBOL_EYE_OPEN, "Live Gauges", "Real-time RPM, boost, temps and throttle.", true);
+  tool_card(parent, 4, LV_SYMBOL_SETTINGS, "PATS / Keys", "Immobilizer config and key-programming methods.", true);
+  tool_card(parent, 5, LV_SYMBOL_AUDIO, "SYNC 3 Retrofit", "Guided SYNC 1/2 -> SYNC 3 swap with on-device as-built.", true);
 }
 
 void page_link(lv_obj_t* parent) {

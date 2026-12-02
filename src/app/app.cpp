@@ -197,6 +197,55 @@ void app_write_odometer(uint32_t km) {
   plat_enqueue(job);
 }
 
+// True if the module at `addr` is a safety/powertrain module per the scan table.
+static bool module_addr_critical(uint16_t addr) {
+  for (int i = 0; i < kModuleDefCount; i++)
+    if (kModuleDefs[i].addr == addr) return kModuleDefs[i].critical;
+  return false;
+}
+
+void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, const char* what,
+                         std::shared_ptr<std::vector<std::string>> owned) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  if (count <= 0 || (!lines && !owned)) { ui_toast("Nothing to apply", true); return; }
+  if (module_addr_critical(addr) && !g_app.set.expert) {
+    ui_toast("This is a safety or powertrain module. Enable Expert mode in Settings to write to it.", true);
+    return;
+  }
+  Job job;
+  job.kind = JobKind::ApplyAbPreset;
+  job.kbps = g_app.set.canKbps;
+  job.addr = addr;
+  job.resetAfter = g_app.set.resetAfterWrite;
+  job.presetLines = lines;
+  job.presetCount = count;
+  job.presetOwned = owned;
+  job.presetWhat = what ? what : "configuration";
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Working...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
+void app_pats_read() {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  Job job;
+  job.kind = JobKind::PatsRead;
+  job.kbps = g_app.set.canKbps;
+  job.addr = 0x726;   // body control module holds the PATS config
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Working...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
 // ---------------------------------------------------------------------------------
 // Worker side. Nothing below touches g_app directly: results are posted to the UI.
 // ---------------------------------------------------------------------------------
@@ -502,6 +551,91 @@ void app_run_job(const Job& job) {
           ui_toast(msg, true);
         }
       });
+      break;
+    }
+    case JobKind::ApplyAbPreset: {
+      if (!t) return fail("Apply", FAB_ERR_LINK);
+      // Build the line pointer array (static table, or the copy we were handed).
+      std::vector<const char*> ptrs;
+      const char* const* lines = job.presetLines;
+      int count = job.presetCount;
+      if (!lines && job.presetOwned) {
+        for (auto& s : *job.presetOwned) ptrs.push_back(s.c_str());
+        lines = ptrs.data();
+        count = (int)ptrs.size();
+      }
+      post_progress(5, "Reading current configuration...", nullptr);
+      auto m = std::make_shared<AbModule>();
+      int r = ab_read_module(*t, job.addr, *m, post_progress, nullptr);
+      if (r < 0) return fail(r == FAB_ERR_NRC ? "Module has no readable as-built blocks" : "Read as-built", r);
+      int applied = ab_apply_lines(*m, lines, count);
+      int dirty = m->dirtyCount();
+      std::string what = job.presetWhat ? job.presetWhat : "configuration";
+      if (applied == 0) {
+        finish([what]() { ui_toast((std::string("None of the ") + what + " lines matched this module's blocks").c_str(), true); });
+        return;
+      }
+      if (dirty == 0) {
+        finish([what, applied]() {
+          char msg[96];
+          snprintf(msg, sizeof(msg), "Already set: %s matches (%d line%s)", what.c_str(), applied, applied == 1 ? "" : "s");
+          ui_toast(msg);
+        });
+        return;
+      }
+      // Back up the untouched original before writing anything.
+      {
+        Job bj = job;
+        bj.ab = std::make_shared<AbModule>(*m);
+        bj.ab->revert();   // save what the module currently holds, not the edits
+        char path[96];
+        post_progress(35, "Saving backup of original...", nullptr);
+        if (!save_backup(bj, true, path, sizeof(path))) {
+          finish([]() { ui_toast("Backup failed - nothing was written", true); });
+          return;
+        }
+      }
+      post_progress(55, "Writing changes...", nullptr);
+      AbWriteResult res = ab_write_module(*t, *m, job.resetAfter, post_progress, nullptr);
+      uint16_t addr = job.addr;
+      finish([res, m, addr, what, applied]() {
+        const ModuleEntry* sel = app_sel_module();
+        if (sel && sel->addr == addr) { g_app.ab = *m; g_app.backedUp = true; }
+        char msg[160];
+        if (res.failedBlock == 0) {
+          snprintf(msg, sizeof(msg), "%s applied on-device: %d block%s written & verified (no FORScan needed)",
+                   what.c_str(), res.written, res.written == 1 ? "" : "s");
+          ui_toast(msg);
+        } else {
+          char why[64];
+          uds_describe(res.error, why, sizeof(why));
+          if (res.failedBlock < 0) snprintf(msg, sizeof(msg), "Module refused programming session: %s", why);
+          else snprintf(msg, sizeof(msg), "Block %02d failed: %s. %d written before it (original backed up).", res.failedBlock, why, res.written);
+          ui_toast(msg, true);
+        }
+      });
+      break;
+    }
+    case JobKind::PatsRead: {
+      if (!t) return fail("PATS read", FAB_ERR_LINK);
+      post_progress(20, "Reading immobilizer config...", nullptr);
+      PatsStatus ps;
+      uint8_t buf[AB_MAX_BLOCK_LEN];
+      // 726-39-01 bit "xxx*" : byte1 low nibble -> timed security access allowed
+      UdsReply a = uds_read_did(*t, 0x726, ab_did_for_block(39), buf, sizeof(buf));
+      if (a.ok() && a.len >= 2) ps.securityAccessAllowed = (buf[1] & 0x0F) == 1;
+      post_progress(50, "Reading key config...", nullptr);
+      // 726-47-01 bit "x*xx" : byte0 low nibble -> key read feature
+      UdsReply b = uds_read_did(*t, 0x726, ab_did_for_block(47), buf, sizeof(buf));
+      if (b.ok() && b.len >= 1) ps.keyReadFeature = (buf[0] & 0x0F) == 1;
+      post_progress(75, "Reading transceiver type...", nullptr);
+      // 726-41-01 bit "...x*xx" : byte4 high nibble -> immobilizer transceiver type
+      UdsReply c = uds_read_did(*t, 0x726, ab_did_for_block(41), buf, sizeof(buf));
+      if (c.ok() && c.len >= 5) ps.immobilizerType = (buf[4] >> 4) & 0x0F;
+      ps.read = a.ok() || b.ok() || c.ok();
+      if (!ps.read) return fail("PATS read", a.len);
+      snprintf(ps.note, sizeof(ps.note), "Config read from BCM 726");
+      finish([ps]() { g_app.pats = ps; ui_toast("PATS / immobilizer config read"); });
       break;
     }
     case JobKind::VinOnline: {

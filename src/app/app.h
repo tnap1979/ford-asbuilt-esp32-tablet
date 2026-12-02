@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1012
+#define FW_BUILD 1013
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -63,6 +63,17 @@ struct LiveData {
   bool valid = false;
 };
 
+// PATS / immobilizer status read from the body control module's as-built config.
+// These bits are readable without security access; key *programming* is not (see
+// app_pats_program and the manual wizard).
+struct PatsStatus {
+  bool read = false;
+  bool securityAccessAllowed = false;  // 726-39-01 "PATS Timed Security Access Feature"
+  bool keyReadFeature = false;         // 726-47-01 "PATS Key Read Feature"
+  int  immobilizerType = -1;           // 726-41-01 transceiver type cfg (-1 = unread)
+  char note[80] = "";
+};
+
 // Trouble codes read from one module.
 struct ModuleDtcs {
   uint16_t addr = 0;
@@ -105,6 +116,7 @@ struct AppState {
   long odoKm = -1;           // last reading in km, or -1 if not read
   uint16_t odoDid = 0;       // the DID that answered (identifies the cluster family)
   int toolSel = -1;          // Tools tab: -1 = launcher menu, else the selected tool
+  PatsStatus pats;           // last PATS/immobilizer read
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
   Settings set;
@@ -113,7 +125,8 @@ extern AppState g_app;
 extern AbDb g_db;
 
 enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
-                               ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData };
+                               ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
+                               ApplyAbPreset, PatsRead };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -124,6 +137,12 @@ struct Job {
   char vin[18] = "";
   uint32_t odoKm = 0;             // target mileage for WriteOdo
   std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup
+  // ApplyAbPreset: a set of FORScan-form lines to read-modify-write onto job.addr.
+  // The pointer must outlive the job (static preset tables or a shared_ptr-held buffer).
+  const char* const* presetLines = nullptr;
+  int presetCount = 0;
+  std::shared_ptr<std::vector<std::string>> presetOwned;  // keeps dynamic presets alive
+  const char* presetWhat = "configuration";               // shown in the result toast
 };
 
 // --- called by the UI (UI thread) --------------------------------------------
@@ -134,6 +153,13 @@ void app_set_vehicle_manual(const char* make, const char* model, uint16_t year, 
 void app_select_module(int idx);
 void app_select_db(int idx);           // loads the feature database for the selected module
 void app_write_odometer(uint32_t km);  // program the cluster odometer to a true-mileage value (km)
+// Read-modify-write a set of as-built lines onto one module on-device (no FORScan).
+// Reads the module fresh, overlays the lines, backs up the original, writes & verifies.
+// `lines`/`count` must stay valid until the job runs (use a static table), or pass the
+// same data via `owned` (copied, kept alive for you). `what` labels the result toast.
+void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, const char* what,
+                         std::shared_ptr<std::vector<std::string>> owned = nullptr);
+void app_pats_read();                  // read PATS/immobilizer config from the body control module
 void app_start_live();                 // begin polling OBD-II gauge data (while the gauges tool is open)
 void app_stop_live();                  // stop the gauge poll
 void dbg_crumb(uint32_t c);            // record a progress breadcrumb (RTC-backed on tablet)

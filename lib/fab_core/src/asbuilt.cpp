@@ -137,6 +137,27 @@ void ab_set_bits(AbBlock& b, int line, int startBit, int nbits, uint32_t value) 
   }
 }
 
+int ab_apply_lines(AbModule& m, const char* const* lines, int count) {
+  int applied = 0;
+  for (int i = 0; i < count; i++) {
+    if (!lines[i] || !lines[i][0]) continue;
+    uint16_t addr = 0;
+    uint8_t block = 0, line = 0;
+    uint8_t data[AB_LINE_BYTES + 1];
+    int n = 0;
+    bool ck = false;
+    if (!ab_parse_line(lines[i], addr, block, line, data, n, ck)) continue;
+    if (addr != m.addr) continue;          // line is for another module
+    AbBlock* b = m.find(block);
+    if (!b) continue;                      // block not present on this module
+    int off = (line - 1) * AB_LINE_BYTES;
+    if (off < 0 || off + n > b->len) continue;  // line out of range for this block
+    memcpy(b->data + off, data, n);        // checksum recomputed by ab_write/format
+    applied++;
+  }
+  return applied;
+}
+
 size_t ab_export(const AbModule& m, char* out, size_t cap) {
   size_t o = 0;
   for (int i = 0; i < m.count && o + 64 < cap; i++) {

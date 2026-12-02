@@ -43,6 +43,13 @@ struct AbModule {
 inline uint16_t ab_did_for_block(uint8_t block) { return (uint16_t)(0xDE00 + block - 1); }
 int ab_line_count(const AbBlock& b);
 int ab_line_len(const AbBlock& b, int line);  // line is 1-based
+
+// Apply FORScan-style as-built lines (e.g. "720-01-01 CF27 7E68 F6FB") to a loaded
+// module in memory, overwriting the matching block/line bytes in each block's working
+// copy. Lines whose address doesn't match m.addr, or whose block/line isn't present on
+// this module, are skipped. The text checksum is recomputed on write, so it's advisory
+// here. Returns the number of lines actually applied.
+int ab_apply_lines(AbModule& m, const char* const* lines, int count);
 uint8_t ab_checksum(uint16_t addr, uint8_t block, uint8_t line, const uint8_t* data, int n);
 // "720-01-01 EA20 BE82 6DE0"
 void ab_format_line(uint16_t addr, const AbBlock& b, int line, char* out, size_t cap);

@@ -65,6 +65,42 @@ static void test_checksum_and_text() {
   CHECK(b.data[0] == 0xE5 && b.dirty());
 }
 
+static void test_ab_apply() {
+  // Build a module with two blocks and overlay preset lines onto it.
+  AbModule m;
+  m.addr = 0x720;
+  m.count = 2;
+  m.loaded = true;
+  m.blocks[0].block = 1; m.blocks[0].len = 10;
+  m.blocks[1].block = 2; m.blocks[1].len = 10;
+  for (int i = 0; i < 2; i++) { memset(m.blocks[i].data, 0, 10); memset(m.blocks[i].orig, 0, 10); }
+
+  // 720-01-01 sets bytes 0..4 of block 1; 720-01-02 sets bytes 5..7; 720-02-01 sets block 2.
+  // Trailing group on each line is the checksum (ignored by the overlay).
+  const char* lines[] = {
+    "720-01-01 1122 3344 5500",   // data 11 22 33 44 55 at offset 0
+    "720-01-02 6677 8800",        // data 66 77 88 at offset 5
+    "720-02-01 ABCD EF00 0000",   // data AB CD EF 00 00 at offset 0 of block 2
+    "726-01-01 9999 9900",        // wrong module -> skipped
+    "720-09-01 1234 5600",        // block not present -> skipped
+  };
+  int applied = ab_apply_lines(m, lines, 5);
+  CHECK(applied == 3);
+  CHECK(m.blocks[0].data[0] == 0x11 && m.blocks[0].data[4] == 0x55);
+  CHECK(m.blocks[0].data[5] == 0x66 && m.blocks[0].data[7] == 0x88);
+  CHECK(m.blocks[1].data[0] == 0xAB && m.blocks[1].data[2] == 0xEF);
+  CHECK(m.blocks[0].dirty() && m.blocks[1].dirty());
+  // Re-applying the same lines is idempotent and still reports them as applied.
+  CHECK(ab_apply_lines(m, lines, 5) == 3);
+  // A line that overruns the block length is skipped, not written past the end.
+  AbBlock& b0 = m.blocks[0];
+  uint8_t save = b0.data[9];
+  const char* over[] = {"720-01-02 1122 3344 5566"};  // 5 bytes at offset 5 -> needs len 10, fits exactly
+  ab_apply_lines(m, over, 1);
+  CHECK(b0.data[9] == 0x55);  // last byte written within bounds
+  (void)save;
+}
+
 static void test_abt_roundtrip(const char* path) {
   char* text = slurp(path);
   if (!text) { printf("  (skipped, no file %s)\n", path); return; }
@@ -285,6 +321,7 @@ static void test_fabdb(const char* dbdir) {
 int main(int argc, char** argv) {
   printf("checksum / text forms\n");
   test_checksum_and_text();
+  test_ab_apply();
   printf("FORScan .abt round-trip\n");
   for (int i = 2; i < argc; i++) {
     const char* a = argv[i];

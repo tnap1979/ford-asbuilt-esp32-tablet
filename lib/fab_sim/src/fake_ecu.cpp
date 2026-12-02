@@ -202,6 +202,12 @@ void fake_car_build_demo(FakeCar& car, const char* vin) {
       }
       e.dids[(uint16_t)(0xDE00 + b)] = d;
     }
+    if (s.addr == 0x726) {
+      // PATS-related as-built lines the PATS tool reads (blocks 39, 41, 47).
+      e.dids[0xDE26] = {0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};  // block 39: sec access allowed
+      e.dids[0xDE28] = {0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00};  // block 41: transceiver type 2
+      e.dids[0xDE2E] = {0x01, 0x00, 0x00, 0x00, 0x00};                                // block 47: key read on
+    }
     if (s.addr == 0x737) e.denyWrites = true;
     car.ecus.push_back(e);
   }
