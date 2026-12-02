@@ -7,6 +7,12 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1039] — 2026-12-02
+
+- "Could not reach GitHub" came back with the Bluetooth link up (less internal RAM). All
+  mbedTLS allocations now come from PSRAM; the manifest fetch retries 3x; and the error
+  now names the actual failure plus free internal RAM instead of a generic message.
+
 ## [tablet build 1038 + dongle v0.47] — 2026-12-02
 
 - **"Download corrupted (MD5 mismatch)" on the tablet's GitHub update.** raw.githubusercontent

@@ -27,7 +27,10 @@
 static uint8_t* s_img = nullptr;     // verified tablet image in PSRAM, ready to install
 static uint32_t s_imgLen = 0;
 
+static char s_netErr[80] = "";   // detail of the last connection failure
+
 static esp_http_client_handle_t open_url(const char* url, uint32_t from, int* status) {
+  s_netErr[0] = 0;
   esp_http_client_config_t cfg = {};
   cfg.url = url;
   cfg.timeout_ms = 15000;
@@ -40,7 +43,15 @@ static esp_http_client_handle_t open_url(const char* url, uint32_t from, int* st
     snprintf(r, sizeof(r), "bytes=%u-", (unsigned)from);
     esp_http_client_set_header(c, "Range", r);
   }
-  if (esp_http_client_open(c, 0) != ESP_OK) { esp_http_client_cleanup(c); return nullptr; }
+  esp_err_t e = esp_http_client_open(c, 0);
+  if (e != ESP_OK) {
+    snprintf(s_netErr, sizeof(s_netErr), "%s, internal RAM %u KB free (largest %u KB)", esp_err_to_name(e),
+             (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024),
+             (unsigned)(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024));
+    LOGW("FW", "connect failed: %s", s_netErr);
+    esp_http_client_cleanup(c);
+    return nullptr;
+  }
   esp_http_client_fetch_headers(c);
   *status = esp_http_client_get_status_code(c);
   return c;
@@ -67,8 +78,12 @@ static void kv(const char* text, const char* key, char* out, size_t cap) {
 bool plat_fw_check(FwManifest* m, char* err, size_t cap) {
   if (!plat_ota_ip()[0]) { snprintf(err, cap, "Tablet is not on WiFi (Settings)"); return false; }
   int st = 0;
-  esp_http_client_handle_t c = open_url(FW_BASE_URL "manifest.txt", 0, &st);
-  if (!c) { snprintf(err, cap, "Could not reach GitHub (check internet on this WiFi)"); return false; }
+  esp_http_client_handle_t c = nullptr;
+  for (int attempt = 0; attempt < 3 && !c; attempt++) {   // DNS/TLS can hiccup right after WiFi joins
+    if (attempt) delay(1500);
+    c = open_url(FW_BASE_URL "manifest.txt", 0, &st);
+  }
+  if (!c) { snprintf(err, cap, "Could not reach GitHub: %s", s_netErr); return false; }
   if (st != 200) { close_url(c); snprintf(err, cap, "GitHub answered HTTP %d", st); return false; }
   char buf[1024];
   int n = 0, r;

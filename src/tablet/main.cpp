@@ -19,7 +19,10 @@
 static void* tls_calloc(size_t n, size_t size) {
   const size_t total = n * size;
   void* p = nullptr;
-  if (total >= 2048) p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  // Everything goes to PSRAM: with BLE + WiFi + the panel up, even the handshake's many
+  // small allocations exhausted internal RAM (2 KB threshold still failed with BLE linked).
+  (void)total;
+  p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if (!p) p = heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   if (!p) p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   return p;
