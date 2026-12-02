@@ -7,6 +7,14 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1037] — 2026-12-02
+
+- **Tablet GitHub update failed with "Could not reach GitHub".** The Arduino core forces
+  mbedTLS into internal RAM, and with BLE + WiFi + the display running the largest free
+  internal block was ~31 KB - too small for a TLS session. mbedTLS now allocates its large
+  buffers (>= 2 KB: records, certificates) from PSRAM via `mbedtls_platform_set_calloc_free`
+  and small ones internally. Also helps the online VIN lookup.
+
 ## [tablet build 1036 + dongle v0.46] — 2026-12-02
 
 First release delivered entirely over the air (GitHub self-update on both devices).

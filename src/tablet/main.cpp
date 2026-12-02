@@ -10,6 +10,22 @@
 #include <Wire.h>
 #include "esp_system.h"
 #include "esp_heap_caps.h"
+#include "mbedtls/platform.h"
+
+// HTTPS (GitHub updates, online VIN lookup) needs ~40 KB for mbedTLS, and this core build
+// forces it into internal RAM - which BLE + WiFi + the display leave too little of
+// ("Could not reach GitHub"). Route the big TLS buffers (records, certs) to PSRAM and keep
+// small allocations internal.
+static void* tls_calloc(size_t n, size_t size) {
+  const size_t total = n * size;
+  void* p = nullptr;
+  if (total >= 2048) p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  if (!p) p = heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  if (!p) p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return p;
+}
+static void tls_free(void* p) { heap_caps_free(p); }
+#include "esp_heap_caps.h"
 #include "../app/fab_log.h"
 
 bool platform_begin();
@@ -35,6 +51,7 @@ void dbg_crumb(uint32_t c) { g_dbgCrumb = c; }
 void setup() {
   // Snapshot the breadcrumb that survived the last reset BEFORE the loop overwrites it,
   // so /stat can report where a watchdog/panic crash actually froze.
+  mbedtls_platform_set_calloc_free(tls_calloc, tls_free);   // before anything uses TLS
   g_lastReset = (uint32_t)esp_reset_reason();
   g_lastCrumb = g_dbgCrumb;
   Serial.begin(115200);
