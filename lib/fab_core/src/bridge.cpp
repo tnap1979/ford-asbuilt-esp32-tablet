@@ -104,7 +104,21 @@ bool BridgeClient::status(BridgeStatus& st) {
   st.bus2Kbps = (uint16_t)(p[5] | (p[6] << 8));
   st.bus2Mods = p[7];
   st.canBus = p[8];
+  if (n >= 11) { st.fotaState = p[9]; st.fotaPct = p[10]; }
   return true;
+}
+
+int BridgeClient::fota(uint8_t cmd, char* text, size_t cap) {
+  uint8_t p[1] = {cmd};
+  int n = exchange(BR_FOTA, p, 1, cmd == 2 ? 20000 : 15000);   // dongle does an HTTPS fetch first
+  if (n < 1) return -1;
+  size_t tl = (size_t)(n - 1);
+  if (text && cap) {
+    if (tl >= cap) tl = cap - 1;
+    memcpy(text, parser_.payload + 1, tl);
+    text[tl] = 0;
+  }
+  return parser_.payload[0] == 0 ? 0 : 1;
 }
 
 int BridgeClient::request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,

@@ -10,6 +10,9 @@
 #include <Update.h>
 #include "esp_heap_caps.h"
 #include "esp_system.h"
+#include "fw_image.h"
+
+static FwImageFilter s_filter;   // accepts app / update_0xe000 / full_0x0 images
 
 static WebServer* s_srv = nullptr;
 static bool s_connecting = false;
@@ -28,7 +31,7 @@ static const char OTA_PAGE[] PROGMEM =
     "h1{font-size:18px;letter-spacing:2px;color:#d4af37}input[type=file]{margin:16px 0}"
     "button{font:16px system-ui;border:0;border-radius:22px;padding:12px 22px;background:#d4af37;color:#111}"
     "#p{height:10px;background:#333;border-radius:5px;margin-top:16px;overflow:hidden}#b{height:100%;width:0;background:#d4af37}"
-    "small{color:#999}</style></head><body><h1>FORD AS-BUILT TABLET</h1><p>Select a firmware .bin and upload.</p>"
+    "small{color:#999}</style></head><body><h1>FORD AS-BUILT TABLET</h1><p>Select any tablet .bin (app, update_0xe000 or full) and upload.<br><small>Or update straight from GitHub: <a href=/fw?update=tablet style=color:#d4af37>/fw?update=tablet</a></small></p>"
     "<input type=file id=f accept='.bin'><br><button onclick=up()>Upload &amp; flash</button>"
     "<div id=p><div id=b></div></div><p id=s><small>Do not close until it reboots.</small></p>"
     "<script>function up(){var f=document.getElementById('f').files[0];if(!f)return alert('pick a .bin');"
@@ -46,12 +49,18 @@ static void on_upload() {
     s_flashing = true;
     s_flashStart = millis();
     display_stop();
-    Update.begin(UPDATE_SIZE_UNKNOWN);
+    s_filter.reset();
+    s_ok = Update.begin(UPDATE_SIZE_UNKNOWN);
   } else if (up.status == UPLOAD_FILE_WRITE) {
-    Update.write(up.buf, up.currentSize);
+    // Any of our tablet images works: the filter writes only the app part.
+    if (s_filter.state() != FwImageFilter::Failed)
+      s_filter.feed(up.buf, up.currentSize, [](const uint8_t* d, size_t n) {
+        return Update.write(const_cast<uint8_t*>(d), n) == n;
+      });
     s_flashStart = millis();  // keep the watchdog alive while bytes are still arriving
   } else if (up.status == UPLOAD_FILE_END) {
-    s_ok = Update.end(true);
+    s_ok = s_ok && s_filter.ok() && Update.end(true);
+    if (!s_ok) Update.abort();
     s_done = true;
   }
 }
@@ -86,6 +95,21 @@ static void start_server() {
     fab_log_dump(buf + hn, cap - hn);
     s_srv->send(200, "text/plain", buf);
     free(buf);
+  });
+  // Firmware updates from GitHub: GET /fw (status), /fw?check=1, /fw?update=tablet|dongle
+  s_srv->on("/fw", [] {
+    if (s_srv->hasArg("check")) app_fw_check();
+    if (s_srv->hasArg("update")) {
+      if (s_srv->arg("update") == "tablet") app_fw_update_tablet();   // re-checks the manifest itself
+      else if (s_srv->arg("update") == "dongle") app_fw_update_dongle();
+    }
+    char b[480];
+    snprintf(b, sizeof(b),
+             "tablet_build=%d\nlatest_tablet_build=%d\ndongle_fw=%s\nlatest_dongle=%s\nchecked=%d\n"
+             "busy=%d\nprogress=%d\nstatus=%s\nmessage=%s\n",
+             (int)FW_BUILD, g_app.fw.tabletBuild, plat_dongle_fw(), g_app.fw.dongleVersion, g_app.fwChecked ? 1 : 0,
+             g_app.busy ? 1 : 0, g_app.busyPct, g_app.busy ? g_app.busyText : "", g_app.fwMsg);
+    s_srv->send(200, "text/plain", b);
   });
   s_srv->on("/log/clear", [] { fab_log_clear(); s_srv->send(200, "text/plain", "log cleared"); });
   // Browse/read SD files (as-built backups in /asbuilt, saved logs in /logs). GET /sd lists;

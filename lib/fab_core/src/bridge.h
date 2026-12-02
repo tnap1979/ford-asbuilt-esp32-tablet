@@ -21,7 +21,8 @@ enum BridgeType : uint8_t {
   BR_CAN_CFG = 0x02,  // {kbpsLo, kbpsHi} -> {status}
   BR_UDS = 0x03,      // {txLo,txHi,rxLo,rxHi,toLo,toHi, request...} -> {status(int8), response...}
   BR_MODE = 0x04,     // {on} set (or empty to query) -> {benchBroadcast(0/1)}  dongle bench-sim broadcast toggle
-  BR_STATUS = 0x05,   // {} -> {flags, supply_mV(2), batt_mV(2), bus2Kbps(2), bus2Mods, canBus}  (dongle v0.44+)
+  BR_STATUS = 0x05,   // {} -> {flags, supply_mV(2), batt_mV(2), bus2Kbps(2), bus2Mods, canBus, [fotaState, fotaPct]}
+  BR_FOTA = 0x06,     // {1}=check -> {0, latestVersion} | {2}=start -> {0,"started"} ; {1, error} on failure (v0.45+)
 };
 
 // Dongle power / bus status (BR_STATUS reply).
@@ -33,6 +34,7 @@ struct BridgeStatus {
   float supplyV = 0, battV = 0;
   uint16_t bus2Kbps = 0;
   uint8_t bus2Mods = 0, canBus = 1;
+  uint8_t fotaState = 0, fotaPct = 0;   // 0 idle, 1 checking, 2 downloading, 3 done, 4 failed
 };
 
 uint8_t bridge_crc8(const uint8_t* d, size_t n);
@@ -69,6 +71,9 @@ class BridgeClient : public IUdsTransport {
   bool benchMode(bool on, bool set, bool* result);
   // Power + bus status. False if the dongle doesn't answer (older firmware).
   bool status(BridgeStatus& st);
+  // Dongle self-update. cmd 1 = check (text = latest version), 2 = start. Returns 0 ok,
+  // 1 = dongle refused (text = reason), <0 = no answer.
+  int fota(uint8_t cmd, char* text, size_t cap);
   int request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
               uint8_t* resp, size_t respCap, uint32_t timeoutMs) override;
  private:

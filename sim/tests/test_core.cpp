@@ -6,8 +6,11 @@
 #include "vehicle_db.h"
 #include "vin.h"
 #include "ford_part.h"
+#include "fw_image.h"
 #include "fake_ecu.h"
 #include <deque>
+#include <algorithm>
+#include <vector>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -235,6 +238,41 @@ static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
     CHECK(ford_part_describe("XX9T-99Z999-AA", d, sizeof(d)) && strstr(d, "Ford electrical part 99Z999"));
     CHECK(!ford_part_describe("not a part", d, sizeof(d)) && d[0] == 0);
     CHECK(ford_part_base_name("HS7T-10849-HF") && !strcmp(ford_part_base_name("HS7T-10849-HF"), "Instrument cluster"));
+  }
+
+  // OTA image filter: app found inside app / update_0xe000 / full_0x0 files, any chunking.
+  {
+    std::vector<uint8_t> app(70000);
+    for (size_t i = 0; i < app.size(); i++) app[i] = (uint8_t)(i * 7 + 3);
+    app[0] = 0xE9; app[32] = 0x32; app[33] = 0x54; app[34] = 0xCD; app[35] = 0xAB;
+    std::vector<uint8_t> boot(0x8000, 0x11);
+    boot[0] = 0xE9;                                    // S3 bootloader also starts with E9
+    auto make = [&](uint32_t appOff, bool withBoot) {
+      std::vector<uint8_t> f(appOff, 0xFF);
+      if (withBoot) memcpy(f.data(), boot.data(), boot.size());
+      f.insert(f.end(), app.begin(), app.end());
+      return f;
+    };
+    const uint32_t offs[3] = {0, 0x2000, 0x10000};
+    const size_t chunks[4] = {1, 17, 1436, 4096};
+    for (uint32_t off : offs)
+      for (size_t ch : chunks) {
+        auto file = make(off, off == 0x10000);
+        FwImageFilter flt;
+        std::vector<uint8_t> out;
+        bool good = true;
+        for (size_t i = 0; i < file.size() && good; i += ch) {
+          size_t n = std::min(ch, file.size() - i);
+          good = flt.feed(file.data() + i, n, [&](const uint8_t* d, size_t k) { out.insert(out.end(), d, d + k); return true; });
+        }
+        CHECK(good && flt.ok() && flt.skip() == off && out == app);
+      }
+    std::vector<uint8_t> junk(0x12000, 0x5A);           // no app anywhere -> fails
+    FwImageFilter flt;
+    bool good = true;
+    for (size_t i = 0; i < junk.size() && good; i += 1000)
+      good = flt.feed(junk.data() + i, std::min<size_t>(1000, junk.size() - i), [](const uint8_t*, size_t) { return true; });
+    CHECK(!good && !flt.ok());
   }
 
   // RoutineControl helper

@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1034
+#define FW_BUILD 1035
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -44,6 +44,27 @@ struct ModuleEntry {
   char hw[26];    // hardware part number, F113 (or F111)
   bool present;   // answered during the last scan
   bool critical;
+};
+
+// Latest firmware published by CI (fw-latest/manifest.txt).
+struct FwManifest {
+  int tabletBuild = 0;
+  uint32_t tabletSize = 0;
+  char tabletMd5[33] = "";
+  char dongleVersion[12] = "";
+  uint32_t dongleSize = 0;
+  char commit[12] = "";
+  char date[24] = "";
+};
+
+// WiFi details for the WiFi info popup.
+struct WifiInfo {
+  bool connected = false;
+  char mode[12] = "";          // "Station", "Access point", "Off"
+  char ssid[33] = "", bssid[20] = "", mac[20] = "", hostname[33] = "";
+  char ip[16] = "", mask[16] = "", gateway[16] = "", dns1[16] = "", dns2[16] = "";
+  int rssi = 0, channel = 0, txPowerDbm = 0;
+  char status[96] = "";        // human status when not connected
 };
 
 struct Settings {
@@ -142,6 +163,11 @@ struct AppState {
   uint8_t dstatBus2Mods = 0;
   uint32_t dstatMs = 0;           // fab_millis() of the last good reply
   bool dstatPending = false;
+  uint8_t dstatFotaState = 0, dstatFotaPct = 0;
+  // Firmware updates (Settings > Firmware updates)
+  FwManifest fw;
+  bool fwChecked = false;
+  char fwMsg[112] = "";
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
   Settings set;
@@ -152,7 +178,7 @@ extern AbDb g_db;
 enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
                                ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
                                ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode, NetworkProbe,
-                               DongleStatus };
+                               DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -224,6 +250,18 @@ bool plat_dongle_bench_mode(bool on, bool set, bool* result);
 struct BridgeStatus;
 bool plat_dongle_status(BridgeStatus* st);
 void app_poll_dongle_status(bool force);   // quiet background poll (UI timer calls it)
+// Firmware updates from GitHub (fw-latest)
+void app_fw_check();
+void app_fw_update_tablet();
+void app_fw_update_dongle();
+bool plat_fw_check(FwManifest* m, char* err, size_t cap);
+bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, const char* text), char* err, size_t cap);
+void plat_fw_install_tablet();             // UI thread: write the verified image + reboot
+int plat_dongle_fota(uint8_t cmd, char* text, size_t cap);
+const char* plat_dongle_fw();              // dongle firmware "0.45" (empty if unknown)
+void plat_wifi_info(WifiInfo* w);
+// Bluetooth details: tablet's own BT MAC, and the link to the dongle if connected.
+bool plat_bt_info(char* ownMac, size_t ocap, char* peer, size_t pcap, int* rssi, int* mtu);
 bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap);
 void plat_link_disconnect();
 void plat_enqueue(const Job& job);

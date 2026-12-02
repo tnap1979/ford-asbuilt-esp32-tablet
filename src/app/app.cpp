@@ -348,6 +348,31 @@ void app_poll_dongle_status(bool force) {
   plat_enqueue(job);
 }
 
+static bool fw_start(JobKind k, const char* text) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return false; }
+  Job job;
+  job.kind = k;
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "%s", text);
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+  return true;
+}
+void app_fw_check() { fw_start(JobKind::FwCheck, "Checking GitHub for firmware updates..."); }
+void app_fw_update_tablet() {
+  fw_start(JobKind::FwUpdateTablet, "Downloading tablet firmware...");
+}
+void app_fw_update_dongle() {
+  if (g_app.linkStatus != LinkStatus::Connected ||
+      (g_app.linkKind != LinkKind::BleDongle && g_app.linkKind != LinkKind::WifiDongle)) {
+    ui_toast("Connect to the dongle first (Link tab)", true);
+    return;
+  }
+  fw_start(JobKind::FwUpdateDongle, "Asking the dongle to update itself...");
+}
+
 void app_network_probe() {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
@@ -889,6 +914,74 @@ void app_run_job(const Job& job) {
       finish([ps]() { g_app.pats = ps; ui_toast("PATS / immobilizer config read"); });
       break;
     }
+    case JobKind::FwCheck: {
+      FwManifest m;
+      char err[96] = "";
+      if (!plat_fw_check(&m, err, sizeof(err))) {
+        std::string e = err;
+        finish([e]() { snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "%s", e.c_str()); ui_toast(e.c_str(), true); });
+        break;
+      }
+      finish([m]() {
+        g_app.fw = m;
+        g_app.fwChecked = true;
+        const bool tNew = m.tabletBuild > FW_BUILD;
+        snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "Latest: tablet build %d, dongle v%s  (published %s, %s)",
+                 m.tabletBuild, m.dongleVersion, m.date, m.commit);
+        ui_toast(tNew ? "Tablet update available" : "Tablet is up to date");
+      });
+      break;
+    }
+    case JobKind::FwUpdateTablet: {
+      FwManifest m;
+      char err[96] = "";
+      if (!plat_fw_check(&m, err, sizeof(err)) ||
+          !plat_fw_download_tablet(m, [](int pct, const char* t) { post_progress(pct, t, nullptr); }, err, sizeof(err))) {
+        std::string e = err;
+        LOGE("FW", "tablet update failed: %s", err);
+        finish([e]() { snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "Update failed: %s", e.c_str()); ui_toast(e.c_str(), true); });
+        break;
+      }
+      post_progress(96, "Installing - the screen goes dark for ~10 s, then reboots", nullptr);
+      plat_post_ui([]() { plat_fw_install_tablet(); });   // UI thread; reboots
+      break;
+    }
+    case JobKind::FwUpdateDongle: {
+      char txt[72] = "";
+      int r = plat_dongle_fota(2, txt, sizeof(txt));
+      if (r != 0) {
+        std::string e = r < 0 ? std::string("Dongle did not answer (needs dongle firmware v0.45+ - flash once by USB)")
+                              : std::string("Dongle: ") + txt;
+        finish([e]() { snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "%s", e.c_str()); ui_toast(e.c_str(), true); });
+        break;
+      }
+      // Follow progress through BR_STATUS until the dongle reboots into the new build.
+      int lastState = 0, misses = 0;
+      for (int i = 0; i < 600; i++) {               // up to ~10 min
+        BridgeStatus st;
+        if (plat_dongle_status(&st)) {
+          misses = 0;
+          lastState = st.fotaState;
+          char t[64];
+          if (st.fotaState == 1) snprintf(t, sizeof(t), "Dongle: checking GitHub...");
+          else if (st.fotaState == 2) snprintf(t, sizeof(t), "Dongle downloading...  %u%%", st.fotaPct);
+          else if (st.fotaState == 3) snprintf(t, sizeof(t), "Dongle verified - rebooting...");
+          else snprintf(t, sizeof(t), "Dongle update state %u", st.fotaState);
+          post_progress(st.fotaState == 2 ? st.fotaPct : (st.fotaState == 3 ? 100 : 2), t, nullptr);
+          if (st.fotaState == 4) break;
+        } else if (++misses >= 4) {
+          break;                                     // link gone: normally the reboot
+        }
+        fab_delay_ms(1000);
+      }
+      const bool ok = lastState == 3 || (lastState == 2 && misses >= 4);
+      finish([ok]() {
+        snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), ok ? "Dongle updated and rebooted - reconnect on the Link tab"
+                                                      : "Dongle update failed - see the dongle's screen or web page");
+        ui_toast(g_app.fwMsg, !ok);
+      });
+      break;
+    }
     case JobKind::DongleStatus: {
       BridgeStatus st;
       bool ok = plat_dongle_status(&st);
@@ -906,6 +999,8 @@ void app_run_job(const Job& job) {
         g_app.dstatMs = fab_millis();
         g_app.dongleBench = st.bench;
         g_app.dongleBenchKnown = true;
+        g_app.dstatFotaState = st.fotaState;
+        g_app.dstatFotaPct = st.fotaPct;
       });
       break;
     }

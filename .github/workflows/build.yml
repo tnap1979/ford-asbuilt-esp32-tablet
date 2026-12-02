@@ -103,6 +103,38 @@ jobs:
 
           ls -l dist
 
+      # ---- Rolling "latest firmware" for over-the-air updates --------------------
+      # Every push to main force-pushes a one-commit branch `fw-latest` holding just the
+      # two app images and a key=value manifest. The tablet and dongle download from
+      #   https://raw.githubusercontent.com/<repo>/fw-latest/{manifest.txt,tablet_app.bin,dongle_app.bin}
+      # (no redirects, supports HTTP Range so the dongle can resume a dropped download).
+      - name: Publish fw-latest (OTA source)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -eo pipefail
+          mkdir -p fw
+          cp dist/fab_tablet_app_0x10000.bin fw/tablet_app.bin
+          cp dist/forza_dongle_app_0x10000.bin fw/dongle_app.bin
+          TB=$(grep -oP '#define FW_BUILD\s+\K[0-9]+' src/app/app.h)
+          DV=$(grep -oP '#define FIRMWARE_VERSION\s+"v\K[0-9.]+' dongle/src/main.cpp)
+          {
+            echo "tablet_build=$TB"
+            echo "tablet_size=$(stat -c%s fw/tablet_app.bin)"
+            echo "tablet_md5=$(md5sum fw/tablet_app.bin | cut -d' ' -f1)"
+            echo "dongle_version=$DV"
+            echo "dongle_size=$(stat -c%s fw/dongle_app.bin)"
+            echo "dongle_md5=$(md5sum fw/dongle_app.bin | cut -d' ' -f1)"
+            echo "commit=${GITHUB_SHA::7}"
+            echo "date=$(date -u +%Y-%m-%dT%H:%MZ)"
+          } > fw/manifest.txt
+          cat fw/manifest.txt
+          cd fw
+          git init -q
+          git checkout -q -b fw-latest
+          git add .
+          git -c user.name="fab-ci" -c user.email="fab-ci@users.noreply.github.com" commit -qm "firmware: tablet $TB, dongle $DV (${GITHUB_SHA::7})"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" fw-latest
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:

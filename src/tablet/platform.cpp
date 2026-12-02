@@ -19,6 +19,7 @@
 #include <WiFi.h>
 #include "esp_crt_bundle.h"
 #include "esp_heap_caps.h"
+#include "esp_mac.h"
 #include "esp_http_client.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -63,6 +64,35 @@ void platform_drain_ui() {
 IUdsTransport* plat_transport() { return link_transport(); }
 bool plat_dongle_bench_mode(bool on, bool set, bool* result) { return link_bench_mode(on, set, result); }
 bool plat_dongle_status(BridgeStatus* st) { return link_dongle_status(st); }
+const char* plat_dongle_fw() { return link_dongle_fw(); }
+
+void plat_wifi_info(WifiInfo* w) {
+  wifi_mode_t m = WiFi.getMode();
+  snprintf(w->mode, sizeof(w->mode), "%s", (m & WIFI_AP) && (m & WIFI_STA) ? "STA + AP" : (m & WIFI_AP) ? "Access point" : (m & WIFI_STA) ? "Station" : "Off");
+  snprintf(w->mac, sizeof(w->mac), "%s", WiFi.macAddress().c_str());
+  snprintf(w->hostname, sizeof(w->hostname), "%s", WiFi.getHostname() ? WiFi.getHostname() : "");
+  w->connected = WiFi.status() == WL_CONNECTED;
+  const char* st = plat_wifi_status();
+  snprintf(w->status, sizeof(w->status), "%s", st ? st : "");
+  if (!w->connected) { snprintf(w->ssid, sizeof(w->ssid), "%s", g_app.set.wifiSsid); return; }
+  snprintf(w->ssid, sizeof(w->ssid), "%s", WiFi.SSID().c_str());
+  snprintf(w->bssid, sizeof(w->bssid), "%s", WiFi.BSSIDstr().c_str());
+  w->rssi = WiFi.RSSI();
+  w->channel = WiFi.channel();
+  w->txPowerDbm = (int)WiFi.getTxPower() / 4;     // API reports quarter-dBm units
+  snprintf(w->ip, sizeof(w->ip), "%s", WiFi.localIP().toString().c_str());
+  snprintf(w->mask, sizeof(w->mask), "%s", WiFi.subnetMask().toString().c_str());
+  snprintf(w->gateway, sizeof(w->gateway), "%s", WiFi.gatewayIP().toString().c_str());
+  snprintf(w->dns1, sizeof(w->dns1), "%s", WiFi.dnsIP(0).toString().c_str());
+  snprintf(w->dns2, sizeof(w->dns2), "%s", WiFi.dnsIP(1).toString().c_str());
+}
+
+bool plat_bt_info(char* ownMac, size_t ocap, char* peer, size_t pcap, int* rssi, int* mtu) {
+  uint8_t mac[6];
+  esp_read_mac(mac, ESP_MAC_BT);
+  snprintf(ownMac, ocap, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  return link_ble_info(peer, pcap, rssi, mtu);
+}
 bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap) { return link_connect(kind, kbps, detail, cap); }
 void plat_link_disconnect() { link_disconnect(); }
 void plat_inhibit_sleep(bool on) { motion_inhibit_sleep(on); }

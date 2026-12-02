@@ -1,0 +1,176 @@
+// Firmware self-update from GitHub (tablet build 1035).
+//
+// CI force-pushes the latest app images + manifest.txt to the repo's `fw-latest` branch.
+// The tablet:
+//   1. downloads manifest.txt (verified HTTPS, ESP-IDF certificate bundle),
+//   2. downloads tablet_app.bin into PSRAM with the screen still running (progress bar),
+//      resuming with an HTTP Range request if the connection drops,
+//   3. checks size + MD5 and that it really is an app image,
+//   4. only then stops the panel's PSRAM DMA and writes the image to the OTA slot
+//      (a few seconds), and reboots.
+// A failed or interrupted download never touches flash.
+#include "../app/app.h"
+#include "../app/fab_log.h"
+#include "hal.h"
+#include "links.h"
+#include "bridge.h"
+#include "fw_image.h"
+#include <Arduino.h>
+#include <Update.h>
+#include <MD5Builder.h>
+#include "esp_crt_bundle.h"
+#include "esp_heap_caps.h"
+#include "esp_http_client.h"
+
+#define FW_BASE_URL "https://raw.githubusercontent.com/tnap1979/ford-asbuilt-esp32-tablet/fw-latest/"
+
+static uint8_t* s_img = nullptr;     // verified tablet image in PSRAM, ready to install
+static uint32_t s_imgLen = 0;
+
+static esp_http_client_handle_t open_url(const char* url, uint32_t from, int* status) {
+  esp_http_client_config_t cfg = {};
+  cfg.url = url;
+  cfg.timeout_ms = 15000;
+  cfg.crt_bundle_attach = esp_crt_bundle_attach;
+  cfg.buffer_size = 4096;
+  esp_http_client_handle_t c = esp_http_client_init(&cfg);
+  if (!c) return nullptr;
+  if (from) {
+    char r[40];
+    snprintf(r, sizeof(r), "bytes=%u-", (unsigned)from);
+    esp_http_client_set_header(c, "Range", r);
+  }
+  if (esp_http_client_open(c, 0) != ESP_OK) { esp_http_client_cleanup(c); return nullptr; }
+  esp_http_client_fetch_headers(c);
+  *status = esp_http_client_get_status_code(c);
+  return c;
+}
+
+static void close_url(esp_http_client_handle_t c) {
+  if (!c) return;
+  esp_http_client_close(c);
+  esp_http_client_cleanup(c);
+}
+
+static void kv(const char* text, const char* key, char* out, size_t cap) {
+  out[0] = 0;
+  char k[32];
+  snprintf(k, sizeof(k), "%s=", key);
+  const char* p = strstr(text, k);
+  if (!p) return;
+  p += strlen(k);
+  size_t i = 0;
+  while (p[i] && p[i] != '\n' && p[i] != '\r' && i + 1 < cap) { out[i] = p[i]; i++; }
+  out[i] = 0;
+}
+
+bool plat_fw_check(FwManifest* m, char* err, size_t cap) {
+  if (!plat_ota_ip()[0]) { snprintf(err, cap, "Tablet is not on WiFi (Settings)"); return false; }
+  int st = 0;
+  esp_http_client_handle_t c = open_url(FW_BASE_URL "manifest.txt", 0, &st);
+  if (!c) { snprintf(err, cap, "Could not reach GitHub (check internet on this WiFi)"); return false; }
+  if (st != 200) { close_url(c); snprintf(err, cap, "GitHub answered HTTP %d", st); return false; }
+  char buf[640];
+  int n = 0, r;
+  while (n < (int)sizeof(buf) - 1 && (r = esp_http_client_read(c, buf + n, sizeof(buf) - 1 - n)) > 0) n += r;
+  buf[n] = 0;
+  close_url(c);
+  char v[40];
+  kv(buf, "tablet_build", v, sizeof(v));   m->tabletBuild = atoi(v);
+  kv(buf, "tablet_size", v, sizeof(v));    m->tabletSize = (uint32_t)atol(v);
+  kv(buf, "tablet_md5", m->tabletMd5, sizeof(m->tabletMd5));
+  kv(buf, "dongle_version", m->dongleVersion, sizeof(m->dongleVersion));
+  kv(buf, "dongle_size", v, sizeof(v));    m->dongleSize = (uint32_t)atol(v);
+  kv(buf, "commit", m->commit, sizeof(m->commit));
+  kv(buf, "date", m->date, sizeof(m->date));
+  if (!m->tabletBuild || !m->tabletSize || strlen(m->tabletMd5) != 32) {
+    snprintf(err, cap, "Update manifest incomplete");
+    return false;
+  }
+  return true;
+}
+
+bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, const char* text),
+                             char* err, size_t cap) {
+  if (s_img) { heap_caps_free(s_img); s_img = nullptr; s_imgLen = 0; }
+  s_img = (uint8_t*)heap_caps_malloc(m.tabletSize, MALLOC_CAP_SPIRAM);
+  if (!s_img) { snprintf(err, cap, "Not enough PSRAM for the image"); return false; }
+  uint32_t got = 0;
+  int retries = 0;
+  while (got < m.tabletSize) {
+    if (retries > 8) { snprintf(err, cap, "Download kept dropping (8 retries)"); break; }
+    int st = 0;
+    esp_http_client_handle_t c = open_url(FW_BASE_URL "tablet_app.bin", got, &st);
+    if (!c || (st != 200 && st != 206)) {
+      close_url(c);
+      retries++;
+      LOGW("FW", "download HTTP %d at %u, retry %d", st, (unsigned)got, retries);
+      delay(2000);
+      continue;
+    }
+    uint32_t skip = (got && st == 200) ? got : 0;   // server ignored Range: discard prefix
+    uint32_t lastPct = 101;
+    for (;;) {
+      static char tmp[4096];
+      int r = esp_http_client_read(c, tmp, sizeof(tmp));
+      if (r <= 0) break;                             // 0 = end/closed, <0 = error
+      int off = 0;
+      if (skip) { int k = (uint32_t)r < skip ? r : (int)skip; skip -= k; off = k; }
+      uint32_t n = (uint32_t)(r - off);
+      if (got + n > m.tabletSize) n = m.tabletSize - got;
+      memcpy(s_img + got, tmp + off, n);
+      got += n;
+      uint32_t pct = (uint64_t)got * 100 / m.tabletSize;
+      if (pct != lastPct && progress) {
+        lastPct = pct;
+        char t[64];
+        snprintf(t, sizeof(t), "Downloading tablet build %d...  %u%%%s", m.tabletBuild, (unsigned)pct,
+                 retries ? "  (resumed)" : "");
+        progress((int)(5 + pct * 85 / 100), t);
+      }
+      if (got >= m.tabletSize) break;
+    }
+    close_url(c);
+    if (got < m.tabletSize) { retries++; LOGW("FW", "dropped at %u/%u, resuming", (unsigned)got, (unsigned)m.tabletSize); delay(1500); }
+  }
+  if (got < m.tabletSize) { heap_caps_free(s_img); s_img = nullptr; return false; }
+
+  if (progress) progress(92, "Verifying download...");
+  MD5Builder md5;
+  md5.begin();
+  md5.add(s_img, m.tabletSize);
+  md5.calculate();
+  if (strcasecmp(md5.toString().c_str(), m.tabletMd5) != 0) {
+    snprintf(err, cap, "Download corrupted (MD5 mismatch) - nothing was installed");
+    heap_caps_free(s_img); s_img = nullptr;
+    return false;
+  }
+  if (!FwImageFilter::is_app(s_img)) {
+    snprintf(err, cap, "Downloaded file is not a tablet firmware image");
+    heap_caps_free(s_img); s_img = nullptr;
+    return false;
+  }
+  s_imgLen = m.tabletSize;
+  LOGI("FW", "tablet build %d downloaded + verified (%u bytes)", m.tabletBuild, (unsigned)s_imgLen);
+  return true;
+}
+
+// UI thread. Writes the verified PSRAM image to the OTA slot and reboots. Returns only on
+// failure (after restoring nothing: the panel is down, so it reboots into the old build).
+void plat_fw_install_tablet() {
+  if (!s_img || !s_imgLen) return;
+  LOGI("FW", "installing tablet image (%u bytes)", (unsigned)s_imgLen);
+  display_stop();                 // free the PSRAM bus for flash writes (see ota.cpp)
+  bool ok = Update.begin(s_imgLen);
+  for (uint32_t off = 0; ok && off < s_imgLen; off += 4096) {
+    size_t n = (s_imgLen - off) < 4096 ? (s_imgLen - off) : 4096;
+    ok = Update.write(s_img + off, n) == n;
+  }
+  ok = ok && Update.end(true);
+  if (!ok) { LOGE("FW", "install failed: %s", Update.errorString()); Update.abort(); }
+  delay(300);
+  ESP.restart();                  // success -> new build; failure -> old build is still intact
+}
+
+// ---- dongle self-update over the bridge ----
+int plat_dongle_fota(uint8_t cmd, char* text, size_t cap) { return link_dongle_fota(cmd, text, cap); }

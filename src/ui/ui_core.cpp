@@ -324,9 +324,10 @@ static lv_obj_t* s_canIcon = nullptr;
 static lv_obj_t* s_voltBox = nullptr;    // status-bar power readout (tap -> power popup)
 static lv_obj_t* s_voltIcon = nullptr;
 static lv_obj_t* s_voltLabel = nullptr;
-static lv_obj_t* s_pwrBody = nullptr;    // open power popup body (refreshed live), or nullptr
+static lv_obj_t* s_infoBody = nullptr;   // open info popup body (refreshed live), or nullptr
+enum class InfoKind : uint8_t { Power, Wifi, Bt };
+static InfoKind s_infoKind = InfoKind::Power;
 
-static void goto_settings_cb(lv_event_t*) { g_app.page = Page::Settings; ui_rebuild(); }
 static void goto_link_cb(lv_event_t*) { g_app.page = Page::Link; ui_rebuild(); }
 
 // Previous status values. update_status runs every second; touching an LVGL object
@@ -360,63 +361,188 @@ static const char* volt_verdict(float v) {
 }
 
 static void fill_power_popup() {
-  if (!s_pwrBody) return;
+  if (!s_infoBody) return;
   const Pal& p = pal();
-  lv_obj_clean(s_pwrBody);
+  lv_obj_clean(s_infoBody);
   const bool linked = g_app.linkStatus == LinkStatus::Connected &&
                       (g_app.linkKind == LinkKind::BleDongle || g_app.linkKind == LinkKind::WifiDongle);
   char t[96];
   if (!linked) {
-    ui_wrap_label(s_pwrBody, "Not connected to the dongle. Connect on the Link tab to see the "
+    ui_wrap_label(s_infoBody, "Not connected to the dongle. Connect on the Link tab to see the "
                              "OBD supply and battery voltage.", F16, p.text2);
     return;
   }
   if (!g_app.dstatKnown) {
-    ui_wrap_label(s_pwrBody, "Waiting for the dongle... (needs dongle firmware v0.44 or newer)", F16, p.text2);
+    ui_wrap_label(s_infoBody, "Waiting for the dongle... (needs dongle firmware v0.44 or newer)", F16, p.text2);
     return;
   }
   float v = 0; bool sup = false;
   if (power_volts(&v, &sup)) {
     snprintf(t, sizeof(t), LV_SYMBOL_CHARGE "  %.1f V", v);
-    ui_label(s_pwrBody, t, F28, volt_color(v));
-    ui_label(s_pwrBody, volt_verdict(v), F16, volt_color(v));
+    ui_label(s_infoBody, t, F28, volt_color(v));
+    ui_label(s_infoBody, volt_verdict(v), F16, volt_color(v));
   } else {
-    ui_label(s_pwrBody, LV_SYMBOL_CHARGE "  -- V", F28, p.text2);
+    ui_label(s_infoBody, LV_SYMBOL_CHARGE "  -- V", F28, p.text2);
   }
   if (g_app.dstatSupplyValid) snprintf(t, sizeof(t), "Dongle OBD supply (pin 16):  %.2f V", g_app.dstatSupplyV);
   else snprintf(t, sizeof(t), "Dongle OBD supply:  not measured (ADC D32 jumper)");
-  ui_label(s_pwrBody, t, F16, p.text);
+  ui_label(s_infoBody, t, F16, p.text);
   if (g_app.dstatBattValid) snprintf(t, sizeof(t), "Car battery (reported by PCM):  %.2f V", g_app.dstatBattV);
   else snprintf(t, sizeof(t), "Car battery (PCM):  no reading - ignition on?");
-  ui_label(s_pwrBody, t, F16, p.text);
+  ui_label(s_infoBody, t, F16, p.text);
   if (g_app.dstatBus2) snprintf(t, sizeof(t), "Second CAN bus:  %u kbit/s, %u module%s", g_app.dstatBus2Kbps,
                                 g_app.dstatBus2Mods, g_app.dstatBus2Mods == 1 ? "" : "s");
   else snprintf(t, sizeof(t), "Second CAN bus:  not detected");
-  ui_label(s_pwrBody, t, F14, p.text2);
+  ui_label(s_infoBody, t, F14, p.text2);
   snprintf(t, sizeof(t), "Dongle mode:  %s", g_app.dongleBench ? "BENCH SIM (broadcasting)" : "Vehicle-safe (passive)");
-  ui_label(s_pwrBody, t, F14, g_app.dongleBench ? p.red : p.text2);
+  ui_label(s_infoBody, t, F14, g_app.dongleBench ? p.red : p.text2);
   snprintf(t, sizeof(t), "Updated %lu s ago", (unsigned long)((fab_millis() - g_app.dstatMs) / 1000));
-  ui_label(s_pwrBody, t, F12, p.text2);
+  ui_label(s_infoBody, t, F12, p.text2);
 }
-static void power_close_cb(lv_event_t*) { s_pwrBody = nullptr; ui_modal_close(); }
-static void power_refresh_cb(lv_event_t*) { app_poll_dongle_status(true); }
-static void power_open_cb(lv_event_t*) {
+// "Label:  value" line in an info popup.
+static void info_row(lv_obj_t* parent, const char* label, const char* value, lv_color_t vc) {
   const Pal& p = pal();
-  lv_obj_t* body = ui_modal_open(LV_SYMBOL_CHARGE "  Power", false);
-  // Close (X) top-right of the panel, plus Refresh / Close buttons at the bottom.
-  lv_obj_t* x = ui_button(lv_obj_get_parent(body), LV_SYMBOL_CLOSE, BTN_GHOST, power_close_cb);
+  lv_obj_t* r = ui_box(parent);
+  lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+  lv_obj_set_style_pad_column(r, 10, 0);
+  lv_obj_t* l = ui_label(r, label, F14, p.text2);
+  lv_obj_set_width(l, 150);
+  lv_obj_t* v = ui_label(r, value && value[0] ? value : "-", F14, vc);
+  lv_obj_set_flex_grow(v, 1);
+  lv_label_set_long_mode(v, LV_LABEL_LONG_DOT);
+}
+
+static int rssi_quality(int rssi) {           // -100 dBm -> 0 %, -50 dBm -> 100 %
+  int q = 2 * (rssi + 100);
+  return q < 0 ? 0 : q > 100 ? 100 : q;
+}
+static const char* rssi_verdict(int rssi) {
+  return rssi >= -55 ? "Excellent" : rssi >= -65 ? "Good" : rssi >= -75 ? "Fair" : rssi >= -85 ? "Weak" : "Very weak";
+}
+
+static void fill_wifi_popup() {
+  const Pal& p = pal();
+  lv_obj_clean(s_infoBody);
+  WifiInfo w;
+  plat_wifi_info(&w);
+  char t[96];
+  if (w.connected) {
+    snprintf(t, sizeof(t), LV_SYMBOL_WIFI "  %d dBm  -  %d%%", w.rssi, rssi_quality(w.rssi));
+    ui_label(s_infoBody, t, F28, w.rssi >= -75 ? p.gold : p.red);
+    snprintf(t, sizeof(t), "%s signal on \"%s\"", rssi_verdict(w.rssi), w.ssid);
+    ui_label(s_infoBody, t, F16, p.text);
+  } else {
+    ui_label(s_infoBody, LV_SYMBOL_WIFI "  Not connected", F28, p.text2);
+    ui_wrap_label(s_infoBody, w.status[0] ? w.status : "No WiFi network set", F14, p.text2);
+  }
+  lv_obj_t* cols = ui_box(s_infoBody);
+  lv_obj_set_size(cols, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(cols, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(cols, 3, 0);
+  info_row(cols, "Mode", w.mode, p.text);
+  info_row(cols, "Network (SSID)", w.ssid, p.text);
+  if (w.connected) {
+    info_row(cols, "Router (BSSID)", w.bssid, p.text);
+    snprintf(t, sizeof(t), "%d  (2.4 GHz)", w.channel);
+    info_row(cols, "Channel", t, p.text);
+    info_row(cols, "Tablet IP", w.ip, p.gold);
+    info_row(cols, "Subnet mask", w.mask, p.text);
+    info_row(cols, "Gateway", w.gateway, p.text);
+    snprintf(t, sizeof(t), "%s   %s", w.dns1, strcmp(w.dns2, "0.0.0.0") ? w.dns2 : "");
+    info_row(cols, "DNS", t, p.text);
+    snprintf(t, sizeof(t), "%d dBm", w.txPowerDbm);
+    info_row(cols, "Transmit power", t, p.text);
+    snprintf(t, sizeof(t), "http://%s/   (logs, files, updates)", w.ip);
+    info_row(cols, "Web page", t, p.text);
+  }
+  info_row(cols, "Tablet MAC", w.mac, p.text);
+  info_row(cols, "Hostname", w.hostname, p.text);
+}
+
+static void fill_bt_popup() {
+  const Pal& p = pal();
+  lv_obj_clean(s_infoBody);
+  char own[24] = "", peer[24] = "", t[96];
+  int rssi = 0, mtu = 0;
+  const bool ble = plat_bt_info(own, sizeof(own), peer, sizeof(peer), &rssi, &mtu);
+  const bool linked = g_app.linkStatus == LinkStatus::Connected;
+  const char* kind = g_app.linkKind == LinkKind::BleDongle ? "Bluetooth LE dongle"
+                   : g_app.linkKind == LinkKind::WifiDongle ? "WiFi dongle"
+                   : g_app.linkKind == LinkKind::DirectCan ? "Direct CAN cable"
+                   : g_app.linkKind == LinkKind::None ? "None" : "Demo vehicle";
+  if (ble) {
+    snprintf(t, sizeof(t), LV_SYMBOL_BLUETOOTH "  Connected  %d dBm", rssi);
+    ui_label(s_infoBody, t, F28, rssi >= -80 ? p.gold : p.red);
+    snprintf(t, sizeof(t), "%s signal to FAB-Dongle", rssi_verdict(rssi));
+    ui_label(s_infoBody, t, F16, p.text);
+  } else {
+    ui_label(s_infoBody, LV_SYMBOL_BLUETOOTH "  Not connected", F28, p.text2);
+    ui_wrap_label(s_infoBody, linked ? "The vehicle link is not using Bluetooth."
+                                     : "Open the Link tab to connect to the dongle.", F14, p.text2);
+  }
+  lv_obj_t* cols = ui_box(s_infoBody);
+  lv_obj_set_size(cols, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(cols, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(cols, 3, 0);
+  snprintf(t, sizeof(t), "%s%s", kind, linked ? "  (connected)" : "");
+  info_row(cols, "Vehicle link", t, linked ? p.gold : p.text);
+  if (ble) {
+    info_row(cols, "Connected to", "FAB-Dongle", p.text);
+    info_row(cols, "Dongle address", peer, p.text);
+    snprintf(t, sizeof(t), "%d bytes", mtu);
+    info_row(cols, "Packet size (MTU)", t, p.text);
+  }
+  const char* fw = plat_dongle_fw();
+  if (fw && fw[0]) { snprintf(t, sizeof(t), "v%s", fw); info_row(cols, "Dongle firmware", t, p.text); }
+  if (g_app.dongleBenchKnown)
+    info_row(cols, "Dongle mode", g_app.dongleBench ? "BENCH SIM (broadcasting)" : "Vehicle-safe (passive)",
+             g_app.dongleBench ? p.red : p.text);
+  if (g_app.dstatKnown) {
+    if (g_app.dstatBus2) snprintf(t, sizeof(t), "%u kbit/s, %u module%s", g_app.dstatBus2Kbps, g_app.dstatBus2Mods,
+                                  g_app.dstatBus2Mods == 1 ? "" : "s");
+    else snprintf(t, sizeof(t), "not detected");
+    info_row(cols, "Second CAN bus", t, p.text);
+  }
+  info_row(cols, "Tablet name", "FAB-Tablet", p.text);
+  info_row(cols, "Tablet BT MAC", own, p.text);
+}
+
+static void fill_info_popup() {
+  if (!s_infoBody) return;
+  if (s_infoKind == InfoKind::Wifi) fill_wifi_popup();
+  else if (s_infoKind == InfoKind::Bt) fill_bt_popup();
+  else fill_power_popup();
+}
+
+static void info_close_cb(lv_event_t*) { s_infoBody = nullptr; ui_modal_close(); }
+static void info_refresh_cb(lv_event_t*) { app_poll_dongle_status(true); fill_info_popup(); }
+static void info_settings_cb(lv_event_t*) { s_infoBody = nullptr; ui_modal_close(); g_app.page = Page::Settings; ui_rebuild(); }
+static void info_link_cb(lv_event_t*) { s_infoBody = nullptr; ui_modal_close(); g_app.page = Page::Link; ui_rebuild(); }
+
+static void info_open(InfoKind k) {
+  const char* title = k == InfoKind::Wifi ? LV_SYMBOL_WIFI "  WiFi" : k == InfoKind::Bt ? LV_SYMBOL_BLUETOOTH "  Bluetooth"
+                                                                                       : LV_SYMBOL_CHARGE "  Power";
+  lv_obj_t* body = ui_modal_open(title, false);
+  // Close (X) top-right of the panel, plus action / Refresh / Close buttons at the bottom.
+  lv_obj_t* x = ui_button(lv_obj_get_parent(body), LV_SYMBOL_CLOSE, BTN_GHOST, info_close_cb);
   lv_obj_add_flag(x, LV_OBJ_FLAG_FLOATING);
   lv_obj_align(x, LV_ALIGN_TOP_RIGHT, 0, -6);
-  s_pwrBody = ui_col(body, 8);
-  lv_obj_set_flex_grow(s_pwrBody, 1);
+  s_infoKind = k;
+  s_infoBody = ui_col(body, 6);
+  lv_obj_set_flex_grow(s_infoBody, 1);
   lv_obj_t* btns = ui_row(body, 10);
   lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  ui_button(btns, LV_SYMBOL_REFRESH "  Refresh", BTN_OUTLINE, power_refresh_cb);
-  ui_button(btns, LV_SYMBOL_CLOSE "  Close", BTN_GOLD, power_close_cb);
-  (void)p;
+  if (k == InfoKind::Wifi) ui_button(btns, LV_SYMBOL_SETTINGS "  WiFi settings", BTN_OUTLINE, info_settings_cb);
+  if (k == InfoKind::Bt) ui_button(btns, LV_SYMBOL_BLUETOOTH "  Link page", BTN_OUTLINE, info_link_cb);
+  ui_button(btns, LV_SYMBOL_REFRESH "  Refresh", BTN_OUTLINE, info_refresh_cb);
+  ui_button(btns, LV_SYMBOL_CLOSE "  Close", BTN_GOLD, info_close_cb);
   app_poll_dongle_status(true);
-  fill_power_popup();
+  fill_info_popup();
 }
+static void power_open_cb(lv_event_t*) { info_open(InfoKind::Power); }
+static void wifi_open_cb(lv_event_t*) { info_open(InfoKind::Wifi); }
+static void bt_open_cb(lv_event_t*) { info_open(InfoKind::Bt); }
 
 static void update_status() {
   const Pal& p = pal();
@@ -435,7 +561,7 @@ static void update_status() {
       lv_obj_set_style_text_color(s_voltIcon, c, 0);
     }
   }
-  if (s_pwrBody) fill_power_popup();
+  if (s_infoBody) fill_info_popup();
   if (s_wifiBars) {
     int level = plat_wifi_level();  // -1 = not connected, else 0..4
     if (level != s_stLevel) {
@@ -519,7 +645,7 @@ static void build_topbar(lv_obj_t* parent) {
   }
   lv_obj_add_flag(s_wifiBars, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_set_ext_click_area(s_wifiBars, 10);
-  lv_obj_add_event_cb(s_wifiBars, goto_settings_cb, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_event_cb(s_wifiBars, wifi_open_cb, LV_EVENT_CLICKED, nullptr);
 
   // Power: car / OBD voltage from the dongle -> tap opens the power popup
   s_voltBox = ui_box(st);
@@ -541,7 +667,7 @@ static void build_topbar(lv_obj_t* parent) {
   s_btIcon = ui_label(st, LV_SYMBOL_BLUETOOTH, F20, p.text2);
   lv_obj_add_flag(s_btIcon, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_set_ext_click_area(s_btIcon, 10);
-  lv_obj_add_event_cb(s_btIcon, goto_link_cb, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_event_cb(s_btIcon, bt_open_cb, LV_EVENT_CLICKED, nullptr);
 
   // Direct-CAN cable -> tap opens the Link screen
   s_canIcon = ui_label(st, LV_SYMBOL_USB, F20, p.text2);
@@ -614,7 +740,7 @@ void ui_rebuild() {
   s_busy = nullptr;
   s_ipLabel = s_wifiBars = s_btIcon = s_canIcon = nullptr;  // recreated by build_topbar below
   s_voltBox = s_voltIcon = s_voltLabel = nullptr;
-  s_pwrBody = nullptr;
+  s_infoBody = nullptr;
   s_stVolt = -2;
   s_stLevel = -2; s_stBt = -1; s_stCan = -1; s_stIp[0] = '\x01'; s_stIp[1] = 0;  // force one repaint
   lv_obj_set_style_bg_color(scr, p.bg, 0);
@@ -699,7 +825,7 @@ void ui_toast(const char* text, bool error) {
 static lv_obj_t* s_modal = nullptr;
 
 void ui_modal_close() {
-  s_pwrBody = nullptr;   // the power popup's body dies with any modal
+  s_infoBody = nullptr;   // the power popup's body dies with any modal
   if (s_modal) {
     lv_obj_del(s_modal);
     s_modal = nullptr;

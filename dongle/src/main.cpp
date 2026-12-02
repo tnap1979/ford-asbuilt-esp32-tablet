@@ -5,6 +5,9 @@
 #include <ESPmDNS.h>
 #include <Preferences.h>
 #include <Update.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include "fw_image.h"                     // finds the app inside any of our .bin variants
 #include <esp_system.h>
 #include <esp_wifi.h>
 #include <esp_bt.h>                       // free unused BT-Classic RAM for WiFi/BLE coexistence
@@ -23,7 +26,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.44 [VEHICLE-SAFE + AUTO DUAL CAN + OLED + VSENSE]"
+#define FIRMWARE_VERSION     "v0.45 [VEHICLE-SAFE + DUAL CAN + OLED + VSENSE + FOTA]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -155,6 +158,24 @@ static uint8_t           g_fc_2b9_last[8]  = { 0 };
 static bool            g_ota_active         = false;
 static bool            g_ota_ok             = false;
 static String          g_ota_err            = "";
+static FwImageFilter   g_ota_filter;          // web-upload path: accepts app / 0xe000 / full images
+
+// ---- Self-update from GitHub (v0.45) ----------------------------------------
+// The dongle downloads its own firmware over HTTPS from the repo's `fw-latest` branch,
+// writing straight to the OTA slot, and RESUMES with an HTTP Range request if WiFi drops.
+#define FW_BASE_URL "https://raw.githubusercontent.com/tnap1979/ford-asbuilt-esp32-tablet/fw-latest/"
+enum : uint8_t { FOTA_IDLE = 0, FOTA_CHECKING = 1, FOTA_DOWNLOADING = 2, FOTA_DONE = 3, FOTA_FAILED = 4 };
+static volatile uint8_t g_fota_state   = FOTA_IDLE;
+static volatile uint8_t g_fota_pct     = 0;
+static volatile uint32_t g_fota_bytes  = 0;
+static uint32_t g_fota_total           = 0;
+static uint8_t  g_fota_retries         = 0;
+static char     g_fota_err[72]         = "";
+static char     g_fw_remote[12]        = "";   // dongle_version in the manifest ("0.45")
+static char     g_fw_md5[33]           = "";
+static uint32_t g_fw_size              = 0;
+static bool fota_start(char* err, size_t errCap);
+static bool fw_check_manifest(char* err, size_t errCap);
 
 // Wired Serial Frame Buffer
 static uint8_t g_rx_buf[sizeof(SimTelemetryFrame)];
@@ -1999,6 +2020,7 @@ static void handle_ota_upload() {
         g_ota_ok = false;
         g_ota_err = "";
         Serial.printf("[FOTA] Starting upload: %s\n", up.filename.c_str());
+        g_ota_filter.reset();
         if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH, STATUS_LED_PIN, HIGH)) {
             g_ota_err = Update.errorString();
             g_ota_active = false;
@@ -2006,22 +2028,20 @@ static void handle_ota_upload() {
         }
     } else if (up.status == UPLOAD_FILE_WRITE) {
         if (g_ota_err.length() > 0) return;
-        if (up.totalSize == 0 && up.currentSize > 0 &&
-            (up.buf[0] != 0xE9 || (up.currentSize >= 28 && up.buf[26] == 0xFF && up.buf[27] == 0x3F))) {
-            g_ota_err = "Wrong bin! Upload *_APP_0x10000.bin (not *_SPACEHUHN or *_FULL)";
+        // Any of our images works (app / update_0xe000 / full_0x0): the filter finds the app.
+        bool fed = g_ota_filter.feed(up.buf, up.currentSize, [](const uint8_t* d, size_t n) {
+            return Update.write(const_cast<uint8_t*>(d), n) == n;
+        });
+        if (!fed) {
+            g_ota_err = (g_ota_filter.state() == FwImageFilter::Failed && g_ota_filter.passed() == 0)
+                        ? "Not a dongle firmware image" : Update.errorString();
             Update.abort();
             g_ota_active = false;
-            Serial.printf("[FOTA] Rejected: byte0=0x%02X\n", up.buf[0]);
-            return;
-        }
-        if (Update.write(up.buf, up.currentSize) != up.currentSize) {
-            g_ota_err = Update.errorString();
-            Update.abort();
-            g_ota_active = false;
-            Serial.printf("[FOTA] Write failed: %s\n", g_ota_err.c_str());
+            Serial.printf("[FOTA] Upload rejected/failed: %s\n", g_ota_err.c_str());
         }
         yield();
     } else if (up.status == UPLOAD_FILE_END) {
+        if (g_ota_err.length() == 0 && !g_ota_filter.ok()) { g_ota_err = "No app found in the uploaded file"; Update.abort(); }
         if (g_ota_err.length() == 0) {
             if (Update.end(true)) {
                 g_ota_ok = true;
@@ -3118,7 +3138,7 @@ static void handle_api_odometer() {
 static const char* FABBR_SVC = "fab10001-5a3e-4c1b-9f0d-6f0a7c2e1b01";
 static const char* FABBR_RXC = "fab10002-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // tablet -> dongle (write)
 static const char* FABBR_TXC = "fab10003-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // dongle -> tablet (notify)
-enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05 };
+enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05, FABBR_FOTA = 0x06 };
 
 static uint8_t fabbr_crc8(const uint8_t* d, size_t n) {
     uint8_t c = 0;
@@ -3178,7 +3198,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 44;           // firmware 0.44
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 45;           // firmware 0.45
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3202,6 +3222,21 @@ static void fabbr_serve() {
         fabbr_notify(out, fabbr_build(FABBR_MODE | 0x80, seq, p, 1, out));
         return;
     }
+    if (type == FABBR_FOTA) {
+        // {1} = check -> {0, remoteVersion...};  {2} = start -> {0 ok | 1 + error text}
+        char err[72] = "";
+        uint8_t cmd = len ? pl[0] : 1;
+        bool ok = (cmd == 2) ? fota_start(err, sizeof(err)) : fw_check_manifest(err, sizeof(err));
+        size_t n = 1;
+        p[0] = ok ? 0 : 1;
+        const char* txt = ok ? (cmd == 2 ? "started" : g_fw_remote) : err;
+        size_t tl = strlen(txt);
+        if (tl > 60) tl = 60;
+        memcpy(p + 1, txt, tl);
+        n += tl;
+        fabbr_notify(out, fabbr_build(FABBR_FOTA | 0x80, seq, p, n, out));
+        return;
+    }
     if (type == FABBR_STATUS) {
         // Power + bus status for the tablet's status bar / power popup.
         const bool supOk  = g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v > 0.5f;
@@ -3216,7 +3251,9 @@ static void fabbr_serve() {
         p[5] = (uint8_t)g_bus2_kbps; p[6] = (uint8_t)(g_bus2_kbps >> 8);
         p[7] = mods;
         p[8] = g_can_bus ? g_can_bus : 1;
-        fabbr_notify(out, fabbr_build(FABBR_STATUS | 0x80, seq, p, 9, out));
+        p[9] = g_fota_state;
+        p[10] = g_fota_pct;
+        fabbr_notify(out, fabbr_build(FABBR_STATUS | 0x80, seq, p, 11, out));
         return;
     }
     if (type == FABBR_UDS) {
@@ -3294,6 +3331,146 @@ static void fabbr_poll() {
 static oled::Display g_oled;
 static bool g_oled_sh1106 = false;
 
+// ---- GitHub self-update engine -------------------------------------------------
+static bool https_get_text(const char* url, String& out, char* err, size_t errCap) {
+    WiFiClientSecure cli;
+    cli.setInsecure();                      // integrity is checked by size + MD5 + image checks
+    cli.setTimeout(15);
+    HTTPClient http;
+    http.setTimeout(15000);
+    if (!http.begin(cli, url)) { snprintf(err, errCap, "bad URL"); return false; }
+    int code = http.GET();
+    if (code != 200) { snprintf(err, errCap, "manifest HTTP %d", code); http.end(); return false; }
+    out = http.getString();
+    http.end();
+    return true;
+}
+
+// Fetch manifest.txt (key=value lines) -> g_fw_remote / g_fw_size / g_fw_md5.
+static bool fw_check_manifest(char* err, size_t errCap) {
+    if (WiFi.status() != WL_CONNECTED) { snprintf(err, errCap, "dongle is not on a WiFi network with internet"); return false; }
+    String m;
+    if (!https_get_text(FW_BASE_URL "manifest.txt", m, err, errCap)) return false;
+    auto val = [&](const char* key) -> String {
+        int i = m.indexOf(String(key) + "=");
+        if (i < 0) return "";
+        int e = m.indexOf('\n', i);
+        String v = m.substring(i + strlen(key) + 1, e < 0 ? m.length() : e);
+        v.trim();
+        return v;
+    };
+    String v = val("dongle_version"), sz = val("dongle_size"), md = val("dongle_md5");
+    if (!v.length() || !sz.length() || md.length() != 32) { snprintf(err, errCap, "manifest incomplete"); return false; }
+    snprintf(g_fw_remote, sizeof(g_fw_remote), "%s", v.c_str());
+    g_fw_size = (uint32_t)sz.toInt();
+    snprintf(g_fw_md5, sizeof(g_fw_md5), "%s", md.c_str());
+    return true;
+}
+
+static int fw_version_num(const char* v) {     // "0.45" -> 45, "1.02" -> 102
+    int a = 0, b = 0;
+    sscanf(v, "%d.%d", &a, &b);
+    return a * 100 + b;
+}
+static const char* fw_local_version() {          // "0.45" out of FIRMWARE_VERSION
+    static char v[12];
+    sscanf(FIRMWARE_VERSION, "v%11[0-9.]", v);
+    return v;
+}
+
+static void fota_fail(const char* why) {
+    snprintf(g_fota_err, sizeof(g_fota_err), "%s", why);
+    g_fota_state = FOTA_FAILED;
+    g_ota_active = false;
+    Serial.printf("[FOTA] Failed: %s\n", why);
+}
+
+static void fota_task(void*) {
+    char err[72] = "";
+    g_fota_state = FOTA_CHECKING;
+    if (!fw_check_manifest(err, sizeof(err))) { fota_fail(err); vTaskDelete(nullptr); return; }
+    if (ESP.getMaxAllocHeap() < 30000) { fota_fail("not enough free memory for HTTPS"); vTaskDelete(nullptr); return; }
+
+    g_ota_active = true;                    // stops all CAN TX + background bus work
+    g_fota_total = g_fw_size;
+    g_fota_bytes = 0;
+    g_fota_retries = 0;
+    g_fota_pct = 0;
+    if (!Update.begin(g_fw_size, U_FLASH)) { fota_fail(Update.errorString()); vTaskDelete(nullptr); return; }
+    Update.setMD5(g_fw_md5);
+    FwImageFilter flt;
+    g_fota_state = FOTA_DOWNLOADING;
+    Serial.printf("[FOTA] Downloading v%s (%u bytes)\n", g_fw_remote, (unsigned)g_fw_size);
+
+    static uint8_t buf[2048];
+    uint32_t got = 0;                       // file bytes consumed so far (resume point)
+    while (got < g_fw_size) {
+        if (g_fota_retries > 8) { Update.abort(); fota_fail("download kept dropping (8 retries)"); vTaskDelete(nullptr); return; }
+        WiFiClientSecure cli;
+        cli.setInsecure();
+        cli.setTimeout(15);
+        HTTPClient http;
+        http.setTimeout(15000);
+        http.begin(cli, FW_BASE_URL "dongle_app.bin");
+        char range[40];
+        if (got) { snprintf(range, sizeof(range), "bytes=%u-", (unsigned)got); http.addHeader("Range", range); }
+        int code = http.GET();
+        if (code != 200 && code != 206) {
+            http.end(); g_fota_retries++;
+            Serial.printf("[FOTA] HTTP %d at %u, retry %u\n", code, (unsigned)got, g_fota_retries);
+            vTaskDelay(pdMS_TO_TICKS(2000)); continue;
+        }
+        WiFiClient* st = http.getStreamPtr();
+        uint32_t skip = (got && code == 200) ? got : 0;  // server ignored Range: discard what we have
+        uint32_t lastData = millis();
+        bool dropped = false;
+        while (got < g_fw_size) {
+            size_t avail = st->available();
+            if (!avail) {
+                if (!http.connected() || millis() - lastData > 12000U) { dropped = true; break; }
+                vTaskDelay(pdMS_TO_TICKS(5));
+                continue;
+            }
+            int n = st->readBytes(buf, avail > sizeof(buf) ? sizeof(buf) : avail);
+            if (n <= 0) continue;
+            lastData = millis();
+            if (skip) { uint32_t k = (uint32_t)n < skip ? n : skip; skip -= k; if ((uint32_t)n == k) continue; memmove(buf, buf + k, n - k); n -= k; }
+            if (!flt.feed(buf, n, [](const uint8_t* d, size_t k) { return Update.write(const_cast<uint8_t*>(d), k) == k; })) {
+                http.end(); Update.abort(); fota_fail("bad image data / flash write failed"); vTaskDelete(nullptr); return;
+            }
+            got += n;
+            g_fota_bytes = got;
+            g_fota_pct = (uint8_t)((uint64_t)got * 100 / g_fw_size);
+        }
+        http.end();
+        if (dropped) {
+            g_fota_retries++;
+            Serial.printf("[FOTA] Connection dropped at %u/%u, resuming (retry %u)\n", (unsigned)got, (unsigned)g_fw_size, g_fota_retries);
+            vTaskDelay(pdMS_TO_TICKS(1500));
+        }
+    }
+    if (!flt.ok() || !Update.end(true)) { fota_fail(Update.errorString()); vTaskDelete(nullptr); return; }
+    g_fota_state = FOTA_DONE;
+    g_fota_pct = 100;
+    Serial.println("[FOTA] Verified (size + MD5 + image). Rebooting into the new firmware...");
+    vTaskDelay(pdMS_TO_TICKS(2500));       // let the OLED / tablet / web page show "done"
+    ESP.restart();
+}
+
+// Start a self-update. Returns false (with *err) if one can't be started.
+static bool fota_start(char* err, size_t errCap) {
+    if (g_fota_state == FOTA_CHECKING || g_fota_state == FOTA_DOWNLOADING || g_fota_state == FOTA_DONE) {
+        snprintf(err, errCap, "update already running"); return false;
+    }
+    if (WiFi.status() != WL_CONNECTED) { snprintf(err, errCap, "dongle is not on a WiFi network with internet"); return false; }
+    g_fota_err[0] = 0;
+    g_fota_state = FOTA_CHECKING;
+    if (xTaskCreatePinnedToCore(fota_task, "fota", 12288, nullptr, 2, nullptr, 1) != pdPASS) {
+        g_fota_state = FOTA_FAILED; snprintf(err, errCap, "could not start task"); return false;
+    }
+    return true;
+}
+
 // 7x8 icons (column-major, LSB = top).
 static const uint8_t ICON_PLUG[7]  = {0x1C,0x3E,0x7F,0x3E,0x1C,0x08,0x08};   // power present
 static const uint8_t ICON_NOPWR[7] = {0x41,0x22,0x14,0x08,0x14,0x22,0x41};   // no reading
@@ -3338,6 +3515,29 @@ static void oled_draw_ticker() {
 static void oled_draw_body() {
     char l[24];
     g_oled.clear_rows(2, 7);
+    if (g_fota_state == FOTA_CHECKING || g_fota_state == FOTA_DOWNLOADING || g_fota_state == FOTA_DONE) {
+        g_oled.text(0, 2, " FIRMWARE UPDATE ", true);
+        snprintf(l, sizeof(l), "v%s -> v%s", fw_local_version(), g_fw_remote[0] ? g_fw_remote : "?");
+        g_oled.text(0, 3, l);
+        if (g_fota_state == FOTA_CHECKING) g_oled.text(0, 4, "checking GitHub...");
+        else {
+            snprintf(l, sizeof(l), "%3u%%  %lu KB", g_fota_pct, (unsigned long)(g_fota_bytes / 1024));
+            g_oled.text(0, 4, l);
+            int w = g_fota_pct * 128 / 100;          // progress bar on row 5
+            for (int x = 0; x < 128; x++) {
+                uint8_t col = (x == 0 || x == 127) ? 0x7E : (x < w ? 0x7E : 0x42);
+                g_oled.icon(x, 5, &col, 1);
+            }
+        }
+        if (g_fota_retries) { snprintf(l, sizeof(l), "resumed %u time%s", g_fota_retries, g_fota_retries == 1 ? "" : "s"); g_oled.text(0, 6, l); }
+        g_oled.text(0, 7, g_fota_state == FOTA_DONE ? "OK - rebooting..." : "do not unplug");
+        return;
+    }
+    if (g_fota_state == FOTA_FAILED) {
+        g_oled.text(0, 6, "UPDATE FAILED:", true);
+        snprintf(l, sizeof(l), "%.21s", g_fota_err);
+        g_oled.text(0, 7, l);
+    }
     // Row 2: mode + power (icon + volts from the PCM).
     g_oled.text(0, 2, g_bench_broadcast ? "BENCH SIM!" : "VEH-SAFE", g_bench_broadcast);
     // Own supply (ADC jumper) if available, else the PCM's battery reading.
@@ -3402,7 +3602,7 @@ static void oled_draw_body() {
 // idle and the car is talking. Request-only to 7E0 like any scan tool; 120 ms timeout.
 static void poll_battery_voltage() {
     static uint32_t s_last = 0;
-    if (g_bench_broadcast || !g_twai_ok || (millis() - s_last) < 10000U || (millis() - g_last_uds_ms) < 3000U) return;
+    if (g_ota_active || g_bench_broadcast || !g_twai_ok || (millis() - s_last) < 10000U || (millis() - g_last_uds_ms) < 3000U) return;
     s_last = millis();
     static uint32_t s_seen = 0;
     if (g_rx_frames == s_seen) return;      // no traffic since last poll: car asleep / bench
@@ -3694,6 +3894,26 @@ void setup() {
         g_server.sendHeader("Access-Control-Allow-Origin", "*");
         g_server.send(200, "application/json", String("{\"time_set\":") + (g_time_set ? "true" : "false") +
                       ",\"batt_v\":" + String(g_batt_v, 2) + "}");
+    });
+    // Self-update from GitHub: /api/fota (status), ?check=1 (read manifest), ?start=1 (update)
+    g_server.on("/api/fota", HTTP_ANY, []() {
+        char err[72] = "";
+        bool ok = true;
+        if (g_server.hasArg("check")) ok = fw_check_manifest(err, sizeof(err));
+        if (g_server.hasArg("start")) ok = fota_start(err, sizeof(err));
+        static const char* names[] = {"idle", "checking", "downloading", "done", "failed"};
+        char j[420];
+        snprintf(j, sizeof(j),
+                 "{\"ok\":%s,\"err\":\"%s\",\"state\":\"%s\",\"pct\":%u,\"bytes\":%lu,\"total\":%lu,"
+                 "\"retries\":%u,\"last_error\":\"%s\",\"local\":\"%s\",\"remote\":\"%s\",\"update_available\":%s,"
+                 "\"heap_max\":%u}",
+                 ok ? "true" : "false", err, names[g_fota_state < 5 ? g_fota_state : 4], g_fota_pct,
+                 (unsigned long)g_fota_bytes, (unsigned long)g_fota_total, g_fota_retries, g_fota_err,
+                 fw_local_version(), g_fw_remote,
+                 (g_fw_remote[0] && fw_version_num(g_fw_remote) > fw_version_num(fw_local_version())) ? "true" : "false",
+                 (unsigned)ESP.getMaxAllocHeap());
+        g_server.sendHeader("Access-Control-Allow-Origin", "*");
+        g_server.send(200, "application/json", j);
     });
     // Supply sensing: /api/vsense?on=1 after bridging the "ADC D32" jumper.
     //   ?recal=1 re-learns the ratio from the PCM; ?ratio=5.7 sets it by hand.

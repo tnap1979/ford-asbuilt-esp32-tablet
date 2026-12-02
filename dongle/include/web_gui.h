@@ -1019,11 +1019,19 @@ body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; 
     <div class="card-title">Firmware Over-The-Air (FOTA) &amp; Wi-Fi Link</div>
     <div class="setup-grid">
       <div class="sys-box">
+        <div class="sys-lbl">Update from GitHub (no file needed)</div>
+        <div id="ghVer" class="ota-msg">Installed: ...</div>
+        <button class="act-btn" onclick="ghCheck()">CHECK FOR UPDATE</button>
+        <button id="ghBtn" class="act-btn" onclick="ghStart()" style="margin-top:6px;">UPDATE NOW</button>
+        <div class="bar-track"><div id="ghBar" class="bar-fill"></div></div>
+        <div id="ghMsg" class="ota-msg">Downloads the latest build and resumes if WiFi drops.</div>
+      </div>
+      <div class="sys-box">
         <div class="sys-lbl">Browser Firmware Update (.bin)</div>
         <input id="otaFile" class="field-in" type="file" accept=".bin">
         <button id="otaBtn" class="act-btn" onclick="uploadFirmware()">UPLOAD &amp; FLASH OTA</button>
         <div class="bar-track"><div id="otaBar" class="bar-fill"></div></div>
-        <div id="otaMsg" class="ota-msg">Pick *_APP_0x10000.bin (or firmware.bin)</div>
+        <div id="otaMsg" class="ota-msg">Any dongle .bin works (app, update_0xe000 or full)</div>
       </div>
       <div class="sys-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1665,6 +1673,35 @@ function sendSteerBtn(key, action) {
   fetch('/api/btn?key=' + encodeURIComponent(key) + '&action=' + action, { method: 'POST', cache: 'no-store' })
     .catch(() => {});
 }
+
+// ---- GitHub self-update ----
+let ghTimer = null;
+function ghPaint(j) {
+  const v = document.getElementById('ghVer'), m = document.getElementById('ghMsg'), b = document.getElementById('ghBar');
+  if (v) v.textContent = 'Installed v' + j.local + (j.remote ? ('   |   Latest v' + j.remote + (j.update_available ? '  (update available)' : '  (up to date)')) : '');
+  if (b) b.style.width = (j.pct || 0) + '%';
+  if (!m) return;
+  if (j.state === 'downloading') m.textContent = 'Downloading ' + j.pct + '%  (' + Math.round(j.bytes / 1024) + ' KB' + (j.retries ? ', resumed ' + j.retries + 'x' : '') + ')';
+  else if (j.state === 'checking') m.textContent = 'Checking GitHub...';
+  else if (j.state === 'done') m.textContent = 'Verified - rebooting into the new firmware...';
+  else if (j.state === 'failed') m.textContent = 'Failed: ' + j.last_error;
+  else if (!j.ok && j.err) m.textContent = j.err;
+}
+async function ghPoll() {
+  try {
+    const j = await (await fetch('/api/fota')).json();
+    ghPaint(j);
+    if (j.state === 'checking' || j.state === 'downloading' || j.state === 'done') ghTimer = setTimeout(ghPoll, 1000);
+  } catch (e) { const m = document.getElementById('ghMsg'); if (m) m.textContent = 'Dongle rebooting... reload in a few seconds.'; }
+}
+async function ghCheck() {
+  try { ghPaint(await (await fetch('/api/fota?check=1')).json()); } catch (e) {}
+}
+async function ghStart() {
+  if (!confirm('Download and install the latest dongle firmware from GitHub now?')) return;
+  try { const j = await (await fetch('/api/fota?start=1')).json(); ghPaint(j); if (j.ok) ghPoll(); } catch (e) {}
+}
+fetch('/api/fota').then(r => r.json()).then(ghPaint).catch(() => {});
 
 function uploadFirmware() {
   const inp = document.getElementById('otaFile');

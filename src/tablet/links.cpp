@@ -100,11 +100,15 @@ static FakeCar* s_car = nullptr;
 static IsoTpUds* s_demoUds = nullptr;
 
 // -----------------------------------------------------------------------------
+static char s_dongleFw[12] = "";   // "0.45" from the last HELLO
+const char* link_dongle_fw() { return s_dongleFw; }
+
 static bool bridge_handshake(BridgeClient& b, uint16_t kbps, const char* via, char* detail, size_t cap) {
   uint8_t info[5];
   if (!b.hello(info)) { snprintf(detail, cap, "Dongle did not answer (%s). Firmware mismatch?", via); return false; }
   if (!b.setBitrate(kbps)) { snprintf(detail, cap, "Dongle could not start CAN at %d kbit/s", kbps); return false; }
   snprintf(detail, cap, "Dongle v%d.%d over %s, CAN %d kbit/s", info[1], info[2], via, kbps);
+  snprintf(s_dongleFw, sizeof(s_dongleFw), "%d.%02d", info[1], info[2]);
   return true;
 }
 
@@ -121,6 +125,21 @@ bool link_bench_mode(bool on, bool set, bool* result) {
   BridgeClient* b = active_bridge();
   if (!b) return false;
   return b->benchMode(on, set, result);
+}
+
+int link_dongle_fota(uint8_t cmd, char* text, size_t cap) {
+  BridgeClient* b = active_bridge();
+  if (!b) return -1;
+  return b->fota(cmd, text, cap);
+}
+
+// Bluetooth link details for the BT info popup.
+bool link_ble_info(char* peerAddr, size_t acap, int* rssi, int* mtu) {
+  if (s_kind != LinkKind::BleDongle || !s_ble.client || !s_ble.client->isConnected()) return false;
+  snprintf(peerAddr, acap, "%s", s_ble.client->getPeerAddress().toString().c_str());
+  *rssi = s_ble.client->getRssi();
+  *mtu = s_ble.client->getMTU();
+  return true;
 }
 
 bool link_dongle_status(BridgeStatus* st) {

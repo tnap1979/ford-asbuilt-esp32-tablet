@@ -74,6 +74,16 @@ void plat_inhibit_sleep(bool) {}
 bool plat_save_log_sd(char* pathOut, size_t cap) { if (pathOut && cap) pathOut[0] = 0; return false; }
 bool plat_dongle_bench_mode(bool, bool, bool*) { return false; }
 bool plat_dongle_status(BridgeStatus*) { return false; }
+bool plat_fw_check(FwManifest*, char* err, size_t cap) { snprintf(err, cap, "simulator"); return false; }
+bool plat_fw_download_tablet(const FwManifest&, void (*)(int, const char*), char* err, size_t cap) { snprintf(err, cap, "simulator"); return false; }
+void plat_fw_install_tablet() {}
+int plat_dongle_fota(uint8_t, char*, size_t) { return -1; }
+const char* plat_dongle_fw() { return ""; }
+void plat_wifi_info(WifiInfo* w) { snprintf(w->mode, sizeof(w->mode), "Station"); w->connected = true; snprintf(w->ssid, sizeof(w->ssid), "WestleaHouseW6");
+  snprintf(w->ip, sizeof(w->ip), "10.10.107.246"); snprintf(w->mask, sizeof(w->mask), "255.255.255.0"); snprintf(w->gateway, sizeof(w->gateway), "10.10.107.1");
+  snprintf(w->dns1, sizeof(w->dns1), "10.10.107.1"); snprintf(w->dns2, sizeof(w->dns2), "0.0.0.0"); snprintf(w->mac, sizeof(w->mac), "34:85:18:AA:BB:CC");
+  snprintf(w->bssid, sizeof(w->bssid), "60:22:32:11:22:33"); snprintf(w->hostname, sizeof(w->hostname), "fab-tablet"); w->rssi = -61; w->channel = 6; w->txPowerDbm = 15; }
+bool plat_bt_info(char* o, size_t oc, char* p, size_t pc, int* r, int* m) { snprintf(o, oc, "34:85:18:AA:BB:CE"); snprintf(p, pc, "e0:5a:1b:22:33:44"); *r = -58; *m = 247; return true; }
 void dbg_crumb(uint32_t) {}
 void plat_fota_start() { ui_toast("FOTA hotspot would start on the tablet", false); }
 void plat_sd_status(char* out, size_t cap) { snprintf(out, cap, "Simulated card - 2 themes from /themes"); }

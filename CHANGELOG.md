@@ -7,6 +7,33 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1035 + dongle v0.45] — 2026-12-02
+
+**Over-the-air updates that actually work, on both devices.**
+
+Why they were failing: the WiFi upload pages only accepted the bare app image, but the
+`_update_0xe000.bin` files used for USB start with 8 KB of boot-selector data (rejected or
+mis-flashed OTA), and a browser upload that dropped part-way had to start over.
+
+- **CI publishes `fw-latest`** on every push to main: a one-commit branch with
+  `tablet_app.bin`, `dongle_app.bin` and `manifest.txt` (builds, sizes, MD5s, commit).
+- **Tablet self-update** (Settings > Firmware updates, or `GET /fw?update=tablet`):
+  verified HTTPS (certificate bundle), downloads the whole image into PSRAM with the screen
+  and progress bar running, resumes with HTTP Range if the connection drops, checks size +
+  MD5 + app header, and only then writes flash (panel stopped for ~10 s) and reboots. An
+  interrupted download never touches flash.
+- **Dongle self-update** (tablet Settings > Firmware updates via new bridge command
+  `BR_FOTA` 0x06, the dongle web page's "Update from GitHub", or `/api/fota?start=1`):
+  streams to the OTA slot in a background task with HTTP Range resume (up to 8 drops),
+  MD5 + image verified by the updater, progress on the OLED and in `BR_STATUS`.
+- **Both upload pages accept any of our images** (app / update_0xe000 / full_0x0): new
+  shared `fw_image.h` finds the app inside the file by its image + app-descriptor magic,
+  so an S3 bootloader can't be mistaken for it. Host tests + verified on real images.
+- **WiFi info popup** (tap the WiFi bars): signal dBm + quality, SSID, router BSSID,
+  channel, IP, mask, gateway, DNS, TX power, web page URL, MAC, hostname.
+- **Bluetooth info popup** (tap the BT icon): link type, signal dBm, dongle address,
+  packet size (MTU), dongle firmware, bus mode, second bus, tablet BT name and MAC.
+
 ## [tablet build 1034] — 2026-12-02
 
 - **Top bar icons were being clipped.** The right-hand status cluster was content-sized

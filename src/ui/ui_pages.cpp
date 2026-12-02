@@ -2077,6 +2077,34 @@ void page_settings(lv_obj_t* parent) {
   }
 
   c = ui_card(parent);
+  ui_label(c, "FIRMWARE UPDATES", F12, p.gold);
+  {
+    char sub[112];
+    // Tablet
+    if (g_app.fwChecked)
+      snprintf(sub, sizeof(sub), "Installed build %d  -  latest %d%s", (int)FW_BUILD, g_app.fw.tabletBuild,
+               g_app.fw.tabletBuild > FW_BUILD ? "  (update available)" : "  (up to date)");
+    else snprintf(sub, sizeof(sub), "Installed build %d", (int)FW_BUILD);
+    lv_obj_t* tr = setting_row(c, "Tablet", sub);
+    ui_button(tr, LV_SYMBOL_DOWNLOAD "  Update", g_app.fwChecked && g_app.fw.tabletBuild > FW_BUILD ? BTN_GOLD : BTN_OUTLINE,
+              [](lv_event_t*) { app_fw_update_tablet(); });
+    // Dongle
+    const char* dfw = plat_dongle_fw();
+    if (dfw && dfw[0] && g_app.fwChecked)
+      snprintf(sub, sizeof(sub), "Installed v%s  -  latest v%s", dfw, g_app.fw.dongleVersion);
+    else if (dfw && dfw[0]) snprintf(sub, sizeof(sub), "Installed v%s", dfw);
+    else snprintf(sub, sizeof(sub), "Connect to the dongle to see its version");
+    lv_obj_t* dr = setting_row(c, "Dongle", sub);
+    ui_button(dr, LV_SYMBOL_DOWNLOAD "  Update", BTN_OUTLINE, [](lv_event_t*) { app_fw_update_dongle(); });
+    lv_obj_t* cr = ui_row(c, 10);
+    ui_button(cr, LV_SYMBOL_REFRESH "  Check for updates", BTN_GOLD, [](lv_event_t*) { app_fw_check(); });
+    ui_wrap_label(c, g_app.fwMsg[0] ? g_app.fwMsg
+                                    : "Downloads the latest build from GitHub over WiFi. The tablet downloads and "
+                                      "verifies the whole image before installing; the dongle resumes if WiFi drops "
+                                      "(it needs its own internet WiFi).", F12, p.text2);
+  }
+
+  c = ui_card(parent);
   ui_label(c, "SD CARD", F12, p.gold);
   { char st[96]; plat_sd_status(st, sizeof(st));
     ui_wrap_label(c, st, F14, p.text); }
