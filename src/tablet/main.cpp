@@ -41,6 +41,7 @@ void setup() {
   if (!exio_begin()) Serial.println("[fab] IO expander not found");
   bool fs = platform_begin();
   platform_load_settings();
+  plat_wifi_profiles_load();   // remembered networks (stored separately from settings)
   if (!display_begin()) {
     Serial.println("[fab] display init failed");
     for (;;) delay(1000);
@@ -101,6 +102,7 @@ void loop() {
     plat_settings_changed();   // persist the new SSID/password
     dbg_crumb(45);
     plat_wifi_apply();         // (re)connect here, outside the LVGL event dispatch (doing it there crashes)
+    app_wifi_save_current();   // remember this network for one-tap reconnect
     dbg_crumb(46);
   }
   dbg_crumb(30); platform_drain_ui();

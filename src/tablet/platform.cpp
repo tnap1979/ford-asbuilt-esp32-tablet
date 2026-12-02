@@ -181,6 +181,7 @@ struct StoredSettings {
 
 bool plat_sd_present() { return sd_present(); }
 const char* plat_ota_ip() { return ota_ip(); }
+const char* plat_wifi_status() { return ota_status(); }
 
 int plat_wifi_level() {
   if (!ota_wifi_connected()) return -1;
@@ -263,6 +264,41 @@ void plat_settings_changed() {
 // Called only when the WiFi network name or password actually changes.
 void plat_wifi_apply() {
   ota_begin_wifi();
+}
+
+// Remembered WiFi networks are stored separately from Settings (own file/key) so that
+// adding them never changes the Settings blob size and wipes the active network.
+#define WIFIPROF_MAGIC 0x57494650u  // 'WIFP'
+struct StoredWifiProfiles {
+  uint32_t magic;
+  int count;
+  WifiProfile p[WIFI_MAX_PROFILES];
+};
+
+void plat_wifi_profiles_load() {
+  StoredWifiProfiles w;
+  bool got = false;
+  if (sd_present()) {
+    char* blob = sd_read("/wifiprof.dat");
+    if (blob) { memcpy(&w, blob, sizeof(w)); free(blob); got = (w.magic == WIFIPROF_MAGIC); }
+  }
+  if (!got) {
+    s_prefs.begin("fab", false);
+    got = (s_prefs.getBytes("wifiprof", &w, sizeof(w)) == sizeof(w) && w.magic == WIFIPROF_MAGIC);
+  }
+  if (!got) return;
+  int c = w.count < 0 ? 0 : (w.count > WIFI_MAX_PROFILES ? WIFI_MAX_PROFILES : w.count);
+  g_app.wifiProfileCount = c;
+  for (int i = 0; i < c; i++) g_app.wifiProfiles[i] = w.p[i];
+}
+
+void plat_wifi_profiles_save() {
+  StoredWifiProfiles w;
+  w.magic = WIFIPROF_MAGIC;
+  w.count = g_app.wifiProfileCount;
+  for (int i = 0; i < WIFI_MAX_PROFILES; i++) w.p[i] = g_app.wifiProfiles[i];
+  if (sd_present()) sd_write("/wifiprof.dat", (const char*)&w, sizeof(w));
+  else { s_prefs.begin("fab", false); s_prefs.putBytes("wifiprof", &w, sizeof(w)); }
 }
 
 // ------------------------------------------------------- online VIN lookup --

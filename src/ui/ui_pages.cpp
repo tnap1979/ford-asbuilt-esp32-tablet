@@ -1665,6 +1665,8 @@ static void pass_done(const char* t, void*) {
 }
 static void ssid_cb(lv_event_t*) { ui_text_modal("WiFi network name", g_app.set.wifiSsid, 32, nullptr, false, false, nullptr, ssid_done, nullptr); }
 static void pass_cb(lv_event_t*) { ui_text_modal("WiFi password", g_app.set.wifiPass, 63, nullptr, false, true, nullptr, pass_done, nullptr); }
+static void wifi_profile_use_cb(lv_event_t* e) { app_wifi_use_profile((int)(intptr_t)lv_event_get_user_data(e)); ui_refresh(); }
+static void wifi_profile_forget_cb(lv_event_t* e) { app_wifi_forget_profile((int)(intptr_t)lv_event_get_user_data(e)); ui_refresh(); }
 
 static char s_wifiScan[1024];
 static void wifi_pick_cb(lv_event_t* e) {
@@ -1704,6 +1706,20 @@ static lv_obj_t* setting_row(lv_obj_t* card, const char* title, const char* sub,
   ui_label(col, title, F16, danger ? pal().red : pal().text);
   if (sub) ui_wrap_label(col, sub, F12, pal().text2);
   return r;
+}
+
+// Renders the saved-network list (if any) into a settings card. Defined here so it can
+// use setting_row above.
+static void wifi_profiles_rows(lv_obj_t* c) {
+  if (g_app.wifiProfileCount <= 0) return;
+  const Pal& p = pal();
+  ui_label(c, "Saved networks", F12, p.text2);
+  for (int i = 0; i < g_app.wifiProfileCount; i++) {
+    bool active = strcmp(g_app.wifiProfiles[i].ssid, g_app.set.wifiSsid) == 0;
+    lv_obj_t* row = setting_row(c, g_app.wifiProfiles[i].ssid, active ? "In use" : nullptr);
+    if (!active) ui_button(row, LV_SYMBOL_WIFI "  Use", BTN_GOLD, wifi_profile_use_cb, (void*)(intptr_t)i);
+    ui_button(row, LV_SYMBOL_TRASH, BTN_GHOST, wifi_profile_forget_cb, (void*)(intptr_t)i);
+  }
 }
 
 static void add_switch(lv_obj_t* row, bool on, int id, bool danger = false) {
@@ -1746,11 +1762,14 @@ void page_settings(lv_obj_t* parent) {
     ui_button(wrow, "Change", BTN_OUTLINE, ssid_cb);
   }
   ui_button(setting_row(c, "WiFi password", g_app.set.wifiPass[0] ? "Saved" : "Not set"), "Change", BTN_OUTLINE, pass_cb);
+  wifi_profiles_rows(c);
   {
     const char* ip = plat_ota_ip();
-    char sub[80];
+    const char* st = plat_wifi_status();
+    char sub[96];
     if (ip[0]) snprintf(sub, sizeof(sub), "Connected - update the tablet at  http://%s/", ip);
-    else snprintf(sub, sizeof(sub), g_app.set.wifiSsid[0] ? "Joining the network... (reopen Settings to see the address)"
+    else if (st && st[0]) snprintf(sub, sizeof(sub), "%s", st);
+    else snprintf(sub, sizeof(sub), g_app.set.wifiSsid[0] ? "Joining the network... (reopen Settings to refresh)"
                                                           : "Set a WiFi network above to enable wireless updates");
     setting_row(c, "Wireless update (OTA)", sub);
   }

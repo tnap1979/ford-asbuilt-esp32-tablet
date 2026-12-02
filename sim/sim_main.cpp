@@ -77,6 +77,7 @@ void plat_sd_status(char* out, size_t cap) { snprintf(out, cap, "Simulated card 
 bool plat_sd_present() { return false; }  // sim uses the bundled internal databases
 int plat_wifi_scan(char* out, size_t cap) { snprintf(out, cap, "HomeNet\nShopFloor\nTinkerHaus-5G"); return 3; }
 const char* plat_ota_ip() { return ""; }
+const char* plat_wifi_status() { return ""; }
 int plat_wifi_level() { return -1; }
 int plat_setup_version() { return 999; }  // never show the wizard in the sim
 void plat_setup_mark_done() {}
@@ -94,6 +95,8 @@ void plat_settings_changed() {
   lv_disp_set_rotation(lv_disp_get_default(), rots[g_app.set.rotation & 3]);
 }
 void plat_wifi_apply() {}
+void plat_wifi_profiles_load() {}
+void plat_wifi_profiles_save() {}
 
 // ---- display ----
 static void flush_cb(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {

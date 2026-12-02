@@ -232,6 +232,40 @@ void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, con
   plat_enqueue(job);
 }
 
+// Remember the active network so it can be re-selected with one tap later. Dedups by
+// SSID (updates the stored password) and keeps the most recent at the top.
+void app_wifi_save_current() {
+  if (!g_app.set.wifiSsid[0]) return;
+  int at = -1;
+  for (int i = 0; i < g_app.wifiProfileCount; i++)
+    if (strcmp(g_app.wifiProfiles[i].ssid, g_app.set.wifiSsid) == 0) { at = i; break; }
+  if (at < 0) {  // new network: make room at the front
+    int n = g_app.wifiProfileCount < WIFI_MAX_PROFILES ? g_app.wifiProfileCount + 1 : WIFI_MAX_PROFILES;
+    for (int i = n - 1; i > 0; i--) g_app.wifiProfiles[i] = g_app.wifiProfiles[i - 1];
+    g_app.wifiProfileCount = n;
+    at = 0;
+  }
+  snprintf(g_app.wifiProfiles[at].ssid, sizeof(g_app.wifiProfiles[at].ssid), "%s", g_app.set.wifiSsid);
+  snprintf(g_app.wifiProfiles[at].pass, sizeof(g_app.wifiProfiles[at].pass), "%s", g_app.set.wifiPass);
+  plat_wifi_profiles_save();
+}
+
+void app_wifi_use_profile(int i) {
+  if (i < 0 || i >= g_app.wifiProfileCount) return;
+  snprintf(g_app.set.wifiSsid, sizeof(g_app.set.wifiSsid), "%s", g_app.wifiProfiles[i].ssid);
+  snprintf(g_app.set.wifiPass, sizeof(g_app.set.wifiPass), "%s", g_app.wifiProfiles[i].pass);
+  plat_settings_changed();
+  g_app.pendingWifiApply = true;   // reconnect from loop(), never inside the UI event
+  ui_toast("Switching network...");
+}
+
+void app_wifi_forget_profile(int i) {
+  if (i < 0 || i >= g_app.wifiProfileCount) return;
+  for (int j = i; j < g_app.wifiProfileCount - 1; j++) g_app.wifiProfiles[j] = g_app.wifiProfiles[j + 1];
+  g_app.wifiProfileCount--;
+  plat_wifi_profiles_save();
+}
+
 void app_pats_read() {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }

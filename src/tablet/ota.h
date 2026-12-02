@@ -9,4 +9,5 @@ void ota_begin_wifi();          // start connecting to the saved WiFi (non-block
 void ota_loop();                // call every loop: drives the connect + serves uploads
 bool ota_wifi_connected();      // joined the network
 const char* ota_ip();           // the tablet's IP once connected, else ""
+const char* ota_status();       // short human status line for Settings ("", "Connecting...", errors)
 bool ota_flashing();            // true once a firmware upload has begun (panel is down)

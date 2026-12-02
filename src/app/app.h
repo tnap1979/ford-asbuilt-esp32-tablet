@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1016
+#define FW_BUILD 1017
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -23,6 +23,13 @@
 #define MAX_MODULES 32
 #define MAX_DBS 80
 #define MAX_DTC_PER_MOD 20
+#define WIFI_MAX_PROFILES 6
+
+// A remembered WiFi network (name + password) for one-tap reconnect.
+struct WifiProfile {
+  char ssid[33] = "";
+  char pass[65] = "";
+};
 
 enum class LinkKind : uint8_t { None, DirectCan, WifiDongle, BleDongle, Demo };
 enum class LinkStatus : uint8_t { Disconnected, Connecting, Connected, Error };
@@ -118,6 +125,8 @@ struct AppState {
   long odoKm = -1;           // last reading in km, or -1 if not read
   uint16_t odoDid = 0;       // the DID that answered (identifies the cluster family)
   int toolSel = -1;          // Tools tab: -1 = launcher menu, else the selected tool
+  WifiProfile wifiProfiles[WIFI_MAX_PROFILES];  // remembered networks (persisted separately)
+  int wifiProfileCount = 0;
   PatsStatus pats;           // last PATS/immobilizer read
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
@@ -163,6 +172,9 @@ void app_write_odometer(uint32_t km);  // program the cluster odometer to a true
 void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, const char* what,
                          std::shared_ptr<std::vector<std::string>> owned = nullptr);
 void app_pats_read();                  // read PATS/immobilizer config from the body control module
+void app_wifi_save_current();          // remember the active SSID/password as a profile (dedup by SSID)
+void app_wifi_use_profile(int i);      // load profile i into the active network and reconnect
+void app_wifi_forget_profile(int i);   // delete profile i
 void app_start_live();                 // begin polling OBD-II gauge data (while the gauges tool is open)
 void app_stop_live();                  // stop the gauge poll
 void dbg_crumb(uint32_t c);            // record a progress breadcrumb (RTC-backed on tablet)
@@ -185,11 +197,14 @@ char* plat_read_file(const char* path);      // malloc'ed, NUL-terminated, or nu
 bool plat_vin_online(const char* vin, VehicleId& out, char* err, size_t cap);
 int plat_wifi_scan(char* out, size_t cap);    // newline-separated SSIDs; returns count, -1 if busy
 const char* plat_ota_ip();                     // tablet IP while the WiFi OTA server is up, else ""
+const char* plat_wifi_status();                // short human WiFi status line for Settings
 int plat_wifi_level();                         // WiFi signal as 0..4 bars, or -1 when not connected
 int plat_setup_version();                      // setup-wizard version already completed (0 if never)
 void plat_setup_mark_done();                   // record that the wizard finished for this firmware
 void plat_settings_changed();                // persist settings (no WiFi side-effects)
 void plat_wifi_apply();                       // (re)connect WiFi - call only when SSID/password changes
+void plat_wifi_profiles_load();              // load remembered networks into g_app (separate store)
+void plat_wifi_profiles_save();              // persist g_app's remembered networks
 void plat_inhibit_sleep(bool on);
 void plat_fota_start();                       // bring up the firmware-update hotspot
 void plat_load_sd_extras();                   // merge SD themes + databases at startup

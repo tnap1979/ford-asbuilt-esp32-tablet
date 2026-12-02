@@ -16,6 +16,7 @@ static uint32_t s_nextTry = 0;
 static char s_ip[20] = "";
 static volatile bool s_done = false, s_ok = false;
 static volatile bool s_flashing = false;
+static int s_tries = 0;              // failed association attempts since ota_begin_wifi
 
 bool ota_flashing() { return s_flashing; }
 
@@ -84,10 +85,28 @@ void ota_begin_wifi() {
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);   // no modem-sleep: steady radio instead of periodic wake bursts
                           // that steal the memory bus and glitch the single-FB panel
+  // Cap transmit power. At full power the WiFi TX current spikes brown out this board
+  // (panel + PSRAM + radio off one rail), which showed up as the screen blinking and
+  // random resets while a connection was still being negotiated. 15 dBm keeps good range.
+  WiFi.setTxPower(WIFI_POWER_15dBm);
   WiFi.setAutoReconnect(true);
   WiFi.begin(g_app.set.wifiSsid, g_app.set.wifiPass);
   s_connecting = true;
+  s_tries = 0;
   s_nextTry = millis() + 20000;
+}
+
+// A short, human status line for the Settings screen. Empty while healthily connected
+// (the caller shows the IP instead).
+const char* ota_status() {
+  if (link_wifi_in_use()) return "WiFi radio is in use by the OBD dongle";
+  if (!g_app.set.wifiSsid[0]) return "No WiFi network set";
+  if (s_serverUp && WiFi.status() == WL_CONNECTED) return "";
+  wl_status_t w = WiFi.status();
+  if (w == WL_NO_SSID_AVAIL) return "Network not found - must be 2.4 GHz and in range";
+  if (w == WL_CONNECT_FAILED) return "Wrong password - couldn't authenticate";
+  if (s_tries >= 4) return "Still trying - check the password, and that it's a 2.4 GHz network";
+  return "Connecting...";
 }
 
 void ota_loop() {
@@ -99,9 +118,11 @@ void ota_loop() {
       start_server();
       s_connecting = false;
     } else if ((int32_t)(millis() - s_nextTry) > 0) {
-      WiFi.disconnect();
-      WiFi.begin(g_app.set.wifiSsid, g_app.set.wifiPass);  // retry
-      s_nextTry = millis() + 20000;
+      // Gentle retry: re-arm without an explicit disconnect (less radio churn / fewer
+      // bus-contention glitches on the panel), and back off to 30 s between attempts.
+      s_tries++;
+      WiFi.begin(g_app.set.wifiSsid, g_app.set.wifiPass);
+      s_nextTry = millis() + 30000;
     }
   }
   if (s_serverUp) {
