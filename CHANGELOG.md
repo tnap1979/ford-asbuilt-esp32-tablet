@@ -7,6 +7,13 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1028] — 2026-12-02
+
+- **Module list now matches the car.** The factory record for this Fusion lists 31
+  modules; the 22 that answered are all on it, and the 3 that didn't (733, 7E1, 7B1)
+  are not fitted. The other 9 had simply never been polled. Added: 711, 723 SCMG,
+  732 GSM, 765, 776 SCME, 7B2, 7C4/7C6 blind-spot sensors, 7D5. `MAX_MODULES` 32 → 40.
+
 ## [tablet build 1027] — 2026-12-02
 
 First car test with dongle v0.39 and the second CAN pair wired: **22 modules answer**

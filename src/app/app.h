@@ -14,13 +14,13 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1027
+#define FW_BUILD 1028
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
 #define FW_BUILD_STR FW_BUILD_STR1(FW_BUILD)
 #define FW_SETUP_VERSION 1   // bump to re-run the first-boot setup wizard after a firmware change
-#define MAX_MODULES 32
+#define MAX_MODULES 40
 #define MAX_DBS 80
 #define MAX_DTC_PER_MOD 20
 #define WIFI_MAX_PROFILES 6
