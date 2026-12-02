@@ -146,6 +146,42 @@ cannot lower it. On the device this is the Odometer tool (CGEA DID `0x1E00`, C2 
 
 ---
 
+## 7. Adaptive cruise control (CCM 764, ABS 760, IPC 720, BCM 726, IPMA 706, PCM 7E0)
+
+ACC needs the **radar sensor fitted** and a **radar alignment/calibration** (FORScan "Calibrate
+Cruise Control Sensor" on a level surface, or a dealer) — as-built alone won't do it.
+
+- Load a **donor VIN's CCM (764) as-built**. Values vary by model; forum examples:
+  `764-01-01 0918 0101 0292`, `764-01-02 016F`, and the `764-02-02/03/04` lines must **duplicate
+  the ABS (760) VIN hex** (marked `++++` in the F150 spreadsheets).
+- Set **cruise type to Adaptive** in the IPC (720) and BCM (726); one ABS report flipped the
+  last line `0001` → `0601`.
+- **IPMA (706-01-01)** changes for ACC / lane-keep (e.g. `...9xxx 69E7`).
+- **Start FORScan with a NEW profile** so it detects the just-added CCM (the single most common
+  "CCM not showing up" fix).
+- **U0401 / U2100** persist until the PCM/CCM as-built matches a factory-ACC donor; on diesels the
+  factory-ACC trucks have module `7E0` present in the as-built where non-ACC don't.
+
+## 8. Blind spot (BLIS) + Cross-Traffic Alert (SODL/SODR, DDM 740, PDM 741, IPC 720, BCM 726)
+
+Needs **BLIS mirrors** (or the lens + door-harness wiring) and the two **Side Object Detection**
+radar modules **SODL / SODR** (rear corners). Program to a BLIS-equipped donor across:
+- **IPC (720)** — enable the BLIS feature/warnings.
+- **DDM (740) / PDM (741)** — `740/741-04-01` drives the mirror BLIS LEDs (e.g. `F400`); on Edge-
+  type cars the door module (DCMB) triggers the lights.
+- **SODL / SODR** — a new module needs **PMI + as-built match**, then a module reset; they throw
+  VIN-mismatch + missing-DCMB DTCs until configured.
+- Some 2020+ Super Duty need an **FDRS "Enable BLIS/CTA"** routine in addition to as-built.
+- BLIS radar part family: `EM2Z-14C689-A` (SOD module); door-module BLIS variants differ by trim.
+
+## Bonus: common one-liner tweaks (BCM/IPC/door)
+
+- Door-ajar chime: IPC `720-01-02 xx1x` (enabled) / `xx0x` (disabled).
+- DRL as parking lights: BCM `726-26-02 x1xx`.
+- Disable door-lock horn honk: BCM `726-38-02 xxx1` → `xxx0`.
+- Rear axle ratio: BCM `726-12-01` (ratio in hex, e.g. `013B` = 3.15).
+- Door module enable (global open/close): DDM `740-05-01` (`1` disabled, `9` open, `D` open+close).
+
 ## Module address quick reference (11-bit OBD-II IDs)
 
 | Addr | Module | Addr | Module | Addr | Module |

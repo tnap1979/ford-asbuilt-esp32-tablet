@@ -1535,6 +1535,25 @@ static const RetrofitGuide kGuides[] = {
     "- Erase-all / add with <2 keys: needs PATS security access (seed -> incode from your\n"
     "  licensed source; the device relays it).",
     { 0x726, 0x7E0, 0 } },
+  { "Adaptive cruise (ACC)", "Add radar cruise - hardware + as-built + calibration.",
+    "Needs the radar sensor fitted. The Cruise Control Module (CCM 764) must be configured AND\n"
+    "the radar aligned/calibrated (FORScan 'Calibrate Cruise Control Sensor', on a level surface,\n"
+    "or a dealer). As-built alone is not enough.\n\n"
+    "- Load a donor VIN's CCM as-built. Several 764-02-xx lines must duplicate the ABS (760) VIN\n"
+    "  hex, e.g. 764-01-01 ~ 0918 0101 0292, 764-01-02 ~ 016F (values vary by model - use a donor).\n"
+    "- Set cruise type to ADAPTIVE in the IPC (720) and BCM (726).\n"
+    "- IPMA (706-01-01) also changes for ACC / lane-keep.\n"
+    "- Important: start FORScan with a NEW profile so it detects the just-added CCM.\n"
+    "- U0401 / U2100 persist until the PCM/CCM as-built matches a factory-ACC donor.",
+    { 0x764, 0x760, 0x720, 0x726, 0x706, 0x7E0 } },
+  { "Blind spot (BLIS / CTA)", "Add blind-spot + cross-traffic alert.",
+    "Needs BLIS mirrors (or the lens + wiring) and the two Side Object Detection modules\n"
+    "(SODL / SODR, the radar units in the rear corners).\n\n"
+    "Program to match a BLIS-equipped donor across: IPC (720), DDM (740), PDM (741), SODL, SODR.\n"
+    "- DDM/PDM 740/741-04-01 drive the mirror BLIS LEDs (e.g. F400).\n"
+    "- A new SOD module needs PMI + as-built match, then a module reset.\n"
+    "- Some Super Duty / newer need an FDRS 'Enable BLIS' routine in addition to as-built.",
+    { 0x726, 0x720, 0x740, 0x741 } },
 };
 static const int kGuideCount = (int)(sizeof(kGuides) / sizeof(kGuides[0]));
 
