@@ -50,6 +50,9 @@ void fab_log_init(void* storage, size_t bytes) {
 
 bool fab_log_ready() { return g_buf != nullptr && g_slots > 0; }
 
+static void (*g_mirror)(const char*) = nullptr;
+void fab_log_set_mirror(void (*fn)(const char* line)) { g_mirror = fn; }
+
 void fab_logv(LogLvl lvl, const char* tag, const char* fmt, va_list ap) {
   if (!fab_log_ready()) return;
 
@@ -77,6 +80,7 @@ void fab_logv(LogLvl lvl, const char* tag, const char* fmt, va_list ap) {
 #if defined(__GNUC__)
 #pragma GCC diagnostic pop
 #endif
+  if (g_mirror) g_mirror(dst);
   g_head = (g_head + 1) % g_slots;
   if (g_held < g_slots) g_held++;
   g_total.fetch_add(1);

@@ -1,4 +1,5 @@
 #include "bridge.h"
+#include "reports.h"
 #include "app.h"
 #include "fab_platform.h"
 #include "fab_log.h"
@@ -43,6 +44,7 @@ const ModuleEntry* app_sel_module() {
 
 const char* app_write_blocker() {
   const ModuleEntry* m = app_sel_module();
+  if (g_app.shopMode) return "Shop mode is on - programming is locked (turn it off in Settings).";
   if (!m || !g_app.ab.loaded) return "Read the module first.";
   if (g_app.ab.dirtyCount() == 0) return "No changes to write.";
   if (g_app.linkStatus != LinkStatus::Connected) return "Not connected to the vehicle.";
@@ -153,6 +155,10 @@ void app_request(JobKind kind, LinkKind link) {
                   kind == JobKind::WriteAb || kind == JobKind::ScanDtcs || kind == JobKind::ClearDtcs ||
                   kind == JobKind::ReadOdo || kind == JobKind::WriteOdo;
   if (needLink && g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  if (g_app.shopMode && (kind == JobKind::ClearDtcs || kind == JobKind::WriteOdo)) {
+    ui_toast("Shop mode is on - clearing codes and programming are locked", true);
+    return;
+  }
   if ((kind == JobKind::ReadAb || kind == JobKind::WriteAb || kind == JobKind::SaveBackup) && !m) { ui_toast("Select a module first", true); return; }
   if (kind == JobKind::WriteAb) {
     const char* why = app_write_blocker();
@@ -189,6 +195,7 @@ void app_stop_live() { g_app.liveActive = false; }
 
 void app_write_odometer(uint32_t km) {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.shopMode) { ui_toast("Shop mode is on - programming is locked", true); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
   Job job;
   job.kind = JobKind::WriteOdo;
@@ -213,6 +220,7 @@ static bool module_addr_critical(uint16_t addr) {
 void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, const char* what,
                          std::shared_ptr<std::vector<std::string>> owned) {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.shopMode) { ui_toast("Shop mode is on - programming is locked", true); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
   if (count <= 0 || (!lines && !owned)) { ui_toast("Nothing to apply", true); return; }
   if (module_addr_critical(addr) && !g_app.set.expert) {
@@ -360,6 +368,75 @@ static bool fw_start(JobKind k, const char* text) {
   plat_enqueue(job);
   return true;
 }
+// ---- Reports ----
+static bool report_start(JobKind k, const char* text) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return false; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return false; }
+  if (!plat_sd_present()) { ui_toast("Insert an SD card - reports are saved there", true); return false; }
+  Job job;
+  job.kind = k;
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
+  job.year = g_app.veh.year;
+  job.dbRows = g_app.dbIndex;
+  job.dbCount = g_app.dbCount;
+  snprintf(job.vehicle, sizeof(job.vehicle), "%d %s %s %s", g_app.veh.year, g_app.veh.make, g_app.veh.model, g_app.veh.trim);
+  if (g_app.dstatKnown && g_app.dstatSupplyValid) snprintf(job.battery, sizeof(job.battery), "%.2f V at the OBD port", g_app.dstatSupplyV);
+  else if (g_app.dstatKnown && g_app.dstatBattValid) snprintf(job.battery, sizeof(job.battery), "%.2f V (reported by the PCM)", g_app.dstatBattV);
+  else snprintf(job.battery, sizeof(job.battery), "not measured");
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "%s", text);
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+  return true;
+}
+void app_factory_diff() { report_start(JobKind::FactoryDiff, "Comparing every module with the factory as-built..."); }
+void app_health_report() { report_start(JobKind::HealthReport, "Building the vehicle health report..."); }
+
+void app_set_shop_mode(bool on) {
+  g_app.shopMode = on;
+  plat_flag_set("shop", on);
+  ui_toast(on ? "Shop mode ON - writes and resets are locked" : "Shop mode OFF");
+}
+
+void app_revert_to_factory(uint16_t addr, int lineIndex) {
+  if (g_app.shopMode) { ui_toast("Shop mode is on - writes are locked", true); return; }
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  auto d = g_app.diff;
+  if (!d) return;
+  const DiffModule* mod = nullptr;
+  for (auto& m : d->modules) if (m.addr == addr && m.readOk) mod = &m;
+  if (!mod) { ui_toast("Run the comparison again first", true); return; }
+  if (module_addr_critical(addr) && !g_app.set.expert) {
+    ui_toast("Safety/powertrain module - turn on Expert mode in Settings to write it", true);
+    return;
+  }
+  auto m = std::make_shared<AbModule>(*mod->live);   // orig = as read, data = with reverts
+  int changed = 0;
+  for (int i = 0; i < (int)d->lines.size(); i++) {
+    const DiffLine& l = d->lines[i];
+    if (l.addr != addr || (lineIndex >= 0 && i != lineIndex)) continue;
+    AbBlock* b = m->find(l.block);
+    if (!b) continue;
+    memcpy(b->data + (l.line - 1) * AB_LINE_BYTES, l.fact, l.len);
+    changed++;
+  }
+  if (!changed) return;
+  Job job;
+  job.kind = JobKind::WriteAb;
+  job.addr = addr;
+  job.ab = m;
+  job.needBackup = true;              // the as-read original is always saved first
+  job.resetAfter = g_app.set.resetAfterWrite;
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Restoring %d line%s to factory...", changed, changed == 1 ? "" : "s");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
 void app_fw_check() { fw_start(JobKind::FwCheck, "Checking GitHub for firmware updates..."); }
 void app_fw_update_tablet() {
   fw_start(JobKind::FwUpdateTablet, "Downloading tablet firmware...");
@@ -589,6 +666,7 @@ void app_run_job(const Job& job) {
             char cs[16];
             dtc_format(codes[k], cs, sizeof(cs));
             LOGI("DTC", "%03X %s %s status=%02X  %s", d.addr, d.tag, cs, codes[k].status, dtc_describe(codes[k]));
+            report_history_append(job.vin, d.addr, d.tag, cs, codes[k].status, dtc_describe(codes[k]));
           }
           total += n;
         }
@@ -912,6 +990,34 @@ void app_run_job(const Job& job) {
       if (!ps.read) return fail("PATS read", a.len);
       snprintf(ps.note, sizeof(ps.note), "Config read from BCM 726");
       finish([ps]() { g_app.pats = ps; ui_toast("PATS / immobilizer config read"); });
+      break;
+    }
+    case JobKind::FactoryDiff: {
+      if (!t) return fail("Factory comparison", FAB_ERR_LINK);
+      auto res = std::make_shared<DiffResult>();
+      report_factory_diff(*t, job.vin, job.year, job.dbRows, job.dbCount,
+                          [](int pct, const char* txt) { post_progress(pct, txt, nullptr); }, *res);
+      finish([res]() {
+        if (!res->ok) { ui_toast(res->error.c_str(), true); return; }
+        g_app.diff = res;
+        snprintf(g_app.lastReportPath, sizeof(g_app.lastReportPath), "%s", res->reportPath.c_str());
+        char m[96];
+        snprintf(m, sizeof(m), "%d line%s differ from factory", (int)res->lines.size(), res->lines.size() == 1 ? "" : "s");
+        ui_toast(m, false);
+      });
+      break;
+    }
+    case JobKind::HealthReport: {
+      if (!t) return fail("Health report", FAB_ERR_LINK);
+      auto res = std::make_shared<HealthResult>();
+      report_health(*t, job.vin, job.vehicle, job.battery,
+                    [](int pct, const char* txt) { post_progress(pct, txt, nullptr); }, *res);
+      finish([res]() {
+        if (!res->ok) { ui_toast(res->error.c_str(), true); return; }
+        snprintf(g_app.healthSummary, sizeof(g_app.healthSummary), "%s", res->summary.c_str());
+        snprintf(g_app.lastReportPath, sizeof(g_app.lastReportPath), "%s", res->reportPath.c_str());
+        ui_toast(("Report saved: " + res->summary).c_str(), !res->odoAgree || res->faults > 0);
+      });
       break;
     }
     case JobKind::FwCheck: {

@@ -89,6 +89,16 @@ bool sd_write(const char* path, const char* data, size_t len) {
   return w == len;
 }
 
+bool sd_append(const char* path, const char* data, size_t len) {
+  if (!s_ok) return false;
+  ensure_dir(path);
+  File f = SD.open(path, FILE_APPEND);
+  if (!f) return false;
+  size_t w = f.write((const uint8_t*)data, len);
+  f.close();
+  return w == len;
+}
+
 static bool ext_match(const char* name, const char* exts) {
   size_t nl = strlen(name);
   const char* e = exts;

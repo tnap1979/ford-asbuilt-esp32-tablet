@@ -235,6 +235,35 @@ struct StoredSettings {
 };
 
 bool plat_sd_present() { return sd_present(); }
+bool plat_sd_exists(const char* path) { return sd_exists(path); }
+bool plat_write_sd(const char* path, const char* data, size_t len) { return sd_write(path, data, len); }
+bool plat_append_sd(const char* path, const char* data, size_t len) { return sd_append(path, data, len); }
+int plat_list_sd(const char* dir, const char* exts, char* out, size_t cap) { return sd_list(dir, exts, out, cap); }
+bool plat_time_str(char* out, size_t cap) {
+  time_t now = time(nullptr);
+  if (now > 1700000000) {
+    struct tm t;
+    localtime_r(&now, &t);
+    strftime(out, cap, "%Y-%m-%d %H:%M", &t);
+    return true;
+  }
+  uint32_t s = millis() / 1000;
+  snprintf(out, cap, "uptime %02lu:%02lu:%02lu", (unsigned long)(s / 3600), (unsigned long)(s / 60 % 60), (unsigned long)(s % 60));
+  return false;
+}
+bool plat_flag_get(const char* key, bool def) {
+  Preferences p;
+  if (!p.begin("fabflags", true)) return def;
+  bool v = p.getBool(key, def);
+  p.end();
+  return v;
+}
+void plat_flag_set(const char* key, bool on) {
+  Preferences p;
+  p.begin("fabflags", false);
+  p.putBool(key, on);
+  p.end();
+}
 const char* plat_ota_ip() { return ota_ip(); }
 const char* plat_wifi_status() { return ota_status(); }
 
@@ -308,6 +337,7 @@ static void store_settings_blob() {
 }
 
 void platform_load_settings() {
+  g_app.shopMode = plat_flag_get("shop", false);
   // When a card is present, settings live on it (/settings.dat) so that SAVING them
   // later never writes internal flash while the RGB panel's buffering is active.
   if (sd_present()) {

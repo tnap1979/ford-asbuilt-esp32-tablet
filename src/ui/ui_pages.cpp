@@ -1,4 +1,5 @@
 #include "ford_part.h"
+#include "../app/reports.h"
 #include "ui_internal.h"
 #include "../app/fab_log.h"
 #include "vin.h"
@@ -1735,6 +1736,56 @@ static void tool_card(lv_obj_t* parent, int idx, const char* icon, const char* t
   else ui_chip(r, "soon", p.goldSoft, p.text2);
 }
 
+// ================================================================ Reports tools (1040) ==
+// Full-screen read-only text viewer for a report / log file on SD.
+static void viewer_close_cb(lv_event_t*) { ui_modal_close(); }
+static void open_text_viewer(const char* title, const char* sdPath) {
+  const Pal& p = pal();
+  char full[96];
+  snprintf(full, sizeof(full), "/sd%s", sdPath);
+  char* text = plat_read_file(full);
+  lv_obj_t* body = ui_modal_open(title, true);
+  lv_obj_t* scroll = ui_col(body, 0);
+  lv_obj_set_flex_grow(scroll, 1);
+  lv_obj_add_flag(scroll, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(scroll, LV_DIR_VER);
+  if (text && strlen(text) > 60000) text[60000] = 0;   // keep the label sane
+  ui_wrap_label(scroll, text ? text : "(could not read the file)", F14, p.text);
+  if (text) free(text);
+  lv_obj_t* btns = ui_row(body, 10);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, LV_SYMBOL_CLOSE "  Close", BTN_GOLD, viewer_close_cb);
+}
+
+// QR code that opens a report on a phone (tablet's web server), when on WiFi.
+static void report_qr(lv_obj_t* parent, const char* path) {
+#if LV_USE_QRCODE
+  const char* ip = plat_ota_ip();
+  if (!ip || !ip[0] || !path || !path[0]) return;
+  char url[128];
+  snprintf(url, sizeof(url), "http://%s/report?f=%s", ip, path);
+  lv_obj_t* row = ui_row(parent, 14);
+  lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_t* qr = lv_qrcode_create(row, 130, lv_color_black(), lv_color_white());
+  lv_qrcode_update(qr, url, strlen(url));
+  lv_obj_set_style_border_color(qr, lv_color_white(), 0);
+  lv_obj_set_style_border_width(qr, 6, 0);
+  lv_obj_t* l = ui_wrap_label(row, "Scan with a phone on the same WiFi to open this report.", F14, pal().text2);
+  lv_obj_set_flex_grow(l, 1);
+#else
+  (void)parent; (void)path;
+#endif
+}
+
+static void diff_revert_mod_cb(lv_event_t* e) { app_revert_to_factory((uint16_t)(intptr_t)lv_event_get_user_data(e), -1); }
+static void diff_revert_line_cb(lv_event_t* e) {
+  int i = (int)(intptr_t)lv_event_get_user_data(e);
+  if (g_app.diff && i >= 0 && i < (int)g_app.diff->lines.size()) app_revert_to_factory(g_app.diff->lines[i].addr, i);
+}
+static void tool_factory(lv_obj_t* parent);
+static void tool_health(lv_obj_t* parent);
+static void tool_reports(lv_obj_t* parent);
+
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
   if (g_app.toolSel != 3) app_stop_live();            // any non-gauge view stops the live poll
@@ -1746,6 +1797,9 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 5) { if (s_syncStep < 0 || s_syncStep >= kSyncSteps) s_syncStep = 0; tool_sync3(parent); return; }
   if (g_app.toolSel == 6) { tool_resources(parent); return; }
   if (g_app.toolSel == 7) { tool_diagnostics(parent); return; }
+  if (g_app.toolSel == 8) { tool_factory(parent); return; }
+  if (g_app.toolSel == 9) { tool_health(parent); return; }
+  if (g_app.toolSel == 10) { tool_reports(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1756,6 +1810,9 @@ void page_tools(lv_obj_t* parent) {
   lv_obj_set_flex_grow(list, 1);
   lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  tool_card(list, 9, LV_SYMBOL_OK, "Health Report", "One tap: every module, fault codes, backups, odometer check - saved to SD.", true);
+  tool_card(list, 8, LV_SYMBOL_SHUFFLE, "Factory Comparison", "What changed from factory, in plain English - with one-tap revert.", true);
+  tool_card(list, 10, LV_SYMBOL_DIRECTORY, "Reports & History", "Saved reports, fault-code history and crash logs on the SD card.", true);
   tool_card(list, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
   tool_card(list, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
   tool_card(list, 2, LV_SYMBOL_LIST, "Cluster-Swap Wizard", "Guided CGEA digital-cluster retrofit.", true);
@@ -1913,13 +1970,14 @@ void ui_open_theme_picker() {
 }
 
 // ================================================================ Settings ==
-enum { SET_DARK, SET_RESET, SET_EXPERT, SET_AUTOSCAN, SET_AUTOLINK, SET_DONGLEMODE };
+enum { SET_DARK, SET_RESET, SET_EXPERT, SET_AUTOSCAN, SET_AUTOLINK, SET_DONGLEMODE, SET_SHOP };
 
 static void theme_open_cb(lv_event_t*) { ui_open_theme_picker(); }
 
 static void switch_cb(lv_event_t* e) {
   bool on = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
   int which = (int)(intptr_t)lv_event_get_user_data(e);
+  if (which == SET_SHOP) { app_set_shop_mode(on); ui_refresh(); return; }
   if (which == SET_DONGLEMODE) {
     // Not a stored setting: send the mode change to the dongle over the live link.
     app_set_dongle_mode(on);
@@ -2044,6 +2102,8 @@ void page_settings(lv_obj_t* parent) {
   add_switch(setting_row(c, "Auto-scan on connect", "Read VIN and scan all modules the moment the vehicle links"), g_app.set.autoScan, SET_AUTOSCAN);
   add_switch(setting_row(c, "Reset module after write", "Modules apply new configuration after a reset"), g_app.set.resetAfterWrite, SET_RESET);
   add_switch(setting_row(c, "Expert mode", "Allow writes to airbag, ABS, steering and powertrain modules", true), g_app.set.expert, SET_EXPERT, true);
+  add_switch(setting_row(c, "Shop mode", "Customer-safe: reports and scans only - programming, clearing codes and odometer are locked"),
+             g_app.shopMode, SET_SHOP);
 
   c = ui_card(parent);
   ui_label(c, "DONGLE BUS MODE", F12, p.gold);
@@ -2152,4 +2212,159 @@ void page_setup(lv_obj_t* parent) {
   // Finish
   c = ui_card(parent);
   ui_button(c, LV_SYMBOL_OK "  Finish setup", BTN_GOLD, finish_setup_cb);
+}
+
+
+// ---- Tool: Factory comparison ----
+static void tool_factory(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_SHUFFLE, "Factory Comparison");
+  lv_obj_t* body = tool_body(parent);
+  lv_obj_t* c = ui_card(body);
+  std::string f = report_find_factory(g_app.vin);
+  char t[200];
+  if (f.empty())
+    snprintf(t, sizeof(t), "Needs the factory as-built file for %s on the SD card at /factory/%s.ab "
+                           "(download it free from motorcraftservice.com > As-Built Data).",
+             g_app.vin[0] ? g_app.vin : "this VIN", g_app.vin[0] ? g_app.vin : "<VIN>");
+  else snprintf(t, sizeof(t), "Factory file: %s. Reads every module and lists each setting that differs.", f.c_str());
+  ui_wrap_label(c, t, F14, f.empty() ? p.red : p.text2);
+  lv_obj_t* row = ui_row(c, 10);
+  lv_obj_t* go = ui_button(row, LV_SYMBOL_REFRESH "  Compare now", BTN_GOLD, [](lv_event_t*) { app_factory_diff(); });
+  ui_set_enabled(go, !f.empty());
+  auto d = g_app.diff;
+  if (!d) return;
+  int read = 0;
+  for (auto& m : d->modules) read += m.readOk;
+  snprintf(t, sizeof(t), "%d line%s differ across %d modules compared (%d with factory data).%s%s",
+           (int)d->lines.size(), d->lines.size() == 1 ? "" : "s", read, (int)d->modules.size(),
+           d->reportPath.empty() ? "" : "  Saved: ", d->reportPath.c_str());
+  ui_wrap_label(c, t, F14, p.gold);
+  if (!d->reportPath.empty())
+    ui_button(c, LV_SYMBOL_FILE "  Open report", BTN_OUTLINE,
+              [](lv_event_t*) { if (g_app.diff) open_text_viewer("Factory comparison", g_app.diff->reportPath.c_str()); });
+  int shown = 0;
+  for (auto& m : d->modules) {
+    int n = 0;
+    for (auto& l : d->lines) n += l.addr == m.addr;
+    if (!m.readOk || !n) continue;
+    lv_obj_t* mc = ui_card(body);
+    lv_obj_t* hr = ui_row(mc, 10);
+    lv_obj_set_flex_align(hr, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    snprintf(t, sizeof(t), "%03X %s - %s:  %d line%s differ", m.addr, m.tag, m.name, n, n == 1 ? "" : "s");
+    ui_label(hr, t, F16, p.gold);
+    lv_obj_t* rb = ui_button(hr, LV_SYMBOL_LOOP "  Revert module", BTN_OUTLINE, diff_revert_mod_cb, (void*)(intptr_t)m.addr);
+    ui_set_enabled(rb, !g_app.shopMode);
+    for (int i = 0; i < (int)d->lines.size() && shown < 80; i++) {
+      const DiffLine& l = d->lines[i];
+      if (l.addr != m.addr) continue;
+      shown++;
+      char a[24];
+      ab_format_addr(l.addr, l.block, l.line, a, sizeof(a));
+      char lv[24] = "", fv[24] = "";
+      for (int k = 0, o = 0; k < l.len; k++) o += snprintf(lv + o, sizeof(lv) - o, "%s%02X", (k && k % 2 == 0) ? " " : "", l.live[k]);
+      for (int k = 0, o = 0; k < l.len; k++) o += snprintf(fv + o, sizeof(fv) - o, "%s%02X", (k && k % 2 == 0) ? " " : "", l.fact[k]);
+      lv_obj_t* lr = ui_row(mc, 10);
+      lv_obj_set_flex_align(lr, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+      lv_obj_t* col = ui_col(lr, 2);
+      lv_obj_set_flex_grow(col, 1);
+      snprintf(t, sizeof(t), "%s    now %s    factory %s", a, lv, fv);
+      ui_label(col, t, F14, p.text);
+      ui_wrap_label(col, l.meaning.empty() ? "(not in the feature database - raw difference)" : l.meaning.c_str(),
+                    F12, l.meaning.empty() ? p.text2 : p.text);
+      lv_obj_t* b = ui_button(lr, "Revert", BTN_GHOST, diff_revert_line_cb, (void*)(intptr_t)i);
+      ui_set_enabled(b, !g_app.shopMode);
+    }
+  }
+}
+
+// ---- Tool: Health report ----
+static void tool_health(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_OK, "Health Report");
+  lv_obj_t* body = tool_body(parent);
+  lv_obj_t* c = ui_card(body);
+  ui_wrap_label(c, "Checks every module: part numbers, fault codes (logged to history), a full as-built backup "
+                   "of each, mileage agreement between the cluster, engine computer, body module and ABS, and the "
+                   "battery voltage. Takes a few minutes; saved to /reports on the SD card.", F14, p.text2);
+  ui_button(c, LV_SYMBOL_PLAY "  Run health report", BTN_GOLD, [](lv_event_t*) { app_health_report(); });
+  if (g_app.healthSummary[0]) {
+    lv_obj_t* r = ui_card(body);
+    ui_label(r, "LAST REPORT", F12, p.gold);
+    ui_wrap_label(r, g_app.healthSummary, F16, p.text);
+    ui_label(r, g_app.lastReportPath, F12, p.text2);
+    ui_button(r, LV_SYMBOL_FILE "  Open report", BTN_OUTLINE,
+              [](lv_event_t*) { open_text_viewer("Health report", g_app.lastReportPath); });
+    report_qr(r, g_app.lastReportPath);
+  }
+}
+
+// ---- Tool: Reports & history ----
+static std::vector<std::string> s_repFiles;
+static void rep_open_cb(lv_event_t* e) {
+  int i = (int)(intptr_t)lv_event_get_user_data(e);
+  if (i >= 0 && i < (int)s_repFiles.size()) {
+    const char* base = strrchr(s_repFiles[i].c_str(), '/');
+    open_text_viewer(base ? base + 1 : s_repFiles[i].c_str(), s_repFiles[i].c_str());
+  }
+}
+static void tool_reports(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_DIRECTORY, "Reports & History");
+  lv_obj_t* body = tool_body(parent);
+  s_repFiles.clear();
+  if (!plat_sd_present()) { ui_wrap_label(body, "No SD card.", F16, p.text2); return; }
+  // Fault-code history summary: first/last seen per code.
+  {
+    lv_obj_t* c = ui_card(body);
+    ui_label(c, "FAULT-CODE HISTORY", F12, p.gold);
+    char* csv = plat_read_file("/sd/dtc/history.csv");
+    if (!csv) ui_wrap_label(c, "No history yet - every DTC scan and health report adds to it.", F14, p.text2);
+    else {
+      struct Row { std::string key, first, last; int n; };
+      std::vector<Row> rows;
+      char* save = nullptr;
+      for (char* line = strtok_r(csv, "\r\n", &save); line; line = strtok_r(nullptr, "\r\n", &save)) {
+        if (!strncmp(line, "time,", 5)) continue;
+        // time,vin,module,tag,code,status,confirmed,"desc"
+        char* f[8] = {0};
+        int nf = 0;
+        for (char* q = line; nf < 8 && q; ) { f[nf++] = q; char* cm = strchr(q, ','); if (!cm || nf == 8) break; *cm = 0; q = cm + 1; }
+        if (nf < 5) continue;
+        std::string key = std::string(f[3]) + " " + f[4] + (nf >= 8 && f[7] ? std::string("  ") + f[7] : "");
+        Row* r = nullptr;
+        for (auto& x : rows) if (x.key == key) r = &x;
+        if (!r) { rows.push_back({key, f[0], f[0], 0}); r = &rows.back(); }
+        r->last = f[0];
+        r->n++;
+      }
+      free(csv);
+      if (rows.empty()) ui_wrap_label(c, "No codes recorded.", F14, p.text2);
+      for (size_t i = 0; i < rows.size() && i < 40; i++) {
+        char t[220];
+        snprintf(t, sizeof(t), "%s\n      seen %d time%s  -  first %s  -  last %s", rows[i].key.c_str(), rows[i].n,
+                 rows[i].n == 1 ? "" : "s", rows[i].first.c_str(), rows[i].last.c_str());
+        ui_wrap_label(c, t, F14, p.text);
+      }
+      ui_button(c, LV_SYMBOL_FILE "  Raw history file", BTN_GHOST,
+                [](lv_event_t*) { open_text_viewer("history.csv", "/dtc/history.csv"); });
+    }
+  }
+  // Files
+  lv_obj_t* c = ui_card(body);
+  ui_label(c, "SAVED REPORTS AND CRASH LOGS", F12, p.gold);
+  std::unique_ptr<char[]> listBuf(new char[6144]);   // PSRAM, not internal .bss
+  char* list = listBuf.get();
+  const char* dirs[2] = {"/reports", "/logs"};
+  for (const char* d : dirs) {
+    if (plat_list_sd(d, ".txt", list, 6144) <= 0) continue;
+    char* save = nullptr;
+    for (char* line = strtok_r(list, "\n", &save); line; line = strtok_r(nullptr, "\n", &save)) {
+      if (!strcmp(d, "/logs") && !strstr(line, "crash_")) continue;   // only crash trails from /logs
+      s_repFiles.push_back(line);
+    }
+  }
+  if (s_repFiles.empty()) ui_wrap_label(c, "Nothing saved yet.", F14, p.text2);
+  for (int i = (int)s_repFiles.size() - 1, shown = 0; i >= 0 && shown < 40; i--, shown++)
+    ui_button(c, s_repFiles[i].c_str(), BTN_GHOST, rep_open_cb, (void*)(intptr_t)i);
 }

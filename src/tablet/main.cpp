@@ -28,6 +28,39 @@ static void* tls_calloc(size_t n, size_t size) {
   return p;
 }
 static void tls_free(void* p) { heap_caps_free(p); }
+
+// ---- Crash capture -----------------------------------------------------------------
+// The last 24 log lines are mirrored into RTC memory, which survives a panic, watchdog
+// or brownout reset. If the previous run ended that way, they're saved to SD as
+// /logs/crash_<build>_NNN.txt and served at /crash, so a crash explains itself.
+#define CRASH_LINES 24
+#define CRASH_W 112
+struct CrashRing { uint32_t magic; uint32_t head; char lines[CRASH_LINES][CRASH_W]; };
+RTC_NOINIT_ATTR static CrashRing s_crash;
+char* g_crashText = nullptr;          // previous run's tail (PSRAM), or nullptr
+static void crash_mirror(const char* line) {
+  strncpy(s_crash.lines[s_crash.head % CRASH_LINES], line, CRASH_W - 1);
+  s_crash.lines[s_crash.head % CRASH_LINES][CRASH_W - 1] = 0;
+  s_crash.head++;
+}
+static void crash_collect(uint32_t reason) {
+  const bool crashed = reason == ESP_RST_PANIC || reason == ESP_RST_INT_WDT || reason == ESP_RST_TASK_WDT ||
+                       reason == ESP_RST_WDT || reason == ESP_RST_BROWNOUT;
+  if (crashed && s_crash.magic == 0xC4A5F00Du && s_crash.head) {
+    g_crashText = (char*)heap_caps_malloc(CRASH_LINES * CRASH_W + 160, MALLOC_CAP_SPIRAM);
+    if (g_crashText) {
+      static const char* names[] = {"?", "power-on", "external", "software", "PANIC (crash)", "interrupt watchdog",
+                                    "task watchdog", "watchdog", "deep sleep", "BROWNOUT (low power)", "SDIO"};
+      int o = snprintf(g_crashText, 160, "# previous run ended by: %s (reset reason %u), build %d\n",
+                       reason < 11 ? names[reason] : "?", (unsigned)reason, (int)FW_BUILD);
+      uint32_t n = s_crash.head < CRASH_LINES ? s_crash.head : CRASH_LINES;
+      for (uint32_t i = s_crash.head - n; i < s_crash.head; i++)
+        o += snprintf(g_crashText + o, CRASH_LINES * CRASH_W + 160 - o, "%s\n", s_crash.lines[i % CRASH_LINES]);
+    }
+  }
+  memset(&s_crash, 0, sizeof(s_crash));
+  s_crash.magic = 0xC4A5F00Du;
+}
 #include "esp_heap_caps.h"
 #include "../app/fab_log.h"
 
@@ -66,6 +99,8 @@ void setup() {
     const size_t kLogBytes = 48 * 1024;
     void* logbuf = heap_caps_malloc(kLogBytes, MALLOC_CAP_SPIRAM);
     if (logbuf) fab_log_init(logbuf, kLogBytes);
+    crash_collect(g_lastReset);
+    fab_log_set_mirror(crash_mirror);
     LOGI("BOOT", "fw=%d reset=%u lastcrumb=%u " FAB_VERSION,
          (int)FW_BUILD, (unsigned)g_lastReset, (unsigned)g_lastCrumb);
   }
@@ -73,6 +108,17 @@ void setup() {
   if (!exio_begin()) Serial.println("[fab] IO expander not found");
   bool fs = platform_begin();
   platform_load_settings();
+  if (g_crashText) {                      // save the previous run's crash trail to SD
+    char path[64];
+    if (plat_sd_present()) {
+      for (int n = 1; n < 1000; n++) {
+        snprintf(path, sizeof(path), "/logs/crash_%d_%03d.txt", (int)FW_BUILD, n);
+        if (!plat_sd_exists(path)) break;
+      }
+      plat_write_sd(path, g_crashText, strlen(g_crashText));
+      LOGW("BOOT", "previous run crashed - trail saved to %s (also at /crash)", path);
+    }
+  }
   plat_wifi_profiles_load();   // remembered networks (stored separately from settings)
   if (!display_begin()) {
     Serial.println("[fab] display init failed");

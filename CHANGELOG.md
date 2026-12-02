@@ -7,6 +7,30 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1040] — 2026-12-02  (release A: reports)
+
+- **Factory Comparison** (Tools): reads every module and compares it line by line with the
+  factory as-built for this VIN (`/factory/<VIN>.ab` on SD, from motorcraftservice.com).
+  Each difference is decoded from the CyanLabs feature databases ("Double honk: factory
+  'Enabled' -> now 'Disabled'"), with **Revert line** / **Revert module** (always backs up
+  first; safety modules need Expert mode). Report saved to `/reports/factory_<VIN>_NNN.txt`.
+  Verified against the real 2017 Fusion Sport file: 26 modules, 403 lines parsed.
+- **Health Report** (Tools): every module's software + hardware part numbers, fault codes,
+  a full as-built backup of each, odometer agreement across cluster / PCM / BCM / ABS
+  (flags > 20 km mismatch), and battery voltage - one report in `/reports`, with a QR code
+  that opens it on a phone.
+- **Fault-code history**: every DTC scan and health report appends to `/dtc/history.csv`
+  with a timestamp; **Reports & History** shows each code's first/last seen and count.
+- **Crash trails**: the last 24 log lines are mirrored into RTC memory; after a panic,
+  watchdog or brownout reset they're saved to `/logs/crash_<build>_NNN.txt` and served at
+  `/crash`.
+- **Phone dashboard**: `http://<tablet>/ui` - vehicle, link + voltage, fault codes, modules
+  with part numbers and reports, refreshing every 5 s. Also `/api/state`, `/report?f=`.
+- **Shop mode** (Settings): locks programming, code clearing and odometer writes for
+  customer use (kept in its own flag so it can't reset saved settings).
+- Tablet clock via NTP (Eastern time) for reports and history; `/sdput` lets the factory
+  `.ab` be uploaded to `/factory` over WiFi.
+
 ## [tablet build 1039] — 2026-12-02
 
 - "Could not reach GitHub" came back with the Bluetooth link up (less internal RAM). All

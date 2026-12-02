@@ -14,6 +14,7 @@ uint64_t sd_size_mb();         // card size in MB (0 if none)
 
 char* sd_read(const char* path);                       // malloc'd, NUL-terminated, or nullptr
 long sd_file_size(const char* path);                   // bytes, or -1 if missing / no card
+bool sd_append(const char* path, const char* data, size_t len);
 bool sd_write(const char* path, const char* data, size_t len);  // creates parent dirs
 // Newline-separated full paths under `dir` whose name ends with one of the
 // comma-separated extensions in `exts` (e.g. ".abt,.ab"). Returns the count.

@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1039
+#define FW_BUILD 1040
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -170,6 +170,11 @@ struct AppState {
   // Firmware updates (Settings > Firmware updates)
   FwManifest fw;
   bool fwChecked = false;
+  // Reports (Tools > Factory comparison / Health report / Reports & history)
+  std::shared_ptr<struct DiffResult> diff;   // last factory comparison
+  char healthSummary[128] = "";
+  char lastReportPath[80] = "";
+  bool shopMode = false;          // locked-down customer mode (persisted as a flag)
   char fwMsg[112] = "";
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
@@ -181,7 +186,8 @@ extern AbDb g_db;
 enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
                                ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
                                ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode, NetworkProbe,
-                               DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle };
+                               DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle,
+                               FactoryDiff, HealthReport };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -192,6 +198,12 @@ struct Job {
   bool autoScan = true;           // Connect: auto-provision (VIN + module scan) on success
   char vin[18] = "";
   uint32_t odoKm = 0;             // target mileage for WriteOdo
+  // Reports
+  uint16_t year = 0;
+  const AbDbIndexRow* dbRows = nullptr;
+  int dbCount = 0;
+  char vehicle[64] = "";
+  char battery[64] = "";
   std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup
   // ApplyAbPreset: a set of FORScan-form lines to read-modify-write onto job.addr.
   // The pointer must outlive the job (static preset tables or a shared_ptr-held buffer).
@@ -254,6 +266,10 @@ struct BridgeStatus;
 bool plat_dongle_status(BridgeStatus* st);
 void app_poll_dongle_status(bool force);   // quiet background poll (UI timer calls it)
 // Firmware updates from GitHub (fw-latest)
+void app_factory_diff();
+void app_health_report();
+void app_revert_to_factory(uint16_t addr, int lineIndex);   // lineIndex = index in diff->lines, -1 = whole module
+void app_set_shop_mode(bool on);
 void app_fw_check();
 void app_fw_update_tablet();
 void app_fw_update_dongle();
@@ -288,6 +304,15 @@ void plat_fota_start();                       // bring up the firmware-update ho
 void plat_load_sd_extras();                   // merge SD themes + databases at startup
 void plat_sd_status(char* out, size_t cap);   // one-line SD card status for Settings
 bool plat_sd_present();                        // a usable SD card is mounted
+bool plat_sd_exists(const char* path);
+bool plat_write_sd(const char* path, const char* data, size_t len);     // create/overwrite
+bool plat_append_sd(const char* path, const char* data, size_t len);    // append (creates)
+int  plat_list_sd(const char* dir, const char* exts, char* out, size_t cap);  // '\n'-separated paths
+// Wall-clock "2026-12-02 18:20" (NTP once on WiFi); "uptime 00:12:34" until then.
+bool plat_time_str(char* out, size_t cap);
+// Small persistent flags kept apart from Settings (changing Settings' layout resets it).
+bool plat_flag_get(const char* key, bool def);
+void plat_flag_set(const char* key, bool on);
 
 // --- implemented by the UI ----------------------------------------------------
 void ui_refresh();                           // state changed: rebuild the current page

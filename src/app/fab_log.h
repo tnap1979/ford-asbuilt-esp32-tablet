@@ -24,6 +24,10 @@ enum class LogLvl : uint8_t { Info = 0, Warn = 1, Err = 2, Mark = 3 };
 void   fab_log_init(void* storage, size_t bytes);
 bool   fab_log_ready();
 
+// Optional mirror: called (under the log lock) with every finished line. The tablet uses
+// it to copy recent lines into RTC memory that survives a crash/watchdog reset.
+void   fab_log_set_mirror(void (*fn)(const char* line));
+
 // Append one formatted line. Thread-safe. No-op until fab_log_init().
 void   fab_log(LogLvl lvl, const char* tag, const char* fmt, ...)
 #if defined(__GNUC__)

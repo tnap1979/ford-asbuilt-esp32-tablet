@@ -74,6 +74,13 @@ void plat_inhibit_sleep(bool) {}
 bool plat_save_log_sd(char* pathOut, size_t cap) { if (pathOut && cap) pathOut[0] = 0; return false; }
 bool plat_dongle_bench_mode(bool, bool, bool*) { return false; }
 bool plat_dongle_status(BridgeStatus*) { return false; }
+bool plat_sd_exists(const char*) { return false; }
+bool plat_write_sd(const char*, const char*, size_t) { return false; }
+bool plat_append_sd(const char*, const char*, size_t) { return false; }
+int plat_list_sd(const char*, const char*, char* out, size_t cap) { if (cap) out[0] = 0; return 0; }
+bool plat_time_str(char* out, size_t cap) { snprintf(out, cap, "2026-12-02 18:30"); return true; }
+bool plat_flag_get(const char*, bool def) { return def; }
+void plat_flag_set(const char*, bool) {}
 bool plat_fw_check(FwManifest*, char* err, size_t cap) { snprintf(err, cap, "simulator"); return false; }
 bool plat_fw_download_tablet(const FwManifest&, void (*)(int, const char*), char* err, size_t cap) { snprintf(err, cap, "simulator"); return false; }
 void plat_fw_install_tablet() {}

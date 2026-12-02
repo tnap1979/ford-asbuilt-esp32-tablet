@@ -11,8 +11,53 @@
 #include "esp_heap_caps.h"
 #include "esp_system.h"
 #include "fw_image.h"
+#include <memory>
+#include <string.h>
 
 static FwImageFilter s_filter;   // accepts app / update_0xe000 / full_0x0 images
+extern char* g_crashText;        // main.cpp: previous run's crash trail, or nullptr
+
+// Only these SD folders are readable / writable over the web.
+static bool web_path_ok(const String& p, bool write) {
+  if (p.indexOf("..") >= 0 || p.length() > 90) return false;
+  if (write) return p.startsWith("/factory/");
+  return p.startsWith("/reports/") || p.startsWith("/logs/") || p.startsWith("/dtc/") || p.startsWith("/asbuilt/") ||
+         p.startsWith("/factory/");
+}
+
+static const char UI_PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>FAB Tablet</title><style>
+body{font:15px system-ui;background:#111;color:#eee;margin:0;padding:14px}h1{font-size:16px;letter-spacing:2px;color:#d4af37;margin:4px 0 12px}
+.c{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:12px;margin-bottom:12px}.t{color:#d4af37;font-size:12px;letter-spacing:1px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px;border-bottom:1px solid #2a2a2a;vertical-align:top}
+.d{color:#999}.r{color:#ff6b6b}.g{color:#4ade80}a{color:#d4af37}</style></head><body><h1>FAB AS-BUILT TABLET</h1>
+<div class=c><div class=t>VEHICLE</div><div id=veh>...</div></div>
+<div class=c><div class=t>LINK &amp; POWER</div><div id=link>...</div></div>
+<div class=c><div class=t>FAULT CODES (last scan)</div><div id=dtc>...</div></div>
+<div class=c><div class=t>MODULES</div><table id=mods></table></div>
+<div class=c><div class=t>REPORTS</div><div id=reps>...</div></div>
+<div class=c><div class=t>MORE</div><a href=/log>Diagnostic log</a> &middot; <a href=/crash>Last crash</a> &middot; <a href=/sd>SD files</a> &middot; <a href=/fw>Firmware</a></div>
+<script>
+async function go(){try{const s=await (await fetch('/api/state')).json();
+document.getElementById('veh').innerHTML=(s.vehicle||'Unknown')+'<br><span class=d>VIN '+(s.vin||'-')+'</span>'+(s.odo>0?'<br>Odometer '+s.odo+' km':'');
+document.getElementById('link').innerHTML=s.link+(s.volts?' &middot; <b class='+(s.volts<11.8?'r':'g')+'>'+s.volts.toFixed(1)+' V</b>':'')+
+ '<br><span class=d>tablet build '+s.build+(s.dongle?' &middot; dongle v'+s.dongle:'')+(s.shop?' &middot; SHOP MODE':'')+'</span>';
+let d='';for(const m of s.dtc){for(const c of m.codes)d+='<div><b>'+m.tag+'</b> '+c.code+' <span class=d>'+c.desc+'</span></div>'}
+document.getElementById('dtc').innerHTML=s.dtcScanned?(d||'<span class=g>No fault codes</span>'):'<span class=d>Not scanned yet</span>';
+let t='';for(const m of s.modules)if(m.present)t+='<tr><td><b>'+m.tag+'</b><br><span class=d>'+m.addr+'</span></td><td>'+m.name+'<br><span class=d>'+m.sw+' '+m.hw+'</span></td></tr>';
+document.getElementById('mods').innerHTML=t||'<tr><td class=d>Not scanned yet</td></tr>';
+const r=await (await fetch('/api/reports')).text();let h='';for(const f of r.split('
+'))if(f)h+='<div><a href="/report?f='+f+'">'+f.split('/').pop()+'</a></div>';
+document.getElementById('reps').innerHTML=h||'<span class=d>None yet</span>';}catch(e){}}
+go();setInterval(go,5000);</script></body></html>)HTML";
+
+static void json_esc(String& o, const char* s) {
+  for (; s && *s; s++) {
+    if (*s == '"' || *s == '\\') { o += '\\'; o += *s; }
+    else if ((uint8_t)*s < 0x20) o += ' ';
+    else o += *s;
+  }
+}
 
 static WebServer* s_srv = nullptr;
 static bool s_connecting = false;
@@ -111,6 +156,76 @@ static void start_server() {
              g_app.busy ? 1 : 0, g_app.busyPct, g_app.busy ? g_app.busyText : "", g_app.fwMsg);
     s_srv->send(200, "text/plain", b);
   });
+  s_srv->on("/ui", [] { s_srv->send_P(200, "text/html", UI_PAGE); });
+  s_srv->on("/api/state", [] {
+    String o;
+    o.reserve(6000);
+    char b[200];
+    snprintf(b, sizeof(b), "{\"build\":%d,\"shop\":%s,\"vin\":\"%s\",\"vehicle\":\"", (int)FW_BUILD,
+             g_app.shopMode ? "true" : "false", g_app.vin);
+    o += b;
+    snprintf(b, sizeof(b), "%d %s %s %s", g_app.veh.year, g_app.veh.make, g_app.veh.model, g_app.veh.trim);
+    json_esc(o, b);
+    const char* lk = g_app.linkStatus == LinkStatus::Connected
+                         ? (g_app.linkKind == LinkKind::BleDongle ? "Connected - Bluetooth dongle"
+                            : g_app.linkKind == LinkKind::DirectCan ? "Connected - direct CAN" : "Connected")
+                         : "Not connected";
+    float v = g_app.dstatKnown ? (g_app.dstatSupplyValid ? g_app.dstatSupplyV : (g_app.dstatBattValid ? g_app.dstatBattV : 0)) : 0;
+    snprintf(b, sizeof(b), "\",\"link\":\"%s\",\"volts\":%.2f,\"odo\":%ld,\"dongle\":\"%s\",\"dtcScanned\":%s,\"modules\":[",
+             lk, v, g_app.odoKm, plat_dongle_fw(), g_app.dtcScanned ? "true" : "false");
+    o += b;
+    for (int i = 0; i < g_app.moduleCount; i++) {
+      const ModuleEntry& m = g_app.modules[i];
+      snprintf(b, sizeof(b), "%s{\"addr\":\"%03X\",\"tag\":\"%s\",\"present\":%s,\"name\":\"", i ? "," : "", m.addr, m.tag,
+               m.present ? "true" : "false");
+      o += b; json_esc(o, m.name); o += "\",\"sw\":\""; json_esc(o, m.part); o += "\",\"hw\":\""; json_esc(o, m.hw); o += "\"}";
+    }
+    o += "],\"dtc\":[";
+    for (int i = 0; i < g_app.dtcModCount; i++) {
+      const ModuleDtcs& md = g_app.dtc[i];
+      snprintf(b, sizeof(b), "%s{\"tag\":\"%s\",\"codes\":[", i ? "," : "", md.tag);
+      o += b;
+      for (int k = 0; k < md.count; k++) {
+        char cs[16];
+        dtc_format(md.codes[k], cs, sizeof(cs));
+        snprintf(b, sizeof(b), "%s{\"code\":\"%s\",\"desc\":\"", k ? "," : "", cs);
+        o += b; json_esc(o, dtc_describe(md.codes[k])); o += "\"}";
+      }
+      o += "]}";
+    }
+    o += "]}";
+    s_srv->send(200, "application/json", o);
+  });
+  s_srv->on("/api/reports", [] {
+    std::unique_ptr<char[]> buf(new char[6144]);
+    String o;
+    const char* dirs[] = {"/reports", "/logs"};
+    for (const char* d : dirs)
+      if (sd_list(d, ".txt", buf.get(), 6144) > 0) {
+        for (char* l = strtok(buf.get(), "\n"); l; l = strtok(nullptr, "\n"))
+          if (!strcmp(d, "/reports") || strstr(l, "crash_")) { o += l; o += "\n"; }
+      }
+    s_srv->send(200, "text/plain", o);
+  });
+  s_srv->on("/report", [] {
+    String p = s_srv->arg("f");
+    if (!web_path_ok(p, false)) { s_srv->send(403, "text/plain", "not allowed"); return; }
+    char* data = sd_read(p.c_str());
+    if (!data) { s_srv->send(404, "text/plain", "not found"); return; }
+    s_srv->send(200, "text/plain; charset=utf-8", data);
+    free(data);
+  });
+  s_srv->on("/crash", [] {
+    s_srv->send(200, "text/plain", g_crashText ? g_crashText : "No crash recorded since the last clean start.\n");
+  });
+  // Upload a file to SD (factory .ab): POST multipart to /sdput?path=/factory/<VIN>.ab
+  s_srv->on("/sdput", HTTP_POST, [] { s_srv->send(200, "text/plain", "saved"); }, [] {
+    HTTPUpload& up = s_srv->upload();
+    static bool ok = false;
+    String p = s_srv->arg("path");
+    if (up.status == UPLOAD_FILE_START) ok = web_path_ok(p, true) && sd_write(p.c_str(), "", 0);
+    else if (up.status == UPLOAD_FILE_WRITE && ok) ok = sd_append(p.c_str(), (const char*)up.buf, up.currentSize);
+  });
   s_srv->on("/log/clear", [] { fab_log_clear(); s_srv->send(200, "text/plain", "log cleared"); });
   // Browse/read SD files (as-built backups in /asbuilt, saved logs in /logs). GET /sd lists;
   // GET /sd?path=/asbuilt/NAME.abt returns one file.
@@ -153,6 +268,7 @@ void ota_begin_wifi() {
   WiFi.setTxPower(WIFI_POWER_15dBm);
   WiFi.setAutoReconnect(true);
   WiFi.begin(g_app.set.wifiSsid, g_app.set.wifiPass);
+  configTzTime("EST5EDT,M3.2.0,M11.1.0", "pool.ntp.org", "time.nist.gov");  // clock for reports / history
   s_connecting = true;
   s_tries = 0;
   s_nextTry = millis() + 20000;
