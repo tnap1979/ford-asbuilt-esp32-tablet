@@ -330,6 +330,20 @@ void app_set_dongle_mode(bool benchOn) {
   plat_enqueue(job);
 }
 
+void app_network_probe() {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  Job job;
+  job.kind = JobKind::NetworkProbe;
+  job.kbps = g_app.set.canKbps;
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Running network probe...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
 // ---------------------------------------------------------------------------------
 // Worker side. Nothing below touches g_app directly: results are posted to the UI.
 // ---------------------------------------------------------------------------------
@@ -821,6 +835,64 @@ void app_run_job(const Job& job) {
         g_app.dongleBenchKnown = true;
         ui_toast(res ? "Dongle: BENCH SIM broadcast ON (bench only!)"
                      : "Dongle: VEHICLE-SAFE (passive)", res);
+      });
+      break;
+    }
+    case JobKind::NetworkProbe: {
+      // Automated diagnostic battery to crack gateway routing / unreachable modules.
+      // Every request below is auto-traced (uds_set_trace -> log) with its raw bytes;
+      // the PROBE lines add readable context. Saved to SD at the end so it survives a
+      // reboot and can be read back in the house.
+      if (!t) return fail("Network probe", FAB_ERR_LINK);
+      uint8_t buf[64];
+      LOGI("PROBE", "==== network probe start (fw build in /stat) ====");
+      LOGI("PROBE", "Tip: run with ignition in RUN so sub-bus modules are awake.");
+
+      // Phase 1 - direct tester-present to every known module (baseline reachability).
+      LOGI("PROBE", "-- phase 1: direct tester-present (3E 00) --");
+      for (int i = 0; i < kModuleDefCount; i++) {
+        post_progress(5 + i * 35 / kModuleDefCount, "Probe: direct reachability...", nullptr);
+        UdsReply r = uds_tester_present(*t, kModuleDefs[i].addr, 150);
+        LOGI("PROBE", "direct %03X %-5s -> %s", kModuleDefs[i].addr, kModuleDefs[i].tag,
+             r.ok() ? "OK" : (r.len == FAB_ERR_NRC ? "NRC" : "no-response"));
+      }
+
+      // Phase 2 - functional wake (10 03 then 3E on 7DF), then re-probe. Tests whether a
+      // broadcast session wakes/opens sub-bus modules behind the gateway.
+      LOGI("PROBE", "-- phase 2: functional wake 7DF then re-probe --");
+      { uint8_t s[2] = {0x10, 0x03}; t->request(0x7DF, 0x7E8, s, 2, buf, sizeof(buf), 300); }
+      { uint8_t s[2] = {0x3E, 0x00}; t->request(0x7DF, 0x7E8, s, 2, buf, sizeof(buf), 300); }
+      for (int i = 0; i < kModuleDefCount; i++) {
+        post_progress(40 + i * 35 / kModuleDefCount, "Probe: after functional wake...", nullptr);
+        UdsReply r = uds_tester_present(*t, kModuleDefs[i].addr, 150);
+        LOGI("PROBE", "wake   %03X %-5s -> %s", kModuleDefs[i].addr, kModuleDefs[i].tag,
+             r.ok() ? "OK" : (r.len == FAB_ERR_NRC ? "NRC" : "no-response"));
+      }
+
+      // Phase 3 - gateway (716) interrogation, then retry the cluster (720) to see if
+      // addressing/opening the gateway enables routing to its sub-bus.
+      LOGI("PROBE", "-- phase 3: gateway 716 + cluster 720 retry --");
+      post_progress(78, "Probe: gateway...", nullptr);
+      uds_tester_present(*t, 0x716, 300);
+      uds_session(*t, 0x716, 0x03);
+      uds_tester_present(*t, 0x720, 300);
+      uds_read_did(*t, 0x716, 0xF190, buf, sizeof(buf), 400);  // gateway VIN/ident, if any
+
+      // Phase 4 - targeted reads we care about (raw bytes captured by the trace).
+      LOGI("PROBE", "-- phase 4: VIN + odometer DIDs --");
+      post_progress(88, "Probe: VIN + odometer...", nullptr);
+      uds_read_did(*t, 0x7E0, 0xF190, buf, sizeof(buf), 600);  // VIN @ PCM
+      uds_read_did(*t, 0x726, 0xF190, buf, sizeof(buf), 600);  // VIN @ BCM
+      uds_read_did(*t, 0x720, 0x404C, buf, sizeof(buf), 600);  // odometer (C2)
+      uds_read_did(*t, 0x720, 0x1E00, buf, sizeof(buf), 600);  // odometer (CGEA)
+
+      LOGI("PROBE", "==== network probe done ====");
+      char path[64] = "";
+      bool saved = plat_save_log_sd(path, sizeof(path));
+      std::string p = path;
+      finish([saved, p]() {
+        if (saved) { std::string m = "Probe saved to " + p; ui_toast(m.c_str()); }
+        else ui_toast("Probe done (SD save failed - pull /log instead)", true);
       });
       break;
     }

@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1024
+#define FW_BUILD 1025
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -141,7 +141,7 @@ extern AbDb g_db;
 
 enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
                                ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
-                               ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode };
+                               ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode, NetworkProbe };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -184,6 +184,7 @@ void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, con
                          std::shared_ptr<std::vector<std::string>> owned = nullptr);
 void app_pats_read();                  // read PATS/immobilizer config from the body control module
 void app_set_dongle_mode(bool benchOn); // toggle dongle bench-sim broadcast (vehicle-safe when off) over the link
+void app_network_probe();               // run an automated diagnostic probe battery; raw results logged + saved to SD
 // Surgically change one as-built bit-field on a module (read-modify-write-verify, backed up
 // first). block/line are 1-based; startBit is the bit offset within the line (nibble i -> 4*i),
 // nbits the field width, val the new value. Used for safe single-setting changes like SYNC nav.

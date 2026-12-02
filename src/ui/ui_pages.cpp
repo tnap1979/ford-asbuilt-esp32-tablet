@@ -1624,6 +1624,7 @@ static void tool_resources(lv_obj_t* parent) {
 // Launcher card
 // ============================================================ Diagnostics ==
 static void diag_mark_cb(lv_event_t*) { fab_log_mark("user mark from Diagnostics"); ui_toast("Marked in log"); ui_refresh(); }
+static void diag_probe_cb(lv_event_t*) { app_network_probe(); }
 static void diag_clear_cb(lv_event_t*) { fab_log_clear(); ui_toast("Log cleared"); ui_refresh(); }
 static void diag_save_cb(lv_event_t*) {
   char path[64] = "";
@@ -1653,6 +1654,17 @@ static void tool_diagnostics(lv_obj_t* parent) {
   ui_button(btns, LV_SYMBOL_PLUS "  Mark event", BTN_GOLD, diag_mark_cb);
   ui_button(btns, LV_SYMBOL_SD_CARD "  Save to SD", BTN_OUTLINE, diag_save_cb);
   ui_button(btns, LV_SYMBOL_TRASH "  Clear", BTN_GHOST, diag_clear_cb);
+
+  // One-tap automated probe: runs the whole diagnostic battery and saves raw results
+  // to SD, so it can be run in the car and read back later. Needs a live link.
+  lv_obj_t* pc = ui_card(parent);
+  ui_label(pc, "Network Probe", F16, p.gold);
+  ui_wrap_label(pc, "Runs reachability + functional-wake + gateway + VIN/odometer probes and "
+                    "saves the raw results to SD. Connect to the car (ignition in RUN) and tap - "
+                    "then bring the unit inside and the capture is on the card.", F12, p.text2);
+  bool linked = g_app.linkStatus == LinkStatus::Connected;
+  lv_obj_t* pb = ui_button(pc, LV_SYMBOL_GPS "  Run Network Probe \xE2\x86\x92 SD", BTN_GOLD, diag_probe_cb);
+  if (!linked) lv_obj_add_state(pb, LV_STATE_DISABLED);
 
   // Recent lines, newest first, in a scrollable mono-ish view.
   lv_obj_t* box = ui_card(parent);
