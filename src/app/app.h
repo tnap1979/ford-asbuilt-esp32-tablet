@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1041
+#define FW_BUILD 1042
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -93,7 +93,19 @@ struct LiveData {
   int intakeC = -1000;
   int mapKpa = -1;       // intake manifold absolute pressure
   int throttlePct = -1;
+  int baroKpa = -1;      // barometric pressure (for true boost)
+  float timingDeg = -999; // ignition timing advance
+  float ecuVolts = -1;   // control module voltage (OBD 0x42)
   bool valid = false;
+};
+
+// Performance timer (Tools > Performance Timer): PCM speed, ~10 Hz.
+struct PerfRun {
+  uint8_t state = 0;       // 0 off, 1 waiting for a stop, 2 armed (stopped), 3 running, 4 done
+  float t60 = 0, t100 = 0; // seconds to 60 mph / 100 km/h (0 = not reached)
+  float qtrTime = 0, qtrTrapKph = 0;
+  float distM = 0, elapsed = 0;
+  int speedKph = 0;
 };
 
 // PATS / immobilizer status read from the body control module's as-built config.
@@ -181,6 +193,19 @@ struct AppState {
   uint8_t battDrainN = 0;
   char battVerdict[64] = "";
   bool battKnown = false;
+  // Live gauge recording + performance timer + TPMS probe
+  bool liveRec = false;
+  char liveRecPath[64] = "";
+  PerfRun perf;
+  volatile bool perfActive = false;
+  char tpms[4][48] = {"", "", "", ""};   // probe results per wheel (raw + decode)
+  bool tpmsRead = false;
+  // Module swap assistant
+  int swapStep = 0;
+  uint16_t swapAddr = 0;
+  std::shared_ptr<AbModule> swapOld, swapNew;
+  char swapOldSw[28] = "", swapOldHw[28] = "", swapNewSw[28] = "", swapNewHw[28] = "";
+  char swapBackup[96] = "";
   char fwMsg[112] = "";
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
@@ -193,7 +218,8 @@ enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, Write
                                ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
                                ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode, NetworkProbe,
                                DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle,
-                               FactoryDiff, HealthReport, BattTest };
+                               FactoryDiff, HealthReport, BattTest, PerfTimer, TpmsProbe,
+                               SwapRead, };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -211,6 +237,7 @@ struct Job {
   char vehicle[64] = "";
   char battery[64] = "";
   uint8_t battCmd = 0;
+  bool swapOld = false;
   std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup
   // ApplyAbPreset: a set of FORScan-form lines to read-modify-write onto job.addr.
   // The pointer must outlive the job (static preset tables or a shared_ptr-held buffer).
@@ -278,6 +305,12 @@ void app_health_report();
 void app_revert_to_factory(uint16_t addr, int lineIndex);   // lineIndex = index in diff->lines, -1 = whole module
 void app_set_shop_mode(bool on);
 void app_battery_test(uint8_t kind);       // 1 crank, 2 charging, 3 = just refresh results
+void app_live_record(bool on);
+void app_perf_start();
+void app_perf_stop();
+void app_tpms_probe();
+void app_swap_read(bool oldModule);        // read part numbers + as-built of the module being swapped
+void app_swap_restore();                   // write the old configuration onto the new module
 struct BridgeBatt;
 bool plat_dongle_batt(uint8_t cmd, BridgeBatt* b);
 void app_fw_check();

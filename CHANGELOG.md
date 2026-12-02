@@ -7,6 +7,23 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1042] — 2026-12-02  (release C: live-data tools)
+
+- **Live Gauges**: 8 tiles (RPM, speed, boost from MAP minus *measured* barometric pressure,
+  ignition timing, coolant, intake air, throttle, module voltage), each with min/max, a
+  reset button, and **Record to SD** (CSV in /logs, buffered writes).
+- **Performance Timer**: 0-60 mph, 0-100 km/h and quarter mile (time + trap speed) from
+  the PCM's speed at ~10 Hz with crossing-time interpolation and trapezoid distance
+  integration; arms at a full stop, results appended to /reports/performance.csv. (The
+  tablet's motion sensor was removed, so this uses PCM speed only.)
+- **Tire Pressures (probe)**: experimental - reads candidate BCM data IDs and shows raw
+  values with a best-guess decode, clearly labelled, until verified against the dash.
+- **Module Swap Assistant**: pick the module, back up the old one (part numbers + full
+  as-built to SD), swap, read the new one (flags different hardware), restore the old
+  configuration onto it (only same-layout blocks; new module's own config backed up
+  first; Expert mode for safety modules; locked in shop mode), plus module-specific
+  finishing notes (PATS, odometer, steering-angle relearn...).
+
 ## [dongle v0.48 + tablet build 1041] — 2026-12-02  (release B: dongle power + phone tools)
 
 Dongle:

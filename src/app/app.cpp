@@ -414,6 +414,89 @@ void app_battery_test(uint8_t kind) {
   plat_enqueue(job);
 }
 
+void app_live_record(bool on) {
+  if (on && !plat_sd_present()) { ui_toast("Insert an SD card to record", true); return; }
+  g_app.liveRec = on;
+  if (on) {
+    char when[32];
+    plat_time_str(when, sizeof(when));
+    for (char* c = when; *c; c++) if (*c == ' ' || *c == ':') *c = '_';
+    snprintf(g_app.liveRecPath, sizeof(g_app.liveRecPath), "/logs/live_%s.csv", when);
+    const char* hdr = "time_ms,rpm,speed_kph,boost_psi,timing_deg,coolant_c,intake_c,throttle_pct,volts\r\n";
+    plat_write_sd(g_app.liveRecPath, hdr, strlen(hdr));
+    ui_toast("Recording live data to SD");
+  } else {
+    ui_toast("Recording saved");
+  }
+}
+
+void app_perf_start() {
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  if (g_app.perfActive) return;
+  app_stop_live();
+  g_app.perf = PerfRun();
+  g_app.perf.state = 1;
+  g_app.perfActive = true;
+  Job job;
+  job.kind = JobKind::PerfTimer;
+  plat_enqueue(job);
+}
+void app_perf_stop() { g_app.perfActive = false; }
+
+void app_tpms_probe() {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  fw_start(JobKind::TpmsProbe, "Reading tire pressures from the body module...");
+}
+
+void app_swap_read(bool oldModule) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  if (!g_app.swapAddr) { ui_toast("Pick the module first", true); return; }
+  Job job;
+  job.kind = JobKind::SwapRead;
+  job.addr = g_app.swapAddr;
+  job.swapOld = oldModule;
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "%s", oldModule ? "Backing up the old module..." : "Reading the new module...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
+void app_swap_restore() {
+  if (g_app.shopMode) { ui_toast("Shop mode is on - writes are locked", true); return; }
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (!g_app.swapOld || !g_app.swapNew) { ui_toast("Back up the old module and read the new one first", true); return; }
+  if (module_addr_critical(g_app.swapAddr) && !g_app.set.expert) {
+    ui_toast("Safety/powertrain module - turn on Expert mode in Settings to write it", true);
+    return;
+  }
+  auto m = std::make_shared<AbModule>(*g_app.swapNew);   // orig = new module as read
+  int blocks = 0;
+  for (int i = 0; i < g_app.swapOld->count; i++) {
+    const AbBlock& ob = g_app.swapOld->blocks[i];
+    AbBlock* nb = m->find(ob.block);
+    if (!nb || nb->len != ob.len) continue;               // only identical layouts are copied
+    if (memcmp(nb->data, ob.data, ob.len)) { memcpy(nb->data, ob.data, ob.len); blocks++; }
+  }
+  if (!blocks) { ui_toast("The new module already has the old configuration"); return; }
+  Job job;
+  job.kind = JobKind::WriteAb;
+  job.addr = g_app.swapAddr;
+  job.ab = m;
+  job.needBackup = true;
+  job.resetAfter = g_app.set.resetAfterWrite;
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Restoring %d block%s onto the new module...", blocks, blocks == 1 ? "" : "s");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
 void app_set_shop_mode(bool on) {
   g_app.shopMode = on;
   plat_flag_set("shop", on);
@@ -818,6 +901,14 @@ void app_run_job(const Job& job) {
         n = obd_read_pid(*t, 0x0F, b, sizeof(b)); if (n >= 1) d.intakeC = (int)b[0] - 40;
         n = obd_read_pid(*t, 0x0B, b, sizeof(b)); if (n >= 1) d.mapKpa = b[0];
         n = obd_read_pid(*t, 0x11, b, sizeof(b)); if (n >= 1) d.throttlePct = (int)b[0] * 100 / 255;
+        n = obd_read_pid(*t, 0x0E, b, sizeof(b)); if (n >= 1) d.timingDeg = b[0] / 2.0f - 64.0f;
+        n = obd_read_pid(*t, 0x42, b, sizeof(b)); if (n >= 2) d.ecuVolts = (b[0] * 256 + b[1]) / 1000.0f;
+        static int s_baro = -1, s_baroAge = 0;
+        if (s_baro < 0 || ++s_baroAge > 25) {   // barometric pressure changes slowly: every ~5 s
+          s_baroAge = 0;
+          n = obd_read_pid(*t, 0x33, b, sizeof(b)); if (n >= 1) s_baro = b[0];
+        }
+        d.baroKpa = s_baro;
         d.valid = true;
         plat_post_ui([d]() { g_app.live = d; ui_live_update(); });
         for (int i = 0; i < 8 && g_app.liveActive; i++) fab_delay_ms(25);  // ~200 ms, quick to stop
@@ -1010,6 +1101,119 @@ void app_run_job(const Job& job) {
       if (!ps.read) return fail("PATS read", a.len);
       snprintf(ps.note, sizeof(ps.note), "Config read from BCM 726");
       finish([ps]() { g_app.pats = ps; ui_toast("PATS / immobilizer config read"); });
+      break;
+    }
+    case JobKind::PerfTimer: {
+      if (!t) { g_app.perfActive = false; return; }
+      PerfRun r;
+      r.state = 1;
+      uint32_t tStart = 0, tPrev = 0;
+      int prevKph = 0;
+      while (g_app.perfActive) {
+        uint8_t b[4];
+        int n = obd_read_pid(*t, 0x0D, b, sizeof(b), 300);
+        uint32_t now = fab_millis();
+        if (n >= 1) {
+          int kph = b[0];
+          r.speedKph = kph;
+          if (r.state == 1 && kph == 0) r.state = 2;                 // stopped: armed
+          else if (r.state == 2 && kph > 0) {                         // launch
+            r.state = 3;
+            // back-date the start by the time since the last 0 reading, assuming linear accel
+            tStart = tPrev ? tPrev + (now - tPrev) / 2 : now;
+            r.distM = 0;
+          } else if (r.state == 3) {
+            const float dt = (now - tPrev) / 1000.0f;
+            r.distM += (prevKph + kph) / 2.0f / 3.6f * dt;            // trapezoid
+            r.elapsed = (now - tStart) / 1000.0f;
+            auto cross = [&](float target) {                          // interpolate the crossing time
+              return (tPrev - tStart) / 1000.0f + dt * (target - prevKph) / (float)(kph - prevKph);
+            };
+            if (!r.t60 && kph >= 96.56f && prevKph < 96.56f && kph != prevKph) r.t60 = cross(96.56f);
+            if (!r.t100 && kph >= 100 && prevKph < 100 && kph != prevKph) r.t100 = cross(100.0f);
+            if (!r.qtrTime && r.distM >= 402.34f) { r.qtrTime = r.elapsed; r.qtrTrapKph = kph; r.state = 4; }
+            if (kph == 0 && r.elapsed > 2) r.state = 4;                // aborted / stopped
+          }
+          prevKph = kph;
+          tPrev = now;
+          plat_post_ui([r]() { g_app.perf = r; ui_live_update(); });
+          if (r.state == 4) break;
+        }
+        fab_delay_ms(20);
+      }
+      g_app.perfActive = false;
+      if (r.state == 4 && (r.t60 || r.qtrTime)) {
+        char when[32], line[160];
+        plat_time_str(when, sizeof(when));
+        if (!plat_sd_exists("/reports/performance.csv")) {
+          const char* h = "time,0_60mph_s,0_100kmh_s,quarter_s,trap_kph\r\n";
+          plat_write_sd("/reports/performance.csv", h, strlen(h));
+        }
+        snprintf(line, sizeof(line), "%s,%.2f,%.2f,%.2f,%.0f\r\n", when, r.t60, r.t100, r.qtrTime, r.qtrTrapKph);
+        plat_append_sd("/reports/performance.csv", line, strlen(line));
+      }
+      plat_post_ui([r]() { g_app.perf = r; ui_refresh(); });
+      return;
+    }
+    case JobKind::SwapRead: {
+      if (!t) return fail("Swap assistant", FAB_ERR_LINK);
+      auto m = std::make_shared<AbModule>();
+      char sw[28] = "", hw[28] = "", path[96] = "";
+      uds_read_ascii(*t, job.addr, 0xF188, sw, sizeof(sw));
+      if (!uds_read_ascii(*t, job.addr, 0xF113, hw, sizeof(hw))) uds_read_ascii(*t, job.addr, 0xF111, hw, sizeof(hw));
+      int r = ab_read_module(*t, job.addr, *m, post_progress, nullptr);
+      if (r < 0) return fail("Read the module's as-built", r);
+      if (job.swapOld) {
+        std::unique_ptr<char[]> buf(new char[AB_EXPORT_MAX]);
+        size_t len = ab_export(*m, buf.get(), AB_EXPORT_MAX);
+        char name[48];
+        snprintf(name, sizeof(name), "%s_%03X_swap_old", job.vin[0] ? job.vin : "NOVIN", job.addr);
+        if (!len || !plat_save_file(name, buf.get(), len, path, sizeof(path)))
+          return finish([]() { ui_toast("Could not save the backup - nothing else was done", true); });
+      }
+      std::string sws = sw, hws = hw, ps = path;
+      bool old = job.swapOld;
+      finish([m, sws, hws, ps, old]() {
+        if (old) {
+          g_app.swapOld = m;
+          snprintf(g_app.swapOldSw, sizeof(g_app.swapOldSw), "%s", sws.c_str());
+          snprintf(g_app.swapOldHw, sizeof(g_app.swapOldHw), "%s", hws.c_str());
+          snprintf(g_app.swapBackup, sizeof(g_app.swapBackup), "%s", ps.c_str());
+          g_app.swapStep = 2;
+          ui_toast(("Old module backed up: " + ps).c_str());
+        } else {
+          g_app.swapNew = m;
+          snprintf(g_app.swapNewSw, sizeof(g_app.swapNewSw), "%s", sws.c_str());
+          snprintf(g_app.swapNewHw, sizeof(g_app.swapNewHw), "%s", hws.c_str());
+          g_app.swapStep = 4;
+          ui_toast("New module read");
+        }
+      });
+      break;
+    }
+    case JobKind::TpmsProbe: {
+      if (!t) return fail("Tire pressures", FAB_ERR_LINK);
+      // Unverified: candidate BCM tire-pressure DIDs, shown raw + best-guess decode.
+      static const uint16_t kDid[4] = {0x2813, 0x2814, 0x2815, 0x2816};
+      static const char* kWheel[4] = {"Left front", "Right front", "Right rear", "Left rear"};
+      std::vector<std::string> out;
+      for (int i = 0; i < 4; i++) {
+        uint8_t b[8];
+        UdsReply r = uds_read_did(*t, 0x726, kDid[i], b, sizeof(b), 600);
+        char s[48];
+        if (r.ok() && r.len >= 2) {
+          uint16_t raw = (uint16_t)((b[0] << 8) | b[1]);
+          snprintf(s, sizeof(s), "%s: raw %04X  (~%.1f psi?)", kWheel[i], raw, raw / 20.0f * 0.145038f);
+        } else if (r.ok() && r.len == 1) {
+          snprintf(s, sizeof(s), "%s: raw %02X  (~%.1f psi?)", kWheel[i], b[0], b[0] * 2.5f * 0.145038f);
+        } else snprintf(s, sizeof(s), "%s: no answer (DID %04X)", kWheel[i], kDid[i]);
+        out.push_back(s);
+        LOGI("TPMS", "%s", s);
+      }
+      finish([out]() {
+        for (int i = 0; i < 4; i++) snprintf(g_app.tpms[i], sizeof(g_app.tpms[i]), "%s", out[i].c_str());
+        g_app.tpmsRead = true;
+      });
       break;
     }
     case JobKind::BattTest: {

@@ -1241,10 +1241,38 @@ static lv_obj_t* s_gCoolant = nullptr;
 static lv_obj_t* s_gIntake = nullptr;
 static lv_obj_t* s_gBoost = nullptr;
 static lv_obj_t* s_gThrottle = nullptr;
+static lv_obj_t* s_gTiming = nullptr;
+static lv_obj_t* s_gVolts = nullptr;
+static lv_obj_t* s_gMax[8] = {nullptr};       // "min / max" sub-labels, same order as kG*
+static lv_obj_t* s_perfLbl[6] = {nullptr};     // performance timer readouts
+enum { kGRpm, kGSpeed, kGBoost, kGTiming, kGCoolant, kGIntake, kGThrottle, kGVolts };
+static float s_min[8], s_max[8];
+static bool s_mmInit = false;
 
 // Called at the top of every ui_rebuild so stale (freed) label pointers are never touched.
 void ui_live_reset() {
-  s_gRpm = s_gSpeed = s_gCoolant = s_gIntake = s_gBoost = s_gThrottle = nullptr;
+  s_gRpm = s_gSpeed = s_gCoolant = s_gIntake = s_gBoost = s_gThrottle = s_gTiming = s_gVolts = nullptr;
+  for (auto& l : s_gMax) l = nullptr;
+  for (auto& l : s_perfLbl) l = nullptr;
+}
+
+static void mm_reset() { for (int i = 0; i < 8; i++) { s_min[i] = 1e9f; s_max[i] = -1e9f; } s_mmInit = true; }
+static void mm_note(int i, bool have, float v) {
+  if (!s_mmInit) mm_reset();
+  if (!have) return;
+  if (v < s_min[i]) s_min[i] = v;
+  if (v > s_max[i]) s_max[i] = v;
+  if (s_gMax[i]) {
+    char t[40];
+    snprintf(t, sizeof(t), (i == kGBoost || i == kGTiming || i == kGVolts) ? "min %.1f  max %.1f" : "min %.0f  max %.0f", s_min[i], s_max[i]);
+    lv_label_set_text(s_gMax[i], t);
+  }
+}
+static void set_gauge_f(lv_obj_t* lab, bool have, float v) {
+  if (!lab) return;
+  char s[16];
+  if (!have) snprintf(s, sizeof(s), "--"); else snprintf(s, sizeof(s), "%.1f", v);
+  lv_label_set_text(lab, s);
 }
 
 static void set_gauge(lv_obj_t* lab, bool have, const char* fmt, int v) {
@@ -1255,20 +1283,47 @@ static void set_gauge(lv_obj_t* lab, bool have, const char* fmt, int v) {
   lv_label_set_text(lab, s);
 }
 void ui_live_update() {
+  // Performance timer readouts (Tools > Performance Timer)
+  if (s_perfLbl[0]) {
+    const PerfRun& r = g_app.perf;
+    static const char* st[] = {"Off", "Come to a full stop...", "ARMED - launch when ready", "RUNNING", "Finished"};
+    char t[64];
+    lv_label_set_text(s_perfLbl[0], st[r.state < 5 ? r.state : 0]);
+    snprintf(t, sizeof(t), "%d km/h  (%.0f mph)", r.speedKph, r.speedKph * 0.621371f); lv_label_set_text(s_perfLbl[1], t);
+    if (r.t60) snprintf(t, sizeof(t), "%.2f s", r.t60); else snprintf(t, sizeof(t), "--"); lv_label_set_text(s_perfLbl[2], t);
+    if (r.t100) snprintf(t, sizeof(t), "%.2f s", r.t100); else snprintf(t, sizeof(t), "--"); lv_label_set_text(s_perfLbl[3], t);
+    if (r.qtrTime) snprintf(t, sizeof(t), "%.2f s @ %.0f km/h", r.qtrTime, r.qtrTrapKph);
+    else snprintf(t, sizeof(t), "%.0f m of 402", r.distM);
+    lv_label_set_text(s_perfLbl[4], t);
+    snprintf(t, sizeof(t), "%.2f s", r.elapsed); lv_label_set_text(s_perfLbl[5], t);
+  }
   const LiveData& d = g_app.live;
-  set_gauge(s_gRpm, d.rpm >= 0, "%d", d.rpm);
-  set_gauge(s_gSpeed, d.speedKph >= 0, "%d", d.speedKph);
-  set_gauge(s_gCoolant, d.coolantC > -500, "%d", d.coolantC);
-  set_gauge(s_gIntake, d.intakeC > -500, "%d", d.intakeC);
-  // Boost from MAP: psi above atmospheric (negative = vacuum).
-  set_gauge(s_gBoost, d.mapKpa >= 0, "%d", d.mapKpa >= 0 ? (int)lroundf((d.mapKpa - 101.3f) * 0.145038f) : 0);
-  set_gauge(s_gThrottle, d.throttlePct >= 0, "%d", d.throttlePct);
+  const bool boostOk = d.mapKpa >= 0;
+  const float boost = boostOk ? (d.mapKpa - (d.baroKpa > 0 ? d.baroKpa : 101.3f)) * 0.145038f : 0;
+  set_gauge(s_gRpm, d.rpm >= 0, "%d", d.rpm);                      mm_note(kGRpm, d.rpm >= 0, d.rpm);
+  set_gauge(s_gSpeed, d.speedKph >= 0, "%d", d.speedKph);          mm_note(kGSpeed, d.speedKph >= 0, d.speedKph);
+  set_gauge_f(s_gBoost, boostOk, boost);                           mm_note(kGBoost, boostOk, boost);
+  set_gauge_f(s_gTiming, d.timingDeg > -500, d.timingDeg);         mm_note(kGTiming, d.timingDeg > -500, d.timingDeg);
+  set_gauge(s_gCoolant, d.coolantC > -500, "%d", d.coolantC);      mm_note(kGCoolant, d.coolantC > -500, d.coolantC);
+  set_gauge(s_gIntake, d.intakeC > -500, "%d", d.intakeC);         mm_note(kGIntake, d.intakeC > -500, d.intakeC);
+  set_gauge(s_gThrottle, d.throttlePct >= 0, "%d", d.throttlePct); mm_note(kGThrottle, d.throttlePct >= 0, d.throttlePct);
+  set_gauge_f(s_gVolts, d.ecuVolts > 0, d.ecuVolts);               mm_note(kGVolts, d.ecuVolts > 0, d.ecuVolts);
+  // CSV recording (buffered: one SD append per ~2 s)
+  if (g_app.liveRec && d.valid) {
+    static std::string buf;
+    static int rows = 0;
+    char line[160];
+    snprintf(line, sizeof(line), "%lu,%d,%d,%.1f,%.1f,%d,%d,%d,%.2f\r\n", (unsigned long)fab_millis(), d.rpm, d.speedKph,
+             boost, d.timingDeg, d.coolantC, d.intakeC, d.throttlePct, d.ecuVolts);
+    buf += line;
+    if (++rows >= 10) { plat_append_sd(g_app.liveRecPath, buf.data(), buf.size()); buf.clear(); rows = 0; }
+  }
 }
 
-static lv_obj_t* gauge_tile(lv_obj_t* parent, const char* name, const char* unit, lv_obj_t** valOut) {
+static lv_obj_t* gauge_tile(lv_obj_t* parent, const char* name, const char* unit, lv_obj_t** valOut, lv_obj_t** mmOut = nullptr) {
   const Pal& p = pal();
   lv_obj_t* t = ui_box(parent);
-  lv_obj_set_size(t, lv_pct(31), LV_SIZE_CONTENT);
+  lv_obj_set_size(t, lv_pct(24), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_color(t, p.surf, 0);
   lv_obj_set_style_bg_opa(t, LV_OPA_COVER, 0);
   lv_obj_set_style_radius(t, 12, 0);
@@ -1281,6 +1336,7 @@ static lv_obj_t* gauge_tile(lv_obj_t* parent, const char* name, const char* unit
   ui_label(t, name, F12, p.text2);
   *valOut = ui_label(t, "--", F28, p.gold);
   ui_label(t, unit, F12, p.text2);
+  if (mmOut) *mmOut = ui_label(t, "", F12, p.text2);
   return t;
 }
 
@@ -1296,12 +1352,19 @@ static void tool_gauges(lv_obj_t* parent) {
   lv_obj_set_width(grid, lv_pct(100));
   lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
   lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_START);
-  gauge_tile(grid, "ENGINE", "rpm", &s_gRpm);
-  gauge_tile(grid, "SPEED", "km/h", &s_gSpeed);
-  gauge_tile(grid, "COOLANT", "\xC2\xB0""C", &s_gCoolant);
-  gauge_tile(grid, "INTAKE AIR", "\xC2\xB0""C", &s_gIntake);
-  gauge_tile(grid, "BOOST", "psi", &s_gBoost);
-  gauge_tile(grid, "THROTTLE", "%", &s_gThrottle);
+  gauge_tile(grid, "ENGINE", "rpm", &s_gRpm, &s_gMax[kGRpm]);
+  gauge_tile(grid, "SPEED", "km/h", &s_gSpeed, &s_gMax[kGSpeed]);
+  gauge_tile(grid, "BOOST", "psi", &s_gBoost, &s_gMax[kGBoost]);
+  gauge_tile(grid, "TIMING", "deg", &s_gTiming, &s_gMax[kGTiming]);
+  gauge_tile(grid, "COOLANT", "\xC2\xB0""C", &s_gCoolant, &s_gMax[kGCoolant]);
+  gauge_tile(grid, "INTAKE AIR", "\xC2\xB0""C", &s_gIntake, &s_gMax[kGIntake]);
+  gauge_tile(grid, "THROTTLE", "%", &s_gThrottle, &s_gMax[kGThrottle]);
+  gauge_tile(grid, "BATTERY", "V", &s_gVolts, &s_gMax[kGVolts]);
+  lv_obj_t* ctl = ui_row(parent, 10);
+  ui_button(ctl, g_app.liveRec ? LV_SYMBOL_STOP "  Stop recording" : LV_SYMBOL_SD_CARD "  Record to SD",
+            g_app.liveRec ? BTN_GOLD : BTN_OUTLINE, [](lv_event_t*) { app_live_record(!g_app.liveRec); ui_refresh(); });
+  ui_button(ctl, LV_SYMBOL_REFRESH "  Reset min/max", BTN_GHOST, [](lv_event_t*) { mm_reset(); ui_live_update(); });
+  if (g_app.liveRec) ui_label(ctl, g_app.liveRecPath, F12, p.text2);
   ui_live_update();  // paint whatever we have immediately
   app_start_live();  // begin / continue polling (no-op if already running)
 }
@@ -1787,10 +1850,14 @@ static void tool_factory(lv_obj_t* parent);
 static void tool_health(lv_obj_t* parent);
 static void tool_reports(lv_obj_t* parent);
 static void tool_battery(lv_obj_t* parent);
+static void tool_perf(lv_obj_t* parent);
+static void tool_tpms(lv_obj_t* parent);
+static void tool_swap(lv_obj_t* parent);
 
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
   if (g_app.toolSel != 3) app_stop_live();            // any non-gauge view stops the live poll
+  if (g_app.toolSel != 12) app_perf_stop();
   if (g_app.toolSel == 0) { tool_odometer(parent); return; }
   if (g_app.toolSel == 1) { tool_bms(parent); return; }
   if (g_app.toolSel == 2) { if (s_wizStep < 0 || s_wizStep >= kWizSteps) s_wizStep = 0; tool_cluster_wizard(parent); return; }
@@ -1803,6 +1870,9 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 9) { tool_health(parent); return; }
   if (g_app.toolSel == 10) { tool_reports(parent); return; }
   if (g_app.toolSel == 11) { tool_battery(parent); return; }
+  if (g_app.toolSel == 12) { tool_perf(parent); return; }
+  if (g_app.toolSel == 13) { tool_tpms(parent); return; }
+  if (g_app.toolSel == 14) { tool_swap(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1816,6 +1886,9 @@ void page_tools(lv_obj_t* parent) {
   tool_card(list, 9, LV_SYMBOL_OK, "Health Report", "One tap: every module, fault codes, backups, odometer check - saved to SD.", true);
   tool_card(list, 8, LV_SYMBOL_SHUFFLE, "Factory Comparison", "What changed from factory, in plain English - with one-tap revert.", true);
   tool_card(list, 11, LV_SYMBOL_BATTERY_FULL, "Battery Tests", "Crank test, charging test and overnight battery drain (via the dongle).", true);
+  tool_card(list, 14, LV_SYMBOL_LOOP, "Module Swap Assistant", "Back up, swap, read the new module, restore the old configuration.", true);
+  tool_card(list, 12, LV_SYMBOL_GPS, "Performance Timer", "0-60 mph, 0-100 km/h and quarter mile from the PCM's speed.", true);
+  tool_card(list, 13, LV_SYMBOL_WARNING, "Tire Pressures (probe)", "Experimental: reads the body module's tire-pressure data.", true);
   tool_card(list, 10, LV_SYMBOL_DIRECTORY, "Reports & History", "Saved reports, fault-code history and crash logs on the SD card.", true);
   tool_card(list, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
   tool_card(list, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
@@ -2414,4 +2487,122 @@ static void tool_battery(lv_obj_t* parent) {
              g_app.battDrainVph > 0.05f ? "HIGH: something is draining the battery" : "normal");
     ui_wrap_label(c, t, F16, g_app.battDrainVph > 0.05f ? p.red : p.text);
   }
+}
+
+
+// ---- Tool: Performance timer ----
+static void tool_perf(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_GPS, "Performance Timer");
+  lv_obj_t* body = tool_body(parent);
+  lv_obj_t* c = ui_card(body);
+  ui_wrap_label(c, "Uses the engine computer's speed (about 10 readings a second, accurate to roughly +/-0.2 s). "
+                   "Come to a full stop, tap Arm, then launch. Only on a closed course or track.", F14, p.text2);
+  lv_obj_t* row = ui_row(c, 10);
+  ui_button(row, LV_SYMBOL_PLAY "  Arm", BTN_GOLD, [](lv_event_t*) { app_perf_start(); ui_refresh(); });
+  ui_button(row, LV_SYMBOL_STOP "  Stop", BTN_OUTLINE, [](lv_event_t*) { app_perf_stop(); });
+  lv_obj_t* g = ui_card(body);
+  const char* names[6] = {"STATUS", "SPEED", "0 - 60 MPH", "0 - 100 KM/H", "QUARTER MILE", "ELAPSED"};
+  for (int i = 0; i < 6; i++) {
+    lv_obj_t* r = ui_row(g, 10);
+    lv_obj_set_flex_align(r, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_label(r, names[i], F14, p.text2);
+    s_perfLbl[i] = ui_label(r, "--", i >= 2 && i <= 4 ? F24 : F16, i >= 2 && i <= 4 ? p.gold : p.text);
+  }
+  ui_live_update();
+  ui_wrap_label(body, "Results are added to /reports/performance.csv on the SD card.", F12, p.text2);
+}
+
+// ---- Tool: Tire pressures (probe) ----
+static void tool_tpms(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_WARNING, "Tire Pressures (probe)");
+  lv_obj_t* body = tool_body(parent);
+  lv_obj_t* c = ui_card(body);
+  ui_wrap_label(c, "EXPERIMENTAL. Ford doesn't publish which body-module data IDs hold the tire pressures, so this "
+                   "tries the likely ones and shows the raw answer with a best guess. Compare with the pressures on "
+                   "your dash and tell me which line is right - then it becomes a proper gauge.", F14, p.text2);
+  ui_button(c, LV_SYMBOL_REFRESH "  Read tire pressures", BTN_GOLD, [](lv_event_t*) { app_tpms_probe(); });
+  if (g_app.tpmsRead) {
+    lv_obj_t* r = ui_card(body);
+    for (int i = 0; i < 4; i++) ui_label(r, g_app.tpms[i], F16, p.text);
+  }
+}
+
+// ---- Tool: Module swap assistant ----
+static void swap_pick_cb(lv_event_t* e) {
+  g_app.swapAddr = (uint16_t)(intptr_t)lv_event_get_user_data(e);
+  g_app.swapOld.reset(); g_app.swapNew.reset();
+  g_app.swapStep = 1;
+  ui_refresh();
+}
+static const char* swap_notes(uint16_t a) {
+  switch (a) {
+    case 0x720: return "Cluster: the odometer is stored here - check it with Tools > Odometer (program it if the new "
+                       "cluster reads differently). Some clusters need a PATS parameter reset.";
+    case 0x726: return "Body module: PATS keys must be programmed again (Tools > PATS / Keys), and the tire-pressure "
+                       "sensors relearned. Run a BMS reset if the battery monitor complains.";
+    case 0x7E0: return "Engine computer: needs a dealer / FORScan PCM programming (VID + PATS) - restoring as-built is "
+                       "not enough on its own.";
+    case 0x760: return "ABS: do a steering-angle sensor calibration and check the brake bleed procedure if the unit "
+                       "was replaced with the hydraulics.";
+    case 0x730: return "Power steering: run the steering-angle / end-stop relearn (drive straight, full lock each way).";
+    case 0x7D0: return "SYNC: after restoring, a Master Reset may be needed for the screen to pick up the configuration.";
+    default:    return "After restoring, cycle the ignition and run a fault-code scan; clear any 'configuration' codes.";
+  }
+}
+static void tool_swap(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_LOOP, "Module Swap Assistant");
+  lv_obj_t* body = tool_body(parent);
+  char t[160];
+  // Step 1: pick
+  lv_obj_t* c = ui_card(body);
+  ui_label(c, "1. WHICH MODULE ARE YOU REPLACING?", F12, p.gold);
+  lv_obj_t* grid = ui_row(c, 8);
+  for (int i = 0; i < g_app.moduleCount; i++) {
+    const ModuleEntry& m = g_app.modules[i];
+    if (g_app.scanned && !m.present) continue;
+    snprintf(t, sizeof(t), "%s %03X", m.tag, m.addr);
+    ui_button(grid, t, m.addr == g_app.swapAddr ? BTN_GOLD : BTN_OUTLINE, swap_pick_cb, (void*)(intptr_t)m.addr);
+  }
+  if (!g_app.swapAddr) return;
+  // Step 2: back up old
+  c = ui_card(body);
+  ui_label(c, "2. BACK UP THE OLD MODULE (still installed)", F12, p.gold);
+  ui_button(c, LV_SYMBOL_DOWNLOAD "  Read + back up old module", g_app.swapOld ? BTN_OUTLINE : BTN_GOLD,
+            [](lv_event_t*) { app_swap_read(true); });
+  if (g_app.swapOld) {
+    snprintf(t, sizeof(t), "Old: software %s, hardware %s - %d blocks saved to %s", g_app.swapOldSw, g_app.swapOldHw,
+             g_app.swapOld->count, g_app.swapBackup);
+    ui_wrap_label(c, t, F14, p.text);
+  }
+  if (!g_app.swapOld) return;
+  // Step 3: swap
+  c = ui_card(body);
+  ui_label(c, "3. SWAP IT", F12, p.gold);
+  ui_wrap_label(c, "Ignition off, disconnect the battery, swap the module, reconnect, ignition ON. Reconnect the "
+                   "tablet on the Link tab if the link dropped.", F14, p.text);
+  // Step 4: read new
+  c = ui_card(body);
+  ui_label(c, "4. READ THE NEW MODULE", F12, p.gold);
+  ui_button(c, LV_SYMBOL_REFRESH "  Read new module", g_app.swapNew ? BTN_OUTLINE : BTN_GOLD,
+            [](lv_event_t*) { app_swap_read(false); });
+  if (g_app.swapNew) {
+    snprintf(t, sizeof(t), "New: software %s, hardware %s%s", g_app.swapNewSw, g_app.swapNewHw,
+             strcmp(g_app.swapNewHw, g_app.swapOldHw) ? "  (different hardware - check it's compatible)" : "  (same hardware)");
+    ui_wrap_label(c, t, F14, strcmp(g_app.swapNewHw, g_app.swapOldHw) ? p.red : p.text);
+  }
+  if (!g_app.swapNew) return;
+  // Step 5: restore
+  c = ui_card(body);
+  ui_label(c, "5. RESTORE THE OLD CONFIGURATION", F12, p.gold);
+  ui_wrap_label(c, "Copies every as-built block with the same layout from the old module onto the new one. The new "
+                   "module's own configuration is backed up first.", F14, p.text2);
+  lv_obj_t* rb = ui_button(c, LV_SYMBOL_UPLOAD "  Restore configuration", BTN_GOLD, [](lv_event_t*) { app_swap_restore(); });
+  ui_set_enabled(rb, !g_app.shopMode);
+  // Step 6: notes
+  c = ui_card(body);
+  ui_label(c, "6. FINISHING UP", F12, p.gold);
+  ui_wrap_label(c, swap_notes(g_app.swapAddr), F14, p.text);
 }
