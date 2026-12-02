@@ -20,7 +20,7 @@
 #include "sim_protocol.h"
 #include "web_gui.h"
 
-#define FIRMWARE_VERSION     "v0.38 [VEHICLE-SAFE + DUAL CAN]"
+#define FIRMWARE_VERSION     "v0.39 [VEHICLE-SAFE + AUTO DUAL CAN]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -223,8 +223,12 @@ static UdsContext g_uds;
 // ============================================================================
 // ---- Dual-CAN state (v0.38) -------------------------------------------------
 static uint8_t  g_can_bus      = 1;      // bus the TWAI controller is on now (1 or 2)
-static bool     g_bus2_enabled = false;  // persisted: second transceiver fitted + wired
-static uint16_t g_bus2_kbps    = 500;    // persisted: 500 / 250 / 125
+static bool     g_bus2_auto    = true;   // persisted: AUTO (listen + detect) vs OFF/manual
+static bool     g_bus2_enabled = false;  // bus 2 usable now (auto-detected, or manual on)
+static uint16_t g_bus2_kbps    = 500;    // 500 / 250 / 125 (auto-detected in AUTO mode)
+static bool     g_twai_listen  = false;  // true only while sniffing bus 2 (never transmits)
+static uint32_t g_last_uds_ms  = 0;      // last UDS activity (auto-detect waits for idle)
+static uint32_t g_bus2_last_try = 0;
 struct BusRoute { uint16_t addr; uint8_t bus; };
 static BusRoute g_routes[48];
 static uint8_t  g_route_n = 0;
@@ -250,20 +254,21 @@ static bool init_twai() {
 
     // TWAI_MODE_NORMAL: Standard CAN operation with hardware ACKs.
     // The C2 cluster hardware acknowledges frames on the bench.
-    if (g_can_bus == 2 && !g_bus2_enabled) g_can_bus = 1;
+    if (g_can_bus == 2 && !g_bus2_enabled && !g_twai_listen) g_can_bus = 1;
     const bool b2 = (g_can_bus == 2);
     const gpio_num_t txp = b2 ? CAN2_TX_PIN : CAN_TX_PIN;
     const gpio_num_t rxp = b2 ? CAN2_RX_PIN : CAN_RX_PIN;
     // Park the IDLE transceiver's TX line recessive (HIGH) so it never drives the
     // bus it is no longer attached to. Critical for GPIO5 on the PCM bus.
     const gpio_num_t idle_tx = b2 ? CAN_TX_PIN : CAN2_TX_PIN;
-    if (b2 || g_bus2_enabled) {
+    if (b2 || g_bus2_enabled || g_bus2_auto) {
         gpio_reset_pin(idle_tx);
         gpio_set_direction(idle_tx, GPIO_MODE_OUTPUT);
         gpio_set_level(idle_tx, 1);
     }
 
-    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(txp, rxp, TWAI_MODE_NORMAL);
+    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(txp, rxp,
+                                       g_twai_listen ? TWAI_MODE_LISTEN_ONLY : TWAI_MODE_NORMAL);
     g_config.tx_queue_len = 64;
     g_config.rx_queue_len = 64;
     g_config.alerts_enabled = TWAI_ALERT_BUS_OFF | TWAI_ALERT_BUS_RECOVERED;
@@ -295,6 +300,35 @@ static bool select_bus(uint8_t bus) {
     bool ok = init_twai();
     delay(3);   // let the controller sync to the new bus before transmitting
     return ok;
+}
+
+// Auto-detect bus 2 like FORScan/vLinker: sniff the second pair in LISTEN-ONLY
+// mode (no TX, no ACK, cannot disturb the car) at each Ford speed and keep the
+// one that carries valid frames. Always returns the controller to bus 1.
+static bool bus2_detect() {
+    static const uint16_t rates[] = {500, 125, 250};
+    const uint16_t prev_kbps = g_bus2_kbps;
+    bool found = false;
+    g_bus2_last_try = millis();
+    for (uint16_t r : rates) {
+        g_bus2_kbps = r; g_can_bus = 2; g_twai_listen = true;
+        init_twai();
+        uint16_t frames = 0;
+        uint32_t t0 = millis();
+        twai_message_t m;
+        while (millis() - t0 < 250U && frames < 3) {
+            if (twai_receive(&m, pdMS_TO_TICKS(20)) == ESP_OK) frames++;
+        }
+        if (frames >= 3) { found = true; break; }
+    }
+    g_twai_listen = false;
+    if (!found) g_bus2_kbps = prev_kbps;
+    const bool was = g_bus2_enabled;
+    g_bus2_enabled = found;
+    if (found && !was) { g_route_n = 0; Serial.printf("[BUS] Bus 2 detected @ %u kbps (auto)\n", g_bus2_kbps); }
+    g_can_bus = 1;
+    init_twai();
+    return found;
 }
 
 static inline void send_can_frame(uint32_t id, const uint8_t buf[8], uint8_t len = 8) {
@@ -1563,7 +1597,7 @@ static void handle_api_status() {
              "\"wifi_mode\":%u,\"wifi_fallback\":%s,\"sta_ssid\":\"%s\","
              "\"ap_ip\":\"%s\",\"sta_ip\":\"%s\",\"sta_ok\":%s,"
              "\"udp_pkts\":%lu,\"udp_len\":%d,\"udp_fmt\":\"%s\",\"udp_race\":%ld,"
-             "\"bench_broadcast\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u}",
+             "\"bench_broadcast\":%s,\"bus2_auto\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u}",
              FIRMWARE_VERSION,
              BASE_LOCKED_VERSION,
              g_sim_profile,
@@ -1644,6 +1678,7 @@ static void handle_api_status() {
              g_udp_format_name,
              static_cast<long>(g_udp_raw_race_on),
              g_bench_broadcast ? "true" : "false",
+             g_bus2_auto ? "true" : "false",
              g_bus2_enabled ? "true" : "false",
              (unsigned)g_bus2_kbps, (unsigned)g_can_bus, (unsigned)g_route_n);
 
@@ -2112,6 +2147,7 @@ static bool uds_txn_raw(const uint8_t *req, uint16_t req_len, uint8_t *resp, uin
 static bool execute_uds_iso_tp(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint16_t &resp_len, uint32_t timeout_ms = 550,
                                uint32_t tx_id = 0x720U, uint32_t rx_id = 0x728U) {
     const uint16_t addr = (uint16_t)tx_id;
+    g_last_uds_ms = millis();
     if (!g_bus2_enabled || g_bench_broadcast || tx_id == 0x7DFU) {
         select_bus(1);
         return uds_txn_raw(req, req_len, resp, resp_len, timeout_ms, tx_id, rx_id);
@@ -3103,7 +3139,7 @@ static void fabbr_serve() {
     uint8_t type = g_fabbr_parser.type, seq = g_fabbr_parser.seq;
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 38;           // firmware 0.38
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 39;           // firmware 0.39
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3380,25 +3416,27 @@ void setup() {
     // Second CAN bus (v0.38). /api/bus2?en=1&kbps=500  or  /api/bus2?cycle=1 (OFF->500->125->OFF)
     g_server.on("/api/bus2", HTTP_ANY, []() {
         bool changed = false;
-        if (g_server.hasArg("cycle")) {
-            if (!g_bus2_enabled)            { g_bus2_enabled = true;  g_bus2_kbps = 500; }
-            else if (g_bus2_kbps == 500)    { g_bus2_kbps = 125; }
-            else                            { g_bus2_enabled = false; g_bus2_kbps = 500; }
-            changed = true;
+        if (g_server.hasArg("cycle")) {                 // pill: AUTO <-> OFF
+            g_bus2_auto = !g_bus2_auto; g_bus2_enabled = false; changed = true;
         }
-        if (g_server.hasArg("en"))   { g_bus2_enabled = (g_server.arg("en") == "1" || g_server.arg("en") == "true"); changed = true; }
-        if (g_server.hasArg("kbps")) { int k = g_server.arg("kbps").toInt(); if (k == 500 || k == 250 || k == 125) { g_bus2_kbps = (uint16_t)k; changed = true; } }
+        if (g_server.hasArg("auto")) { g_bus2_auto = (g_server.arg("auto") == "1" || g_server.arg("auto") == "true"); g_bus2_enabled = false; changed = true; }
+        // Manual override (advanced): forces a fixed speed and turns AUTO off.
+        if (g_server.hasArg("kbps")) { int k = g_server.arg("kbps").toInt(); if (k == 500 || k == 250 || k == 125) { g_bus2_kbps = (uint16_t)k; g_bus2_auto = false; g_bus2_enabled = true; changed = true; } }
+        if (g_server.hasArg("en") && !g_bus2_auto) { g_bus2_enabled = (g_server.arg("en") == "1" || g_server.arg("en") == "true"); changed = true; }
         if (changed) {
             g_prefs.begin("forzac2_bus", false);
-            g_prefs.putBool("b2en", g_bus2_enabled);
+            g_prefs.putBool("b2auto", g_bus2_auto);
+            g_prefs.putBool("b2en", g_bus2_auto ? false : g_bus2_enabled);
             g_prefs.putUShort("b2kbps", g_bus2_kbps);
             g_prefs.end();
             g_route_n = 0;            // re-learn routes after any change
             g_can_bus = 0;            // force re-init
             select_bus(1);
-            Serial.printf("[BUS] Bus 2 %s @ %u kbps\n", g_bus2_enabled ? "ENABLED" : "DISABLED", g_bus2_kbps);
+            if (g_bus2_auto) bus2_detect();
+            Serial.printf("[BUS] Bus 2 mode %s, %s @ %u kbps\n", g_bus2_auto ? "AUTO" : "MANUAL/OFF",
+                          g_bus2_enabled ? "active" : "inactive", g_bus2_kbps);
         }
-        String j = String("{\"bus2_enabled\":") + (g_bus2_enabled ? "true" : "false") +
+        String j = String("{\"bus2_auto\":") + (g_bus2_auto ? "true" : "false") + ",\"bus2_enabled\":" + (g_bus2_enabled ? "true" : "false") +
                    ",\"bus2_kbps\":" + g_bus2_kbps + ",\"can_bus\":" + g_can_bus + ",\"routes\":[";
         for (uint8_t i = 0; i < g_route_n; i++) {
             char e[32]; snprintf(e, sizeof(e), "%s{\"addr\":\"%03X\",\"bus\":%u}", i ? "," : "", g_routes[i].addr, g_routes[i].bus);
@@ -3433,7 +3471,8 @@ void setup() {
 
     // Second-bus settings (default: not fitted). Always boot on bus 1.
     g_prefs.begin("forzac2_bus", true);
-    g_bus2_enabled = g_prefs.getBool("b2en", false);
+    g_bus2_auto    = g_prefs.getBool("b2auto", true);
+    g_bus2_enabled = g_bus2_auto ? false : g_prefs.getBool("b2en", false);
     g_bus2_kbps    = g_prefs.getUShort("b2kbps", 500);
     g_prefs.end();
     if (g_bus2_kbps != 500 && g_bus2_kbps != 250 && g_bus2_kbps != 125) g_bus2_kbps = 500;
@@ -3441,6 +3480,7 @@ void setup() {
 
     // Start Mr. DIY Hardware TWAI CAN Driver (bus 1: GPIO 5 TX / GPIO 4 RX @ 500k)
     init_twai();
+    if (g_bus2_auto) bus2_detect();   // listen-only sniff of the second pair
 
     // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;
     // coexists with the WiFi gateway + sim).
@@ -3468,6 +3508,12 @@ void setup() {
 // Main Loop
 // ============================================================================
 void loop() {
+    // Bus 2 AUTO: keep sniffing (listen-only) until the second pair is found, but
+    // only while the dongle is idle so it never delays a tablet/web request.
+    if (g_bus2_auto && !g_bus2_enabled && !g_bench_broadcast && !g_ota_active &&
+        (millis() - g_bus2_last_try) > 15000U && (millis() - g_last_uds_ms) > 3000U) {
+        bus2_detect();
+    }
     const uint32_t now = millis();
 
     // 1. Service Web GUI Client Requests (highest responsiveness)

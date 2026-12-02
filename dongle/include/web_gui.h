@@ -228,7 +228,7 @@ body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; 
         <div class="status-dot"></div>
         <span id="modeTxt">MODE&hellip;</span>
       </div>
-      <div id="bus2Pill" class="status-pill" onclick="cycleBus2()" style="cursor:pointer;" title="Second CAN bus (Waveshare transceiver on GPIO17/16). Tap to cycle OFF -> 500k -> 125k -> OFF.">
+      <div id="bus2Pill" class="status-pill" onclick="cycleBus2()" style="cursor:pointer;" title="Second CAN bus (Waveshare transceiver on GPIO17/16). Auto-detects the second OBD pair (listen-only). Tap to switch AUTO / OFF.">
         <div class="status-dot"></div>
         <span id="bus2Txt">BUS2&hellip;</span>
       </div>
@@ -1082,25 +1082,25 @@ async function toggleBenchMode() {
   }
 }
 
-// Second CAN bus: OFF -> 500k -> 125k -> OFF (mirrors GET /api/bus2?cycle=1)
+// Second CAN bus: AUTO <-> OFF (mirrors GET /api/bus2?cycle=1)
 async function cycleBus2() {
   try {
     const r = await fetch('/api/bus2?cycle=1');
     const j = await r.json();
-    paintBus2(j.bus2_enabled, j.bus2_kbps, 0);
+    paintBus2(j.bus2_enabled, j.bus2_kbps, (j.routes||[]).length, j.bus2_auto);
   } catch (e) { alert('Bus 2 switch failed: ' + e); }
 }
-function paintBus2(en, kbps, routes) {
+function paintBus2(en, kbps, routes, auto) {
   const p = document.getElementById('bus2Pill'), t = document.getElementById('bus2Txt');
   if (!p || !t) return;
-  t.textContent = en ? ('BUS2 ' + kbps + 'K' + (routes ? ' \u00b7 ' + routes : '')) : 'BUS2 OFF';
+  t.textContent = en ? ('BUS2 ' + kbps + 'K' + (routes ? ' \u00b7 ' + routes : '')) : (auto ? 'BUS2 AUTO\u2026' : 'BUS2 OFF');
   const c = en ? '#60a5fa' : '#9ca3af';
   p.style.background = en ? 'rgba(96,165,250,0.16)' : 'rgba(156,163,175,0.12)';
   p.style.color = c; p.style.borderColor = c;
 }
 
 function updateUI(data) {
-  if (typeof data.bus2_enabled !== 'undefined') paintBus2(data.bus2_enabled, data.bus2_kbps, data.bus_routes);
+  if (typeof data.bus2_enabled !== 'undefined') paintBus2(data.bus2_enabled, data.bus2_kbps, data.bus_routes, data.bus2_auto);
   // Update Header & Page Title dynamically from FW version
   if (data.version) {
     const verEl = document.getElementById('fwVersion');

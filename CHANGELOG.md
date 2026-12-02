@@ -7,6 +7,18 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.39] — 2026-12-02
+
+**Bus 2 is fully automatic, like FORScan + vLinker.** No speed to pick.
+
+- On boot, and then every 15 s while idle until found, the dongle sniffs the second OBD
+  pair in **listen-only** mode (it cannot transmit or ACK, so it cannot disturb the
+  car) at 500k, 125k and 250k, and switches bus 2 on at the speed that carries valid
+  frames.
+- Module routing stays automatic (bus 1 first, then bus 2, remembered).
+- BUS2 pill: `BUS2 AUTO…` (listening), `BUS2 500K · n` (found, n modules routed), or
+  `BUS2 OFF`. Tap toggles AUTO/OFF. `/api/bus2?kbps=` still forces a manual speed.
+
 ## [dongle v0.38] — 2026-12-02
 
 **Second CAN bus.** The OBD port on the Fusion carries more than one CAN pair; only the

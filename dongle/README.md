@@ -36,8 +36,9 @@ SN65HVD230 CAN board to a second OBD pair:
 | CANH / CANL | second OBD pair (CAN-H / CAN-L) |
 
 Remove or open the board's 120 Ω terminator when connecting to a car; the vehicle bus is
-already terminated. Then tap **BUS2** in the web header until it reads `BUS2 500K`.
-Modules that answer on bus 2 are learned automatically. (GPIO16/17 are free on a
+already terminated. From v0.39 there is nothing to set: the dongle listens (listen-only, never transmits)
+on the second pair, detects its speed, and turns bus 2 on by itself. The **BUS2** pill
+shows `AUTO…` while listening and `500K · n` once found. Modules are routed automatically. (GPIO16/17 are free on a
 WROOM board; on a WROVER they are used by PSRAM.)
 
 ## Build & flash
