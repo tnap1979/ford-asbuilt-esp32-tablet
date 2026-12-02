@@ -10,6 +10,8 @@
 #include <esp_bt.h>                       // free unused BT-Classic RAM for WiFi/BLE coexistence
 #include <driver/twai.h>
 #include <math.h>
+#include <time.h>
+#include <sys/time.h>
 #include <NimBLEDevice.h>                 // Bluetooth LE UDS bridge (added)
 #include <freertos/stream_buffer.h>
 
@@ -21,7 +23,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.40 [VEHICLE-SAFE + AUTO DUAL CAN + OLED]"
+#define FIRMWARE_VERSION     "v0.41 [VEHICLE-SAFE + AUTO DUAL CAN + OLED]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -234,6 +236,15 @@ static uint32_t g_bus2_last_try = 0;
 static uint16_t g_last_uds_addr = 0;
 static bool     g_last_uds_ok   = false;
 static uint32_t g_uds_count     = 0;
+// Status-screen telemetry (v0.40).
+static uint32_t g_rx_frames     = 0;     // every CAN frame received on the active bus
+static float    g_batt_v        = 0.0f;  // battery volts reported by the PCM (OBD 01 42), 0 = unknown
+static uint32_t g_batt_ms       = 0;     // when g_batt_v was last refreshed
+static char     g_ble_peer[18]  = "";    // MAC of the connected BLE central
+static bool     g_ble_is_fab    = false; // that central completed the FAB bridge HELLO
+static IPAddress g_web_client;           // last browser that hit the web UI / API
+static uint32_t g_web_ms        = 0;
+static bool     g_time_set      = false; // wall clock valid (NTP or browser)
 struct BusRoute { uint16_t addr; uint8_t bus; };
 static BusRoute g_routes[48];
 static uint8_t  g_route_n = 0;
@@ -576,6 +587,7 @@ static void service_twai(uint32_t now) {
     // Drain RX FIFO: Catch genuine cluster responses (Odo 0x430, Fuel 0x434, Chime 0x225, NM 0x591, UDS 0x728)
     twai_message_t rx;
     while (twai_receive(&rx, 0) == ESP_OK) {
+        g_rx_frames++;
         g_can_rx_count++;
         // Capture into sniffer ring buffer
         CanRxLogEntry &entry = g_can_rx_log[g_can_rx_log_head];
@@ -1421,7 +1433,9 @@ static const char *get_twai_state_str() {
     }
 }
 
+static void note_web_client() { g_web_client = g_server.client().remoteIP(); g_web_ms = millis(); }
 static void handle_root() {
+    note_web_client();
     g_server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     g_server.sendHeader("Pragma", "no-cache");
     g_server.sendHeader("Expires", "0");
@@ -1549,6 +1563,7 @@ static void handle_api_media() {
 }
 
 static void handle_api_status() {
+    note_web_client();
     if (g_twai_ok) {
         twai_get_status_info(&g_twai_status);
     }
@@ -3154,7 +3169,8 @@ static void fabbr_serve() {
     uint8_t type = g_fabbr_parser.type, seq = g_fabbr_parser.seq;
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 40;           // firmware 0.40
+        g_ble_is_fab = true;
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 41;           // firmware 0.41
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3195,8 +3211,15 @@ static void fabbr_serve() {
 }
 
 class FabBrServerCb : public NimBLEServerCallbacks {
-    void onConnect(NimBLEServer*, NimBLEConnInfo&) override { g_fabbr_connected = true; }
-    void onDisconnect(NimBLEServer*, NimBLEConnInfo&, int) override { g_fabbr_connected = false; NimBLEDevice::startAdvertising(); }
+    void onConnect(NimBLEServer*, NimBLEConnInfo& ci) override {
+        g_fabbr_connected = true;
+        g_ble_is_fab = false;
+        snprintf(g_ble_peer, sizeof(g_ble_peer), "%s", ci.getAddress().toString().c_str());
+    }
+    void onDisconnect(NimBLEServer*, NimBLEConnInfo&, int) override {
+        g_fabbr_connected = false; g_ble_is_fab = false; g_ble_peer[0] = 0;
+        NimBLEDevice::startAdvertising();
+    }
 };
 class FabBrRxCb : public NimBLECharacteristicCallbacks {
     void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
@@ -3246,48 +3269,127 @@ static void fabbr_poll() {
 static oled::Display g_oled;
 static bool g_oled_sh1106 = false;
 
-static void oled_render() {
+// 7x8 icons (column-major, LSB = top).
+static const uint8_t ICON_PLUG[7]  = {0x1C,0x3E,0x7F,0x3E,0x1C,0x08,0x08};   // power present
+static const uint8_t ICON_NOPWR[7] = {0x41,0x22,0x14,0x08,0x14,0x22,0x41};   // no reading
+static const uint8_t ICON_WARN[7]  = {0x40,0x70,0x4C,0x5B,0x4C,0x70,0x40};   // low voltage
+
+static void fmt_clock(char* out, size_t cap, bool longForm) {
+    if (g_time_set) {
+        time_t now = time(nullptr);
+        struct tm tmv;
+        localtime_r(&now, &tmv);
+        strftime(out, cap, longForm ? "%a %b %d %H:%M" : "%H:%M", &tmv);
+    } else {
+        uint32_t s = millis() / 1000;
+        snprintf(out, cap, "UP %lu:%02lu:%02lu", (unsigned long)(s / 3600), (unsigned long)(s / 60 % 60), (unsigned long)(s % 60));
+    }
+}
+
+// Yellow band (rows 0-1): double-size scrolling ticker - time, volts, IP, WiFi, BT, version.
+static char g_ticker[160] = "";
+static int  g_ticker_x = 128;
+static void oled_build_ticker() {
+    char clk[24], v[12], ip[20];
+    fmt_clock(clk, sizeof(clk), true);
+    if (g_batt_v > 0.5f) snprintf(v, sizeof(v), "%.1fV", g_batt_v); else snprintf(v, sizeof(v), "--.-V");
+    IPAddress a = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
+    snprintf(ip, sizeof(ip), "%u.%u.%u.%u", a[0], a[1], a[2], a[3]);
+    const bool sta = WiFi.status() == WL_CONNECTED;
+    snprintf(g_ticker, sizeof(g_ticker), "%s  *  %s  *  %s  *  %s %s  *  BT %s  *  %.5s     ",
+             clk, v, ip, sta ? "WiFi" : "AP", sta ? WiFi.SSID().c_str() : "Forza-C2-Cluster",
+             g_fabbr_connected ? (g_ble_is_fab ? "tablet" : "linked") : "--", FIRMWARE_VERSION);
+}
+static void oled_draw_ticker() {
+    g_oled.clear_rows(0, 1);
+    g_oled.text2x(g_ticker_x, 0, g_ticker);
+    g_ticker_x -= 2;
+    if (g_ticker_x < -oled::Display::width2x(g_ticker)) { g_ticker_x = 128; oled_build_ticker(); }
+}
+
+// Blue area (rows 2-7): one status line each.
+static void oled_draw_body() {
     char l[24];
-    g_oled.clear();
-    // Yellow band (rows 0-1 on two-colour panels): identity + links.
-    snprintf(l, sizeof(l), "FAB DONGLE  %.5s", FIRMWARE_VERSION);
-    g_oled.text(0, 0, l);
-    snprintf(l, sizeof(l), "BLE %-4s  WIFI %s", g_fabbr_connected ? "LINK" : "--",
-             WiFi.status() == WL_CONNECTED ? "OK" : (WiFi.getMode() & WIFI_AP) ? "AP" : "--");
-    g_oled.text(0, 1, l);
-    g_oled.hline(1, 0x80);
-    // Blue area: bus + diagnostic status.
-    g_oled.text(0, 2, g_bench_broadcast ? " BENCH SIM BROADCAST " : "VEHICLE-SAFE passive", g_bench_broadcast);
-    snprintf(l, sizeof(l), "BUS1 500K %-7s", get_twai_state_str());
+    g_oled.clear_rows(2, 7);
+    // Row 2: mode + power (icon + volts from the PCM).
+    g_oled.text(0, 2, g_bench_broadcast ? "BENCH SIM!" : "VEH-SAFE", g_bench_broadcast);
+    const bool fresh = g_batt_v > 0.5f && (millis() - g_batt_ms) < 30000U;
+    if (fresh) snprintf(l, sizeof(l), "%.1fV", g_batt_v); else snprintf(l, sizeof(l), "--.-V");
+    g_oled.icon(80, 2, !fresh ? ICON_NOPWR : (g_batt_v < 11.8f ? ICON_WARN : ICON_PLUG), 7);
+    g_oled.text(92, 2, l);
+    // Row 3: is CAN data arriving?
+    static uint32_t s_prev = 0, s_rate = 0, s_t = 0;
+    if (millis() - s_t >= 1000U) { s_rate = g_rx_frames - s_prev; s_prev = g_rx_frames; s_t = millis(); }
+    if (s_rate) snprintf(l, sizeof(l), "CAN%u %-3s %lu f/s", g_can_bus ? g_can_bus : 1, get_twai_state_str(), (unsigned long)s_rate);
+    else snprintf(l, sizeof(l), "CAN%u %-3s NO DATA", g_can_bus ? g_can_bus : 1, get_twai_state_str());
     g_oled.text(0, 3, l);
+    // Row 4: second bus.
     if (g_bus2_enabled) {
         int n2 = 0;
         for (uint8_t i = 0; i < g_route_n; i++) n2 += (g_routes[i].bus == 2);
-        snprintf(l, sizeof(l), "BUS2 %uK  %d module%s", (unsigned)g_bus2_kbps, n2, n2 == 1 ? "" : "s");
+        snprintf(l, sizeof(l), "BUS2 %uK %d mod%s", (unsigned)g_bus2_kbps, n2, n2 == 1 ? "" : "s");
     } else {
-        snprintf(l, sizeof(l), "BUS2 %s", g_bus2_auto ? "AUTO (listening)" : "OFF");
+        snprintf(l, sizeof(l), "BUS2 %s", g_bus2_auto ? "listening..." : "OFF");
     }
     g_oled.text(0, 4, l);
+    // Row 5: Bluetooth - connected to what.
+    if (g_fabbr_connected)
+        snprintf(l, sizeof(l), "BT %s %.5s", g_ble_is_fab ? "FAB TABLET" : "device", g_ble_peer[0] ? g_ble_peer + 12 : "");
+    else
+        snprintf(l, sizeof(l), "BT waiting");
+    g_oled.text(0, 5, l);
+    // Row 6: WiFi - is anything using it.
+    if (WiFi.status() == WL_CONNECTED) {
+        if (g_web_ms && millis() - g_web_ms < 60000U)
+            snprintf(l, sizeof(l), "WEB %u.%u.%u.%u", g_web_client[0], g_web_client[1], g_web_client[2], g_web_client[3]);
+        else
+            snprintf(l, sizeof(l), "WiFi ok, no web user");
+    } else if (WiFi.getMode() & WIFI_AP) {
+        snprintf(l, sizeof(l), "AP %u client%s", WiFi.softAPgetStationNum(), WiFi.softAPgetStationNum() == 1 ? "" : "s");
+    } else {
+        snprintf(l, sizeof(l), "WiFi down");
+    }
+    g_oled.text(0, 6, l);
+    // Row 7: last diagnostic request + clock.
+    char clk[16];
+    fmt_clock(clk, sizeof(clk), false);
     if (g_uds_count) {
         int b = route_lookup(g_last_uds_addr);
-        snprintf(l, sizeof(l), "LAST %03X %s%s", g_last_uds_addr, g_last_uds_ok ? "OK" : "NO REPLY",
-                 b ? (b == 2 ? " B2" : " B1") : "");
+        snprintf(l, sizeof(l), "%03X %s%s", g_last_uds_addr, g_last_uds_ok ? "OK" : "NO ANS", b == 2 ? " B2" : "");
     } else {
-        snprintf(l, sizeof(l), "LAST --");
+        snprintf(l, sizeof(l), "no requests");
     }
-    g_oled.text(0, 5, l);
-    snprintf(l, sizeof(l), "REQ %lu  RX %lu", (unsigned long)g_uds_count, (unsigned long)g_can_rx_count);
-    g_oled.text(0, 6, l);
-    IPAddress ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
-    snprintf(l, sizeof(l), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
     g_oled.text(0, 7, l);
-    g_oled.commit();
+    if (g_time_set) g_oled.text(128 - 6 * (int)strlen(clk), 7, clk);
+}
+
+// Battery voltage from the PCM (OBD mode 01 PID 42), polled every 10 s while the dongle is
+// idle and the car is talking. Request-only to 7E0 like any scan tool; 120 ms timeout.
+static void poll_battery_voltage() {
+    static uint32_t s_last = 0;
+    if (g_bench_broadcast || !g_twai_ok || (millis() - s_last) < 10000U || (millis() - g_last_uds_ms) < 3000U) return;
+    s_last = millis();
+    static uint32_t s_seen = 0;
+    if (g_rx_frames == s_seen) return;      // no traffic since last poll: car asleep / bench
+    s_seen = g_rx_frames;
+    const uint8_t req[2] = {0x01, 0x42};
+    uint8_t resp[16];
+    uint16_t rlen = 0;
+    select_bus(1);
+    if (uds_txn_raw(req, 2, resp, rlen, 120, 0x7E0, 0x7E8) && rlen >= 4 && resp[0] == 0x41 && resp[1] == 0x42) {
+        g_batt_v = ((resp[2] << 8) | resp[3]) / 1000.0f;
+        g_batt_ms = millis();
+    }
 }
 
 static void oled_service() {
+    poll_battery_voltage();                 // also feeds /api/status even without a display
+    if (!g_time_set && WiFi.status() == WL_CONNECTED && time(nullptr) > 1700000000) g_time_set = true;
     if (!g_oled.ok()) return;
-    static uint32_t s_last = 0;
-    if (millis() - s_last >= 500U) { s_last = millis(); oled_render(); }
+    static uint32_t s_body = 0, s_tick = 0;
+    if (!g_ticker[0]) oled_build_ticker();
+    if (millis() - s_tick >= 40U)  { s_tick = millis(); oled_draw_ticker(); g_oled.commit(); }
+    if (millis() - s_body >= 500U) { s_body = millis(); oled_draw_body();   g_oled.commit(); }
     g_oled.flush_step();
 }
 
@@ -3357,6 +3459,7 @@ void setup() {
         WiFi.setAutoReconnect(true);
         WiFi.setHostname("forzac2-cluster");
         WiFi.begin(g_sta_ssid.c_str(), g_sta_pass.c_str());
+        configTzTime("EST5EDT,M3.2.0,M11.1.0", "pool.ntp.org", "time.nist.gov");  // clock for the OLED
         // Modem power-save: required for WiFi + BLE to coexist on one radio without one
         // starving the other.
         esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
@@ -3512,6 +3615,21 @@ void setup() {
         j += "]}";
         g_server.sendHeader("Access-Control-Allow-Origin", "*");
         g_server.send(200, "application/json", j);
+    });
+    // Browser sets the dongle clock: /api/time?epoch=<unix seconds> (web GUI does this on load)
+    g_server.on("/api/time", HTTP_ANY, []() {
+        if (g_server.hasArg("epoch")) {
+            long e = g_server.arg("epoch").toInt();
+            if (e > 1700000000L) {
+                struct timeval tv = { (time_t)e, 0 };
+                settimeofday(&tv, nullptr);
+                setenv("TZ", "EST5EDT,M3.2.0,M11.1.0", 1); tzset();
+                g_time_set = true;
+            }
+        }
+        g_server.sendHeader("Access-Control-Allow-Origin", "*");
+        g_server.send(200, "application/json", String("{\"time_set\":") + (g_time_set ? "true" : "false") +
+                      ",\"batt_v\":" + String(g_batt_v, 2) + "}");
     });
     // OLED: /api/oled reports it; /api/oled?sh1106=1 for 1.3" SH1106 panels (picture shifted/garbled)
     g_server.on("/api/oled", HTTP_ANY, []() {

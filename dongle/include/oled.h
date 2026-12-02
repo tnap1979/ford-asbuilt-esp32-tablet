@@ -77,14 +77,53 @@ class Display {
   }
   void hline(int row, uint8_t bits) { for (int x = 0; x < 128; x++) fb_[row * 128 + x] |= bits; }
 
-  // Mark the whole frame for sending; flush_step() then sends it a page at a time.
-  void commit() { if (memcmp(fb_, sent_, sizeof(fb_))) dirty_ = 0xFF; }
+  // Clear one or more 8-px text rows.
+  void clear_rows(int first, int last) {
+    for (int r = first; r <= last && r < 8; r++) memset(fb_ + r * 128, 0, 128);
+  }
+
+  // Double-size text (12 px per char, 16 px tall) across rows `row` and `row+1`, starting
+  // at pixel x (may be negative / run off the right edge: clipped). Used for the ticker.
+  void text2x(int x, int row, const char* s) {
+    for (; *s; s++, x += 12) {
+      if (x >= 128) break;
+      if (x <= -12) continue;
+      char c = *s;
+      if (c < 32 || c > 126) c = '?';
+      for (int i = 0; i < 6; i++) {
+        uint8_t col = i < 5 ? pgm_read_byte(&kFont[c - 32][i]) : 0;
+        uint16_t tall = 0;                      // stretch 8 bits to 16 (each bit doubled)
+        for (int b = 0; b < 8; b++) if (col & (1 << b)) tall |= (uint16_t)(3u << (2 * b));
+        for (int dx = 0; dx < 2; dx++) {
+          int px = x + i * 2 + dx;
+          if (px < 0 || px > 127) continue;
+          fb_[row * 128 + px] = (uint8_t)tall;
+          fb_[(row + 1) * 128 + px] = (uint8_t)(tall >> 8);
+        }
+      }
+    }
+  }
+
+  // Pixel width of a string in text2x().
+  static int width2x(const char* s) { return (int)strlen(s) * 12; }
+
+  // Small 7x8 icon at pixel x on a text row (column-major, LSB = top).
+  void icon(int x, int row, const uint8_t* cols, int n) {
+    for (int i = 0; i < n && x + i < 128; i++) if (x + i >= 0) fb_[row * 128 + x + i] = cols[i];
+  }
+
+  // Queue every page that changed since it was last sent; flush_step() sends them.
+  void commit() {
+    for (int p = 0; p < 8; p++)
+      if (memcmp(fb_ + p * 128, sent_ + p * 128, 128)) dirty_ |= (uint8_t)(1 << p);
+  }
 
   // Send at most one dirty page. Returns true while pages are still pending.
   bool flush_step() {
     if (!addr_ || !dirty_) return false;
-    uint8_t p = 0;
-    while (!(dirty_ & (1 << p))) p++;
+    uint8_t p = next_;                         // round-robin so the ticker can't starve the rest
+    while (!(dirty_ & (1 << p))) p = (uint8_t)((p + 1) & 7);
+    next_ = (uint8_t)((p + 1) & 7);
     const uint8_t colOff = sh1106_ ? 2 : 0;
     cmd(0xB0 | p);
     cmd(0x00 | (colOff & 0x0F));
@@ -113,6 +152,7 @@ class Display {
   uint8_t sent_[1024] = {0};
   uint8_t addr_ = 0;
   uint8_t dirty_ = 0;
+  uint8_t next_ = 0;
   uint16_t fail_ = 0;
   bool sh1106_ = false;
 };

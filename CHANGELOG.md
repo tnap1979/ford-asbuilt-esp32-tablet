@@ -7,6 +7,24 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.41] — 2026-12-02
+
+Status screen reworked to the owner's layout:
+
+- **Yellow band = scrolling ticker** in double-size text: date/time, battery volts, IP
+  address, WiFi network (or AP), Bluetooth link, firmware version.
+- **Power + volts**: plug icon and battery voltage as reported by the PCM (OBD mode 01
+  PID 42, polled every 10 s only while the dongle is idle and the car is talking; no voltage
+  sensor exists on the dongle itself). Warning icon below 11.8 V, cross when no reading.
+- **Data health**: live CAN frames per second on the active bus, or `NO DATA`.
+- **Bluetooth: to what** - `FAB TABLET` once the tablet completes the bridge handshake,
+  otherwise `device`, with the last bytes of the peer's address.
+- **WiFi: who's using it** - last web/API client IP within 60 s, or AP client count.
+- **Clock**: NTP when on a network (Eastern time), and the web GUI sets the dongle clock
+  from the browser on every page load (`/api/time?epoch=`). Shows uptime until set.
+- Display transfer is now per changed page with round-robin flushing, so the ticker never
+  starves the rest of the screen.
+
 ## [dongle v0.40] — 2026-12-02
 
 **Optional OLED status screen.** A 0.96" 128x64 SSD1306 I2C OLED on SDA=GPIO21 /

@@ -1083,6 +1083,9 @@ async function toggleBenchMode() {
 }
 
 // Second CAN bus: AUTO <-> OFF (mirrors GET /api/bus2?cycle=1)
+// Give the dongle the time (it has no clock of its own) for its OLED status screen.
+fetch('/api/time?epoch=' + Math.floor(Date.now() / 1000)).catch(() => {});
+
 async function cycleBus2() {
   try {
     const r = await fetch('/api/bus2?cycle=1');
