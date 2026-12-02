@@ -106,7 +106,7 @@ const ModuleDef kModuleDefs[] = {
     {0x7B2, "HUD", "Head-Up Display (collision warning lights)", false},
     {0x7C4, "SODL", "Blind Spot Sensor Left", false},
     {0x7C6, "SODR", "Blind Spot Sensor Right", false},
-    {0x7D5, "ACM2", "Audio Control Module (2nd unit, same radio)", false},
+    {0x7D5, "DACMC", "Digital Audio Control Module C (noise cancellation)", false},
 };
 const int kModuleDefCount = (int)(sizeof(kModuleDefs) / sizeof(kModuleDefs[0]));
 

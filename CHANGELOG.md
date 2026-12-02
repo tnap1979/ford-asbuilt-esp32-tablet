@@ -7,6 +7,13 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1032] — 2026-12-02
+
+- 7D5 renamed **DACMC** (Digital Audio Control Module C). Confirmed against the owner's two
+  FORScan profiles of this car (same HS7T-19C107 hardware / HR3T-14F539-AA software) and
+  FORScan community records naming that module DACMC at 7D5. Both FORScan profiles list
+  exactly 31 modules, matching the tablet's scan.
+
 ## [tablet build 1031] — 2026-12-02
 
 - **Every module has a real name.** The four that only showed an address now read:

@@ -54,7 +54,7 @@ const BaseName kBases[] = {
   {"14G371", "SYNC module"},              {"14G374", "SYNC software"},
   {"14G375", "SYNC calibration"},         {"14D212", "SYNC module"},
   {"19C107", "Radio"},                    {"14D099", "Radio software"},
-  {"14F539", "Radio second unit software"},
+  {"14F539", "Digital audio control (DACMC) software"},
   {"18B849", "Amplifier (sound processor)"}, {"14C589", "Amplifier software"},
   {"14C656", "Amplifier calibration"},
   {"18E245", "Center stack controls"},    {"14G121", "Center stack controls software"},
