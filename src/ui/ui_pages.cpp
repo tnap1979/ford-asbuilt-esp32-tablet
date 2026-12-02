@@ -1630,7 +1630,7 @@ void ui_open_theme_picker() {
 }
 
 // ================================================================ Settings ==
-enum { SET_DARK, SET_AUTOROT, SET_RESET, SET_EXPERT, SET_AUTOSCAN };
+enum { SET_DARK, SET_RESET, SET_EXPERT, SET_AUTOSCAN };
 
 static void theme_open_cb(lv_event_t*) { ui_open_theme_picker(); }
 
@@ -1638,7 +1638,6 @@ static void switch_cb(lv_event_t* e) {
   bool on = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
   switch ((int)(intptr_t)lv_event_get_user_data(e)) {
     case SET_DARK: g_app.set.dark = on; break;
-    case SET_AUTOROT: g_app.set.autoRotate = on; break;
     case SET_RESET: g_app.set.resetAfterWrite = on; break;
     case SET_EXPERT: g_app.set.expert = on; break;
     case SET_AUTOSCAN: g_app.set.autoScan = on; break;
@@ -1646,26 +1645,22 @@ static void switch_cb(lv_event_t* e) {
   plat_settings_changed();
   ui_refresh();
 }
-static void rot_cb(lv_event_t* e) {
-  // Just record the choice. Saving + rebuilding here, inside the dropdown's own event
-  // dispatch, hangs the render (interrupt-watchdog reset). loop() applies it safely.
-  g_app.pendingRotation = (int)lv_dropdown_get_selected(lv_event_get_target(e));
-}
 static const uint16_t kSleep[] = {120, 180, 300, 0};
 static void sleep_cb(lv_event_t* e) {
   g_app.set.sleepSec = kSleep[lv_dropdown_get_selected(lv_event_get_target(e))];
   plat_settings_changed();
 }
+// NOTE: the persist + WiFi (re)connect are deferred to loop() via pendingWifiApply.
+// Doing them here, inside the text-modal's own LVGL event dispatch, re-inits the WiFi
+// stack re-entrantly and crash-reboots the device (same hazard as the rotation apply).
 static void ssid_done(const char* t, void*) {
   snprintf(g_app.set.wifiSsid, sizeof(g_app.set.wifiSsid), "%s", t);
-  plat_settings_changed();
-  plat_wifi_apply();   // network changed - reconnect
+  g_app.pendingWifiApply = true;   // network changed - reconnect from loop()
   ui_refresh();
 }
 static void pass_done(const char* t, void*) {
   snprintf(g_app.set.wifiPass, sizeof(g_app.set.wifiPass), "%s", t);
-  plat_settings_changed();
-  plat_wifi_apply();   // password changed - reconnect
+  g_app.pendingWifiApply = true;   // password changed - reconnect from loop()
   ui_refresh();
 }
 static void ssid_cb(lv_event_t*) { ui_text_modal("WiFi network name", g_app.set.wifiSsid, 32, nullptr, false, false, nullptr, ssid_done, nullptr); }
@@ -1726,14 +1721,8 @@ void page_settings(lv_obj_t* parent) {
   { char sub[48];
     snprintf(sub, sizeof(sub), "%s - %s", ui_theme_group(g_app.set.themeId), ui_theme_name(g_app.set.themeId));
     ui_button(setting_row(c, "Theme", sub), "Change", BTN_OUTLINE, theme_open_cb); }
-  add_switch(setting_row(c, "Auto-rotate", "Follow the accelerometer"), g_app.set.autoRotate, SET_AUTOROT);
-  if (!g_app.set.autoRotate) {
-    lv_obj_t* dd = lv_dropdown_create(setting_row(c, "Rotation", nullptr));
-    lv_obj_set_width(dd, 150);
-    lv_dropdown_set_options_static(dd, "0\xC2\xB0\n90\xC2\xB0\n180\xC2\xB0\n270\xC2\xB0");
-    lv_dropdown_set_selected(dd, g_app.set.rotation);
-    lv_obj_add_event_cb(dd, rot_cb, LV_EVENT_VALUE_CHANGED, nullptr);
-  }
+  // Screen rotation is intentionally not offered: the single-framebuffer display pipeline
+  // doesn't rotate, so the control did nothing. Removed rather than shown as a dead option.
   lv_obj_t* dd = lv_dropdown_create(setting_row(c, "Sleep when still", "Screen off after no motion and no touch"));
   lv_obj_set_width(dd, 150);
   lv_dropdown_set_options_static(dd, "2 minutes\n3 minutes\n5 minutes\nNever");

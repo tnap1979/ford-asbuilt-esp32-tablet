@@ -95,6 +95,14 @@ void loop() {
     // No ui_rebuild: rotation doesn't change the layout yet, and a full rebuild here is what
     // was hanging the render. Nothing else to repaint.
   }
+  if (g_app.pendingWifiApply) {
+    dbg_crumb(44);
+    g_app.pendingWifiApply = false;
+    plat_settings_changed();   // persist the new SSID/password
+    dbg_crumb(45);
+    plat_wifi_apply();         // (re)connect here, outside the LVGL event dispatch (doing it there crashes)
+    dbg_crumb(46);
+  }
   dbg_crumb(30); platform_drain_ui();
   dbg_crumb(31); motion_poll();
   dbg_crumb(32); platform_console_poll();
