@@ -83,6 +83,14 @@ bool BridgeClient::setBitrate(uint16_t kbps) {
   return n >= 1 && parser_.payload[0] == 0;
 }
 
+bool BridgeClient::benchMode(bool on, bool set, bool* result) {
+  uint8_t p[1] = { (uint8_t)(on ? 1 : 0) };
+  int n = exchange(BR_MODE, p, set ? 1 : 0, 3000);
+  if (n < 1) return false;
+  if (result) *result = (parser_.payload[0] != 0);
+  return true;
+}
+
 int BridgeClient::request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
                           uint8_t* resp, size_t respCap, uint32_t timeoutMs) {
   if (reqLen + 6 > BRIDGE_MAX_PAYLOAD) return FAB_ERR_OVERFLOW;

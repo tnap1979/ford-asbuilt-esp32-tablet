@@ -72,6 +72,19 @@ void loop() {
     return;
   }
 
+  // Auto-link to the BLE dongle whenever it's powered and in range - no manual pairing,
+  // works with or without a vehicle connected. Retries on a cooldown while unlinked and
+  // stops once connected. The user can still pick Demo/Direct manually (we don't override
+  // a Demo session), and auto-link can be turned off in Settings.
+  if (g_app.set.autoLink && !g_app.busy && g_app.linkKind != LinkKind::Demo &&
+      (g_app.linkStatus == LinkStatus::Disconnected || g_app.linkStatus == LinkStatus::Error)) {
+    static uint32_t s_nextAutoLink = 3000;  // first attempt ~3s after boot
+    if (millis() >= s_nextAutoLink) {
+      s_nextAutoLink = millis() + 9000;     // retry roughly every 9s until it links
+      app_request(JobKind::Connect, LinkKind::BleDongle);
+    }
+  }
+
   // Process a deferred module tap here, at the top of the loop stack (not nested in
   // LVGL's event dispatch), so the database load + page rebuild has the full stack.
   if (g_app.pendingModule >= 0) {

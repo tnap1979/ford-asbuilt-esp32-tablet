@@ -111,6 +111,18 @@ static bool bridge_handshake(BridgeClient& b, uint16_t kbps, const char* via, ch
 bool link_wifi_in_use() { return s_kind == LinkKind::WifiDongle; }
 IUdsTransport* link_transport() { return s_transport; }
 
+// The active dongle bridge (BLE or WiFi), or nullptr for direct-CAN / demo links.
+static BridgeClient* active_bridge() {
+  if (s_kind == LinkKind::WifiDongle) return &s_wifiBridge;
+  if (s_kind == LinkKind::BleDongle)  return &s_bleBridge;
+  return nullptr;
+}
+bool link_bench_mode(bool on, bool set, bool* result) {
+  BridgeClient* b = active_bridge();
+  if (!b) return false;
+  return b->benchMode(on, set, result);
+}
+
 void link_disconnect() {
   switch (s_kind) {
     case LinkKind::DirectCan: s_twai.end(); break;

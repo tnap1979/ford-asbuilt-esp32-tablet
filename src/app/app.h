@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1020
+#define FW_BUILD 1022
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -52,6 +52,7 @@ struct Settings {
   uint8_t rotation = 0;        // 0..3 = 0/90/180/270 degrees
   uint16_t sleepSec = 150;     // 0 = never
   bool expert = false;         // allow writes to safety/powertrain modules
+  bool autoLink = true;        // auto-connect to the BLE dongle whenever it's in range (no manual pairing)
   bool autoScan = true;        // on connect, auto-read VIN + scan modules (like FORScan)
   bool resetAfterWrite = true;
   uint16_t canKbps = 500;
@@ -129,6 +130,8 @@ struct AppState {
   WifiProfile wifiProfiles[WIFI_MAX_PROFILES];  // remembered networks (persisted separately)
   int wifiProfileCount = 0;
   PatsStatus pats;           // last PATS/immobilizer read
+  bool dongleBench = false;      // dongle bench-sim broadcast ON (true) vs vehicle-safe/passive (false)
+  bool dongleBenchKnown = false; // have we queried the dongle's mode since connecting?
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
   Settings set;
@@ -138,7 +141,7 @@ extern AbDb g_db;
 
 enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
                                ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
-                               ApplyAbPreset, ApplyAbBits, PatsRead };
+                               ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -161,6 +164,8 @@ struct Job {
   uint8_t bitBlock = 0, bitLine = 0;
   uint8_t bitStart = 0, bitN = 0;
   uint32_t bitVal = 0;
+  // SetDongleMode: enable (true) or disable (false) the dongle's bench-sim broadcast.
+  bool modeOn = false;
 };
 
 // --- called by the UI (UI thread) --------------------------------------------
@@ -178,6 +183,7 @@ void app_write_odometer(uint32_t km);  // program the cluster odometer to a true
 void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, const char* what,
                          std::shared_ptr<std::vector<std::string>> owned = nullptr);
 void app_pats_read();                  // read PATS/immobilizer config from the body control module
+void app_set_dongle_mode(bool benchOn); // toggle dongle bench-sim broadcast (vehicle-safe when off) over the link
 // Surgically change one as-built bit-field on a module (read-modify-write-verify, backed up
 // first). block/line are 1-based; startBit is the bit offset within the line (nibble i -> 4*i),
 // nbits the field width, val the new value. Used for safe single-setting changes like SYNC nav.
@@ -199,6 +205,10 @@ void app_run_job(const Job& job);
 
 // --- platform hooks ---------------------------------------------------------------
 IUdsTransport* plat_transport();
+// Set (set=true) or query (set=false) the dongle's bench-sim broadcast over the active
+// dongle link. Returns true on a valid reply; *result = resulting broadcast state.
+// Returns false when the active link is not a dongle (direct CAN / demo).
+bool plat_dongle_bench_mode(bool on, bool set, bool* result);
 bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap);
 void plat_link_disconnect();
 void plat_enqueue(const Job& job);

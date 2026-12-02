@@ -1830,17 +1830,24 @@ void ui_open_theme_picker() {
 }
 
 // ================================================================ Settings ==
-enum { SET_DARK, SET_RESET, SET_EXPERT, SET_AUTOSCAN };
+enum { SET_DARK, SET_RESET, SET_EXPERT, SET_AUTOSCAN, SET_AUTOLINK, SET_DONGLEMODE };
 
 static void theme_open_cb(lv_event_t*) { ui_open_theme_picker(); }
 
 static void switch_cb(lv_event_t* e) {
   bool on = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
-  switch ((int)(intptr_t)lv_event_get_user_data(e)) {
+  int which = (int)(intptr_t)lv_event_get_user_data(e);
+  if (which == SET_DONGLEMODE) {
+    // Not a stored setting: send the mode change to the dongle over the live link.
+    app_set_dongle_mode(on);
+    return;
+  }
+  switch (which) {
     case SET_DARK: g_app.set.dark = on; break;
     case SET_RESET: g_app.set.resetAfterWrite = on; break;
     case SET_EXPERT: g_app.set.expert = on; break;
     case SET_AUTOSCAN: g_app.set.autoScan = on; break;
+    case SET_AUTOLINK: g_app.set.autoLink = on; break;
   }
   plat_settings_changed();
   ui_refresh();
@@ -1950,9 +1957,21 @@ void page_settings(lv_obj_t* parent) {
 
   c = ui_card(parent);
   ui_label(c, "PROGRAMMING", F12, p.gold);
+  add_switch(setting_row(c, "Auto-link dongle", "Connect to the Bluetooth dongle automatically whenever it's in range"), g_app.set.autoLink, SET_AUTOLINK);
   add_switch(setting_row(c, "Auto-scan on connect", "Read VIN and scan all modules the moment the vehicle links"), g_app.set.autoScan, SET_AUTOSCAN);
   add_switch(setting_row(c, "Reset module after write", "Modules apply new configuration after a reset"), g_app.set.resetAfterWrite, SET_RESET);
   add_switch(setting_row(c, "Expert mode", "Allow writes to airbag, ABS, steering and powertrain modules", true), g_app.set.expert, SET_EXPERT, true);
+
+  c = ui_card(parent);
+  ui_label(c, "DONGLE BUS MODE", F12, p.gold);
+  {
+    const char* desc = g_app.dongleBenchKnown
+      ? (g_app.dongleBench
+           ? "BENCH SIM: broadcasting cluster frames \xE2\x80\x94 bench only, do NOT use in a vehicle"
+           : "VEHICLE-SAFE: passive, UDS requests only \xE2\x80\x94 safe to plug into a car")
+      : "Connect to the dongle to read or change its bus behaviour";
+    add_switch(setting_row(c, "Bench simulation broadcast", desc, true), g_app.dongleBench, SET_DONGLEMODE, true);
+  }
 
   c = ui_card(parent);
   ui_label(c, "ONLINE VIN LOOKUP", F12, p.gold);

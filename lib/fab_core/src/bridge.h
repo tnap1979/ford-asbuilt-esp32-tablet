@@ -20,6 +20,7 @@ enum BridgeType : uint8_t {
   BR_HELLO = 0x01,    // -> BR_HELLO|0x80 {proto, fwMajor, fwMinor, canKbpsLo, canKbpsHi}
   BR_CAN_CFG = 0x02,  // {kbpsLo, kbpsHi} -> {status}
   BR_UDS = 0x03,      // {txLo,txHi,rxLo,rxHi,toLo,toHi, request...} -> {status(int8), response...}
+  BR_MODE = 0x04,     // {on} set (or empty to query) -> {benchBroadcast(0/1)}  dongle bench-sim broadcast toggle
 };
 
 uint8_t bridge_crc8(const uint8_t* d, size_t n);
@@ -51,6 +52,9 @@ class BridgeClient : public IUdsTransport {
   explicit BridgeClient(IByteStream& s) : s_(s) {}
   bool hello(uint8_t info[5]);
   bool setBitrate(uint16_t kbps);
+  // Set (or query, with set=false) the dongle's bench-sim broadcast mode.
+  // Returns true on a valid reply; *result (if given) = resulting broadcast state.
+  bool benchMode(bool on, bool set, bool* result);
   int request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
               uint8_t* resp, size_t respCap, uint32_t timeoutMs) override;
  private:

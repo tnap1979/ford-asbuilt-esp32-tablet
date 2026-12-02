@@ -309,6 +309,24 @@ void app_pats_read() {
   plat_enqueue(job);
 }
 
+void app_set_dongle_mode(bool benchOn) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected ||
+      (g_app.linkKind != LinkKind::BleDongle && g_app.linkKind != LinkKind::WifiDongle)) {
+    ui_toast("Connect to the dongle first (Link tab)", true);
+    return;
+  }
+  Job job;
+  job.kind = JobKind::SetDongleMode;
+  job.modeOn = benchOn;
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Switching dongle mode...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
 // ---------------------------------------------------------------------------------
 // Worker side. Nothing below touches g_app directly: results are posted to the UI.
 // ---------------------------------------------------------------------------------
@@ -396,6 +414,10 @@ void app_run_job(const Job& job) {
         });
         break;
       }
+      // Query the dongle's bench-sim broadcast mode so Settings reflects it (dongle links only).
+      bool benchKnown = false, benchOn = false;
+      if (kind == LinkKind::BleDongle || kind == LinkKind::WifiDongle)
+        benchKnown = plat_dongle_bench_mode(false, false, &benchOn);
       // Connected. Auto-provision like FORScan: read the VIN, then scan every module, so the
       // Modules and As-Built tabs are ready to use without a separate manual scan.
       bool autoScan = job.autoScan && t;
@@ -408,11 +430,13 @@ void app_run_job(const Job& job) {
         run_module_scan(*t, *found, 25, 72);  // bus errors leave the list short; link stays up
       }
       std::string v = vinbuf;
-      finish([d, kind, autoScan, haveVin, v, found]() {
+      finish([d, kind, autoScan, haveVin, v, found, benchKnown, benchOn]() {
         g_app.linkKind = kind;
         g_app.linkStatus = LinkStatus::Connected;
         snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "%s", d.c_str());
         g_app.set.lastLink = kind;
+        g_app.dongleBenchKnown = benchKnown;
+        g_app.dongleBench = benchOn;
         if (autoScan) {
           if (haveVin) app_set_vehicle_vin(v.c_str(), VehSource::VinRead);
           apply_scan_results(*found);
@@ -779,6 +803,17 @@ void app_run_job(const Job& job) {
       if (!ps.read) return fail("PATS read", a.len);
       snprintf(ps.note, sizeof(ps.note), "Config read from BCM 726");
       finish([ps]() { g_app.pats = ps; ui_toast("PATS / immobilizer config read"); });
+      break;
+    }
+    case JobKind::SetDongleMode: {
+      bool res = false;
+      if (!plat_dongle_bench_mode(job.modeOn, true, &res)) return fail("Dongle mode", FAB_ERR_LINK);
+      finish([res]() {
+        g_app.dongleBench = res;
+        g_app.dongleBenchKnown = true;
+        ui_toast(res ? "Dongle: BENCH SIM broadcast ON (bench only!)"
+                     : "Dongle: VEHICLE-SAFE (passive)", res);
+      });
       break;
     }
     case JobKind::VinOnline: {

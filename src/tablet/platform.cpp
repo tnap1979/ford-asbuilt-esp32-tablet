@@ -59,6 +59,7 @@ void platform_drain_ui() {
 }
 
 IUdsTransport* plat_transport() { return link_transport(); }
+bool plat_dongle_bench_mode(bool on, bool set, bool* result) { return link_bench_mode(on, set, result); }
 bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap) { return link_connect(kind, kbps, detail, cap); }
 void plat_link_disconnect() { link_disconnect(); }
 void plat_inhibit_sleep(bool on) { motion_inhibit_sleep(on); }
