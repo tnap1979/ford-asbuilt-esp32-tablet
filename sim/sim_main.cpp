@@ -75,6 +75,7 @@ bool plat_save_log_sd(char* pathOut, size_t cap) { if (pathOut && cap) pathOut[0
 bool plat_dongle_bench_mode(bool, bool, bool*) { return false; }
 bool plat_dongle_status(BridgeStatus*) { return false; }
 bool plat_sd_exists(const char*) { return false; }
+bool plat_dongle_batt(uint8_t, BridgeBatt*) { return false; }
 bool plat_write_sd(const char*, const char*, size_t) { return false; }
 bool plat_append_sd(const char*, const char*, size_t) { return false; }
 int plat_list_sd(const char*, const char*, char* out, size_t cap) { if (cap) out[0] = 0; return 0; }

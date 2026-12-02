@@ -394,6 +394,26 @@ static bool report_start(JobKind k, const char* text) {
 void app_factory_diff() { report_start(JobKind::FactoryDiff, "Comparing every module with the factory as-built..."); }
 void app_health_report() { report_start(JobKind::HealthReport, "Building the vehicle health report..."); }
 
+void app_battery_test(uint8_t kind) {
+  if (g_app.linkStatus != LinkStatus::Connected ||
+      (g_app.linkKind != LinkKind::BleDongle && g_app.linkKind != LinkKind::WifiDongle)) {
+    ui_toast("Connect to the dongle first (Link tab)", true);
+    return;
+  }
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  Job job;
+  job.kind = JobKind::BattTest;
+  job.battCmd = kind;
+  if (kind == 1 || kind == 2) {
+    g_app.busy = true;
+    g_app.busyPct = 0;
+    snprintf(g_app.busyText, sizeof(g_app.busyText), "%s", kind == 1 ? "Crank test: START THE ENGINE NOW (30 s)" : "Charging test: measuring for 10 s...");
+    plat_inhibit_sleep(true);
+    ui_refresh();
+  }
+  plat_enqueue(job);
+}
+
 void app_set_shop_mode(bool on) {
   g_app.shopMode = on;
   plat_flag_set("shop", on);
@@ -990,6 +1010,34 @@ void app_run_job(const Job& job) {
       if (!ps.read) return fail("PATS read", a.len);
       snprintf(ps.note, sizeof(ps.note), "Config read from BCM 726");
       finish([ps]() { g_app.pats = ps; ui_toast("PATS / immobilizer config read"); });
+      break;
+    }
+    case JobKind::BattTest: {
+      BridgeBatt b;
+      const bool running = job.battCmd == 1 || job.battCmd == 2;
+      bool ok = plat_dongle_batt(job.battCmd, &b);
+      if (ok && running && b.ok) {
+        for (int i = 0; i < 40 && (b.state == 1 || b.state == 2); i++) {   // follow the test
+          fab_delay_ms(1000);
+          if (!plat_dongle_batt(3, &b)) { ok = false; break; }
+          char t[64];
+          snprintf(t, sizeof(t), b.state == 1 ? "Crank test: START THE ENGINE NOW (%d s left)" : "Charging test: measuring... %d", 30 - i);
+          post_progress(i * 100 / 30, t, nullptr);
+        }
+      }
+      auto apply = [ok, b, running]() {
+        if (running) { g_app.busy = false; plat_inhibit_sleep(false); }
+        if (!ok) { ui_toast("Dongle did not answer (needs dongle v0.48+)", true); ui_refresh(); return; }
+        g_app.battKnown = true;
+        g_app.battState = b.state; g_app.battKind = b.kind;
+        g_app.battRest = b.rest; g_app.battMin = b.min; g_app.battAvg = b.avg;
+        g_app.battDrainVph = b.drainVph; g_app.battDrainN = b.drainSamples;
+        snprintf(g_app.battVerdict, sizeof(g_app.battVerdict), "%s", b.verdict);
+        if (running && !b.ok) ui_toast(b.verdict, true);
+        else if (running) ui_toast(b.verdict, b.state == 4);
+        ui_refresh();
+      };
+      plat_post_ui(apply);
       break;
     }
     case JobKind::FactoryDiff: {

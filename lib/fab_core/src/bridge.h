@@ -22,7 +22,19 @@ enum BridgeType : uint8_t {
   BR_UDS = 0x03,      // {txLo,txHi,rxLo,rxHi,toLo,toHi, request...} -> {status(int8), response...}
   BR_MODE = 0x04,     // {on} set (or empty to query) -> {benchBroadcast(0/1)}  dongle bench-sim broadcast toggle
   BR_STATUS = 0x05,   // {} -> {flags, supply_mV(2), batt_mV(2), bus2Kbps(2), bus2Mods, canBus, [fotaState, fotaPct]}
+  BR_BATT = 0x07,     // {1}=crank test, {2}=charging test, {3}=result -> see BridgeBatt (v0.48+)
   BR_FOTA = 0x06,     // {1}=check -> {0, latestVersion} | {2}=start -> {0,"started"} ; {1, error} on failure (v0.45+)
+};
+
+// Battery test state + overnight drain (BR_BATT reply).
+struct BridgeBatt {
+  uint8_t state = 0;     // 0 idle, 1 waiting for crank, 2 charging test, 3 done, 4 failed
+  uint8_t kind = 0;      // 1 crank, 2 charging
+  float rest = 0, min = 0, avg = 0;
+  float drainVph = 0;    // volts per hour lost while parked (positive = draining)
+  uint8_t drainSamples = 0;
+  char verdict[64] = "";
+  bool ok = true;
 };
 
 // Dongle power / bus status (BR_STATUS reply).
@@ -75,6 +87,7 @@ class BridgeClient : public IUdsTransport {
   // Dongle self-update. cmd 1 = check (text = latest version), 2 = start. Returns 0 ok,
   // 1 = dongle refused (text = reason), <0 = no answer.
   int fota(uint8_t cmd, char* text, size_t cap);
+  bool batt(uint8_t cmd, BridgeBatt& out);
   int request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
               uint8_t* resp, size_t respCap, uint32_t timeoutMs) override;
  private:

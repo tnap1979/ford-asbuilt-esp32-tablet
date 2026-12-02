@@ -8,6 +8,8 @@ IUdsTransport* link_transport();
 bool link_bench_mode(bool on, bool set, bool* result);  // dongle bench-sim broadcast set/query
 struct BridgeStatus;
 bool link_dongle_status(BridgeStatus* st);             // dongle power + bus status (BR_STATUS)
+struct BridgeBatt;
+bool link_dongle_batt(uint8_t cmd, BridgeBatt* b);
 int link_dongle_fota(uint8_t cmd, char* text, size_t cap);  // dongle self-update (BR_FOTA)
 const char* link_dongle_fw();                          // dongle firmware "0.45" from HELLO
 bool link_ble_info(char* peerAddr, size_t acap, int* rssi, int* mtu);

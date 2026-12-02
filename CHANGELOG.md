@@ -7,6 +7,30 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.48 + tablet build 1041] — 2026-12-02  (release B: dongle power + phone tools)
+
+Dongle:
+- **Battery tests** (sampled at 200 Hz from the ADC D32 supply sense): crank test (resting
+  voltage + lowest voltage while cranking; 10.0 V+ = good) and charging test (10 s average
+  with the engine running; 13.6-14.8 V = good). Web `/api/power?test=crank|charge`, bridge
+  command `BR_BATT` (0x07) for the tablet.
+- **Auto-sleep ("nap")**: when the dongle can see the car is off (on OBD power, below 13 V),
+  the bus has been quiet for 3 min and nobody is connected, it turns WiFi + BLE off, stops
+  CAN, drops to 80 MHz and watches the CAN receive pin; any bus activity (or the BOOT
+  button) restarts it. True deep/light sleep doesn't fit: the Arduino core's Bluetooth +
+  PSRAM code already fill IRAM (2.6 KB short). `/api/power?sleep=0|1`.
+- **Overnight drain log**: while napping, the battery is logged every 30 min (24 h ring in
+  RTC memory, survives the wake restart); drain rate in mV/hour.
+- **OLED pages** on the BOOT button (GPIO0): status, live PCM gauges (RPM, speed, boost,
+  coolant, intake temp, battery), voltage graph, network/about.
+- **Phone tools** on the dongle web page: scan + clear fault codes in all 31 modules
+  (`/api/dtcscan`, `/api/dtcclear`), CAN bus capture as SavvyCAN CSV for bus 1 or 2
+  (`/api/capture?secs=&bus=`), auto-sleep toggle, battery tests.
+
+Tablet:
+- **Battery Tests** tool: runs the crank / charging tests through the dongle and shows the
+  parked-drain rate.
+
 ## [tablet build 1040] — 2026-12-02  (release A: reports)
 
 - **Factory Comparison** (Tools): reads every module and compares it line by line with the

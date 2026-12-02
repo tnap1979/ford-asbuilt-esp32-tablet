@@ -65,6 +65,7 @@ IUdsTransport* plat_transport() { return link_transport(); }
 bool plat_dongle_bench_mode(bool on, bool set, bool* result) { return link_bench_mode(on, set, result); }
 bool plat_dongle_status(BridgeStatus* st) { return link_dongle_status(st); }
 const char* plat_dongle_fw() { return link_dongle_fw(); }
+bool plat_dongle_batt(uint8_t cmd, BridgeBatt* b) { return link_dongle_batt(cmd, b); }
 
 void plat_wifi_info(WifiInfo* w) {
   wifi_mode_t m = WiFi.getMode();

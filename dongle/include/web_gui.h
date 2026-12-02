@@ -1014,6 +1014,37 @@ body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; 
     </div>
   </div>
 
+  <!-- Phone tools (v0.48): fault codes, battery tests, bus capture, sleep -->
+  <div class="card">
+    <div class="card-title">Phone Tools</div>
+    <div class="setup-grid">
+      <div class="sys-box">
+        <div class="sys-lbl">Fault codes (all modules)</div>
+        <button class="act-btn" onclick="dtcScan()">SCAN ALL MODULES</button>
+        <button class="act-btn" style="margin-top:6px;" onclick="dtcClear()">CLEAR ALL CODES</button>
+        <div id="dtcOut" class="ota-msg">Reads every module (about 15 s).</div>
+      </div>
+      <div class="sys-box">
+        <div class="sys-lbl">Battery tests</div>
+        <button class="act-btn" onclick="batTest('crank')">CRANK TEST</button>
+        <button class="act-btn" style="margin-top:6px;" onclick="batTest('charge')">CHARGING TEST</button>
+        <div id="batOut" class="ota-msg">Crank: tap, then start the engine within 30 s. Charging: engine running.</div>
+        <div id="drainOut" class="ota-msg"></div>
+      </div>
+      <div class="sys-box">
+        <div class="sys-lbl">Bus capture (SavvyCAN CSV)</div>
+        <a class="act-btn" style="display:block;text-align:center;text-decoration:none;" href="/api/capture?secs=10&bus=1">CAPTURE BUS 1 (10 s)</a>
+        <a class="act-btn" style="display:block;text-align:center;text-decoration:none;margin-top:6px;" href="/api/capture?secs=10&bus=2">CAPTURE BUS 2 (10 s)</a>
+        <div class="ota-msg">Downloads a .csv you can open in SavvyCAN. Receive-only.</div>
+      </div>
+      <div class="sys-box">
+        <div class="sys-lbl">Auto-sleep</div>
+        <button id="sleepBtn" class="act-btn" onclick="toggleSleep()">AUTO-SLEEP: ...</button>
+        <div class="ota-msg">Naps when the car is off and nobody is connected; wakes with the car or the BOOT button.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- FOTA Firmware Update & Optional Home Wi-Fi -->
   <div class="card">
     <div class="card-title">Firmware Over-The-Air (FOTA) &amp; Wi-Fi Link</div>
@@ -1673,6 +1704,43 @@ function sendSteerBtn(key, action) {
   fetch('/api/btn?key=' + encodeURIComponent(key) + '&action=' + action, { method: 'POST', cache: 'no-store' })
     .catch(() => {});
 }
+
+// ---- Phone tools ----
+async function dtcScan() {
+  const o = document.getElementById('dtcOut'); o.textContent = 'Scanning every module...';
+  try {
+    const j = await (await fetch('/api/dtcscan')).json();
+    let h = j.present + ' modules answered, ' + j.faults + ' fault code' + (j.faults == 1 ? '' : 's') + '.';
+    for (const m of j.modules) for (const c of m.codes) h += '<br><b>' + m.tag + '</b> ' + c.code + (c.stored ? ' (stored)' : ' (pending)');
+    o.innerHTML = h;
+  } catch (e) { o.textContent = 'Scan failed: ' + e; }
+}
+async function dtcClear() {
+  if (!confirm('Clear fault codes in EVERY module?')) return;
+  const o = document.getElementById('dtcOut'); o.textContent = 'Clearing...';
+  try { const j = await (await fetch('/api/dtcclear?addr=all')).json(); o.textContent = 'Cleared ' + j.cleared + ' modules. Scan again to confirm.'; }
+  catch (e) { o.textContent = 'Clear failed: ' + e; }
+}
+function paintPower(j) {
+  const b = document.getElementById('sleepBtn'); if (b) b.textContent = 'AUTO-SLEEP: ' + (j.sleep ? 'ON' : 'OFF');
+  const o = document.getElementById('batOut'), t = j.test;
+  if (o && t) {
+    if (t.state === 'crank_wait') o.textContent = 'Waiting for the crank... start the engine now. (rest ' + t.rest.toFixed(2) + ' V)';
+    else if (t.state === 'charging_test') o.textContent = 'Measuring charging voltage (10 s)...';
+    else if (t.state === 'done' || t.state === 'failed')
+      o.textContent = (t.kind == 1 ? 'Crank: rest ' + t.rest.toFixed(2) + ' V, lowest ' + t.min.toFixed(2) + ' V. '
+                                   : 'Charging: ' + t.avg.toFixed(2) + ' V average. ') + t.verdict;
+  }
+  const d = document.getElementById('drainOut');
+  if (d && j.drain) d.textContent = j.drain.mv.length > 2 ? ('Overnight log: ' + j.drain.mv.length + ' samples, ' +
+      (j.drain.rate_vph * 1000).toFixed(0) + ' mV/hour ' + (j.drain.rate_vph > 0.05 ? '(HIGH drain)' : '(normal)')) : '';
+}
+async function powerPoll() { try { const j = await (await fetch('/api/power')).json(); paintPower(j);
+  if (j.test.state === 'crank_wait' || j.test.state === 'charging_test') setTimeout(powerPoll, 1000); } catch (e) {} }
+async function batTest(k) { try { const j = await (await fetch('/api/power?test=' + k)).json(); if (!j.ok) alert(j.err); paintPower(j); setTimeout(powerPoll, 800); } catch (e) {} }
+async function toggleSleep() { try { const cur = document.getElementById('sleepBtn').textContent.indexOf('ON') > 0;
+  paintPower(await (await fetch('/api/power?sleep=' + (cur ? 0 : 1))).json()); } catch (e) {} }
+powerPoll();
 
 // ---- GitHub self-update ----
 let ghTimer = null;

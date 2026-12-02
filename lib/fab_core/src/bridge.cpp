@@ -109,6 +109,26 @@ bool BridgeClient::status(BridgeStatus& st) {
   return true;
 }
 
+bool BridgeClient::batt(uint8_t cmd, BridgeBatt& b) {
+  uint8_t p[1] = {cmd};
+  int n = exchange(BR_BATT, p, 1, 3000);
+  if (n < 13) return false;
+  const uint8_t* q = parser_.payload;
+  b.ok = q[0] == 0;
+  b.state = q[1]; b.kind = q[2];
+  b.rest = (uint16_t)(q[3] | (q[4] << 8)) / 1000.0f;
+  b.min = (uint16_t)(q[5] | (q[6] << 8)) / 1000.0f;
+  b.avg = (uint16_t)(q[7] | (q[8] << 8)) / 1000.0f;
+  b.drainVph = (int16_t)(q[9] | (q[10] << 8)) / 1000.0f;
+  b.drainSamples = q[11];
+  size_t tl = q[12];
+  if (tl > (size_t)(n - 13)) tl = (size_t)(n - 13);
+  if (tl >= sizeof(b.verdict)) tl = sizeof(b.verdict) - 1;
+  memcpy(b.verdict, q + 13, tl);
+  b.verdict[tl] = 0;
+  return true;
+}
+
 int BridgeClient::fota(uint8_t cmd, char* text, size_t cap) {
   uint8_t p[1] = {cmd};
   int n = exchange(BR_FOTA, p, 1, cmd == 2 ? 20000 : 15000);   // dongle does an HTTPS fetch first

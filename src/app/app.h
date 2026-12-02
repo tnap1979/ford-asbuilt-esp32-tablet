@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1040
+#define FW_BUILD 1041
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -175,6 +175,12 @@ struct AppState {
   char healthSummary[128] = "";
   char lastReportPath[80] = "";
   bool shopMode = false;          // locked-down customer mode (persisted as a flag)
+  // Battery tests (Tools > Battery Tests), via the dongle
+  uint8_t battState = 0, battKind = 0;
+  float battRest = 0, battMin = 0, battAvg = 0, battDrainVph = 0;
+  uint8_t battDrainN = 0;
+  char battVerdict[64] = "";
+  bool battKnown = false;
   char fwMsg[112] = "";
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
@@ -187,7 +193,7 @@ enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, Write
                                ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
                                ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode, NetworkProbe,
                                DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle,
-                               FactoryDiff, HealthReport };
+                               FactoryDiff, HealthReport, BattTest };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -204,6 +210,7 @@ struct Job {
   int dbCount = 0;
   char vehicle[64] = "";
   char battery[64] = "";
+  uint8_t battCmd = 0;
   std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup
   // ApplyAbPreset: a set of FORScan-form lines to read-modify-write onto job.addr.
   // The pointer must outlive the job (static preset tables or a shared_ptr-held buffer).
@@ -270,6 +277,9 @@ void app_factory_diff();
 void app_health_report();
 void app_revert_to_factory(uint16_t addr, int lineIndex);   // lineIndex = index in diff->lines, -1 = whole module
 void app_set_shop_mode(bool on);
+void app_battery_test(uint8_t kind);       // 1 crank, 2 charging, 3 = just refresh results
+struct BridgeBatt;
+bool plat_dongle_batt(uint8_t cmd, BridgeBatt* b);
 void app_fw_check();
 void app_fw_update_tablet();
 void app_fw_update_dongle();

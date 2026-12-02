@@ -1,4 +1,5 @@
 #include "ford_part.h"
+#include "fab_platform.h"
 #include "../app/reports.h"
 #include "ui_internal.h"
 #include "../app/fab_log.h"
@@ -1785,6 +1786,7 @@ static void diff_revert_line_cb(lv_event_t* e) {
 static void tool_factory(lv_obj_t* parent);
 static void tool_health(lv_obj_t* parent);
 static void tool_reports(lv_obj_t* parent);
+static void tool_battery(lv_obj_t* parent);
 
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
@@ -1800,6 +1802,7 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 8) { tool_factory(parent); return; }
   if (g_app.toolSel == 9) { tool_health(parent); return; }
   if (g_app.toolSel == 10) { tool_reports(parent); return; }
+  if (g_app.toolSel == 11) { tool_battery(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1812,6 +1815,7 @@ void page_tools(lv_obj_t* parent) {
   lv_obj_set_scroll_dir(list, LV_DIR_VER);
   tool_card(list, 9, LV_SYMBOL_OK, "Health Report", "One tap: every module, fault codes, backups, odometer check - saved to SD.", true);
   tool_card(list, 8, LV_SYMBOL_SHUFFLE, "Factory Comparison", "What changed from factory, in plain English - with one-tap revert.", true);
+  tool_card(list, 11, LV_SYMBOL_BATTERY_FULL, "Battery Tests", "Crank test, charging test and overnight battery drain (via the dongle).", true);
   tool_card(list, 10, LV_SYMBOL_DIRECTORY, "Reports & History", "Saved reports, fault-code history and crash logs on the SD card.", true);
   tool_card(list, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
   tool_card(list, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
@@ -2367,4 +2371,47 @@ static void tool_reports(lv_obj_t* parent) {
   if (s_repFiles.empty()) ui_wrap_label(c, "Nothing saved yet.", F14, p.text2);
   for (int i = (int)s_repFiles.size() - 1, shown = 0; i >= 0 && shown < 40; i--, shown++)
     ui_button(c, s_repFiles[i].c_str(), BTN_GHOST, rep_open_cb, (void*)(intptr_t)i);
+}
+
+
+// ---- Tool: Battery tests (dongle measures its OBD supply at 200 Hz) ----
+static void tool_battery(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_BATTERY_FULL, "Battery Tests");
+  lv_obj_t* body = tool_body(parent);
+  static uint32_t s_asked = 0;
+  if (!g_app.busy && fab_millis() - s_asked > 3000) { s_asked = fab_millis(); app_battery_test(3); }   // refresh results
+  lv_obj_t* c = ui_card(body);
+  ui_label(c, "CRANK TEST", F12, p.gold);
+  ui_wrap_label(c, "Engine off. Tap Start, then start the engine within 30 seconds. The dongle records the "
+                   "lowest voltage while cranking: 10.0 V or more is a healthy battery.", F14, p.text2);
+  ui_button(c, LV_SYMBOL_PLAY "  Start crank test", BTN_GOLD, [](lv_event_t*) { app_battery_test(1); });
+  if (g_app.battKnown && g_app.battKind == 1 && g_app.battState >= 3) {
+    char t[128];
+    snprintf(t, sizeof(t), "Resting %.2f V  -  lowest while cranking %.2f V", g_app.battRest, g_app.battMin);
+    ui_label(c, t, F16, p.text);
+    ui_wrap_label(c, g_app.battVerdict, F16, g_app.battMin >= 10.0f && g_app.battState == 3 ? p.gold : p.red);
+  }
+  c = ui_card(body);
+  ui_label(c, "CHARGING TEST", F12, p.gold);
+  ui_wrap_label(c, "Engine running. Measures the charging voltage for 10 seconds: 13.6 - 14.8 V is normal.", F14, p.text2);
+  ui_button(c, LV_SYMBOL_PLAY "  Start charging test", BTN_GOLD, [](lv_event_t*) { app_battery_test(2); });
+  if (g_app.battKnown && g_app.battKind == 2 && g_app.battState >= 3) {
+    char t[96];
+    snprintf(t, sizeof(t), "Average %.2f V  (lowest %.2f V)", g_app.battAvg, g_app.battMin);
+    ui_label(c, t, F16, p.text);
+    ui_wrap_label(c, g_app.battVerdict, F16, g_app.battAvg >= 13.0f && g_app.battAvg <= 14.9f ? p.gold : p.red);
+  }
+  c = ui_card(body);
+  ui_label(c, "PARKED BATTERY DRAIN", F12, p.gold);
+  if (!g_app.battKnown || g_app.battDrainN < 3)
+    ui_wrap_label(c, "While the car is off the dongle naps and logs the battery every 30 minutes. Leave it plugged "
+                     "in overnight; the drain rate shows here next time.", F14, p.text2);
+  else {
+    char t[160];
+    snprintf(t, sizeof(t), "%d samples over %.1f hours: %.0f mV per hour  -  %s", g_app.battDrainN,
+             (g_app.battDrainN - 1) * 0.5f, g_app.battDrainVph * 1000.0f,
+             g_app.battDrainVph > 0.05f ? "HIGH: something is draining the battery" : "normal");
+    ui_wrap_label(c, t, F16, g_app.battDrainVph > 0.05f ? p.red : p.text);
+  }
 }

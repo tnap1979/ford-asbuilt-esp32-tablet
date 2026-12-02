@@ -127,6 +127,11 @@ bool link_bench_mode(bool on, bool set, bool* result) {
   return b->benchMode(on, set, result);
 }
 
+bool link_dongle_batt(uint8_t cmd, BridgeBatt* b) {
+  BridgeClient* br = active_bridge();
+  return br && b && br->batt(cmd, *b);
+}
+
 int link_dongle_fota(uint8_t cmd, char* text, size_t cap) {
   BridgeClient* b = active_bridge();
   if (!b) return -1;

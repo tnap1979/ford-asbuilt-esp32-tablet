@@ -9,6 +9,7 @@
 #include <HTTPClient.h>
 #include "fw_image.h"                     // finds the app inside any of our .bin variants
 #include <esp_system.h>
+
 #include <esp_wifi.h>
 #include <esp_bt.h>                       // free unused BT-Classic RAM for WiFi/BLE coexistence
 #include <driver/twai.h>
@@ -26,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.47 [VEHICLE-SAFE + DUAL CAN + OLED + VSENSE + FOTA]"
+#define FIRMWARE_VERSION     "v0.48 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3139,7 +3140,7 @@ static void handle_api_odometer() {
 static const char* FABBR_SVC = "fab10001-5a3e-4c1b-9f0d-6f0a7c2e1b01";
 static const char* FABBR_RXC = "fab10002-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // tablet -> dongle (write)
 static const char* FABBR_TXC = "fab10003-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // dongle -> tablet (notify)
-enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05, FABBR_FOTA = 0x06 };
+enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05, FABBR_FOTA = 0x06, FABBR_BATT = 0x07 };
 
 static uint8_t fabbr_crc8(const uint8_t* d, size_t n) {
     uint8_t c = 0;
@@ -3178,6 +3179,84 @@ static StreamBufferHandle_t  g_fabbr_in = nullptr;
 static FabBrParser           g_fabbr_parser;
 static volatile bool         g_fabbr_connected = false;
 
+// Overnight drain log lives in RTC memory so it survives deep sleep: one sample every
+// 30 minutes while the car is off (the dongle wakes for ~0.3 s, samples, sleeps again).
+#define DRAIN_SLOTS 48                         // 24 hours at 30 min
+#define DRAIN_PERIOD_S 1800
+struct DrainLog { uint32_t magic; uint16_t n; uint16_t mv[DRAIN_SLOTS]; };
+RTC_NOINIT_ATTR static DrainLog g_drain;     // survives the restart that ends a nap (magic-checked)
+static bool     g_sleep_enabled = true;        // persisted (forzac2_bus/sleep)
+static uint32_t g_quiet_since   = 0;           // millis() the bus last went quiet (0 = active)
+static uint32_t g_activity_ms   = 0;           // last BLE / web / UDS activity
+
+static void drain_push(uint16_t mv) {
+    if (g_drain.magic != 0xD7A1u) { g_drain.magic = 0xD7A1u; g_drain.n = 0; }
+    if (g_drain.n < DRAIN_SLOTS) g_drain.mv[g_drain.n++] = mv;
+    else { memmove(g_drain.mv, g_drain.mv + 1, (DRAIN_SLOTS - 1) * sizeof(uint16_t)); g_drain.mv[DRAIN_SLOTS - 1] = mv; }
+}
+// Volts per hour lost across the log (positive = draining), or 0 if too short.
+static float drain_rate_vph() {
+    if (g_drain.magic != 0xD7A1u || g_drain.n < 3) return 0.0f;
+    float hours = (g_drain.n - 1) * (DRAIN_PERIOD_S / 3600.0f);
+    return (g_drain.mv[0] - g_drain.mv[g_drain.n - 1]) / 1000.0f / hours;
+}
+
+// Battery tests: sampled at 200 Hz in a background task from the supply ADC.
+enum : uint8_t { BT_IDLE = 0, BT_CRANK_WAIT = 1, BT_CHARGE_RUN = 2, BT_DONE = 3, BT_FAILED = 4 };
+static volatile uint8_t g_bt_state = BT_IDLE;
+static volatile uint8_t g_bt_kind  = 0;        // 1 = crank, 2 = charging
+static float g_bt_rest = 0, g_bt_min = 0, g_bt_avg = 0;
+static char  g_bt_verdict[64] = "";
+
+static float supply_now() {
+    if (g_vsense_ratio <= 0.0f) return 0.0f;
+    return analogReadMilliVolts(VSENSE_PIN) / 1000.0f * g_vsense_ratio;
+}
+
+static void battery_test_task(void* arg) {
+    const uint8_t kind = (uint8_t)(uintptr_t)arg;
+    if (kind == 1) {
+        // Resting voltage first, then wait up to 30 s for the starter dip and record its minimum.
+        float rest = 0; for (int i = 0; i < 40; i++) { rest += supply_now(); vTaskDelay(pdMS_TO_TICKS(5)); } rest /= 40;
+        g_bt_rest = rest; g_bt_min = rest;
+        bool dipped = false;
+        uint32_t t0 = millis(), dipEnd = 0;
+        while (millis() - t0 < 30000U) {
+            float v = supply_now();
+            if (v < g_bt_min) g_bt_min = v;
+            if (v < rest - 0.8f) { dipped = true; dipEnd = millis(); }
+            if (dipped && millis() - dipEnd > 1500U) break;   // dip over: engine started
+            vTaskDelay(pdMS_TO_TICKS(5));
+        }
+        if (!dipped) { snprintf(g_bt_verdict, sizeof(g_bt_verdict), "No crank seen - start the engine within 30 s"); g_bt_state = BT_FAILED; }
+        else {
+            snprintf(g_bt_verdict, sizeof(g_bt_verdict), "%s", g_bt_min >= 10.0f ? "GOOD - strong battery and starter"
+                     : g_bt_min >= 9.6f ? "FAIR - battery is getting weak" : "WEAK - test or replace the battery");
+            g_bt_state = BT_DONE;
+        }
+    } else {
+        // Charging: 10 s average with the engine running.
+        float sum = 0, mn = 99; int n = 0;
+        for (uint32_t t0 = millis(); millis() - t0 < 10000U; n++) { float v = supply_now(); sum += v; if (v < mn) mn = v; vTaskDelay(pdMS_TO_TICKS(20)); }
+        g_bt_avg = n ? sum / n : 0; g_bt_min = mn;
+        snprintf(g_bt_verdict, sizeof(g_bt_verdict), "%s", g_bt_avg < 13.0f ? "NOT CHARGING - is the engine running?"
+                 : g_bt_avg <= 14.9f ? "GOOD - alternator is charging" : "OVERCHARGING - check the charging system");
+        g_bt_state = BT_DONE;
+    }
+    vTaskDelete(nullptr);
+}
+
+static bool battery_test_start(uint8_t kind, char* err, size_t cap) {
+    if (!g_vsense_on || g_vsense_ratio <= 0.0f) { snprintf(err, cap, "voltage sensing not set up (ADC D32)"); return false; }
+    if (g_bt_state == BT_CRANK_WAIT || g_bt_state == BT_CHARGE_RUN) { snprintf(err, cap, "a test is already running"); return false; }
+    g_bt_kind = kind;
+    g_bt_state = kind == 1 ? BT_CRANK_WAIT : BT_CHARGE_RUN;
+    g_bt_verdict[0] = 0;
+    g_bt_avg = g_bt_min = g_bt_rest = 0;
+    xTaskCreatePinnedToCore(battery_test_task, "battest", 3072, (void*)(uintptr_t)kind, 3, nullptr, 1);
+    return true;
+}
+
 static void fabbr_notify(const uint8_t* d, size_t n) {
     if (!g_fabbr_tx) return;
     const size_t CH = 180;                 // stay under the negotiated ATT MTU
@@ -3199,7 +3278,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 47;           // firmware 0.47
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 48;           // firmware 0.48
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3221,6 +3300,27 @@ static void fabbr_serve() {
         }
         p[0] = g_bench_broadcast ? 1 : 0;
         fabbr_notify(out, fabbr_build(FABBR_MODE | 0x80, seq, p, 1, out));
+        return;
+    }
+    if (type == FABBR_BATT) {
+        // {1}=start crank test, {2}=start charging test, {3}/{} = result + drain log
+        // reply: {ok, state, kind, rest_mV(2), min_mV(2), avg_mV(2), drain_mVph(int16), drainN, verdictLen, verdict...}
+        char err[64] = "";
+        uint8_t cmd = len ? pl[0] : 3;
+        bool ok = true;
+        if (cmd == 1 || cmd == 2) ok = battery_test_start(cmd, err, sizeof(err));
+        auto u16 = [&](size_t at, float v) { uint16_t x = (uint16_t)(v * 1000.0f); p[at] = (uint8_t)x; p[at + 1] = (uint8_t)(x >> 8); };
+        p[0] = ok ? 0 : 1;
+        p[1] = g_bt_state; p[2] = g_bt_kind;
+        u16(3, g_bt_rest); u16(5, g_bt_min); u16(7, g_bt_avg);
+        int16_t r = (int16_t)(drain_rate_vph() * 1000.0f);
+        p[9] = (uint8_t)r; p[10] = (uint8_t)((uint16_t)r >> 8);
+        p[11] = (g_drain.magic == 0xD7A1u) ? (uint8_t)g_drain.n : 0;
+        const char* txt = ok ? g_bt_verdict : err;
+        size_t tl = strlen(txt); if (tl > 60) tl = 60;
+        p[12] = (uint8_t)tl;
+        memcpy(p + 13, txt, tl);
+        fabbr_notify(out, fabbr_build(FABBR_BATT | 0x80, seq, p, 13 + tl, out));
         return;
     }
     if (type == FABBR_FOTA) {
@@ -3647,8 +3747,112 @@ static void vsense_poll() {
     g_supply_v = (g_vsense_ratio > 0.0f) ? g_vsense_adc_v * g_vsense_ratio : 0.0f;
 }
 
+// ---- OLED pages (v0.48): the board's BOOT button (GPIO0) cycles them ----
+// 0 status, 1 live gauges, 2 voltage graph, 3 network/about.
+#define PAGE_BTN_PIN 0
+static uint8_t g_oled_page = 0;
+static uint16_t g_vhist[128];                // supply/battery mV, one sample every 10 s
+static uint8_t  g_vhist_n = 0;
+struct Gauges { int rpm = -1, kph = -1, coolant = -999, iat = -999; float boostPsi = -99; uint32_t ms = 0; };
+static Gauges g_gauge;
+
+static void gauges_poll() {                 // only while the gauge page is shown and the car is awake
+    static uint32_t s_last = 0, s_seen = 0;
+    if (g_ota_active || g_bench_broadcast || !g_twai_ok || millis() - s_last < 400U || millis() - g_last_uds_ms < 1500U) return;
+    s_last = millis();
+    if (g_rx_frames == s_seen) return;      // car asleep
+    s_seen = g_rx_frames;
+    select_bus(1);
+    auto pid = [](uint8_t p, uint8_t* out) -> int {
+        const uint8_t req[2] = {0x01, p};
+        uint8_t r[16]; uint16_t n = 0;
+        if (!uds_txn_raw(req, 2, r, n, 120, 0x7E0, 0x7E8) || n < 3 || r[0] != 0x41 || r[1] != p) return 0;
+        memcpy(out, r + 2, n - 2);
+        return n - 2;
+    };
+    uint8_t b[8];
+    if (pid(0x0C, b) >= 2) g_gauge.rpm = ((b[0] << 8) | b[1]) / 4;
+    if (pid(0x0D, b) >= 1) g_gauge.kph = b[0];
+    if (pid(0x05, b) >= 1) g_gauge.coolant = b[0] - 40;
+    if (pid(0x0F, b) >= 1) g_gauge.iat = b[0] - 40;
+    uint8_t baro[2];
+    if (pid(0x0B, b) >= 1 && pid(0x33, baro) >= 1) g_gauge.boostPsi = (b[0] - baro[0]) * 0.145038f;
+    g_gauge.ms = millis();
+}
+
+static void oled_page_gauges() {
+    char l[24];
+    g_oled.clear_rows(2, 7);
+    g_oled.text(0, 2, " LIVE (PCM) ", true);
+    if (!g_gauge.ms || millis() - g_gauge.ms > 5000U) { g_oled.text(0, 4, "waiting for the car"); g_oled.text(0, 5, "(ignition on)"); return; }
+    snprintf(l, sizeof(l), "RPM   %5d", g_gauge.rpm);           g_oled.text(0, 3, l);
+    snprintf(l, sizeof(l), "SPEED %3d km/h", g_gauge.kph);      g_oled.text(0, 4, l);
+    snprintf(l, sizeof(l), "BOOST %+5.1f psi", g_gauge.boostPsi); g_oled.text(0, 5, l);
+    snprintf(l, sizeof(l), "COOL %4dC IAT %3dC", g_gauge.coolant, g_gauge.iat); g_oled.text(0, 6, l);
+    float v = g_supply_v > 6 ? g_supply_v : g_batt_v;
+    snprintf(l, sizeof(l), "BATT %5.2f V", v);                  g_oled.text(0, 7, l);
+}
+
+static void oled_page_volts() {
+    char l[24];
+    g_oled.clear_rows(2, 7);
+    float v = g_supply_v > 6 ? g_supply_v : g_batt_v;
+    snprintf(l, sizeof(l), "VOLTS %5.2f", v);
+    g_oled.text(0, 2, l, true);
+    if (g_vhist_n < 2) { g_oled.text(0, 4, "collecting..."); return; }
+    uint16_t lo = 65535, hi = 0;
+    for (int i = 0; i < g_vhist_n; i++) { if (g_vhist[i] < lo) lo = g_vhist[i]; if (g_vhist[i] > hi) hi = g_vhist[i]; }
+    if (hi - lo < 200) { int mid = (hi + lo) / 2; lo = mid - 100; hi = mid + 100; }
+    // rows 3..7 = 40 px tall graph
+    for (int x = 0; x < g_vhist_n && x < 128; x++) {
+        int y = 39 - (int)((g_vhist[x] - lo) * 39L / (hi - lo));   // 0 = top of the graph area
+        for (int r = 0; r < 5; r++) {                              // rows 3..7, filled below the line
+            uint8_t col = 0;
+            for (int b = 0; b < 8; b++) if (r * 8 + b >= y) col |= (uint8_t)(1 << b);
+            g_oled.icon(x, 3 + r, &col, 1);
+        }
+    }
+    snprintf(l, sizeof(l), "%.1f", lo / 1000.0f);
+    g_oled.text(104, 7, l);
+}
+
+static void oled_page_about() {
+    char l[24];
+    g_oled.clear_rows(2, 7);
+    g_oled.text(0, 2, " NETWORK / ABOUT ", true);
+    IPAddress a = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
+    snprintf(l, sizeof(l), "IP %u.%u.%u.%u", a[0], a[1], a[2], a[3]);   g_oled.text(0, 3, l);
+    snprintf(l, sizeof(l), "%.21s", WiFi.status() == WL_CONNECTED ? WiFi.SSID().c_str() : "AP Forza-C2-Cluster");
+    g_oled.text(0, 4, l);
+    snprintf(l, sizeof(l), "RSSI %d dBm", WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0); g_oled.text(0, 5, l);
+    snprintf(l, sizeof(l), "fw %.12s", FIRMWARE_VERSION);               g_oled.text(0, 6, l);
+    float d = drain_rate_vph();
+    if (d != 0.0f) snprintf(l, sizeof(l), "drain %.2f V/h", d); else snprintf(l, sizeof(l), "sleep %s", g_sleep_enabled ? "auto" : "off");
+    g_oled.text(0, 7, l);
+}
+
+static void oled_button() {
+    static bool s_init = false, s_prev = true;
+    static uint32_t s_t = 0;
+    if (!s_init) { pinMode(PAGE_BTN_PIN, INPUT_PULLUP); s_init = true; }
+    bool up = digitalRead(PAGE_BTN_PIN);
+    if (!up && s_prev && millis() - s_t > 250U) { s_t = millis(); g_oled_page = (g_oled_page + 1) % 4; g_activity_ms = millis(); }
+    s_prev = up;
+}
+
 static void oled_service() {
     vsense_poll();
+    {   // voltage history for the graph page
+        static uint32_t s_vt = 0;
+        float v = g_supply_v > 6 ? g_supply_v : (g_batt_v > 6 && millis() - g_batt_ms < 30000U ? g_batt_v : 0);
+        if (v > 0 && millis() - s_vt >= 10000U) {
+            s_vt = millis();
+            if (g_vhist_n < 128) g_vhist[g_vhist_n++] = (uint16_t)(v * 1000);
+            else { memmove(g_vhist, g_vhist + 1, 127 * sizeof(uint16_t)); g_vhist[127] = (uint16_t)(v * 1000); }
+        }
+    }
+    oled_button();
+    if (g_oled_page == 1) gauges_poll();
     poll_battery_voltage();                 // also feeds /api/status even without a display
     if (!g_time_set && WiFi.status() == WL_CONNECTED && time(nullptr) > 1700000000) g_time_set = true;
     if (!g_oled.ok()) {                     // not found / unplugged: look again every 5 s
@@ -3659,8 +3863,174 @@ static void oled_service() {
     static uint32_t s_body = 0, s_tick = 0;
     if (!g_ticker[0]) oled_build_ticker();
     if (millis() - s_tick >= 40U)  { s_tick = millis(); oled_draw_ticker(); g_oled.commit(); }
-    if (millis() - s_body >= 500U) { s_body = millis(); oled_draw_body();   g_oled.commit(); }
+    if (millis() - s_body >= 500U) {
+        s_body = millis();
+        const bool fota = g_fota_state == FOTA_CHECKING || g_fota_state == FOTA_DOWNLOADING || g_fota_state == FOTA_DONE;
+        if (fota || g_oled_page == 0) oled_draw_body();
+        else if (g_oled_page == 1) oled_page_gauges();
+        else if (g_oled_page == 2) oled_page_volts();
+        else oled_page_about();
+        g_oled.commit();
+    }
     g_oled.flush_step();
+}
+
+// ============================================================================
+// Power manager (v0.48): battery tests, overnight drain log, auto-sleep.
+// ============================================================================
+// Low-power nap until the car wakes. (True deep/light sleep doesn't fit: the Arduino core's
+// Bluetooth + PSRAM code already fill IRAM.) WiFi + BLE off, CAN stopped, CPU at 80 MHz;
+// the CAN receive pin (GPIO4) is watched - dominant bits pull it low - and the battery is
+// logged every 30 min. Any activity restarts the dongle cleanly into normal operation.
+static void power_sleep_now() {
+    Serial.println("[POWER] Bus quiet, engine off, nobody connected - napping until the car wakes");
+    if (g_oled.ok()) {
+        g_oled.clear();
+        g_oled.text(0, 2, "  NAPPING");
+        g_oled.text(0, 4, " wakes with the car");
+        g_oled.commit();
+        while (g_oled.flush_step()) {}
+        delay(1500);
+        Wire.beginTransmission(0x3C); Wire.write(0x00); Wire.write(0xAE); Wire.endTransmission();   // panel off
+    }
+    if (g_supply_v > 6.0f) drain_push((uint16_t)(g_supply_v * 1000));
+    if (g_twai_ok) { twai_stop(); twai_driver_uninstall(); g_twai_ok = false; }
+    g_server.stop();
+    WiFi.disconnect(true);
+    WiFi.mode(WIFI_OFF);
+    NimBLEDevice::deinit(true);
+    digitalWrite(STATUS_LED_PIN, LOW);
+    digitalWrite(ONBOARD_LED_PIN, LOW);
+    setCpuFrequencyMhz(80);
+    pinMode(CAN_RX_PIN, INPUT);
+    pinMode(PAGE_BTN_PIN, INPUT_PULLUP);
+    uint32_t lastLog = millis();
+    for (;;) {
+        // ~5 ms listen window every 50 ms: a running bus toggles RX constantly.
+        bool activity = digitalRead(PAGE_BTN_PIN) == LOW;
+        for (int i = 0; i < 50 && !activity; i++) { if (digitalRead(CAN_RX_PIN) == LOW) activity = true; delayMicroseconds(100); }
+        if (activity) { Serial.println("[POWER] Wake: bus activity / button"); delay(50); ESP.restart(); }
+        if (millis() - lastLog >= DRAIN_PERIOD_S * 1000UL) {
+            lastLog = millis();
+            float v = 0; for (int i = 0; i < 16; i++) v += analogReadMilliVolts(VSENSE_PIN);
+            if (g_vsense_ratio > 0) drain_push((uint16_t)(v / 16 / 1000.0f * g_vsense_ratio * 1000));
+        }
+        delay(45);
+    }
+}
+
+static void power_service() {
+    const uint32_t now = millis();
+    static uint32_t s_lastRx = 0, s_lastFrames = 0;
+    if (g_rx_frames != s_lastFrames) { s_lastFrames = g_rx_frames; s_lastRx = now; g_quiet_since = 0; }
+    else if (!g_quiet_since && now - s_lastRx > 2000U) g_quiet_since = now;
+    if (g_fabbr_connected || (g_web_ms && now - g_web_ms < 10000U)) g_activity_ms = now;
+    if (!g_sleep_enabled || g_ota_active || g_bench_broadcast || g_bt_state == BT_CRANK_WAIT || g_bt_state == BT_CHARGE_RUN) return;
+    // Only sleep when we can SEE the car is off: on OBD power, below charging voltage.
+    if (!(g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v >= 6.0f && g_supply_v < 13.0f)) return;
+    const uint32_t quietFor = g_quiet_since ? now - g_quiet_since : 0;
+    if (quietFor > 180000U && now - g_activity_ms > 180000U && now > 240000U) power_sleep_now();
+}
+
+// ---- Phone-only fault codes (v0.48): scan / clear every module from the dongle's web page ----
+struct ScanMod { uint16_t addr; const char* tag; };
+static const ScanMod kScanMods[] = {
+    {0x7E0, "PCM"}, {0x760, "ABS"}, {0x737, "RCM"}, {0x730, "PSCM"}, {0x726, "BCM"}, {0x720, "IPC"}, {0x7D0, "APIM"},
+    {0x727, "ACM"}, {0x783, "DSP"}, {0x7A7, "FCIM"}, {0x716, "GWM"}, {0x724, "SCCM"}, {0x706, "IPMA"}, {0x736, "PAM"},
+    {0x764, "CCM"}, {0x721, "VDM"}, {0x754, "TCU"}, {0x740, "DDM"}, {0x741, "PDM"}, {0x744, "DSM"}, {0x751, "RTM"},
+    {0x714, "HSWM"}, {0x711, "TRCM"}, {0x723, "SCMG"}, {0x732, "GSM"}, {0x765, "OCS"}, {0x776, "SCME"}, {0x7B2, "HUD"},
+    {0x7C4, "SODL"}, {0x7C6, "SODR"}, {0x7D5, "DACMC"}};
+
+static void dtc_text(const uint8_t* b, char* out) {   // 3 DTC bytes -> "P0420-00"
+    static const char kSys[4] = {'P', 'C', 'B', 'U'};
+    snprintf(out, 12, "%c%01X%03X-%02X", kSys[b[0] >> 6], (b[0] >> 4) & 3, ((b[0] & 0x0F) << 8) | b[1], b[2]);
+}
+
+static void handle_api_dtcscan() {
+    g_activity_ms = millis();
+    String j = "{\"modules\":[";
+    int present = 0, faults = 0;
+    bool first = true;
+    for (const ScanMod& m : kScanMods) {
+        uint8_t resp[256];
+        uint16_t n = 0;
+        const uint8_t tp[2] = {0x3E, 0x00};
+        if (!execute_uds_iso_tp(tp, 2, resp, n, 150, m.addr, m.addr + 8)) continue;
+        present++;
+        const uint8_t rq[3] = {0x19, 0x02, 0xFF};
+        n = 0;
+        String codes;
+        int c = 0;
+        if (execute_uds_iso_tp(rq, 3, resp, n, 800, m.addr, m.addr + 8) && n >= 3 && resp[0] == 0x59) {
+            for (int i = 3; i + 3 < n; i += 4) {
+                const uint8_t st = resp[i + 3];
+                if (!(resp[i] | resp[i + 1] | resp[i + 2]) || !(st & 0x2F)) continue;   // only real faults
+                char t[12];
+                dtc_text(resp + i, t);
+                codes += String(c ? "," : "") + "{\"code\":\"" + t + "\",\"stored\":" + ((st & 0x08) ? "true" : "false") + "}";
+                c++;
+            }
+        }
+        faults += c;
+        j += String(first ? "" : ",") + "{\"addr\":\"" + String(m.addr, HEX) + "\",\"tag\":\"" + m.tag + "\",\"codes\":[" + codes + "]}";
+        first = false;
+    }
+    j += "],\"present\":" + String(present) + ",\"faults\":" + String(faults) + "}";
+    g_server.sendHeader("Access-Control-Allow-Origin", "*");
+    g_server.send(200, "application/json", j);
+}
+
+static void handle_api_dtcclear() {
+    g_activity_ms = millis();
+    String which = g_server.arg("addr");
+    int cleared = 0;
+    for (const ScanMod& m : kScanMods) {
+        if (which.length() && which != "all" && strtol(which.c_str(), nullptr, 16) != m.addr) continue;
+        uint8_t resp[16]; uint16_t n = 0;
+        const uint8_t tp[2] = {0x3E, 0x00};
+        if (!execute_uds_iso_tp(tp, 2, resp, n, 150, m.addr, m.addr + 8)) continue;
+        const uint8_t clr[4] = {0x14, 0xFF, 0xFF, 0xFF};
+        n = 0;
+        if (execute_uds_iso_tp(clr, 4, resp, n, 2000, m.addr, m.addr + 8) && n >= 1 && resp[0] == 0x54) cleared++;
+    }
+    g_server.sendHeader("Access-Control-Allow-Origin", "*");
+    g_server.send(200, "application/json", String("{\"cleared\":") + cleared + "}");
+}
+
+// Bus capture: SavvyCAN / GVRET CSV, streamed while it records. ?secs=10 (max 60) &bus=1|2
+static void handle_api_capture() {
+    g_activity_ms = millis();
+    uint32_t secs = g_server.hasArg("secs") ? g_server.arg("secs").toInt() : 10;
+    if (secs < 1) secs = 1;
+    if (secs > 60) secs = 60;
+    uint8_t bus = (g_server.arg("bus") == "2" && g_bus2_enabled) ? 2 : 1;
+    if (g_ota_active) { g_server.send(503, "text/plain", "busy updating"); return; }
+    select_bus(bus);
+    g_server.sendHeader("Content-Disposition", String("attachment; filename=can_bus") + bus + ".csv");
+    g_server.setContentLength(CONTENT_LENGTH_UNKNOWN);
+    g_server.send(200, "text/csv", "");
+    g_server.sendContent("Time Stamp,ID,Extended,Dir,Bus,LEN,D1,D2,D3,D4,D5,D6,D7,D8\n");
+    String chunk;
+    chunk.reserve(2048);
+    const uint32_t t0 = millis();
+    const int64_t us0 = esp_timer_get_time();
+    uint32_t frames = 0;
+    while (millis() - t0 < secs * 1000UL) {
+        twai_message_t m;
+        if (twai_receive(&m, pdMS_TO_TICKS(10)) != ESP_OK) continue;
+        frames++;
+        g_rx_frames++;
+        char l[96];
+        int o = snprintf(l, sizeof(l), "%lld,%08lX,%s,Rx,%u,%u", (long long)(esp_timer_get_time() - us0),
+                         (unsigned long)m.identifier, m.extd ? "true" : "false", bus - 1, m.data_length_code);
+        for (int i = 0; i < 8; i++) o += snprintf(l + o, sizeof(l) - o, i < m.data_length_code ? ",%02X" : ",", m.data[i]);
+        chunk += l; chunk += "\n";
+        if (chunk.length() > 1800) { g_server.sendContent(chunk); chunk = ""; }
+    }
+    if (chunk.length()) g_server.sendContent(chunk);
+    g_server.sendContent("");
+    Serial.printf("[CAPTURE] bus %u, %u s, %lu frames\n", bus, (unsigned)secs, (unsigned long)frames);
+    if (bus != 1) select_bus(1);
 }
 
 void setup() {
@@ -3901,6 +4271,32 @@ void setup() {
         g_server.send(200, "application/json", String("{\"time_set\":") + (g_time_set ? "true" : "false") +
                       ",\"batt_v\":" + String(g_batt_v, 2) + "}");
     });
+    g_server.on("/api/dtcscan", HTTP_ANY, handle_api_dtcscan);
+    g_server.on("/api/dtcclear", HTTP_ANY, handle_api_dtcclear);
+    g_server.on("/api/capture", HTTP_ANY, handle_api_capture);
+    // Power: /api/power (status + drain log), ?sleep=0|1, ?test=crank|charge
+    g_server.on("/api/power", HTTP_ANY, []() {
+        char err[64] = "";
+        bool ok = true;
+        if (g_server.hasArg("sleep")) {
+            g_sleep_enabled = g_server.arg("sleep") == "1";
+            g_prefs.begin("forzac2_bus", false); g_prefs.putBool("sleep", g_sleep_enabled); g_prefs.end();
+        }
+        if (g_server.hasArg("test")) ok = battery_test_start(g_server.arg("test") == "charge" ? 2 : 1, err, sizeof(err));
+        static const char* st[] = {"idle", "crank_wait", "charging_test", "done", "failed"};
+        String j = String("{\"ok\":") + (ok ? "true" : "false") + ",\"err\":\"" + err + "\",\"supply_v\":" + String(g_supply_v, 2) +
+                   ",\"pcm_batt_v\":" + String(g_batt_v, 2) + ",\"sleep\":" + (g_sleep_enabled ? "true" : "false") +
+                   ",\"quiet_s\":" + (g_quiet_since ? (millis() - g_quiet_since) / 1000 : 0) +
+                   ",\"test\":{\"state\":\"" + st[g_bt_state < 5 ? g_bt_state : 4] + "\",\"kind\":" + g_bt_kind +
+                   ",\"rest\":" + String(g_bt_rest, 2) + ",\"min\":" + String(g_bt_min, 2) + ",\"avg\":" + String(g_bt_avg, 2) +
+                   ",\"verdict\":\"" + g_bt_verdict + "\"},\"drain\":{\"period_s\":" + DRAIN_PERIOD_S +
+                   ",\"rate_vph\":" + String(drain_rate_vph(), 3) + ",\"mv\":[";
+        if (g_drain.magic == 0xD7A1u)
+            for (int i = 0; i < g_drain.n && i < DRAIN_SLOTS; i++) j += String(i ? "," : "") + g_drain.mv[i];
+        j += "]}}";
+        g_server.sendHeader("Access-Control-Allow-Origin", "*");
+        g_server.send(200, "application/json", j);
+    });
     // Self-update from GitHub: /api/fota (status), ?check=1 (read manifest), ?start=1 (update)
     g_server.on("/api/fota", HTTP_ANY, []() {
         char err[72] = "";
@@ -3999,6 +4395,7 @@ void setup() {
     g_prefs.begin("forzac2_bus", true);
     g_oled_sh1106 = g_prefs.getBool("oled_sh1106", false);
     g_vsense_on    = g_prefs.getBool("vs_on", false);
+    g_sleep_enabled = g_prefs.getBool("sleep", true);
     g_vsense_ratio = g_prefs.getFloat("vs_ratio", 0.0f);
     g_prefs.end();
     if (g_vsense_on) { analogSetPinAttenuation(VSENSE_PIN, ADC_11db); pinMode(VSENSE_PIN, INPUT); }
@@ -4034,6 +4431,7 @@ void setup() {
 // ============================================================================
 void loop() {
     oled_service();
+    power_service();
     // Bus 2 AUTO: keep sniffing (listen-only) until the second pair is found, but
     // only while the dongle is idle so it never delays a tablet/web request.
     if (g_bus2_auto && !g_bus2_enabled && !g_bench_broadcast && !g_ota_active &&
