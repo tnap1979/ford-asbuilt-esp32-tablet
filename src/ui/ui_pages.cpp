@@ -1,3 +1,4 @@
+#include "ford_part.h"
 #include "ui_internal.h"
 #include "../app/fab_log.h"
 #include "vin.h"
@@ -256,9 +257,19 @@ void page_modules(lv_obj_t* parent) {
     lv_obj_t* nm = ui_label(mid, m.name, F16, p.text);
     lv_obj_set_width(nm, lv_pct(100));
     lv_label_set_long_mode(nm, LV_LABEL_LONG_DOT);
-    char sub[64];
-    snprintf(sub, sizeof(sub), "%03X%s%s", m.addr, m.part[0] ? "   " : "", m.part);
-    ui_label(mid, sub, F12, p.text2);
+    // Line 2: address + software and hardware numbers. Line 3: what those numbers mean.
+    char sub[96];
+    if (m.part[0] && m.hw[0]) snprintf(sub, sizeof(sub), "%03X   Software %s   Hardware %s", m.addr, m.part, m.hw);
+    else snprintf(sub, sizeof(sub), "%03X%s%s", m.addr, m.part[0] ? "   " : "", m.part);
+    lv_obj_t* sl = ui_label(mid, sub, F12, p.text2);
+    lv_obj_set_width(sl, lv_pct(100));
+    lv_label_set_long_mode(sl, LV_LABEL_LONG_DOT);
+    char dec[96];
+    if (ford_part_describe(m.hw[0] ? m.hw : m.part, dec, sizeof(dec))) {
+      lv_obj_t* dl = ui_label(mid, dec, F12, p.gold);
+      lv_obj_set_width(dl, lv_pct(100));
+      lv_label_set_long_mode(dl, LV_LABEL_LONG_DOT);
+    }
     if (m.critical) ui_chip(r, "SAFETY", p.redSoft, p.red);
     ui_label(r, LV_SYMBOL_RIGHT, F16, p.text2);
   }

@@ -19,6 +19,7 @@ void app_init() {
     m.tag = kModuleDefs[i].tag;
     m.name = kModuleDefs[i].name;
     m.part[0] = 0;
+    m.hw[0] = 0;
     m.present = false;
     m.critical = kModuleDefs[i].critical;
   }
@@ -387,7 +388,7 @@ static bool save_backup(const Job& job, bool original, char* pathOut, size_t cap
 }
 
 // Module scan shared by the Scan job and by auto-scan-on-connect.
-struct ScanFound { uint16_t addr; char part[26]; };
+struct ScanFound { uint16_t addr; char part[26]; char hw[26]; };
 static int run_module_scan(IUdsTransport& t, std::vector<ScanFound>& out, int pctBase, int pctSpan) {
   for (int i = 0; i < kModuleDefCount; i++) {
     const ModuleDef& d = kModuleDefs[i];
@@ -400,7 +401,11 @@ static int run_module_scan(IUdsTransport& t, std::vector<ScanFound>& out, int pc
     ScanFound f;
     f.addr = d.addr;
     f.part[0] = 0;
-    if (!uds_read_ascii(t, d.addr, 0xF188, f.part, sizeof(f.part))) uds_read_ascii(t, d.addr, 0xF113, f.part, sizeof(f.part));
+    f.hw[0] = 0;
+    uds_read_ascii(t, d.addr, 0xF188, f.part, sizeof(f.part));   // software (strategy)
+    if (!uds_read_ascii(t, d.addr, 0xF113, f.hw, sizeof(f.hw)))   // hardware
+      uds_read_ascii(t, d.addr, 0xF111, f.hw, sizeof(f.hw));
+    if (!f.part[0] && f.hw[0]) { snprintf(f.part, sizeof(f.part), "%s", f.hw); f.hw[0] = 0; }
     out.push_back(f);
   }
   return 0;
@@ -410,8 +415,13 @@ static void apply_scan_results(const std::vector<ScanFound>& found) {
     ModuleEntry& m = g_app.modules[i];
     m.present = false;
     m.part[0] = 0;
+    m.hw[0] = 0;
     for (auto& f : found)
-      if (f.addr == m.addr) { m.present = true; snprintf(m.part, sizeof(m.part), "%s", f.part); }
+      if (f.addr == m.addr) {
+        m.present = true;
+        snprintf(m.part, sizeof(m.part), "%s", f.part);
+        snprintf(m.hw, sizeof(m.hw), "%s", f.hw);
+      }
   }
   g_app.scanned = true;
 }

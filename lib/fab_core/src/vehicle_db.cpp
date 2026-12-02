@@ -98,15 +98,15 @@ const ModuleDef kModuleDefs[] = {
     {0x714, "HSWM", "Heated Steering Wheel Module", false},
     // Added from the 2017 Fusion Sport factory module record (31 nodes) - these were
     // never polled before build 1028.
-    {0x711, "M711", "Module 711 (powertrain)", true},
-    {0x723, "SCMG", "Seat Control Module", false},
+    {0x711, "TRCM", "Transmission Range Control (shift-by-wire)", true},
+    {0x723, "SCMG", "Passenger Seat Module", false},
     {0x732, "GSM", "Gear Shift Module", true},
-    {0x765, "M765", "Module 765", false},
+    {0x765, "OCS", "Occupant Classification (passenger airbag)", true},
     {0x776, "SCME", "Front Seat Climate Module", false},
-    {0x7B2, "M7B2", "Module 7B2", false},
+    {0x7B2, "HUD", "Head-Up Display (collision warning lights)", false},
     {0x7C4, "SODL", "Blind Spot Sensor Left", false},
     {0x7C6, "SODR", "Blind Spot Sensor Right", false},
-    {0x7D5, "M7D5", "Module 7D5", false},
+    {0x7D5, "ACM2", "Audio Control Module (2nd unit, same radio)", false},
 };
 const int kModuleDefCount = (int)(sizeof(kModuleDefs) / sizeof(kModuleDefs[0]));
 

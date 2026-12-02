@@ -5,6 +5,7 @@
 #include "uds.h"
 #include "vehicle_db.h"
 #include "vin.h"
+#include "ford_part.h"
 #include "fake_ecu.h"
 #include <deque>
 #include <stdio.h>
@@ -222,6 +223,19 @@ static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
   CHECK(uds_read_odometer_km(t, nullptr) == 200000);
   CHECK(!uds_write_odometer_km(t, 250000, odoDid, 1000, 0).ok());  // unit unconfirmed: refused
   CHECK(uds_read_odometer_km(t, nullptr) == 200000);
+
+  // Ford part-number decoder (real numbers from the 2017 Fusion Sport).
+  {
+    char d[96];
+    CHECK(ford_part_describe("HS7A-14C204-BYB", d, sizeof(d)) &&
+          !strcmp(d, "Engine computer software - 2017 Fusion/Mondeo - rev BYB"));
+    CHECK(ford_part_describe("HG9C-2C219-MH", d, sizeof(d)) &&
+          !strcmp(d, "ABS / stability control - 2017 Fusion/MKZ - rev MH"));
+    CHECK(ford_part_describe("HS73-603B16-AB", d, sizeof(d)) && strstr(d, "occupancy sensor"));
+    CHECK(ford_part_describe("XX9T-99Z999-AA", d, sizeof(d)) && strstr(d, "Ford electrical part 99Z999"));
+    CHECK(!ford_part_describe("not a part", d, sizeof(d)) && d[0] == 0);
+    CHECK(ford_part_base_name("HS7T-10849-HF") && !strcmp(ford_part_base_name("HS7T-10849-HF"), "Instrument cluster"));
+  }
 
   // RoutineControl helper
   CHECK(uds_routine_control(t, 0x726, 0x01, 0x0203).ok());

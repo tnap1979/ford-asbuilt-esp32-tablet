@@ -7,6 +7,18 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1031] — 2026-12-02
+
+- **Every module has a real name.** The four that only showed an address now read:
+  711 TRCM Transmission Range Control (shift-by-wire), 765 OCS Occupant Classification
+  (passenger airbag, marked SAFETY), 7B2 HUD Head-Up Display (collision warning lights),
+  7D5 ACM2 Audio Control Module 2nd unit (same hardware number as the radio).
+- **Part numbers decoded.** The scan now reads both the software number (F188) and the
+  hardware number (F113, else F111) from every module. The Modules page shows both, plus a
+  plain-English line from the new `ford_part` decoder: component, design year, vehicle
+  line and revision (e.g. `Engine computer - 2017 Fusion/Mondeo - rev AZB`). Unknown base
+  numbers fall back to the engineering group (`Ford electrical part 14X123`). Tests added.
+
 ## [tablet build 1029] — 2026-12-02
 
 Car test of 1028: **all 31 factory modules answer**, with part numbers. DTC scan read all

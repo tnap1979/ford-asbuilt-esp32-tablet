@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1029
+#define FW_BUILD 1031
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -40,7 +40,8 @@ struct ModuleEntry {
   uint16_t addr;
   const char* tag;
   const char* name;
-  char part[26];
+  char part[26];  // software (strategy) part number, F188
+  char hw[26];    // hardware part number, F113 (or F111)
   bool present;   // answered during the last scan
   bool critical;
 };
