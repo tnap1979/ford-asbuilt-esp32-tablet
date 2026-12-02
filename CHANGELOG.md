@@ -7,6 +7,13 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1029] — 2026-12-02
+
+Car test of 1028: **all 31 factory modules answer**, with part numbers. DTC scan read all
+31. The log only kept the first 16 bytes of each reply, so the codes themselves weren't
+identifiable afterwards; every fault code found is now logged in full
+(`DTC: <addr> <module> <code> status=<hex> <description>`).
+
 ## [tablet build 1028] — 2026-12-02
 
 - **Module list now matches the car.** The factory record for this Fusion lists 31

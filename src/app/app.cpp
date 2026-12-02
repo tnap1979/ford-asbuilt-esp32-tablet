@@ -532,7 +532,12 @@ void app_run_job(const Job& job) {
         else {
           md.supported = true;
           md.count = (uint8_t)n;
-          for (int k = 0; k < n; k++) md.codes[k] = codes[k];
+          for (int k = 0; k < n; k++) {
+            md.codes[k] = codes[k];
+            char cs[16];
+            dtc_format(codes[k], cs, sizeof(cs));
+            LOGI("DTC", "%03X %s %s status=%02X  %s", d.addr, d.tag, cs, codes[k].status, dtc_describe(codes[k]));
+          }
           total += n;
         }
         results->push_back(md);
