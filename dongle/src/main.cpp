@@ -20,7 +20,7 @@
 #include "sim_protocol.h"
 #include "web_gui.h"
 
-#define FIRMWARE_VERSION     "v0.37 [VEHICLE-SAFE + MODE TOGGLE]"
+#define FIRMWARE_VERSION     "v0.38 [VEHICLE-SAFE + DUAL CAN]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -38,6 +38,11 @@
 #define CAN_TX_PIN          GPIO_NUM_5
 #define CAN_RX_PIN          GPIO_NUM_4
 #define CAN_LBK_PIN         33
+// Second CAN bus (v0.38): external Waveshare SN65HVD230 transceiver board.
+// The ESP32 has ONE TWAI controller, so the firmware re-routes it between the
+// onboard transceiver (bus 1, OBD 6/14) and this board (bus 2) per request.
+#define CAN2_TX_PIN         GPIO_NUM_17   // -> Waveshare "CTX" (TX)
+#define CAN2_RX_PIN         GPIO_NUM_16   // <- Waveshare "CRX" (RX)
 #define STATUS_LED_PIN      26
 #define ONBOARD_LED_PIN     2
 
@@ -216,6 +221,24 @@ static UdsContext g_uds;
 // ============================================================================
 // TWAI CAN Driver Helpers (Strictly Non-Blocking so Web/Wi-Fi Never Stalls)
 // ============================================================================
+// ---- Dual-CAN state (v0.38) -------------------------------------------------
+static uint8_t  g_can_bus      = 1;      // bus the TWAI controller is on now (1 or 2)
+static bool     g_bus2_enabled = false;  // persisted: second transceiver fitted + wired
+static uint16_t g_bus2_kbps    = 500;    // persisted: 500 / 250 / 125
+struct BusRoute { uint16_t addr; uint8_t bus; };
+static BusRoute g_routes[48];
+static uint8_t  g_route_n = 0;
+
+static int route_lookup(uint16_t addr) {
+    for (uint8_t i = 0; i < g_route_n; i++) if (g_routes[i].addr == addr) return g_routes[i].bus;
+    return 0;
+}
+static void route_learn(uint16_t addr, uint8_t bus) {
+    for (uint8_t i = 0; i < g_route_n; i++) if (g_routes[i].addr == addr) { g_routes[i].bus = bus; return; }
+    if (g_route_n < (sizeof(g_routes) / sizeof(g_routes[0]))) g_routes[g_route_n++] = {addr, bus};
+    Serial.printf("[BUS] Module 0x%03X answers on bus %u\n", addr, bus);
+}
+
 static bool init_twai() {
     if (g_twai_ok) {
         if (g_twai_status.state == TWAI_STATE_RUNNING) {
@@ -227,25 +250,51 @@ static bool init_twai() {
 
     // TWAI_MODE_NORMAL: Standard CAN operation with hardware ACKs.
     // The C2 cluster hardware acknowledges frames on the bench.
-    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(CAN_TX_PIN, CAN_RX_PIN, TWAI_MODE_NORMAL);
+    if (g_can_bus == 2 && !g_bus2_enabled) g_can_bus = 1;
+    const bool b2 = (g_can_bus == 2);
+    const gpio_num_t txp = b2 ? CAN2_TX_PIN : CAN_TX_PIN;
+    const gpio_num_t rxp = b2 ? CAN2_RX_PIN : CAN_RX_PIN;
+    // Park the IDLE transceiver's TX line recessive (HIGH) so it never drives the
+    // bus it is no longer attached to. Critical for GPIO5 on the PCM bus.
+    const gpio_num_t idle_tx = b2 ? CAN_TX_PIN : CAN2_TX_PIN;
+    if (b2 || g_bus2_enabled) {
+        gpio_reset_pin(idle_tx);
+        gpio_set_direction(idle_tx, GPIO_MODE_OUTPUT);
+        gpio_set_level(idle_tx, 1);
+    }
+
+    twai_general_config_t g_config = TWAI_GENERAL_CONFIG_DEFAULT(txp, rxp, TWAI_MODE_NORMAL);
     g_config.tx_queue_len = 64;
     g_config.rx_queue_len = 64;
     g_config.alerts_enabled = TWAI_ALERT_BUS_OFF | TWAI_ALERT_BUS_RECOVERED;
 
     twai_timing_config_t t_config = TWAI_TIMING_CONFIG_500KBITS();
+    if (b2 && g_bus2_kbps == 250) { twai_timing_config_t t = TWAI_TIMING_CONFIG_250KBITS(); t_config = t; }
+    if (b2 && g_bus2_kbps == 125) { twai_timing_config_t t = TWAI_TIMING_CONFIG_125KBITS(); t_config = t; }
     twai_filter_config_t f_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
 
     if (twai_driver_install(&g_config, &t_config, &f_config) == ESP_OK) {
         if (twai_start() == ESP_OK) {
             g_twai_ok = true;
             twai_get_status_info(&g_twai_status);
-            Serial.println("[TWAI] Driver started @ 500 kbps (TX=GPIO5, RX=GPIO4, MODE=NORMAL)");
+            Serial.printf("[TWAI] Driver started on BUS %u @ %u kbps (TX=GPIO%d, RX=GPIO%d)\n",
+                          g_can_bus, b2 ? g_bus2_kbps : 500, (int)txp, (int)rxp);
             return true;
         }
     }
     g_twai_ok = false;
     Serial.println("[TWAI] Failed to initialize driver!");
     return false;
+}
+
+// Move the single TWAI controller onto bus 1 or 2 (no-op if already there).
+static bool select_bus(uint8_t bus) {
+    if (bus != 2 || !g_bus2_enabled) bus = 1;
+    if (bus == g_can_bus && g_twai_ok) return true;
+    g_can_bus = bus;
+    bool ok = init_twai();
+    delay(3);   // let the controller sync to the new bus before transmitting
+    return ok;
 }
 
 static inline void send_can_frame(uint32_t id, const uint8_t buf[8], uint8_t len = 8) {
@@ -256,6 +305,8 @@ static inline void send_can_frame(uint32_t id, const uint8_t buf[8], uint8_t len
     // cluster/telemetry/NM spoof frame so the dongle can never disturb a live
     // vehicle bus (the as-built UDS path uses g_uds_tx_id and is unaffected).
     if (!g_bench_broadcast && id != g_uds_tx_id) return;
+    // Bench simulation frames belong on bus 1 only.
+    if (g_can_bus != 1 && id != g_uds_tx_id) return;
 
     twai_message_t msg = {};
     msg.identifier = id;
@@ -1512,7 +1563,7 @@ static void handle_api_status() {
              "\"wifi_mode\":%u,\"wifi_fallback\":%s,\"sta_ssid\":\"%s\","
              "\"ap_ip\":\"%s\",\"sta_ip\":\"%s\",\"sta_ok\":%s,"
              "\"udp_pkts\":%lu,\"udp_len\":%d,\"udp_fmt\":\"%s\",\"udp_race\":%ld,"
-             "\"bench_broadcast\":%s}",
+             "\"bench_broadcast\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u}",
              FIRMWARE_VERSION,
              BASE_LOCKED_VERSION,
              g_sim_profile,
@@ -1592,7 +1643,9 @@ static void handle_api_status() {
              g_udp_last_len,
              g_udp_format_name,
              static_cast<long>(g_udp_raw_race_on),
-             g_bench_broadcast ? "true" : "false");
+             g_bench_broadcast ? "true" : "false",
+             g_bus2_enabled ? "true" : "false",
+             (unsigned)g_bus2_kbps, (unsigned)g_can_bus, (unsigned)g_route_n);
 
     g_server.sendHeader("Cache-Control", "no-store");
     g_server.send(200, "application/json", json);
@@ -1946,8 +1999,8 @@ static void handle_ota_done() {
 // Target ECU: Ford IPC (Physical Request ID: 0x720, Response ID: 0x728)
 // ============================================================================
 
-static bool execute_uds_iso_tp(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint16_t &resp_len, uint32_t timeout_ms = 550,
-                               uint32_t tx_id = 0x720U, uint32_t rx_id = 0x728U) {
+static bool uds_txn_raw(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint16_t &resp_len, uint32_t timeout_ms,
+                        uint32_t tx_id, uint32_t rx_id) {
     if (!g_twai_ok || req == nullptr || req_len == 0) return false;
 
     // Select the target module for this transaction (defaults = IPC cluster). The RX
@@ -2047,6 +2100,35 @@ static bool execute_uds_iso_tp(const uint8_t *req, uint16_t req_len, uint8_t *re
         return true;
     }
 
+    return false;
+}
+
+// Routed UDS transaction (v0.38). Every caller goes through here, so the tablet,
+// the web GUI and the built-in as-built tools all reach bus-2 modules transparently.
+//   - functional 0x7DF, bench mode, or bus 2 not fitted  -> bus 1 only
+//   - module already learned                             -> its bus only
+//   - unknown module -> bus 1 first, then bus 2 on timeout; the bus that answers
+//     (any reply, including a negative response) is remembered.
+static bool execute_uds_iso_tp(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint16_t &resp_len, uint32_t timeout_ms = 550,
+                               uint32_t tx_id = 0x720U, uint32_t rx_id = 0x728U) {
+    const uint16_t addr = (uint16_t)tx_id;
+    if (!g_bus2_enabled || g_bench_broadcast || tx_id == 0x7DFU) {
+        select_bus(1);
+        return uds_txn_raw(req, req_len, resp, resp_len, timeout_ms, tx_id, rx_id);
+    }
+    int known = route_lookup(addr);
+    if (known) {
+        select_bus((uint8_t)known);
+        return uds_txn_raw(req, req_len, resp, resp_len, timeout_ms, tx_id, rx_id);
+    }
+    for (uint8_t bus = 1; bus <= 2; bus++) {
+        select_bus(bus);
+        resp_len = 0;
+        if (uds_txn_raw(req, req_len, resp, resp_len, timeout_ms, tx_id, rx_id)) {
+            route_learn(addr, bus);
+            return true;
+        }
+    }
     return false;
 }
 
@@ -3021,7 +3103,7 @@ static void fabbr_serve() {
     uint8_t type = g_fabbr_parser.type, seq = g_fabbr_parser.seq;
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 36;           // firmware 0.36
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 38;           // firmware 0.38
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3295,6 +3377,37 @@ void setup() {
         g_server.send(200, "application/json",
                       String("{\"bench_broadcast\":") + (g_bench_broadcast ? "true" : "false") + "}");
     });
+    // Second CAN bus (v0.38). /api/bus2?en=1&kbps=500  or  /api/bus2?cycle=1 (OFF->500->125->OFF)
+    g_server.on("/api/bus2", HTTP_ANY, []() {
+        bool changed = false;
+        if (g_server.hasArg("cycle")) {
+            if (!g_bus2_enabled)            { g_bus2_enabled = true;  g_bus2_kbps = 500; }
+            else if (g_bus2_kbps == 500)    { g_bus2_kbps = 125; }
+            else                            { g_bus2_enabled = false; g_bus2_kbps = 500; }
+            changed = true;
+        }
+        if (g_server.hasArg("en"))   { g_bus2_enabled = (g_server.arg("en") == "1" || g_server.arg("en") == "true"); changed = true; }
+        if (g_server.hasArg("kbps")) { int k = g_server.arg("kbps").toInt(); if (k == 500 || k == 250 || k == 125) { g_bus2_kbps = (uint16_t)k; changed = true; } }
+        if (changed) {
+            g_prefs.begin("forzac2_bus", false);
+            g_prefs.putBool("b2en", g_bus2_enabled);
+            g_prefs.putUShort("b2kbps", g_bus2_kbps);
+            g_prefs.end();
+            g_route_n = 0;            // re-learn routes after any change
+            g_can_bus = 0;            // force re-init
+            select_bus(1);
+            Serial.printf("[BUS] Bus 2 %s @ %u kbps\n", g_bus2_enabled ? "ENABLED" : "DISABLED", g_bus2_kbps);
+        }
+        String j = String("{\"bus2_enabled\":") + (g_bus2_enabled ? "true" : "false") +
+                   ",\"bus2_kbps\":" + g_bus2_kbps + ",\"can_bus\":" + g_can_bus + ",\"routes\":[";
+        for (uint8_t i = 0; i < g_route_n; i++) {
+            char e[32]; snprintf(e, sizeof(e), "%s{\"addr\":\"%03X\",\"bus\":%u}", i ? "," : "", g_routes[i].addr, g_routes[i].bus);
+            j += e;
+        }
+        j += "]}";
+        g_server.sendHeader("Access-Control-Allow-Origin", "*");
+        g_server.send(200, "application/json", j);
+    });
     g_server.on("/api/odometer", HTTP_ANY, handle_api_odometer);
     g_server.on("/update", HTTP_POST, handle_ota_done, handle_ota_upload);
     g_server.onNotFound(handle_root);
@@ -3318,7 +3431,15 @@ void setup() {
     g_sim.fuel_pct          = 75; // 75%
     g_sim.theme             = C2_THEME_SPORT; // Default boot theme: Red 3D Sport mode
 
-    // Start Mr. DIY Hardware TWAI CAN Driver (GPIO 5 TX / GPIO 4 RX @ 500k)
+    // Second-bus settings (default: not fitted). Always boot on bus 1.
+    g_prefs.begin("forzac2_bus", true);
+    g_bus2_enabled = g_prefs.getBool("b2en", false);
+    g_bus2_kbps    = g_prefs.getUShort("b2kbps", 500);
+    g_prefs.end();
+    if (g_bus2_kbps != 500 && g_bus2_kbps != 250 && g_bus2_kbps != 125) g_bus2_kbps = 500;
+    g_can_bus = 1;
+
+    // Start Mr. DIY Hardware TWAI CAN Driver (bus 1: GPIO 5 TX / GPIO 4 RX @ 500k)
     init_twai();
 
     // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;

@@ -22,6 +22,24 @@ Enable bench broadcast deliberately per session:
 - Web: the header mode pill, or `GET /api/benchmode?on=1` (`?on=0` to disable).
 - Tablet: Settings → "Bench simulation broadcast" (sent over BLE).
 
+## Second CAN bus (v0.38)
+
+Only some modules are on OBD pins 6/14. To reach the rest, wire a Waveshare
+SN65HVD230 CAN board to a second OBD pair:
+
+| Waveshare pin | Dongle (ESP32 DOIT) |
+|---|---|
+| 3V3 | 3V3 |
+| GND | GND |
+| CTX | GPIO17 |
+| CRX | GPIO16 |
+| CANH / CANL | second OBD pair (CAN-H / CAN-L) |
+
+Remove or open the board's 120 Ω terminator when connecting to a car; the vehicle bus is
+already terminated. Then tap **BUS2** in the web header until it reads `BUS2 500K`.
+Modules that answer on bus 2 are learned automatically. (GPIO16/17 are free on a
+WROOM board; on a WROVER they are used by PSRAM.)
+
 ## Build & flash
 
 ```bash

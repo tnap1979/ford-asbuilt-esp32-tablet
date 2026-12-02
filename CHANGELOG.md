@@ -7,6 +7,22 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.38] — 2026-12-02
+
+**Second CAN bus.** The OBD port on the Fusion carries more than one CAN pair; only the
+PCM, BCM, APIM and PAM sit on pins 6/14. v0.38 adds a second transceiver (Waveshare
+SN65HVD230 board on GPIO17 TX / GPIO16 RX) wired to another OBD pair.
+
+- The ESP32 has one TWAI controller, so the firmware moves it between the two
+  transceivers per request. The idle transceiver's TX pin is held recessive.
+- Routing is automatic: an unknown module is tried on bus 1, then bus 2; whichever bus
+  answers is remembered. Functional 0x7DF and bench mode always use bus 1.
+- Every UDS path (tablet BLE bridge, web GUI, built-in as-built tools) is routed, so the
+  tablet needs no changes.
+- Bus 2 is off by default. Header pill **BUS2** cycles OFF → 500k → 125k → OFF and is
+  saved across reboots. API: `/api/bus2?en=1&kbps=500`, `/api/bus2?cycle=1`.
+- `/api/status` adds `bus2_enabled`, `bus2_kbps`, `can_bus`, `bus_routes`.
+
 ## [tablet build 1026] — 2026-12-02
 
 Second vehicle test, with the 1025 Network Probe. Confirmed working in the car: DTCs now
