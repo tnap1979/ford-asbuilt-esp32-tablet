@@ -487,11 +487,16 @@ static void build_topbar(lv_obj_t* parent) {
     char veh[64] = "No vehicle";
     if (g_app.veh.year || g_app.veh.model[0])
       snprintf(veh, sizeof(veh), "%d %s %s", g_app.veh.year, g_app.veh.make, g_app.veh.model);
-    ui_label(bar, veh, F14, p.text2);
+    lv_obj_t* vl = ui_label(bar, veh, F14, p.text2);
+    lv_obj_set_style_pad_left(vl, 24, 0);
   }
 
   lv_obj_t* st = ui_box(bar);
-  lv_obj_set_size(st, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  // Take all remaining width and right-align the icons. A content-sized cluster was laid
+  // out before its labels were filled in and came out too narrow, clipping the IP / WiFi
+  // bars on the left.
+  lv_obj_set_height(st, LV_SIZE_CONTENT);
+  lv_obj_set_flex_grow(st, 1);
   lv_obj_set_flex_flow(st, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(st, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_column(st, 12, 0);
@@ -518,7 +523,9 @@ static void build_topbar(lv_obj_t* parent) {
 
   // Power: car / OBD voltage from the dongle -> tap opens the power popup
   s_voltBox = ui_box(st);
-  lv_obj_set_size(s_voltBox, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  // Fixed size: a content-sized box nested in the content-sized status cluster measures as
+  // zero on the first layout, which squeezed the cluster and pushed the WiFi bars off-screen.
+  lv_obj_set_size(s_voltBox, 70, 26);
   lv_obj_set_flex_flow(s_voltBox, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(s_voltBox, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_column(s_voltBox, 4, 0);

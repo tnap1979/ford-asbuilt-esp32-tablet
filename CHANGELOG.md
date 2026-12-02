@@ -7,6 +7,15 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1034] — 2026-12-02
+
+- **Top bar icons were being clipped.** The right-hand status cluster was content-sized
+  and LVGL measured it before its labels were filled, so it came out ~85 px wide and the
+  IP address / WiFi bars (and with 1033, the new voltage) were cut off on the left. The
+  cluster now takes the remaining bar width and right-aligns; the voltage box has a fixed
+  size. Verified in the host simulator (landscape and portrait). Vehicle name spaced
+  away from the title.
+
 ## [tablet build 1033 + dongle v0.44] — 2026-12-02
 
 - **Voltage in the status bar.** New bridge message `BR_STATUS` (0x05): the dongle reports
