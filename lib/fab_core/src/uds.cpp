@@ -172,6 +172,23 @@ bool uds_read_ascii(IUdsTransport& t, uint16_t addr, uint16_t did, char* out, si
   return clean_ascii(buf, r.len, out, cap);
 }
 
+// A VIN is 17 characters from [0-9A-Z] excluding I, O and Q. Modules pad the F190
+// record differently - the 2017 Fusion PCM/BCM return 24 bytes (VIN followed by 7
+// padding bytes), others prefix a count byte - so rather than assume where the VIN
+// sits, take the first run of 17 valid VIN characters anywhere in the payload.
+static bool find_vin(const uint8_t* b, int n, char vin[18]) {
+  for (int off = 0; off + 17 <= n; off++) {
+    int k = 0;
+    for (; k < 17; k++) {
+      uint8_t c = b[off + k];
+      bool ok = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z' && c != 'I' && c != 'O' && c != 'Q');
+      if (!ok) break;
+    }
+    if (k == 17) { memcpy(vin, b + off, 17); vin[17] = 0; return true; }
+  }
+  return false;
+}
+
 bool uds_read_vin(IUdsTransport& t, char vin[18]) {
   uint8_t buf[64];
   // 1) UDS DID F190 on the modules that carry the VIN and are reachable on the OBD
@@ -184,12 +201,12 @@ bool uds_read_vin(IUdsTransport& t, char vin[18]) {
       uds_session(t, addr, 0x03);
       r = uds_read_did(t, addr, 0xF190, buf, sizeof(buf), 1000);
     }
-    if (r.ok() && r.len >= 17 && clean_ascii(buf + (r.len - 17), 17, vin, 18) && strlen(vin) == 17) return true;
+    if (r.ok() && find_vin(buf, r.len, vin)) return true;
   }
   // 2) OBD-II: mode 09 PID 02, functional request, PCM answers on 0x7E8
   uint8_t req[2] = {0x09, 0x02};
   int n = t.request(0x7DF, 0x7E8, req, 2, buf, sizeof(buf), 1000);
-  if (n >= 20 && buf[0] == 0x49 && buf[1] == 0x02 && clean_ascii(buf + (n - 17), 17, vin, 18) && strlen(vin) == 17) return true;
+  if (n >= 19 && buf[0] == 0x49 && buf[1] == 0x02 && find_vin(buf + 2, n - 2, vin)) return true;
   vin[0] = 0;
   return false;
 }
@@ -392,7 +409,24 @@ long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed, uint32_t timeoutM
     }
     if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return r.len;
   }
-  return FAB_ERR_NRC;  // neither DID returned a value
+  // Fallback (read-only): Ford total-distance DID DD01 on the PCM, then the BCM. These sit
+  // on the main OBD bus even when the cluster doesn't. Decode big-endian over the returned
+  // bytes (3 bytes, or 4 with a leading zero), and reject anything implausible.
+  const uint16_t fallback[2] = {0x7E0, 0x726};
+  for (uint16_t addr : fallback) {
+    uint8_t buf[16];
+    UdsReply r = uds_read_did(t, addr, FAB_DID_TOTAL_DISTANCE, buf, sizeof(buf), timeoutMs);
+    if (r.ok() && r.len >= 3 && r.len <= 4) {
+      uint32_t v = 0;
+      for (int i = 0; i < r.len; i++) v = (v << 8) | buf[i];
+      if (v > 0 && v < 2000000UL) {
+        if (didUsed) *didUsed = FAB_DID_TOTAL_DISTANCE;
+        return (long)v;
+      }
+    }
+    if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return r.len;
+  }
+  return FAB_ERR_NRC;  // no source returned a value
 }
 
 UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint32_t timeoutMs) {

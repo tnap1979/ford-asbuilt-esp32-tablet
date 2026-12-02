@@ -167,6 +167,25 @@ static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
   printf("  via %s\n", label);
   char vin[18];
   CHECK(uds_read_vin(t, vin) && !strcmp(vin, "3FA6P0VP8HR345192"));
+  // Field regression (2017 Fusion): the PCM/BCM return F190 as 24 bytes - the VIN
+  // followed by 7 padding bytes. The old parser took the LAST 17 bytes and rejected it.
+  {
+    auto keep = car.find(0x7E0)->dids;
+    std::vector<uint8_t> vinBytes = keep[0xF190];
+    std::vector<uint8_t> padded = vinBytes;
+    for (int i = 0; i < 7; i++) padded.push_back(0x00);
+    car.find(0x7E0)->dids[0xF190] = padded;
+    CHECK(uds_read_vin(t, vin) && !strcmp(vin, "3FA6P0VP8HR345192"));
+    std::vector<uint8_t> spaced = vinBytes;           // space padding, as some modules use
+    for (int i = 0; i < 7; i++) spaced.push_back(' ');
+    car.find(0x7E0)->dids[0xF190] = spaced;
+    CHECK(uds_read_vin(t, vin) && !strcmp(vin, "3FA6P0VP8HR345192"));
+    std::vector<uint8_t> prefixed(1, 0x01);           // ...and a leading count byte
+    prefixed.insert(prefixed.end(), vinBytes.begin(), vinBytes.end());
+    car.find(0x7E0)->dids[0xF190] = prefixed;
+    CHECK(uds_read_vin(t, vin) && !strcmp(vin, "3FA6P0VP8HR345192"));
+    car.find(0x7E0)->dids = keep;
+  }
   // OBD fallback when the PCM has no F190
   auto saved = car.find(0x7E0)->dids;
   car.find(0x7E0)->dids.erase(0xF190);

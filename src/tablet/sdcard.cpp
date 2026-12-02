@@ -34,6 +34,15 @@ bool sd_present() { return s_ok; }
 bool sd_exists(const char* path) { return s_ok && SD.exists(path); }
 uint64_t sd_size_mb() { return s_ok ? SD.cardSize() / (1024ULL * 1024ULL) : 0; }
 
+long sd_file_size(const char* path) {
+  if (!s_ok) return -1;
+  File f = SD.open(path, FILE_READ);
+  if (!f || f.isDirectory()) return -1;
+  long n = (long)f.size();
+  f.close();
+  return n;
+}
+
 char* sd_read(const char* path) {
   if (!s_ok) return nullptr;
   File f = SD.open(path, FILE_READ);

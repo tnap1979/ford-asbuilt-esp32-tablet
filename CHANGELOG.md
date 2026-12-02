@@ -7,6 +7,38 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1026] — 2026-12-02
+
+Second vehicle test, with the 1025 Network Probe. Confirmed working in the car: DTCs now
+read **0** (matching FORScan), module part numbers, and as-built read + backup for the
+APIM, PAM and full BCM (63 blocks). Fixes for everything else the logs exposed:
+
+- **VIN never read.** The PCM and BCM both returned the VIN, but as a 24-byte record (VIN
+  + 7 padding bytes); the parser took the *last* 17 bytes and threw it away. It now takes
+  the first valid 17-character VIN run anywhere in the record. Regression test added for
+  zero-, space-padded and count-prefixed records (fails on the old parser).
+- **Auto-scan on connect never ran.** The job captured the transport before the Connect
+  job had linked (null on a first connect), so VIN read + module scan were always skipped
+  -> "No vehicle" and `NOVIN_` backup names. Re-fetched after linking.
+- **"CAN 22276 kbit/s".** Settings are a raw struct blob; adding fields in 1021 shifted
+  the layout under an unchanged magic, so `canKbps` read the old `lastLink` byte + the
+  first SSID letter (0x5704). Load now copies only the bytes the file holds (also fixes
+  a 1-byte over-read) and clamps every field to a valid value, persisting corrections.
+- **PCM as-built "Response too large".** PCM blocks are 128 bytes; cap raised from 120.
+  The backup exporter's fixed 6 KB buffer would also have *silently truncated* large
+  backups - now heap-allocated and sized for the worst case (`AB_EXPORT_MAX`). Net
+  internal RAM is ~4.7 KB lower.
+- **Odometer.** The cluster isn't on the dongle's bus, so reading now falls back to Ford
+  total-distance DID `DD01` on the PCM, then BCM - labelled "PCM/BCM", read-only.
+  Programming is refused unless the value came from the cluster's own DIDs.
+- Network Probe also reads `DD01` from the PCM/BCM.
+
+> **Gateway finding:** the probe ruled out routing - a functional wake changed nothing and
+> no gateway answers at `716`. The missing modules (cluster, ABS, RCM, steering, HVAC,
+> doors, TCU...) live on the vehicle's *other* CAN buses, on different OBD pins. The
+> dongle's single transceiver is wired to pins 6/14 only, so reaching them is a hardware
+> change (a bus switch / second channel), not firmware.
+
 ## [tablet build 1024] — 2026-12-02
 
 Field-bug fixes from the first vehicle test, pinpointed with the 1023 UDS trace.

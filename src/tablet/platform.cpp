@@ -247,18 +247,51 @@ int plat_wifi_scan(char* out, size_t cap) {
   return n < 0 ? 0 : n;
 }
 
+// Settings are stored as a raw struct blob. When the struct layout changed (e.g. the
+// autoLink/autoScan fields), an older blob loaded misaligned: canKbps picked up the old
+// lastLink byte + the first SSID character (0x5704 = "22276 kbit/s"). Clamp every field
+// to a valid value after loading so a stale or damaged blob can never yield nonsense.
+// Returns true if anything had to be corrected.
+static bool sanitize_settings(Settings& s) {
+  bool fixed = false;
+  if (s.canKbps != 125 && s.canKbps != 250 && s.canKbps != 500) { s.canKbps = 500; fixed = true; }
+  if (s.rotation > 3) { s.rotation = 0; fixed = true; }
+  if ((uint8_t)s.lastLink > (uint8_t)LinkKind::Demo) { s.lastLink = LinkKind::BleDongle; fixed = true; }
+  if (s.sleepSec != 0 && s.sleepSec != 120 && s.sleepSec != 150 && s.sleepSec != 180 && s.sleepSec != 300) {
+    s.sleepSec = 150; fixed = true;
+  }
+  s.wifiSsid[sizeof(s.wifiSsid) - 1] = 0;
+  s.wifiPass[sizeof(s.wifiPass) - 1] = 0;
+  return fixed;
+}
+
+// Persist the settings blob without plat_settings_changed()'s display/WiFi side effects
+// (used during boot, before the display exists).
+static void store_settings_blob() {
+  StoredSettings st;
+  st.magic = SETTINGS_MAGIC;
+  st.s = g_app.set;
+  if (sd_present()) sd_write("/settings.dat", (const char*)&st, sizeof(st));
+  else { s_prefs.begin("fab", false); s_prefs.putBytes("set", &st, sizeof(st)); }
+}
+
 void platform_load_settings() {
   // When a card is present, settings live on it (/settings.dat) so that SAVING them
   // later never writes internal flash while the RGB panel's buffering is active.
   if (sd_present()) {
-    char* blob = sd_read("/settings.dat");
+    long sz = sd_file_size("/settings.dat");
+    char* blob = sz > 0 ? sd_read("/settings.dat") : nullptr;
     if (blob) {
-      StoredSettings st;
-      memcpy(&st, blob, sizeof(st));
+      StoredSettings st;  // defaults for any bytes the file doesn't cover
+      st.magic = 0;       // a truncated file must never match by chance
+      // Copy only what the file actually holds - never read past the allocation.
+      size_t n = (size_t)sz < sizeof(st) ? (size_t)sz : sizeof(st);
+      memcpy(&st, blob, n);
       free(blob);
       if (st.magic == SETTINGS_MAGIC) {
         g_app.set = st.s;
         g_app.set.expert = false;
+        if (sanitize_settings(g_app.set)) store_settings_blob();
         return;
       }
     }
@@ -269,6 +302,7 @@ void platform_load_settings() {
   if (s_prefs.getBytes("set", &st, sizeof(st)) == sizeof(st) && st.magic == SETTINGS_MAGIC) {
     g_app.set = st.s;
     g_app.set.expert = false;  // Expert mode never survives a restart
+    if (sanitize_settings(g_app.set)) store_settings_blob();
   }
 }
 

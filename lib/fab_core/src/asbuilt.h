@@ -19,8 +19,12 @@
 #include <stdint.h>
 
 #define AB_MAX_BLOCKS 99   // body modules expose well over 48 blocks
-#define AB_MAX_BLOCK_LEN 120
+#define AB_MAX_BLOCK_LEN 128   // PCM blocks are 128 bytes (2017 Fusion 7E0 DE00/DE01)
 #define AB_LINE_BYTES 5
+// Worst-case size of ab_export() text for one module: per block a ";Block N" header
+// plus ceil(len/5) lines of ~22 chars ("7E0G1G1" + 10 hex + checksum + CRLF).
+// ab_export() stops silently when its buffer fills, so callers must size for this.
+#define AB_EXPORT_MAX (AB_MAX_BLOCKS * (16 + ((AB_MAX_BLOCK_LEN + AB_LINE_BYTES - 1) / AB_LINE_BYTES) * 24))
 
 struct AbBlock {
   uint8_t block = 0;                 // 1-based block number (BB)

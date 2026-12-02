@@ -1020,19 +1020,25 @@ static lv_obj_t* tool_body(lv_obj_t* parent) {
 static void tool_odometer(lv_obj_t* parent) {
   const Pal& p = pal();
   lv_obj_t* head = tool_header(parent, LV_SYMBOL_GPS, "Odometer");
-  if (g_app.odoDid) ui_chip(head, g_app.odoDid == 0x404C ? "C2" : "CGEA", p.goldSoft, p.text2);
+  const bool viaPcm = g_app.odoDid == FAB_DID_TOTAL_DISTANCE;
+  if (g_app.odoDid)
+    ui_chip(head, g_app.odoDid == 0x404C ? "C2" : g_app.odoDid == 0x1E00 ? "CGEA" : "PCM/BCM", p.goldSoft, p.text2);
   lv_obj_t* body = tool_body(parent);
   if (g_app.odoKm >= 0) {
     char v[64];
     snprintf(v, sizeof(v), "%ld km   (%ld mi)", g_app.odoKm, (long)(g_app.odoKm * 0.621371f + 0.5f));
     ui_label(body, v, F28, p.text);
+    if (viaPcm)
+      ui_wrap_label(body, "Read from the PCM/BCM total-distance value - the cluster isn't on this bus. "
+                          "Check it against the dash; programming needs the cluster itself.", F12, p.text2);
   } else {
     ui_wrap_label(body, "Read the cluster's stored mileage, or program it for a cluster swap.", F16, p.text2);
   }
   lv_obj_t* btns = ui_row(body);
   lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   ui_button(btns, LV_SYMBOL_DOWNLOAD "  Read", BTN_GOLD, odo_read_cb);
-  ui_button(btns, LV_SYMBOL_UPLOAD "  Program...", BTN_OUTLINE, odo_write_cb);
+  lv_obj_t* prog = ui_button(btns, LV_SYMBOL_UPLOAD "  Program...", BTN_OUTLINE, odo_write_cb);
+  if (viaPcm) lv_obj_add_state(prog, LV_STATE_DISABLED);
   ui_wrap_label(body,
                 "The cluster accepts increases only (anti-rollback). Use the vehicle's TRUE mileage. "
                 "Misrepresenting mileage is illegal - for mileage-matching on a cluster you own.",

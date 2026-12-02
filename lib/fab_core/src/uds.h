@@ -107,6 +107,11 @@ int obd_read_pid(IUdsTransport& t, uint8_t pid, uint8_t* out, size_t cap, uint32
 // The IPC stores the master odometer as a 3-byte km value. C2 clusters use DID
 // 0x404C, CGEA clusters use 0x1E00. uds_read_odometer_km tries both and reports
 // which answered via *didUsed. Returns km (>= 0) or a FabErr (< 0).
+// If the cluster is not reachable (on the 2017 Fusion it is not on the OBD 6/14 bus),
+// it falls back to Ford's total-distance DID DD01 on the PCM, then the BCM, and reports
+// didUsed = FAB_DID_TOTAL_DISTANCE. That value is READ-ONLY: programming the odometer
+// always targets the cluster.
+#define FAB_DID_TOTAL_DISTANCE 0xDD01
 long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed = nullptr, uint32_t timeoutMs = 1000);
 // Writes the vehicle's TRUE mileage in km to `did`. The cluster firmware accepts
 // INCREASES ONLY (NRC 0x31 RequestOutOfRange on any decrease - its anti-rollback

@@ -118,8 +118,8 @@ bool app_import_backup_text(const char* text, char* err, size_t cap) {
       snprintf(err, cap, "No %03X lines in this .ab file", g_app.ab.addr);
       return false;
     }
-    converted.reset(new char[AB_MAX_BLOCKS * 64]);
-    ab_export(*x, converted.get(), AB_MAX_BLOCKS * 64);
+    converted.reset(new char[AB_EXPORT_MAX]);
+    ab_export(*x, converted.get(), AB_EXPORT_MAX);
     text = converted.get();
   }
   AbModule* tmp = new AbModule(g_app.ab);
@@ -377,11 +377,13 @@ static void fail(const char* what, int err) {
 static bool save_backup(const Job& job, bool original, char* pathOut, size_t cap) {
   std::unique_ptr<AbModule> copy(new AbModule(*job.ab));
   if (original) copy->revert();
-  static char text[AB_MAX_BLOCKS * 64];
-  size_t n = ab_export(*copy, text, sizeof(text));
+  // Heap (PSRAM on the tablet), sized for the worst case: a fixed 6 KB buffer silently
+  // truncated large backups (e.g. a PCM with 128-byte blocks) into an incomplete file.
+  std::unique_ptr<char[]> text(new char[AB_EXPORT_MAX]);
+  size_t n = ab_export(*copy, text.get(), AB_EXPORT_MAX);
   char name[64];
   snprintf(name, sizeof(name), "%s_%03X_%s", job.vin[0] ? job.vin : "NOVIN", job.addr, original ? "orig" : "edit");
-  return plat_save_file(name, text, n, pathOut, cap);
+  return plat_save_file(name, text.get(), n, pathOut, cap);
 }
 
 // Module scan shared by the Scan job and by auto-scan-on-connect.
@@ -441,7 +443,12 @@ void app_run_job(const Job& job) {
         benchKnown = plat_dongle_bench_mode(false, false, &benchOn);
       // Connected. Auto-provision like FORScan: read the VIN, then scan every module, so the
       // Modules and As-Built tabs are ready to use without a separate manual scan.
+      // `t` was captured before this job linked (it is null on a first connect, or the
+      // torn-down transport on a reconnect), so fetch the live transport now. Without this
+      // auto-scan silently never ran: no VIN, "No vehicle", and NOVIN backup names.
+      t = plat_transport();
       bool autoScan = job.autoScan && t;
+      LOGI("LINK", "auto-provision %s", autoScan ? "on (VIN + module scan)" : "off");
       char vinbuf[18] = "";
       bool haveVin = false;
       auto found = std::make_shared<std::vector<ScanFound>>();
@@ -583,8 +590,9 @@ void app_run_job(const Job& job) {
       finish([km, did]() {
         g_app.odoKm = km;
         g_app.odoDid = did;
-        char msg[56];
-        snprintf(msg, sizeof(msg), "Odometer: %ld km (%ld mi)", km, (long)(km * 0.621371f + 0.5f));
+        char msg[72];
+        snprintf(msg, sizeof(msg), "Odometer: %ld km (%ld mi)%s", km, (long)(km * 0.621371f + 0.5f),
+                 did == FAB_DID_TOTAL_DISTANCE ? " via PCM/BCM" : "");
         ui_toast(msg);
       });
       break;
@@ -595,6 +603,16 @@ void app_run_job(const Job& job) {
       if (!did) {  // not read yet: detect which DID the cluster uses
         long km = uds_read_odometer_km(*t, &did);
         if (km < 0 || !did) return fail("Write odometer", FAB_ERR_NRC);
+      }
+      // Programming only ever targets the cluster's own odometer DIDs. A value read via the
+      // PCM/BCM fallback (DD01) means the cluster is not reachable on this bus - refuse.
+      if (did != 0x404C && did != 0x1E00) {
+        LOGW("JOB", "odometer program refused: cluster not reachable (did=%04X)", did);
+        finish([]() {
+          ui_toast("Programming needs the instrument cluster, which isn't reachable on this "
+                   "bus (only the PCM/BCM answered).", true);
+        });
+        break;
       }
       post_progress(40, "Programming odometer...", nullptr);
       UdsReply r = uds_write_odometer_km(*t, job.odoKm, did);
@@ -885,6 +903,8 @@ void app_run_job(const Job& job) {
       uds_read_did(*t, 0x726, 0xF190, buf, sizeof(buf), 600);  // VIN @ BCM
       uds_read_did(*t, 0x720, 0x404C, buf, sizeof(buf), 600);  // odometer (C2)
       uds_read_did(*t, 0x720, 0x1E00, buf, sizeof(buf), 600);  // odometer (CGEA)
+      uds_read_did(*t, 0x7E0, FAB_DID_TOTAL_DISTANCE, buf, sizeof(buf), 600);  // total distance @ PCM
+      uds_read_did(*t, 0x726, FAB_DID_TOTAL_DISTANCE, buf, sizeof(buf), 600);  // total distance @ BCM
 
       LOGI("PROBE", "==== network probe done ====");
       char path[64] = "";
