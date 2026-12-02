@@ -174,9 +174,18 @@ bool uds_read_ascii(IUdsTransport& t, uint16_t addr, uint16_t did, char* out, si
 
 bool uds_read_vin(IUdsTransport& t, char vin[18]) {
   uint8_t buf[64];
-  // 1) UDS: PCM, DID F190
-  UdsReply r = uds_read_did(t, 0x7E0, 0xF190, buf, sizeof(buf), 1000);
-  if (r.ok() && r.len >= 17 && clean_ascii(buf + (r.len - 17), 17, vin, 18) && strlen(vin) == 17) return true;
+  // 1) UDS DID F190 on the modules that carry the VIN and are reachable on the OBD
+  //    bus: PCM, then BCM. Some modules only return F190 in an extended session, so
+  //    if the default-session read is refused/ignored, open session 0x03 and retry.
+  const uint16_t didAddrs[] = {0x7E0, 0x726};
+  for (uint16_t addr : didAddrs) {
+    UdsReply r = uds_read_did(t, addr, 0xF190, buf, sizeof(buf), 1000);
+    if (!r.ok()) {
+      uds_session(t, addr, 0x03);
+      r = uds_read_did(t, addr, 0xF190, buf, sizeof(buf), 1000);
+    }
+    if (r.ok() && r.len >= 17 && clean_ascii(buf + (r.len - 17), 17, vin, 18) && strlen(vin) == 17) return true;
+  }
   // 2) OBD-II: mode 09 PID 02, functional request, PCM answers on 0x7E8
   uint8_t req[2] = {0x09, 0x02};
   int n = t.request(0x7DF, 0x7E8, req, 2, buf, sizeof(buf), 1000);
@@ -186,6 +195,11 @@ bool uds_read_vin(IUdsTransport& t, char vin[18]) {
 }
 
 // --- Diagnostic Trouble Codes (DTCs) ---------------------------------------
+
+// ISO 14229 DTC status bits that mean a genuine fault (not a "test not completed"
+// / housekeeping state): testFailed(0x01) | failedThisCycle(0x02) | pending(0x04)
+// | confirmed(0x08) | failedSinceClear(0x20).
+#define FAB_DTC_FAULT_MASK 0x2F
 
 void dtc_format(const DtcCode& c, char* out, size_t cap) {
   static const char kLetter[4] = {'P', 'C', 'B', 'U'};
@@ -342,18 +356,19 @@ int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* 
   // payload: [statusAvailabilityMask(1)] then N * [DTC(3) + status(1)]
   // A valid 0x59/0x02 response with no stored codes is just the mask byte (len 1).
   if (r.len < 5) return 0;                          // mask only (or too short) => no codes
-  // The records must fill the payload cleanly after the 1-byte mask; a ragged
-  // remainder means the multi-frame response was truncated/corrupted — don't
-  // manufacture codes out of partial bytes.
-  if (((size_t)r.len - 1) % 4 != 0) return FAB_ERR_PROTOCOL;
   int n = 0;
   for (size_t i = 1; i + 4 <= (size_t)r.len && (size_t)n < cap; i += 4) {
     DtcCode c;
     c.b[0] = buf[i]; c.b[1] = buf[i + 1]; c.b[2] = buf[i + 2];
     c.status = buf[i + 3];
-    // Skip implausible records: DTC 0x000000 is "no code", and a genuinely stored
-    // code always has at least one status bit set (we asked with mask 0xFF).
-    if ((c.b[0] == 0 && c.b[1] == 0 && c.b[2] == 0) || c.status == 0) continue;
+    if (c.b[0] == 0 && c.b[1] == 0 && c.b[2] == 0) continue;   // null DTC slot
+    // A module queried with a permissive mask returns every DTC it can report,
+    // most in a "test not completed this cycle / since clear" state (status bits
+    // 0x40 / 0x10) that are NOT faults. Count a code only when a genuine fault
+    // bit is set: testFailed(0x01), failedThisCycle(0x02), pending(0x04),
+    // confirmed(0x08), or failedSinceClear(0x20)  ==  mask 0x2F. This matches
+    // what FORScan/IDS show (a clean car reads zero), filtering the phantoms.
+    if ((c.status & FAB_DTC_FAULT_MASK) == 0) continue;
     out[n++] = c;
   }
   return n;

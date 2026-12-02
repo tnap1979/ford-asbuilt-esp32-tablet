@@ -7,6 +7,25 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1024] — 2026-12-02
+
+Field-bug fixes from the first vehicle test, pinpointed with the 1023 UDS trace.
+
+- **Phantom DTCs fixed.** The scan asked each module for status mask `0xFF`, so modules
+  returned every DTC they can report in a "test-not-completed" state (status `0x40`/`0x50`,
+  no fault bits) — decoded as bogus `P0011`/`C1001`/… on a car with zero real faults.
+  `uds_read_dtcs` now counts a code only when a genuine fault bit is set (`0x2F`:
+  testFailed / failedThisCycle / pending / confirmed / failedSinceClear), matching
+  FORScan — a clean car reads zero.
+- **VIN read hardened.** Try DID `F190` on PCM then BCM, each with an extended-session
+  (0x10 03) retry if the default-session read is ignored, before the OBD mode-09 fallback.
+
+> Known limitation (next up): modules behind the gateway (GWM `716`) — the instrument
+> cluster `720` (odometer), ABS, RCM, steering, TCU, etc. — don't answer direct requests,
+> so the scan sees only the 4 OBD-direct modules and odometer read fails. Needs gateway
+> routing. The reboot/bootloop seen in testing was a **brownout** (`reset=9`), i.e. power,
+> not firmware.
+
 ## [tablet build 1023] — 2026-12-02
 
 On-device diagnostic logger + instrumentation to chase field bugs (no-VIN, bogus
