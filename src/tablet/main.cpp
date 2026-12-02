@@ -130,7 +130,9 @@ void loop() {
     app_wifi_save_current();   // remember this network for one-tap reconnect
     dbg_crumb(46);
   }
-  dbg_crumb(30); platform_drain_ui();
+  // While an upload is being flashed the panel is torn down: don't run posted UI work
+  // (page rebuilds) against it - that tripped the interrupt watchdog before the clean reboot.
+  dbg_crumb(30); if (!ota_flashing()) platform_drain_ui();
   dbg_crumb(31); motion_poll();
   dbg_crumb(32); platform_console_poll();
   dbg_crumb(33); ota_loop();  // keep WiFi up and serve firmware uploads

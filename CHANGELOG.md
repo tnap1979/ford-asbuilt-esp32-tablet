@@ -7,6 +7,15 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1036 + dongle v0.46] — 2026-12-02
+
+First release delivered entirely over the air (GitHub self-update on both devices).
+
+- Tablet: posted UI work is held while an upload is being flashed, so the reboot after a
+  WiFi upload is a clean restart instead of an interrupt-watchdog reset.
+- Dongle on USB with no OBD power now reports "USB power" (BR_STATUS flag 0x10) instead of
+  a meaningless ~1 V reading; the tablet power popup and OLED ticker show it as such.
+
 ## [tablet build 1035 + dongle v0.45] — 2026-12-02
 
 **Over-the-air updates that actually work, on both devices.**

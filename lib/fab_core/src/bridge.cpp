@@ -99,6 +99,7 @@ bool BridgeClient::status(BridgeStatus& st) {
   st.battValid = p[0] & 2;
   st.bus2On = p[0] & 4;
   st.bench = p[0] & 8;
+  st.usbOnly = p[0] & 16;
   st.supplyV = (uint16_t)(p[1] | (p[2] << 8)) / 1000.0f;
   st.battV = (uint16_t)(p[3] | (p[4] << 8)) / 1000.0f;
   st.bus2Kbps = (uint16_t)(p[5] | (p[6] << 8));

@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1035
+#define FW_BUILD 1036
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -158,6 +158,7 @@ struct AppState {
   // Dongle power status (polled quietly every 5 s while linked; see app_poll_dongle_status).
   bool dstatKnown = false;        // dongle answered a status request
   bool dstatSupplyValid = false, dstatBattValid = false, dstatBus2 = false;
+  bool dstatUsbOnly = false;      // dongle measures its supply and there's no OBD 12 V (USB only)
   float dstatSupplyV = 0, dstatBattV = 0;
   uint16_t dstatBus2Kbps = 0;
   uint8_t dstatBus2Mods = 0;

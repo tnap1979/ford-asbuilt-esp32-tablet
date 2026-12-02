@@ -31,6 +31,7 @@ struct BridgeStatus {
   bool battValid = false;    // PCM reported the battery voltage recently
   bool bus2On = false;       // second CAN bus detected / enabled
   bool bench = false;        // bench-sim broadcast mode
+  bool usbOnly = false;      // dongle supply sensing says no OBD 12 V (running from USB)
   float supplyV = 0, battV = 0;
   uint16_t bus2Kbps = 0;
   uint8_t bus2Mods = 0, canBus = 1;

@@ -990,6 +990,7 @@ void app_run_job(const Job& job) {
         if (!ok) return;
         g_app.dstatKnown = true;
         g_app.dstatSupplyValid = st.supplyValid;
+        g_app.dstatUsbOnly = st.usbOnly;
         g_app.dstatBattValid = st.battValid;
         g_app.dstatBus2 = st.bus2On;
         g_app.dstatSupplyV = st.supplyV;

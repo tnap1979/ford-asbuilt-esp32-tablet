@@ -377,14 +377,18 @@ static void fill_power_popup() {
     return;
   }
   float v = 0; bool sup = false;
-  if (power_volts(&v, &sup)) {
+  if (g_app.dstatUsbOnly && !g_app.dstatBattValid) {
+    ui_label(s_infoBody, LV_SYMBOL_USB "  USB power", F28, p.text2);
+    ui_label(s_infoBody, "No 12 V from the OBD port - the dongle is running on USB", F16, p.text2);
+  } else if (power_volts(&v, &sup)) {
     snprintf(t, sizeof(t), LV_SYMBOL_CHARGE "  %.1f V", v);
     ui_label(s_infoBody, t, F28, volt_color(v));
     ui_label(s_infoBody, volt_verdict(v), F16, volt_color(v));
   } else {
     ui_label(s_infoBody, LV_SYMBOL_CHARGE "  -- V", F28, p.text2);
   }
-  if (g_app.dstatSupplyValid) snprintf(t, sizeof(t), "Dongle OBD supply (pin 16):  %.2f V", g_app.dstatSupplyV);
+  if (g_app.dstatUsbOnly) snprintf(t, sizeof(t), "Dongle OBD supply:  none (USB only)");
+  else if (g_app.dstatSupplyValid) snprintf(t, sizeof(t), "Dongle OBD supply (pin 16):  %.2f V", g_app.dstatSupplyV);
   else snprintf(t, sizeof(t), "Dongle OBD supply:  not measured (ADC D32 jumper)");
   ui_label(s_infoBody, t, F16, p.text);
   if (g_app.dstatBattValid) snprintf(t, sizeof(t), "Car battery (reported by PCM):  %.2f V", g_app.dstatBattV);

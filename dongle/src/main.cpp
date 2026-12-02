@@ -26,7 +26,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.45 [VEHICLE-SAFE + DUAL CAN + OLED + VSENSE + FOTA]"
+#define FIRMWARE_VERSION     "v0.46 [VEHICLE-SAFE + DUAL CAN + OLED + VSENSE + FOTA]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3198,7 +3198,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 45;           // firmware 0.45
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 46;           // firmware 0.46
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3239,13 +3239,16 @@ static void fabbr_serve() {
     }
     if (type == FABBR_STATUS) {
         // Power + bus status for the tablet's status bar / power popup.
-        const bool supOk  = g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v > 0.5f;
+        // Below 6 V the divider is only seeing USB back-feed: no OBD power at all.
+        const bool usbOnly = g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v < 6.0f;
+        const bool supOk  = g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v >= 6.0f;
         const bool battOk = g_batt_v > 0.5f && (millis() - g_batt_ms) < 30000U;
         uint16_t smv = supOk ? (uint16_t)(g_supply_v * 1000.0f) : 0;
         uint16_t bmv = battOk ? (uint16_t)(g_batt_v * 1000.0f) : 0;
         uint8_t mods = 0;
         for (uint8_t i = 0; i < g_route_n; i++) mods += (g_routes[i].bus == 2);
-        p[0] = (supOk ? 1 : 0) | (battOk ? 2 : 0) | (g_bus2_enabled ? 4 : 0) | (g_bench_broadcast ? 8 : 0);
+        p[0] = (supOk ? 1 : 0) | (battOk ? 2 : 0) | (g_bus2_enabled ? 4 : 0) | (g_bench_broadcast ? 8 : 0) |
+               (usbOnly ? 16 : 0);
         p[1] = (uint8_t)smv; p[2] = (uint8_t)(smv >> 8);
         p[3] = (uint8_t)bmv; p[4] = (uint8_t)(bmv >> 8);
         p[5] = (uint8_t)g_bus2_kbps; p[6] = (uint8_t)(g_bus2_kbps >> 8);
@@ -3494,7 +3497,8 @@ static int  g_ticker_x = 128;
 static void oled_build_ticker() {
     char clk[24], v[16], ip[20];
     fmt_clock(clk, sizeof(clk), true);
-    if (g_supply_v > 0.5f) snprintf(v, sizeof(v), "OBD %.1fV", g_supply_v);
+    if (g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v < 6.0f) snprintf(v, sizeof(v), "USB power");
+    else if (g_supply_v > 0.5f) snprintf(v, sizeof(v), "OBD %.1fV", g_supply_v);
     else if (g_batt_v > 0.5f) snprintf(v, sizeof(v), "%.1fV", g_batt_v);
     else snprintf(v, sizeof(v), "--.-V");
     IPAddress a = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
