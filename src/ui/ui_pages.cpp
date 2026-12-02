@@ -1655,6 +1655,7 @@ static void diag_append_line(const char* line, void* ud) {
 
 static void tool_diagnostics(lv_obj_t* parent) {
   const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_LIST, "Diagnostics Log");
   lv_obj_t* c = ui_card(parent);
   char head[96];
   snprintf(head, sizeof(head), "Diagnostic Log  (%u lines, %u total)",

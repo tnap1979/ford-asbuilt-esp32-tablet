@@ -23,7 +23,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.43 [VEHICLE-SAFE + AUTO DUAL CAN + OLED + VSENSE]"
+#define FIRMWARE_VERSION     "v0.44 [VEHICLE-SAFE + AUTO DUAL CAN + OLED + VSENSE]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3118,7 +3118,7 @@ static void handle_api_odometer() {
 static const char* FABBR_SVC = "fab10001-5a3e-4c1b-9f0d-6f0a7c2e1b01";
 static const char* FABBR_RXC = "fab10002-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // tablet -> dongle (write)
 static const char* FABBR_TXC = "fab10003-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // dongle -> tablet (notify)
-enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04 };
+enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05 };
 
 static uint8_t fabbr_crc8(const uint8_t* d, size_t n) {
     uint8_t c = 0;
@@ -3178,7 +3178,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 43;           // firmware 0.43
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 44;           // firmware 0.44
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3200,6 +3200,23 @@ static void fabbr_serve() {
         }
         p[0] = g_bench_broadcast ? 1 : 0;
         fabbr_notify(out, fabbr_build(FABBR_MODE | 0x80, seq, p, 1, out));
+        return;
+    }
+    if (type == FABBR_STATUS) {
+        // Power + bus status for the tablet's status bar / power popup.
+        const bool supOk  = g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v > 0.5f;
+        const bool battOk = g_batt_v > 0.5f && (millis() - g_batt_ms) < 30000U;
+        uint16_t smv = supOk ? (uint16_t)(g_supply_v * 1000.0f) : 0;
+        uint16_t bmv = battOk ? (uint16_t)(g_batt_v * 1000.0f) : 0;
+        uint8_t mods = 0;
+        for (uint8_t i = 0; i < g_route_n; i++) mods += (g_routes[i].bus == 2);
+        p[0] = (supOk ? 1 : 0) | (battOk ? 2 : 0) | (g_bus2_enabled ? 4 : 0) | (g_bench_broadcast ? 8 : 0);
+        p[1] = (uint8_t)smv; p[2] = (uint8_t)(smv >> 8);
+        p[3] = (uint8_t)bmv; p[4] = (uint8_t)(bmv >> 8);
+        p[5] = (uint8_t)g_bus2_kbps; p[6] = (uint8_t)(g_bus2_kbps >> 8);
+        p[7] = mods;
+        p[8] = g_can_bus ? g_can_bus : 1;
+        fabbr_notify(out, fabbr_build(FABBR_STATUS | 0x80, seq, p, 9, out));
         return;
     }
     if (type == FABBR_UDS) {

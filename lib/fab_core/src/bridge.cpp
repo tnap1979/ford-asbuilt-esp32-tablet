@@ -91,6 +91,22 @@ bool BridgeClient::benchMode(bool on, bool set, bool* result) {
   return true;
 }
 
+bool BridgeClient::status(BridgeStatus& st) {
+  int n = exchange(BR_STATUS, nullptr, 0, 1500);
+  if (n < 9) return false;
+  const uint8_t* p = parser_.payload;
+  st.supplyValid = p[0] & 1;
+  st.battValid = p[0] & 2;
+  st.bus2On = p[0] & 4;
+  st.bench = p[0] & 8;
+  st.supplyV = (uint16_t)(p[1] | (p[2] << 8)) / 1000.0f;
+  st.battV = (uint16_t)(p[3] | (p[4] << 8)) / 1000.0f;
+  st.bus2Kbps = (uint16_t)(p[5] | (p[6] << 8));
+  st.bus2Mods = p[7];
+  st.canBus = p[8];
+  return true;
+}
+
 int BridgeClient::request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
                           uint8_t* resp, size_t respCap, uint32_t timeoutMs) {
   if (reqLen + 6 > BRIDGE_MAX_PAYLOAD) return FAB_ERR_OVERFLOW;

@@ -21,6 +21,18 @@ enum BridgeType : uint8_t {
   BR_CAN_CFG = 0x02,  // {kbpsLo, kbpsHi} -> {status}
   BR_UDS = 0x03,      // {txLo,txHi,rxLo,rxHi,toLo,toHi, request...} -> {status(int8), response...}
   BR_MODE = 0x04,     // {on} set (or empty to query) -> {benchBroadcast(0/1)}  dongle bench-sim broadcast toggle
+  BR_STATUS = 0x05,   // {} -> {flags, supply_mV(2), batt_mV(2), bus2Kbps(2), bus2Mods, canBus}  (dongle v0.44+)
+};
+
+// Dongle power / bus status (BR_STATUS reply).
+struct BridgeStatus {
+  bool supplyValid = false;  // dongle measured its own OBD supply (ADC jumper fitted + calibrated)
+  bool battValid = false;    // PCM reported the battery voltage recently
+  bool bus2On = false;       // second CAN bus detected / enabled
+  bool bench = false;        // bench-sim broadcast mode
+  float supplyV = 0, battV = 0;
+  uint16_t bus2Kbps = 0;
+  uint8_t bus2Mods = 0, canBus = 1;
 };
 
 uint8_t bridge_crc8(const uint8_t* d, size_t n);
@@ -55,6 +67,8 @@ class BridgeClient : public IUdsTransport {
   // Set (or query, with set=false) the dongle's bench-sim broadcast mode.
   // Returns true on a valid reply; *result (if given) = resulting broadcast state.
   bool benchMode(bool on, bool set, bool* result);
+  // Power + bus status. False if the dongle doesn't answer (older firmware).
+  bool status(BridgeStatus& st);
   int request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
               uint8_t* resp, size_t respCap, uint32_t timeoutMs) override;
  private:

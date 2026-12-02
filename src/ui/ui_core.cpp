@@ -1,5 +1,6 @@
 #include "ui_internal.h"
 #include "../app/fab_log.h"
+#include "fab_platform.h"
 #include <stdlib.h>
 #include <string>
 #include <vector>
@@ -320,6 +321,10 @@ static lv_obj_t* s_ipLabel = nullptr;
 static lv_obj_t* s_wifiBars = nullptr;
 static lv_obj_t* s_btIcon = nullptr;
 static lv_obj_t* s_canIcon = nullptr;
+static lv_obj_t* s_voltBox = nullptr;    // status-bar power readout (tap -> power popup)
+static lv_obj_t* s_voltIcon = nullptr;
+static lv_obj_t* s_voltLabel = nullptr;
+static lv_obj_t* s_pwrBody = nullptr;    // open power popup body (refreshed live), or nullptr
 
 static void goto_settings_cb(lv_event_t*) { g_app.page = Page::Settings; ui_rebuild(); }
 static void goto_link_cb(lv_event_t*) { g_app.page = Page::Link; ui_rebuild(); }
@@ -329,10 +334,108 @@ static void goto_link_cb(lv_event_t*) { g_app.page = Page::Link; ui_rebuild(); }
 // buffer swap -- which shows as a once-a-second flash. So only touch an object when its
 // value actually changed. These reset in ui_rebuild so a fresh top bar repaints once.
 static int s_stLevel = -2, s_stBt = -1, s_stCan = -1;
+static int s_stVolt = -2;   // last shown voltage in 0.1 V, -1 = none
 static char s_stIp[20] = "\x01";
+
+// Best voltage to show: the dongle's own OBD supply if it measures it, else the car
+// battery reported by the PCM. Returns false if neither is known / fresh (15 s).
+static bool power_volts(float* v, bool* fromSupply) {
+  if (!g_app.dstatKnown || fab_millis() - g_app.dstatMs > 15000U) return false;
+  if (g_app.dstatSupplyValid) { *v = g_app.dstatSupplyV; *fromSupply = true; return true; }
+  if (g_app.dstatBattValid)   { *v = g_app.dstatBattV;   *fromSupply = false; return true; }
+  return false;
+}
+static lv_color_t volt_color(float v) {
+  const Pal& p = pal();
+  if (v < 11.8f) return p.red;           // low: engine-off drain / weak battery
+  if (v > 15.0f) return p.red;           // over-voltage
+  return p.gold;
+}
+static const char* volt_verdict(float v) {
+  if (v < 11.8f) return "LOW - charge or start the engine";
+  if (v < 12.4f) return "OK (engine off, partly charged)";
+  if (v < 13.2f) return "GOOD (engine off)";
+  if (v <= 14.8f) return "CHARGING (engine running)";
+  return "HIGH - check the charging system";
+}
+
+static void fill_power_popup() {
+  if (!s_pwrBody) return;
+  const Pal& p = pal();
+  lv_obj_clean(s_pwrBody);
+  const bool linked = g_app.linkStatus == LinkStatus::Connected &&
+                      (g_app.linkKind == LinkKind::BleDongle || g_app.linkKind == LinkKind::WifiDongle);
+  char t[96];
+  if (!linked) {
+    ui_wrap_label(s_pwrBody, "Not connected to the dongle. Connect on the Link tab to see the "
+                             "OBD supply and battery voltage.", F16, p.text2);
+    return;
+  }
+  if (!g_app.dstatKnown) {
+    ui_wrap_label(s_pwrBody, "Waiting for the dongle... (needs dongle firmware v0.44 or newer)", F16, p.text2);
+    return;
+  }
+  float v = 0; bool sup = false;
+  if (power_volts(&v, &sup)) {
+    snprintf(t, sizeof(t), LV_SYMBOL_CHARGE "  %.1f V", v);
+    ui_label(s_pwrBody, t, F28, volt_color(v));
+    ui_label(s_pwrBody, volt_verdict(v), F16, volt_color(v));
+  } else {
+    ui_label(s_pwrBody, LV_SYMBOL_CHARGE "  -- V", F28, p.text2);
+  }
+  if (g_app.dstatSupplyValid) snprintf(t, sizeof(t), "Dongle OBD supply (pin 16):  %.2f V", g_app.dstatSupplyV);
+  else snprintf(t, sizeof(t), "Dongle OBD supply:  not measured (ADC D32 jumper)");
+  ui_label(s_pwrBody, t, F16, p.text);
+  if (g_app.dstatBattValid) snprintf(t, sizeof(t), "Car battery (reported by PCM):  %.2f V", g_app.dstatBattV);
+  else snprintf(t, sizeof(t), "Car battery (PCM):  no reading - ignition on?");
+  ui_label(s_pwrBody, t, F16, p.text);
+  if (g_app.dstatBus2) snprintf(t, sizeof(t), "Second CAN bus:  %u kbit/s, %u module%s", g_app.dstatBus2Kbps,
+                                g_app.dstatBus2Mods, g_app.dstatBus2Mods == 1 ? "" : "s");
+  else snprintf(t, sizeof(t), "Second CAN bus:  not detected");
+  ui_label(s_pwrBody, t, F14, p.text2);
+  snprintf(t, sizeof(t), "Dongle mode:  %s", g_app.dongleBench ? "BENCH SIM (broadcasting)" : "Vehicle-safe (passive)");
+  ui_label(s_pwrBody, t, F14, g_app.dongleBench ? p.red : p.text2);
+  snprintf(t, sizeof(t), "Updated %lu s ago", (unsigned long)((fab_millis() - g_app.dstatMs) / 1000));
+  ui_label(s_pwrBody, t, F12, p.text2);
+}
+static void power_close_cb(lv_event_t*) { s_pwrBody = nullptr; ui_modal_close(); }
+static void power_refresh_cb(lv_event_t*) { app_poll_dongle_status(true); }
+static void power_open_cb(lv_event_t*) {
+  const Pal& p = pal();
+  lv_obj_t* body = ui_modal_open(LV_SYMBOL_CHARGE "  Power", false);
+  // Close (X) top-right of the panel, plus Refresh / Close buttons at the bottom.
+  lv_obj_t* x = ui_button(lv_obj_get_parent(body), LV_SYMBOL_CLOSE, BTN_GHOST, power_close_cb);
+  lv_obj_add_flag(x, LV_OBJ_FLAG_FLOATING);
+  lv_obj_align(x, LV_ALIGN_TOP_RIGHT, 0, -6);
+  s_pwrBody = ui_col(body, 8);
+  lv_obj_set_flex_grow(s_pwrBody, 1);
+  lv_obj_t* btns = ui_row(body, 10);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, LV_SYMBOL_REFRESH "  Refresh", BTN_OUTLINE, power_refresh_cb);
+  ui_button(btns, LV_SYMBOL_CLOSE "  Close", BTN_GOLD, power_close_cb);
+  (void)p;
+  app_poll_dongle_status(true);
+  fill_power_popup();
+}
 
 static void update_status() {
   const Pal& p = pal();
+  app_poll_dongle_status(false);
+  if (s_voltLabel) {
+    float v = 0; bool sup = false;
+    int tenths = power_volts(&v, &sup) ? (int)(v * 10.0f + 0.5f) : -1;
+    if (tenths != s_stVolt) {
+      s_stVolt = tenths;
+      char t[12];
+      if (tenths >= 0) snprintf(t, sizeof(t), "%d.%dV", tenths / 10, tenths % 10);
+      else snprintf(t, sizeof(t), "--V");
+      lv_label_set_text(s_voltLabel, t);
+      lv_color_t c = tenths >= 0 ? volt_color(v) : p.text2;
+      lv_obj_set_style_text_color(s_voltLabel, c, 0);
+      lv_obj_set_style_text_color(s_voltIcon, c, 0);
+    }
+  }
+  if (s_pwrBody) fill_power_popup();
   if (s_wifiBars) {
     int level = plat_wifi_level();  // -1 = not connected, else 0..4
     if (level != s_stLevel) {
@@ -413,6 +516,20 @@ static void build_topbar(lv_obj_t* parent) {
   lv_obj_set_ext_click_area(s_wifiBars, 10);
   lv_obj_add_event_cb(s_wifiBars, goto_settings_cb, LV_EVENT_CLICKED, nullptr);
 
+  // Power: car / OBD voltage from the dongle -> tap opens the power popup
+  s_voltBox = ui_box(st);
+  lv_obj_set_size(s_voltBox, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(s_voltBox, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(s_voltBox, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(s_voltBox, 4, 0);
+  s_voltIcon = ui_label(s_voltBox, LV_SYMBOL_CHARGE, F20, p.text2);
+  s_voltLabel = ui_label(s_voltBox, "--V", F16, p.text2);
+  lv_obj_clear_flag(s_voltIcon, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_clear_flag(s_voltLabel, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_flag(s_voltBox, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_ext_click_area(s_voltBox, 12);
+  lv_obj_add_event_cb(s_voltBox, power_open_cb, LV_EVENT_CLICKED, nullptr);
+
   // Bluetooth -> tap opens the Link screen (BLE dongle lives there)
   s_btIcon = ui_label(st, LV_SYMBOL_BLUETOOTH, F20, p.text2);
   lv_obj_add_flag(s_btIcon, LV_OBJ_FLAG_CLICKABLE);
@@ -489,6 +606,9 @@ void ui_rebuild() {
   lv_obj_clean(scr);
   s_busy = nullptr;
   s_ipLabel = s_wifiBars = s_btIcon = s_canIcon = nullptr;  // recreated by build_topbar below
+  s_voltBox = s_voltIcon = s_voltLabel = nullptr;
+  s_pwrBody = nullptr;
+  s_stVolt = -2;
   s_stLevel = -2; s_stBt = -1; s_stCan = -1; s_stIp[0] = '\x01'; s_stIp[1] = 0;  // force one repaint
   lv_obj_set_style_bg_color(scr, p.bg, 0);
   lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
@@ -572,6 +692,7 @@ void ui_toast(const char* text, bool error) {
 static lv_obj_t* s_modal = nullptr;
 
 void ui_modal_close() {
+  s_pwrBody = nullptr;   // the power popup's body dies with any modal
   if (s_modal) {
     lv_obj_del(s_modal);
     s_modal = nullptr;

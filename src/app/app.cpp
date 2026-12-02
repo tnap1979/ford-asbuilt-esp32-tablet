@@ -1,3 +1,4 @@
+#include "bridge.h"
 #include "app.h"
 #include "fab_platform.h"
 #include "fab_log.h"
@@ -328,6 +329,22 @@ void app_set_dongle_mode(bool benchOn) {
   snprintf(g_app.busyText, sizeof(g_app.busyText), "Switching dongle mode...");
   plat_inhibit_sleep(true);
   ui_refresh();
+  plat_enqueue(job);
+}
+
+// Quiet status poll: no busy bar, no toast. Only when linked to a dongle and idle, so it
+// never delays a user job (the worker runs jobs in order).
+void app_poll_dongle_status(bool force) {
+  const bool dongle = g_app.linkStatus == LinkStatus::Connected &&
+                      (g_app.linkKind == LinkKind::BleDongle || g_app.linkKind == LinkKind::WifiDongle);
+  if (!dongle) { g_app.dstatKnown = false; return; }
+  if (g_app.busy || g_app.dstatPending) return;
+  static uint32_t s_last = 0;
+  if (!force && fab_millis() - s_last < 5000U) return;
+  s_last = fab_millis();
+  Job job;
+  job.kind = JobKind::DongleStatus;
+  g_app.dstatPending = true;
   plat_enqueue(job);
 }
 
@@ -870,6 +887,26 @@ void app_run_job(const Job& job) {
       if (!ps.read) return fail("PATS read", a.len);
       snprintf(ps.note, sizeof(ps.note), "Config read from BCM 726");
       finish([ps]() { g_app.pats = ps; ui_toast("PATS / immobilizer config read"); });
+      break;
+    }
+    case JobKind::DongleStatus: {
+      BridgeStatus st;
+      bool ok = plat_dongle_status(&st);
+      plat_post_ui([ok, st]() {           // silent: doesn't touch busy or show toasts
+        g_app.dstatPending = false;
+        if (!ok) return;
+        g_app.dstatKnown = true;
+        g_app.dstatSupplyValid = st.supplyValid;
+        g_app.dstatBattValid = st.battValid;
+        g_app.dstatBus2 = st.bus2On;
+        g_app.dstatSupplyV = st.supplyV;
+        g_app.dstatBattV = st.battV;
+        g_app.dstatBus2Kbps = st.bus2Kbps;
+        g_app.dstatBus2Mods = st.bus2Mods;
+        g_app.dstatMs = fab_millis();
+        g_app.dongleBench = st.bench;
+        g_app.dongleBenchKnown = true;
+      });
       break;
     }
     case JobKind::SetDongleMode: {

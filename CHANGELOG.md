@@ -7,6 +7,20 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1033 + dongle v0.44] — 2026-12-02
+
+- **Voltage in the status bar.** New bridge message `BR_STATUS` (0x05): the dongle reports
+  its own OBD supply (ADC jumper), the PCM's battery reading, second-bus state and mode.
+  The tablet polls it quietly every 5 s while linked (no busy bar, never ahead of a user
+  job) and shows a lightning icon + volts in the top bar - gold when normal, red below
+  11.8 V or above 15 V, `--V` when unknown.
+- **Power popup.** Tap the voltage: large reading with a plain-English verdict (low /
+  engine off / charging / high), OBD supply and car battery separately, second-bus status,
+  dongle mode and how fresh the data is. Closes with the X or the Close button; Refresh
+  re-polls.
+- **Diagnostics tool had no way back** to the Tools menu; it now has the same
+  `< Tools` header as every other tool.
+
 ## [dongle v0.43] — 2026-12-02
 
 - **OLED froze after a while (fixed).** The driver counted every I2C error since boot and

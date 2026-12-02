@@ -72,6 +72,8 @@ int plat_list_backups(uint16_t, char* out, size_t cap) {
 bool plat_vin_online(const char*, VehicleId&, char* err, size_t cap) { snprintf(err, cap, "No internet in the simulator"); return false; }
 void plat_inhibit_sleep(bool) {}
 bool plat_save_log_sd(char* pathOut, size_t cap) { if (pathOut && cap) pathOut[0] = 0; return false; }
+bool plat_dongle_bench_mode(bool, bool, bool*) { return false; }
+bool plat_dongle_status(BridgeStatus*) { return false; }
 void dbg_crumb(uint32_t) {}
 void plat_fota_start() { ui_toast("FOTA hotspot would start on the tablet", false); }
 void plat_sd_status(char* out, size_t cap) { snprintf(out, cap, "Simulated card - 2 themes from /themes"); }

@@ -123,6 +123,12 @@ bool link_bench_mode(bool on, bool set, bool* result) {
   return b->benchMode(on, set, result);
 }
 
+bool link_dongle_status(BridgeStatus* st) {
+  BridgeClient* b = active_bridge();
+  if (!b || !st) return false;
+  return b->status(*st);
+}
+
 void link_disconnect() {
   switch (s_kind) {
     case LinkKind::DirectCan: s_twai.end(); break;
