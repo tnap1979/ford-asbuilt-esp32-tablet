@@ -42,7 +42,8 @@ static const uint8_t kFont[95][5] PROGMEM = {
 class Display {
  public:
   bool begin(int sda, int scl, bool sh1106) {
-    sh1106_ = sh1106;
+    sh1106_ = sh1106; sda_ = sda; scl_ = scl; fail_ = 0;
+    memset(sent_, 0, sizeof(sent_));
     Wire.begin(sda, scl, 400000);
     Wire.setTimeOut(20);                       // never hang the loop on a stuck bus
     for (uint8_t a : {(uint8_t)0x3C, (uint8_t)0x3D}) {
@@ -125,35 +126,54 @@ class Display {
     while (!(dirty_ & (1 << p))) p = (uint8_t)((p + 1) & 7);
     next_ = (uint8_t)((p + 1) & 7);
     const uint8_t colOff = sh1106_ ? 2 : 0;
-    cmd(0xB0 | p);
-    cmd(0x00 | (colOff & 0x0F));
-    cmd(0x10 | (colOff >> 4));
+    bool ok = cmd(0xB0 | p) && cmd(0x00 | (colOff & 0x0F)) && cmd(0x10 | (colOff >> 4));
     const uint8_t* src = fb_ + p * 128;
-    for (int i = 0; i < 128; i += 16) {        // 16-byte chunks fit the Wire buffer
+    for (int i = 0; ok && i < 128; i += 16) {  // 16-byte chunks fit the Wire buffer
       Wire.beginTransmission(addr_);
       Wire.write(0x40);
       Wire.write(src + i, 16);
-      if (Wire.endTransmission() != 0) { fail_++; break; }
+      ok = (Wire.endTransmission() == 0);
     }
-    memcpy(sent_ + p * 128, src, 128);
-    dirty_ &= ~(1 << p);
-    if (fail_ > 20) addr_ = 0;                 // display unplugged: stop touching the bus
+    if (ok) {
+      fail_ = 0;                               // only CONSECUTIVE failures count
+      memcpy(sent_ + p * 128, src, 128);
+      dirty_ &= ~(1 << p);
+    } else if (++fail_ >= 40) {
+      addr_ = 0;                               // display unplugged; reprobe() restores it
+      fail_ = 0;
+    }
     return dirty_ != 0;
   }
 
  private:
-  void cmd(uint8_t c) {
+  bool cmd(uint8_t c) {
     Wire.beginTransmission(addr_);
     Wire.write(0x00);
     Wire.write(c);
-    if (Wire.endTransmission() != 0) fail_++;
+    return Wire.endTransmission() == 0;
   }
+ public:
+  // Called every few seconds while no display is active: re-detect and re-initialise.
+  bool reprobe() {
+    if (addr_) return true;
+    for (uint8_t a : {(uint8_t)0x3C, (uint8_t)0x3D}) {
+      Wire.beginTransmission(a);
+      if (Wire.endTransmission() == 0) {
+        Wire.end();
+        addr_ = 0;
+        return begin(sda_, scl_, sh1106_);
+      }
+    }
+    return false;
+  }
+ private:
   uint8_t fb_[1024] = {0};
   uint8_t sent_[1024] = {0};
   uint8_t addr_ = 0;
   uint8_t dirty_ = 0;
   uint8_t next_ = 0;
   uint16_t fail_ = 0;
+  int sda_ = 21, scl_ = 22;
   bool sh1106_ = false;
 };
 

@@ -7,6 +7,17 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.43] — 2026-12-02
+
+- **OLED froze after a while (fixed).** The driver counted every I2C error since boot and
+  switched the display off after 20 in total, so occasional noise eventually stopped the
+  screen (`/api/oled` reported `present:false` on a working display). It now only gives up
+  after 40 consecutive failed pages, retries a failed page instead of skipping it, and
+  re-detects the display every 5 s if it was lost or plugged in late.
+- **Supply calibration hardened.** Only calibrates when the GPIO32 pin reads 1.5-3.25 V
+  with the PCM reporting over 11 V, and the ratio is 3.5-9, so an unbridged (floating) pin
+  can never be mistaken for a divider.
+
 ## [dongle v0.42] — 2026-12-02
 
 **Dongle supply voltage.** The MrDIY board has an "ADC D32" solder jumper that connects a

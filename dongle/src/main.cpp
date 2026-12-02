@@ -23,7 +23,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.42 [VEHICLE-SAFE + AUTO DUAL CAN + OLED + VSENSE]"
+#define FIRMWARE_VERSION     "v0.43 [VEHICLE-SAFE + AUTO DUAL CAN + OLED + VSENSE]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3178,7 +3178,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 42;           // firmware 0.42
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 43;           // firmware 0.43
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3408,9 +3408,12 @@ static void vsense_poll() {
     float v = analogReadMilliVolts(VSENSE_PIN) / 1000.0f;
     g_vsense_adc_v = (g_vsense_adc_v <= 0.0f) ? v : (g_vsense_adc_v * 0.8f + v * 0.2f);
     // Self-calibrate once against the PCM (car awake, reading fresh, plausible numbers).
-    if (g_vsense_ratio <= 0.0f && g_batt_v > 9.0f && (millis() - g_batt_ms) < 5000U && g_vsense_adc_v > 0.4f) {
+    // A real divider for a 15.5 V max input puts ~2-3 V on the pin at 12-14 V; a floating
+    // (unbridged) pin reads well below that, so it can't produce a bogus calibration.
+    if (g_vsense_ratio <= 0.0f && g_batt_v > 11.0f && (millis() - g_batt_ms) < 5000U &&
+        g_vsense_adc_v > 1.5f && g_vsense_adc_v < 3.25f) {
         float r = g_batt_v / g_vsense_adc_v;
-        if (r > 2.0f && r < 12.0f) {
+        if (r > 3.5f && r < 9.0f) {
             g_vsense_ratio = r;
             g_prefs.begin("forzac2_bus", false);
             g_prefs.putFloat("vs_ratio", r);
@@ -3425,7 +3428,11 @@ static void oled_service() {
     vsense_poll();
     poll_battery_voltage();                 // also feeds /api/status even without a display
     if (!g_time_set && WiFi.status() == WL_CONNECTED && time(nullptr) > 1700000000) g_time_set = true;
-    if (!g_oled.ok()) return;
+    if (!g_oled.ok()) {                     // not found / unplugged: look again every 5 s
+        static uint32_t s_probe = 0;
+        if (millis() - s_probe >= 5000U) { s_probe = millis(); if (g_oled.reprobe()) Serial.println("[OLED] Display (re)detected"); }
+        return;
+    }
     static uint32_t s_body = 0, s_tick = 0;
     if (!g_ticker[0]) oled_build_ticker();
     if (millis() - s_tick >= 40U)  { s_tick = millis(); oled_draw_ticker(); g_oled.commit(); }
