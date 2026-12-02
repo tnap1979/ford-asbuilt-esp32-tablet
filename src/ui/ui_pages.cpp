@@ -1,9 +1,11 @@
 #include "ui_internal.h"
+#include "../app/fab_log.h"
 #include "vin.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 #include <vector>
 
 static void req_cb(lv_event_t* e) { app_request((JobKind)(intptr_t)lv_event_get_user_data(e)); }
@@ -1620,6 +1622,55 @@ static void tool_resources(lv_obj_t* parent) {
 }
 
 // Launcher card
+// ============================================================ Diagnostics ==
+static void diag_mark_cb(lv_event_t*) { fab_log_mark("user mark from Diagnostics"); ui_toast("Marked in log"); ui_refresh(); }
+static void diag_clear_cb(lv_event_t*) { fab_log_clear(); ui_toast("Log cleared"); ui_refresh(); }
+static void diag_save_cb(lv_event_t*) {
+  char path[64] = "";
+  if (plat_save_log_sd(path, sizeof(path))) { char m[96]; snprintf(m, sizeof(m), "Saved log to %s", path); ui_toast(m); }
+  else ui_toast("Save failed - no SD card?", true);
+}
+static void diag_append_line(const char* line, void* ud) {
+  std::string* s = (std::string*)ud;
+  *s += line; *s += '\n';
+}
+
+static void tool_diagnostics(lv_obj_t* parent) {
+  const Pal& p = pal();
+  lv_obj_t* c = ui_card(parent);
+  char head[96];
+  snprintf(head, sizeof(head), "Diagnostic Log  (%u lines, %u total)",
+           (unsigned)fab_log_held(), (unsigned)fab_log_total());
+  ui_label(c, head, F16, p.gold);
+
+  const char* ip = plat_ota_ip();
+  char url[80];
+  if (ip && ip[0]) snprintf(url, sizeof(url), "Pull full log from a browser:  http://%s/log", ip);
+  else snprintf(url, sizeof(url), "Connect WiFi (Settings) to pull the log at  http://<tablet-ip>/log");
+  ui_wrap_label(c, url, F12, p.text2);
+
+  lv_obj_t* btns = ui_row(c, 10);
+  ui_button(btns, LV_SYMBOL_PLUS "  Mark event", BTN_GOLD, diag_mark_cb);
+  ui_button(btns, LV_SYMBOL_SD_CARD "  Save to SD", BTN_OUTLINE, diag_save_cb);
+  ui_button(btns, LV_SYMBOL_TRASH "  Clear", BTN_GHOST, diag_clear_cb);
+
+  // Recent lines, newest first, in a scrollable mono-ish view.
+  lv_obj_t* box = ui_card(parent);
+  lv_obj_set_flex_grow(box, 1);
+  lv_obj_set_width(box, lv_pct(100));
+  lv_obj_add_flag(box, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(box, LV_DIR_VER);
+  std::string txt;
+  int shown = fab_log_each_recent(80, diag_append_line, &txt);
+  if (shown == 0) txt = "(log is empty - walk the menus and errors will be captured here)";
+  lv_obj_t* lbl = lv_label_create(box);
+  lv_label_set_long_mode(lbl, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(lbl, lv_pct(100));
+  lv_obj_set_style_text_font(lbl, F12, 0);
+  lv_obj_set_style_text_color(lbl, p.text, 0);
+  lv_label_set_text(lbl, txt.c_str());
+}
+
 static void tool_card(lv_obj_t* parent, int idx, const char* icon, const char* title, const char* desc,
                       bool enabled) {
   const Pal& p = pal();
@@ -1664,6 +1715,7 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 4) { tool_pats(parent); return; }
   if (g_app.toolSel == 5) { if (s_syncStep < 0 || s_syncStep >= kSyncSteps) s_syncStep = 0; tool_sync3(parent); return; }
   if (g_app.toolSel == 6) { tool_resources(parent); return; }
+  if (g_app.toolSel == 7) { tool_diagnostics(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1681,6 +1733,7 @@ void page_tools(lv_obj_t* parent) {
   tool_card(list, 4, LV_SYMBOL_SETTINGS, "PATS / Keys", "Immobilizer config and key-programming methods.", true);
   tool_card(list, 5, LV_SYMBOL_AUDIO, "SYNC 3 Retrofit", "Guided SYNC 1/2 -> SYNC 3 swap with on-device as-built.", true);
   tool_card(list, 6, LV_SYMBOL_FILE, "Resources", "Retrofit how-tos + the as-built changes each needs.", true);
+  tool_card(list, 7, LV_SYMBOL_WARNING, "Diagnostics Log", "Capture errors as you test; view, mark, save to SD, or pull via /log.", true);
 }
 
 void page_link(lv_obj_t* parent) {

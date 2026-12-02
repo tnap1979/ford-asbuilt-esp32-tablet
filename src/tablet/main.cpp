@@ -9,6 +9,8 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include "esp_system.h"
+#include "esp_heap_caps.h"
+#include "../app/fab_log.h"
 
 bool platform_begin();
 void platform_load_settings();
@@ -37,6 +39,16 @@ void setup() {
   g_lastCrumb = g_dbgCrumb;
   Serial.begin(115200);
   Serial.println("\n[fab] Ford as-built programmer " FAB_VERSION);
+  // Diagnostic logger: a 48 KB ring buffer in PSRAM (keeps internal RAM free). Captures
+  // toasts, navigation, jobs and link activity; pull it from /log, Save-to-SD, or the
+  // on-screen Diagnostics viewer. Falls back silently if PSRAM is unavailable.
+  {
+    const size_t kLogBytes = 48 * 1024;
+    void* logbuf = heap_caps_malloc(kLogBytes, MALLOC_CAP_SPIRAM);
+    if (logbuf) fab_log_init(logbuf, kLogBytes);
+    LOGI("BOOT", "fw=%d reset=%u lastcrumb=%u " FAB_VERSION,
+         (int)FW_BUILD, (unsigned)g_lastReset, (unsigned)g_lastCrumb);
+  }
   Wire.begin(I2C_SDA, I2C_SCL, I2C_HZ);
   if (!exio_begin()) Serial.println("[fab] IO expander not found");
   bool fs = platform_begin();

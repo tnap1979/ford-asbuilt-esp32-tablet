@@ -51,11 +51,33 @@ void uds_describe(const UdsReply& r, char* out, size_t cap) {
 
 // Sends req, checks the positive response SID and `echo` bytes that must be echoed
 // after it, and copies the remaining payload to out.
+static void (*s_trace)(const char*) = nullptr;
+void uds_set_trace(void (*sink)(const char*)) { s_trace = sink; }
+
+static void trace_txn(uint16_t tx, const uint8_t* req, size_t reqLen,
+                      int n, const uint8_t* buf) {
+  if (!s_trace) return;
+  char line[160];
+  int w = snprintf(line, sizeof(line), "%03X req", tx);
+  for (size_t i = 0; i < reqLen && i < 8 && w < (int)sizeof(line) - 4; i++)
+    w += snprintf(line + w, sizeof(line) - w, " %02X", req[i]);
+  if (n < 0) {
+    snprintf(line + w, sizeof(line) - w, " -> err %d", n);
+  } else {
+    w += snprintf(line + w, sizeof(line) - w, " -> %dB:", n);
+    for (int i = 0; i < n && i < 16 && w < (int)sizeof(line) - 4; i++)
+      w += snprintf(line + w, sizeof(line) - w, " %02X", buf[i]);
+    if (n > 16) snprintf(line + w, sizeof(line) - w, " ...");
+  }
+  s_trace(line);
+}
+
 static UdsReply transact(IUdsTransport& t, uint16_t tx, uint16_t rx, const uint8_t* req, size_t reqLen,
                          size_t echo, uint8_t* out, size_t cap, uint32_t timeoutMs) {
   UdsReply rep;
   uint8_t buf[512];
   int n = t.request(tx, rx, req, reqLen, buf, sizeof(buf), timeoutMs);
+  trace_txn(tx, req, reqLen, n, buf);
   if (n < 0) { rep.len = n; return rep; }
   if (n >= 3 && buf[0] == 0x7F && buf[1] == req[0]) { rep.len = FAB_ERR_NRC; rep.nrc = buf[2]; return rep; }
   if (n < (int)(1 + echo) || buf[0] != (uint8_t)(req[0] + 0x40) || memcmp(buf + 1, req + 1, echo) != 0) {
@@ -318,12 +340,20 @@ int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* 
   }
   if (!r.ok()) return r.len;
   // payload: [statusAvailabilityMask(1)] then N * [DTC(3) + status(1)]
-  if (r.len < 1) return 0;
+  // A valid 0x59/0x02 response with no stored codes is just the mask byte (len 1).
+  if (r.len < 5) return 0;                          // mask only (or too short) => no codes
+  // The records must fill the payload cleanly after the 1-byte mask; a ragged
+  // remainder means the multi-frame response was truncated/corrupted — don't
+  // manufacture codes out of partial bytes.
+  if (((size_t)r.len - 1) % 4 != 0) return FAB_ERR_PROTOCOL;
   int n = 0;
   for (size_t i = 1; i + 4 <= (size_t)r.len && (size_t)n < cap; i += 4) {
     DtcCode c;
     c.b[0] = buf[i]; c.b[1] = buf[i + 1]; c.b[2] = buf[i + 2];
     c.status = buf[i + 3];
+    // Skip implausible records: DTC 0x000000 is "no code", and a genuinely stored
+    // code always has at least one status bit set (we asked with mask 0xFF).
+    if ((c.b[0] == 0 && c.b[1] == 0 && c.b[2] == 0) || c.status == 0) continue;
     out[n++] = c;
   }
   return n;

@@ -1,6 +1,7 @@
 // plat_* hooks for the tablet: worker task, UI-thread queue, storage, settings,
 // online VIN lookup.
 #include "../app/app.h"
+#include "../app/fab_log.h"
 #include "../ui/ui.h"
 #include "../ui/ui_internal.h"
 #include "hal.h"
@@ -130,6 +131,27 @@ bool plat_save_file(const char* name, const char* text, size_t len, char* pathOu
   }
   snprintf(pathOut, cap, "%s", path);
   return true;
+}
+
+bool plat_save_log_sd(char* pathOut, size_t cap) {
+  if (!sd_present()) { if (pathOut && cap) pathOut[0] = 0; return false; }
+  const size_t bufcap = 64 * 1024;
+  char* buf = (char*)heap_caps_malloc(bufcap, MALLOC_CAP_SPIRAM);
+  if (!buf) return false;
+  char hdr[160];
+  int hn = snprintf(hdr, sizeof(hdr), "# fab tablet log  fw=%d  lines=%u/%u\n",
+                    (int)FW_BUILD, (unsigned)fab_log_held(), (unsigned)fab_log_total());
+  memcpy(buf, hdr, hn);
+  size_t n = fab_log_dump(buf + hn, bufcap - hn);
+  char path[64];
+  for (int i = 1; i < 1000; i++) {
+    snprintf(path, sizeof(path), "/logs/log_%d_%03d.txt", (int)FW_BUILD, i);
+    if (!sd_exists(path)) break;
+  }
+  bool ok = sd_write(path, buf, hn + n);
+  free(buf);
+  if (ok && pathOut) snprintf(pathOut, cap, "%s", path);
+  return ok;
 }
 
 int plat_list_backups(uint16_t addr, char* out, size_t cap) {

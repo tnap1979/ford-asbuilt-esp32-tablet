@@ -1,9 +1,24 @@
 #include "ui_internal.h"
+#include "../app/fab_log.h"
 #include <stdlib.h>
 #include <string>
 #include <vector>
 #include <stdio.h>
 #include <string.h>
+
+static const char* page_name(Page p) {
+  switch (p) {
+    case Page::Vehicle:  return "Vehicle";
+    case Page::Modules:  return "Modules";
+    case Page::AsBuilt:  return "AsBuilt";
+    case Page::Dtc:      return "DTCs";
+    case Page::Tools:    return "Tools";
+    case Page::Link:     return "Link";
+    case Page::Settings: return "Settings";
+    case Page::Setup:    return "Setup";
+  }
+  return "?";
+}
 
 // ----------------------------------------------------------------- palette --
 // --- theme registry ---------------------------------------------------------
@@ -258,6 +273,7 @@ static const NavItem kNav[] = {
 static void nav_cb(lv_event_t* e) { ui_goto((Page)(intptr_t)lv_event_get_user_data(e)); }
 
 void ui_goto(Page p) {
+  if (p != g_app.page) LOGI("NAV", "page -> %s", page_name(p));
   g_app.page = p;
   ui_refresh();
 }
@@ -533,6 +549,7 @@ static void toast_deleted(lv_event_t* e) {
 }
 
 void ui_toast(const char* text, bool error) {
+  fab_log(error ? LogLvl::Err : LogLvl::Info, "TOAST", "%s", text ? text : "");
   const Pal& p = pal();
   if (s_toast) lv_obj_del(s_toast);
   s_toast = lv_label_create(lv_layer_sys());

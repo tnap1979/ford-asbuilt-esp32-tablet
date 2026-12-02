@@ -7,6 +7,31 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1023] — 2026-12-02
+
+On-device diagnostic logger + instrumentation to chase field bugs (no-VIN, bogus
+DTCs, odometer/PATS read failures) found during a vehicle test.
+
+### Diagnostics
+- `fab_log` — always-on in-PSRAM ring-buffer logger (host-portable). Captures every
+  toast, page navigation, job start/result, link connect/disconnect and user marks.
+- Retrieve it three ways: `GET /log` (plaintext, any browser), Tools → **Diagnostics
+  Log** (on-screen viewer with **Mark event / Save to SD / Clear**), and `/sd` to
+  browse/read SD files (as-built backups in `/asbuilt`, saved logs in `/logs`).
+- **UDS transport tracing**: every UDS transaction logs addr + request bytes +
+  result + first response bytes (`uds_set_trace` hook), so VIN/DTC/odo/as-built
+  failures show their raw bytes — pinpoints multi-frame vs addressing vs timeout.
+
+### Fixes / hardening
+- `uds_read_dtcs` no longer manufactures codes from a corrupted/truncated multi-frame
+  response: it requires the records to fill the payload cleanly and skips null codes
+  and zero-status records (a real stored DTC always has a status bit set). This stops
+  the bogus "P0011/P0012/…" lists seen on a car that actually has zero DTCs.
+
+> Field bugs still under investigation with the new trace: VIN read, >4-module scan
+> (gateway routing), odometer read, PATS key count. Suspected common cause: dongle
+> ISO-TP multi-frame reassembly under heavy real-bus traffic (TWAI RX FIFO pressure).
+
 ## [tablet build 1022 / dongle v0.37] — 2026-12-02
 
 Dongle firmware added to the repository and documented, CI now builds both devices,

@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1022
+#define FW_BUILD 1023
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -214,6 +214,7 @@ void plat_link_disconnect();
 void plat_enqueue(const Job& job);
 void plat_post_ui(std::function<void()> fn);
 bool plat_save_file(const char* name, const char* text, size_t len, char* pathOut, size_t cap);
+bool plat_save_log_sd(char* pathOut, size_t cap);   // dump the diagnostic log to /logs on SD
 char* plat_read_file(const char* path);      // malloc'ed, NUL-terminated, or nullptr
 bool plat_vin_online(const char* vin, VehicleId& out, char* err, size_t cap);
 int plat_wifi_scan(char* out, size_t cap);    // newline-separated SSIDs; returns count, -1 if busy

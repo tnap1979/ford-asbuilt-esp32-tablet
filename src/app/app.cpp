@@ -1,5 +1,6 @@
 #include "app.h"
 #include "fab_platform.h"
+#include "fab_log.h"
 #include "vin.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,6 +10,8 @@ AppState g_app;
 AbDb g_db;
 
 void app_init() {
+  // Route every UDS transaction into the diagnostic log (no-op until fab_log_init()).
+  uds_set_trace([](const char* line) { fab_log(LogLvl::Info, "UDS", "%s", line); });
   g_app.moduleCount = 0;
   for (int i = 0; i < kModuleDefCount && i < MAX_MODULES; i++) {
     ModuleEntry& m = g_app.modules[g_app.moduleCount++];
@@ -351,6 +354,7 @@ static void finish(std::function<void()> fn) {
 static void fail(const char* what, int err) {
   char msg[96];
   snprintf(msg, sizeof(msg), "%s: %s", what, fab_err_text(err));
+  LOGE("JOB", "%s (err=%d)", msg, err);
   std::string m = msg;
   finish([m]() { ui_toast(m.c_str(), true); });
 }
@@ -398,6 +402,7 @@ static void apply_scan_results(const std::vector<ScanFound>& found) {
 
 void app_run_job(const Job& job) {
   IUdsTransport* t = plat_transport();
+  LOGI("JOB", "run kind=%d addr=%03X link=%d", (int)job.kind, job.addr, (int)job.link);
   switch (job.kind) {
     case JobKind::Connect: {
       char detail[64] = "";
@@ -405,6 +410,8 @@ void app_run_job(const Job& job) {
       bool ok = plat_link_connect(job.link, job.kbps, detail, sizeof(detail));
       std::string d = detail;
       LinkKind kind = job.link;
+      fab_log(ok ? LogLvl::Info : LogLvl::Err, "LINK", "connect kind=%d -> %s (%s)",
+              (int)kind, ok ? "ok" : "FAIL", d.c_str());
       if (!ok) {
         finish([d, kind]() {
           g_app.linkKind = kind;
@@ -451,6 +458,7 @@ void app_run_job(const Job& job) {
       break;
     }
     case JobKind::Disconnect:
+      LOGI("LINK", "disconnect");
       plat_link_disconnect();
       finish([]() {
         g_app.linkStatus = LinkStatus::Disconnected;

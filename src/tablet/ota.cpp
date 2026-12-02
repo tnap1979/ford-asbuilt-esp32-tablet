@@ -1,5 +1,7 @@
 #include "ota.h"
 #include "../app/app.h"
+#include "../app/fab_log.h"
+#include "sdcard.h"
 #include "hal.h"
 #include "links.h"
 #include <Arduino.h>
@@ -69,6 +71,42 @@ static void start_server() {
              (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
              (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     s_srv->send(200, "text/plain", b);
+  });
+  s_srv->on("/log", [] {
+    // Dump the diagnostic ring buffer as plain text. Buffer lives in PSRAM so a
+    // large dump never pressures internal RAM.
+    const size_t cap = 48 * 1024;
+    char* buf = (char*)heap_caps_malloc(cap, MALLOC_CAP_SPIRAM);
+    if (!buf) { s_srv->send(500, "text/plain", "log: out of memory"); return; }
+    char hdr[160];
+    snprintf(hdr, sizeof(hdr), "# fab tablet log  fw=%d  lines=%u/%u\n",
+             (int)FW_BUILD, (unsigned)fab_log_held(), (unsigned)fab_log_total());
+    size_t hn = strlen(hdr);
+    memcpy(buf, hdr, hn);
+    fab_log_dump(buf + hn, cap - hn);
+    s_srv->send(200, "text/plain", buf);
+    free(buf);
+  });
+  s_srv->on("/log/clear", [] { fab_log_clear(); s_srv->send(200, "text/plain", "log cleared"); });
+  // Browse/read SD files (as-built backups in /asbuilt, saved logs in /logs). GET /sd lists;
+  // GET /sd?path=/asbuilt/NAME.abt returns one file.
+  s_srv->on("/sd", [] {
+    if (!sd_present()) { s_srv->send(200, "text/plain", "no SD card mounted"); return; }
+    if (s_srv->hasArg("path")) {
+      String path = s_srv->arg("path");
+      char* data = sd_read(path.c_str());
+      if (!data) { s_srv->send(404, "text/plain", "not found"); return; }
+      s_srv->send(200, "text/plain", data);
+      free(data);
+      return;
+    }
+    char out[6144];
+    int w = snprintf(out, sizeof(out), "# SD files (GET /sd?path=... to read one)\n[/asbuilt]\n");
+    int n = sd_list("/asbuilt", ".abt", out + w, sizeof(out) - w);
+    if (n <= 0) w += snprintf(out + w, sizeof(out) - w, "(none)\n"); else w += strlen(out + w);
+    w += snprintf(out + w, sizeof(out) - w, "[/logs]\n");
+    if (sd_list("/logs", ".txt", out + w, sizeof(out) - w) <= 0) snprintf(out + w, sizeof(out) - w, "(none)\n");
+    s_srv->send(200, "text/plain", out);
   });
   s_srv->on("/do", HTTP_POST,
             [] { s_srv->send(200, "text/plain", s_ok ? "Update OK - tablet is rebooting" : "Update FAILED"); },

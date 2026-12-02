@@ -93,6 +93,11 @@ int uds_read_dtcs(IUdsTransport& t, uint16_t addr, uint8_t statusMask, DtcCode* 
 // ClearDiagnosticInformation (0x14). group 0xFFFFFF clears all groups.
 UdsReply uds_clear_dtcs(IUdsTransport& t, uint16_t addr, uint32_t group = 0xFFFFFF, uint32_t timeoutMs = 3000);
 
+// Optional diagnostic trace: install a sink and every UDS transaction logs a one-line
+// summary (addr, request bytes, result + first response bytes). Default: no-op. Lets the
+// device route raw UDS traffic into its logger without lib/fab_core depending on it.
+void uds_set_trace(void (*sink)(const char* line));
+
 // --- OBD-II live data -------------------------------------------------------
 // Mode 01 (show current data): sends [0x01, pid] to the PCM and returns the data
 // bytes (>= 0) or a FabErr (< 0). e.g. PID 0x0C = RPM, 0x0D = speed, 0x05 = coolant.
