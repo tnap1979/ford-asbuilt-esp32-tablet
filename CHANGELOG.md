@@ -7,6 +7,19 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.42] — 2026-12-02
+
+**Dongle supply voltage.** The MrDIY board has an "ADC D32" solder jumper that connects a
+divider from its 12 V input (max 15.5 V) to GPIO32. With it bridged and
+`/api/vsense?on=1` set, the dongle reads its own OBD supply. The divider values are not
+published, so the ratio calibrates itself the first time the PCM's battery reading and
+the ADC are both available (stored; `?recal=1` to redo, `?ratio=` to set by hand). The OLED
+then shows the dongle's own supply (`OBD 12.4V` in the ticker), or `NO OBD` when it is
+running from USB only. Without the jumper nothing changes.
+
+Also noted from the board: the **Qwiic** connector is the I2C port (GPIO21/22), so the
+OLED can plug straight in with a Qwiic-to-Dupont cable.
+
 ## [dongle v0.41] — 2026-12-02
 
 Status screen reworked to the owner's layout:

@@ -50,10 +50,18 @@ WROOM board; on a WROVER they are used by PSRAM.)
 | SDA | GPIO21 (D21) |
 | SCL | GPIO22 (D22) |
 
-Any 0.96" 128x64 SSD1306 I2C module works, including the yellow/blue two-colour ones (the
+The board's white **Qwiic** connector is this same I2C port, so a Qwiic-to-Dupont cable
+works too (black GND, red 3.3 V, blue SDA, yellow SCL). Any 0.96" 128x64 SSD1306 I2C module works, including the yellow/blue two-colour ones (the
 top yellow band is the status bar). Nothing to configure; with no display connected the
 dongle behaves exactly as before. For a 1.3" SH1106 panel, open `/api/oled?sh1106=1` once
 and reboot.
+
+## Supply voltage sensing (v0.42)
+
+Bridge the **ADC D32** solder jumper (it links the board's voltage divider to GPIO32), then
+open `/api/vsense?on=1` once. The ratio self-calibrates against the PCM's battery reading
+the next time the dongle is in a running car. `/api/vsense` shows the raw ADC, ratio and
+supply voltage.
 
 ## Build & flash
 

@@ -23,7 +23,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.41 [VEHICLE-SAFE + AUTO DUAL CAN + OLED]"
+#define FIRMWARE_VERSION     "v0.42 [VEHICLE-SAFE + AUTO DUAL CAN + OLED + VSENSE]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -245,6 +245,14 @@ static bool     g_ble_is_fab    = false; // that central completed the FAB bridg
 static IPAddress g_web_client;           // last browser that hit the web UI / API
 static uint32_t g_web_ms        = 0;
 static bool     g_time_set      = false; // wall clock valid (NTP or browser)
+// Dongle supply sensing (v0.42): board's "ADC D32" solder jumper links a divider from the
+// 12 V input to GPIO32. Divider values are unknown, so the ratio self-calibrates against the
+// PCM's battery reading (or /api/vsense?ratio=). Off until the jumper is reported bridged.
+#define VSENSE_PIN 32
+static bool     g_vsense_on     = false;  // persisted: jumper bridged
+static float    g_vsense_ratio  = 0.0f;   // persisted: supply volts per ADC volt, 0 = uncalibrated
+static float    g_vsense_adc_v  = 0.0f;   // filtered ADC pin volts
+static float    g_supply_v      = 0.0f;   // dongle supply volts (OBD pin 16), 0 = unknown
 struct BusRoute { uint16_t addr; uint8_t bus; };
 static BusRoute g_routes[48];
 static uint8_t  g_route_n = 0;
@@ -3170,7 +3178,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 41;           // firmware 0.41
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 42;           // firmware 0.42
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3290,9 +3298,11 @@ static void fmt_clock(char* out, size_t cap, bool longForm) {
 static char g_ticker[160] = "";
 static int  g_ticker_x = 128;
 static void oled_build_ticker() {
-    char clk[24], v[12], ip[20];
+    char clk[24], v[16], ip[20];
     fmt_clock(clk, sizeof(clk), true);
-    if (g_batt_v > 0.5f) snprintf(v, sizeof(v), "%.1fV", g_batt_v); else snprintf(v, sizeof(v), "--.-V");
+    if (g_supply_v > 0.5f) snprintf(v, sizeof(v), "OBD %.1fV", g_supply_v);
+    else if (g_batt_v > 0.5f) snprintf(v, sizeof(v), "%.1fV", g_batt_v);
+    else snprintf(v, sizeof(v), "--.-V");
     IPAddress a = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
     snprintf(ip, sizeof(ip), "%u.%u.%u.%u", a[0], a[1], a[2], a[3]);
     const bool sta = WiFi.status() == WL_CONNECTED;
@@ -3313,10 +3323,18 @@ static void oled_draw_body() {
     g_oled.clear_rows(2, 7);
     // Row 2: mode + power (icon + volts from the PCM).
     g_oled.text(0, 2, g_bench_broadcast ? "BENCH SIM!" : "VEH-SAFE", g_bench_broadcast);
-    const bool fresh = g_batt_v > 0.5f && (millis() - g_batt_ms) < 30000U;
-    if (fresh) snprintf(l, sizeof(l), "%.1fV", g_batt_v); else snprintf(l, sizeof(l), "--.-V");
-    g_oled.icon(80, 2, !fresh ? ICON_NOPWR : (g_batt_v < 11.8f ? ICON_WARN : ICON_PLUG), 7);
-    g_oled.text(92, 2, l);
+    // Own supply (ADC jumper) if available, else the PCM's battery reading.
+    float pv = 0.0f;
+    if (g_supply_v > 0.5f) pv = g_supply_v;
+    else if (g_batt_v > 0.5f && (millis() - g_batt_ms) < 30000U) pv = g_batt_v;
+    if (g_vsense_on && g_vsense_ratio > 0.0f && g_supply_v < 6.0f) {
+        g_oled.icon(74, 2, ICON_NOPWR, 7);
+        g_oled.text(86, 2, "NO OBD");         // running from USB only
+    } else {
+        if (pv > 0.5f) snprintf(l, sizeof(l), "%.1fV", pv); else snprintf(l, sizeof(l), "--.-V");
+        g_oled.icon(80, 2, pv <= 0.5f ? ICON_NOPWR : (pv < 11.8f ? ICON_WARN : ICON_PLUG), 7);
+        g_oled.text(92, 2, l);
+    }
     // Row 3: is CAN data arriving?
     static uint32_t s_prev = 0, s_rate = 0, s_t = 0;
     if (millis() - s_t >= 1000U) { s_rate = g_rx_frames - s_prev; s_prev = g_rx_frames; s_t = millis(); }
@@ -3382,7 +3400,29 @@ static void poll_battery_voltage() {
     }
 }
 
+static void vsense_poll() {
+    if (!g_vsense_on) return;
+    static uint32_t s_t = 0;
+    if (millis() - s_t < 250U) return;
+    s_t = millis();
+    float v = analogReadMilliVolts(VSENSE_PIN) / 1000.0f;
+    g_vsense_adc_v = (g_vsense_adc_v <= 0.0f) ? v : (g_vsense_adc_v * 0.8f + v * 0.2f);
+    // Self-calibrate once against the PCM (car awake, reading fresh, plausible numbers).
+    if (g_vsense_ratio <= 0.0f && g_batt_v > 9.0f && (millis() - g_batt_ms) < 5000U && g_vsense_adc_v > 0.4f) {
+        float r = g_batt_v / g_vsense_adc_v;
+        if (r > 2.0f && r < 12.0f) {
+            g_vsense_ratio = r;
+            g_prefs.begin("forzac2_bus", false);
+            g_prefs.putFloat("vs_ratio", r);
+            g_prefs.end();
+            Serial.printf("[VSENSE] Calibrated: ratio %.3f (PCM %.2f V / ADC %.3f V)\n", r, g_batt_v, g_vsense_adc_v);
+        }
+    }
+    g_supply_v = (g_vsense_ratio > 0.0f) ? g_vsense_adc_v * g_vsense_ratio : 0.0f;
+}
+
 static void oled_service() {
+    vsense_poll();
     poll_battery_voltage();                 // also feeds /api/status even without a display
     if (!g_time_set && WiFi.status() == WL_CONNECTED && time(nullptr) > 1700000000) g_time_set = true;
     if (!g_oled.ok()) return;
@@ -3631,6 +3671,30 @@ void setup() {
         g_server.send(200, "application/json", String("{\"time_set\":") + (g_time_set ? "true" : "false") +
                       ",\"batt_v\":" + String(g_batt_v, 2) + "}");
     });
+    // Supply sensing: /api/vsense?on=1 after bridging the "ADC D32" jumper.
+    //   ?recal=1 re-learns the ratio from the PCM; ?ratio=5.7 sets it by hand.
+    g_server.on("/api/vsense", HTTP_ANY, []() {
+        bool save = false;
+        if (g_server.hasArg("on")) {
+            g_vsense_on = (g_server.arg("on") == "1");
+            if (g_vsense_on) { analogSetPinAttenuation(VSENSE_PIN, ADC_11db); pinMode(VSENSE_PIN, INPUT); }
+            else { g_supply_v = 0.0f; g_vsense_adc_v = 0.0f; }
+            save = true;
+        }
+        if (g_server.hasArg("recal")) { g_vsense_ratio = 0.0f; save = true; }
+        if (g_server.hasArg("ratio")) { float r = g_server.arg("ratio").toFloat(); if (r > 1.0f && r < 20.0f) { g_vsense_ratio = r; save = true; } }
+        if (save) {
+            g_prefs.begin("forzac2_bus", false);
+            g_prefs.putBool("vs_on", g_vsense_on);
+            g_prefs.putFloat("vs_ratio", g_vsense_ratio);
+            g_prefs.end();
+        }
+        String j = String("{\"on\":") + (g_vsense_on ? "true" : "false") +
+                   ",\"adc_v\":" + String(g_vsense_adc_v, 3) + ",\"ratio\":" + String(g_vsense_ratio, 3) +
+                   ",\"supply_v\":" + String(g_supply_v, 2) + ",\"pcm_batt_v\":" + String(g_batt_v, 2) + "}";
+        g_server.sendHeader("Access-Control-Allow-Origin", "*");
+        g_server.send(200, "application/json", j);
+    });
     // OLED: /api/oled reports it; /api/oled?sh1106=1 for 1.3" SH1106 panels (picture shifted/garbled)
     g_server.on("/api/oled", HTTP_ANY, []() {
         if (g_server.hasArg("sh1106")) {
@@ -3684,7 +3748,10 @@ void setup() {
     // Optional OLED status display. Absent display = nothing else changes.
     g_prefs.begin("forzac2_bus", true);
     g_oled_sh1106 = g_prefs.getBool("oled_sh1106", false);
+    g_vsense_on    = g_prefs.getBool("vs_on", false);
+    g_vsense_ratio = g_prefs.getFloat("vs_ratio", 0.0f);
     g_prefs.end();
+    if (g_vsense_on) { analogSetPinAttenuation(VSENSE_PIN, ADC_11db); pinMode(VSENSE_PIN, INPUT); }
     if (g_oled.begin(21, 22, g_oled_sh1106))
         Serial.printf("[OLED] Status display found at 0x%02X (%s)\n", g_oled.address(), g_oled_sh1106 ? "SH1106" : "SSD1306");
     else
