@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1013
+#define FW_BUILD 1015
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -45,6 +45,7 @@ struct Settings {
   uint8_t rotation = 0;        // 0..3 = 0/90/180/270 degrees
   uint16_t sleepSec = 150;     // 0 = never
   bool expert = false;         // allow writes to safety/powertrain modules
+  bool autoScan = true;        // on connect, auto-read VIN + scan modules (like FORScan)
   bool resetAfterWrite = true;
   uint16_t canKbps = 500;
   LinkKind lastLink = LinkKind::BleDongle;  // BLE keeps the WiFi radio free for OTA
@@ -134,6 +135,7 @@ struct Job {
   uint16_t addr = 0;
   bool resetAfter = true;
   bool needBackup = false;
+  bool autoScan = true;           // Connect: auto-provision (VIN + module scan) on success
   char vin[18] = "";
   uint32_t odoKm = 0;             // target mileage for WriteOdo
   std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup

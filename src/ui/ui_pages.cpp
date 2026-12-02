@@ -1184,15 +1184,6 @@ static void tool_cluster_wizard(lv_obj_t* parent) {
       ui_label(body, "Worked example - 2017 Fusion Sport AWD", F16, p.gold);
       ui_wrap_label(body, "For this specific car these 720 values are verified. Use them as a template; your "
                           "model's correct values will differ where the options above differ.", F12, p.text2);
-      static const char* kTargets[] = {
-        "720-01-01  CF27 7E68 F6FB", "720-01-02  0E1F 99F0",
-        "720-02-01  79B4 3C55 1E0C", "720-02-02  2A80 FFD4",
-        "720-03-01  E002 AA00 00B7", "720-03-02  888C 2868",
-        "720-04-01  E280 03C0 0051", "720-04-02  4341 02B3",
-        "720-05-01  C038 0100 0026", "720-05-02  7000 009E",
-        "720-06-01  69B7 8000 A06E", "720-06-02  4C00 007B",
-        "720-07-01  0001 0054 40C4", "720-07-02  B100 8364",
-      };
       for (auto* s : kClusterTargets720) ui_label(body, s, F14, p.text);
       ui_button(body, LV_SYMBOL_UPLOAD "  Apply these to the cluster now", BTN_GOLD, cluster_apply_cb);
       ui_wrap_label(body,
@@ -1478,12 +1469,18 @@ void page_tools(lv_obj_t* parent) {
 
   const Pal& p = pal();
   ui_label(parent, "Tools", F20, p.text);
-  tool_card(parent, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
-  tool_card(parent, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
-  tool_card(parent, 2, LV_SYMBOL_LIST, "Cluster-Swap Wizard", "Guided CGEA digital-cluster retrofit.", true);
-  tool_card(parent, 3, LV_SYMBOL_EYE_OPEN, "Live Gauges", "Real-time RPM, boost, temps and throttle.", true);
-  tool_card(parent, 4, LV_SYMBOL_SETTINGS, "PATS / Keys", "Immobilizer config and key-programming methods.", true);
-  tool_card(parent, 5, LV_SYMBOL_AUDIO, "SYNC 3 Retrofit", "Guided SYNC 1/2 -> SYNC 3 swap with on-device as-built.", true);
+  // The card list scrolls on its own so every tool is reachable on the 800x480 panel.
+  lv_obj_t* list = ui_col(parent, 10);
+  lv_obj_set_width(list, lv_pct(100));
+  lv_obj_set_flex_grow(list, 1);
+  lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  tool_card(list, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
+  tool_card(list, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
+  tool_card(list, 2, LV_SYMBOL_LIST, "Cluster-Swap Wizard", "Guided CGEA digital-cluster retrofit.", true);
+  tool_card(list, 3, LV_SYMBOL_EYE_OPEN, "Live Gauges", "Real-time RPM, boost, temps and throttle.", true);
+  tool_card(list, 4, LV_SYMBOL_SETTINGS, "PATS / Keys", "Immobilizer config and key-programming methods.", true);
+  tool_card(list, 5, LV_SYMBOL_AUDIO, "SYNC 3 Retrofit", "Guided SYNC 1/2 -> SYNC 3 swap with on-device as-built.", true);
 }
 
 void page_link(lv_obj_t* parent) {
@@ -1633,7 +1630,7 @@ void ui_open_theme_picker() {
 }
 
 // ================================================================ Settings ==
-enum { SET_DARK, SET_AUTOROT, SET_RESET, SET_EXPERT };
+enum { SET_DARK, SET_AUTOROT, SET_RESET, SET_EXPERT, SET_AUTOSCAN };
 
 static void theme_open_cb(lv_event_t*) { ui_open_theme_picker(); }
 
@@ -1644,6 +1641,7 @@ static void switch_cb(lv_event_t* e) {
     case SET_AUTOROT: g_app.set.autoRotate = on; break;
     case SET_RESET: g_app.set.resetAfterWrite = on; break;
     case SET_EXPERT: g_app.set.expert = on; break;
+    case SET_AUTOSCAN: g_app.set.autoScan = on; break;
   }
   plat_settings_changed();
   ui_refresh();
@@ -1747,6 +1745,7 @@ void page_settings(lv_obj_t* parent) {
 
   c = ui_card(parent);
   ui_label(c, "PROGRAMMING", F12, p.gold);
+  add_switch(setting_row(c, "Auto-scan on connect", "Read VIN and scan all modules the moment the vehicle links"), g_app.set.autoScan, SET_AUTOSCAN);
   add_switch(setting_row(c, "Reset module after write", "Modules apply new configuration after a reset"), g_app.set.resetAfterWrite, SET_RESET);
   add_switch(setting_row(c, "Expert mode", "Allow writes to airbag, ABS, steering and powertrain modules", true), g_app.set.expert, SET_EXPERT, true);
 

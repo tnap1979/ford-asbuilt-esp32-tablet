@@ -137,6 +137,7 @@ void app_request(JobKind kind, LinkKind link) {
   job.link = link;
   job.kbps = g_app.set.canKbps;
   job.resetAfter = g_app.set.resetAfterWrite;
+  job.autoScan = g_app.set.autoScan;
   snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
   const ModuleEntry* m = app_sel_module();
   if (m) job.addr = m->addr;
@@ -285,6 +286,36 @@ static bool save_backup(const Job& job, bool original, char* pathOut, size_t cap
   return plat_save_file(name, text, n, pathOut, cap);
 }
 
+// Module scan shared by the Scan job and by auto-scan-on-connect.
+struct ScanFound { uint16_t addr; char part[26]; };
+static int run_module_scan(IUdsTransport& t, std::vector<ScanFound>& out, int pctBase, int pctSpan) {
+  for (int i = 0; i < kModuleDefCount; i++) {
+    const ModuleDef& d = kModuleDefs[i];
+    char msg[48];
+    snprintf(msg, sizeof(msg), "Looking for %s (%03X)", d.tag, d.addr);
+    post_progress(pctBase + i * pctSpan / kModuleDefCount, msg, nullptr);
+    UdsReply r = uds_tester_present(t, d.addr, 150);
+    if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return r.len;  // hard bus error: stop
+    if (!r.ok() && r.len != FAB_ERR_NRC) continue;                    // not fitted / not on this bus
+    ScanFound f;
+    f.addr = d.addr;
+    f.part[0] = 0;
+    if (!uds_read_ascii(t, d.addr, 0xF188, f.part, sizeof(f.part))) uds_read_ascii(t, d.addr, 0xF113, f.part, sizeof(f.part));
+    out.push_back(f);
+  }
+  return 0;
+}
+static void apply_scan_results(const std::vector<ScanFound>& found) {
+  for (int i = 0; i < g_app.moduleCount; i++) {
+    ModuleEntry& m = g_app.modules[i];
+    m.present = false;
+    m.part[0] = 0;
+    for (auto& f : found)
+      if (f.addr == m.addr) { m.present = true; snprintf(m.part, sizeof(m.part), "%s", f.part); }
+  }
+  g_app.scanned = true;
+}
+
 void app_run_job(const Job& job) {
   IUdsTransport* t = plat_transport();
   switch (job.kind) {
@@ -294,12 +325,42 @@ void app_run_job(const Job& job) {
       bool ok = plat_link_connect(job.link, job.kbps, detail, sizeof(detail));
       std::string d = detail;
       LinkKind kind = job.link;
-      finish([ok, d, kind]() {
+      if (!ok) {
+        finish([d, kind]() {
+          g_app.linkKind = kind;
+          g_app.linkStatus = LinkStatus::Error;
+          snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "%s", d.c_str());
+          ui_toast("Connection failed", true);
+        });
+        break;
+      }
+      // Connected. Auto-provision like FORScan: read the VIN, then scan every module, so the
+      // Modules and As-Built tabs are ready to use without a separate manual scan.
+      bool autoScan = job.autoScan && t;
+      char vinbuf[18] = "";
+      bool haveVin = false;
+      auto found = std::make_shared<std::vector<ScanFound>>();
+      if (autoScan) {
+        post_progress(18, "Reading VIN...", nullptr);
+        if (uds_read_vin(*t, vinbuf)) haveVin = true;
+        run_module_scan(*t, *found, 25, 72);  // bus errors leave the list short; link stays up
+      }
+      std::string v = vinbuf;
+      finish([d, kind, autoScan, haveVin, v, found]() {
         g_app.linkKind = kind;
-        g_app.linkStatus = ok ? LinkStatus::Connected : LinkStatus::Error;
+        g_app.linkStatus = LinkStatus::Connected;
         snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "%s", d.c_str());
-        if (ok) g_app.set.lastLink = kind;
-        ui_toast(ok ? "Link ready" : "Connection failed", !ok);
+        g_app.set.lastLink = kind;
+        if (autoScan) {
+          if (haveVin) app_set_vehicle_vin(v.c_str(), VehSource::VinRead);
+          apply_scan_results(*found);
+          char msg[64];
+          snprintf(msg, sizeof(msg), "Connected - %d module%s found", (int)found->size(),
+                   found->size() == 1 ? "" : "s");
+          ui_toast(msg, found->empty());
+        } else {
+          ui_toast("Link ready");
+        }
       });
       break;
     }
@@ -325,34 +386,11 @@ void app_run_job(const Job& job) {
     }
     case JobKind::Scan: {
       if (!t) return fail("Scan", FAB_ERR_LINK);
-      struct Found { uint16_t addr; char part[26]; };
-      auto found = std::make_shared<std::vector<Found>>();
-      for (int i = 0; i < kModuleDefCount; i++) {
-        const ModuleDef& d = kModuleDefs[i];
-        char msg[48];
-        snprintf(msg, sizeof(msg), "Looking for %s (%03X)", d.tag, d.addr);
-        post_progress(i * 100 / kModuleDefCount, msg, nullptr);
-        UdsReply r = uds_tester_present(*t, d.addr, 150);
-        if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return fail("Scan", r.len);
-        if (!r.ok() && r.len != FAB_ERR_NRC) continue;  // silent: not fitted / not on this bus
-        Found f;
-        f.addr = d.addr;
-        f.part[0] = 0;
-        if (!uds_read_ascii(*t, d.addr, 0xF188, f.part, sizeof(f.part))) uds_read_ascii(*t, d.addr, 0xF113, f.part, sizeof(f.part));
-        found->push_back(f);
-      }
+      auto found = std::make_shared<std::vector<ScanFound>>();
+      int err = run_module_scan(*t, *found, 0, 100);
+      if (err) return fail("Scan", err);
       finish([found]() {
-        for (int i = 0; i < g_app.moduleCount; i++) {
-          ModuleEntry& m = g_app.modules[i];
-          m.present = false;
-          m.part[0] = 0;
-          for (auto& f : *found)
-            if (f.addr == m.addr) {
-              m.present = true;
-              snprintf(m.part, sizeof(m.part), "%s", f.part);
-            }
-        }
-        g_app.scanned = true;
+        apply_scan_results(*found);
         char msg[48];
         snprintf(msg, sizeof(msg), "%d modules answered", (int)found->size());
         ui_toast(msg, found->empty());
