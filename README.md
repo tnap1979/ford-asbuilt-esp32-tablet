@@ -9,6 +9,11 @@ It runs on a Waveshare ESP32-S3 7" touch tablet, talks to the vehicle through an
 ESP32 OBD-II dongle, and carries the full CyanLabs as-built database on-device so
 every bit position and feature name is looked up offline.
 
+This repository holds **both firmwares**: the **tablet** (repo root) and the
+**dongle** it links to ([`dongle/`](dongle/) — the Forza C2 gateway). CI builds
+both on every push, so you never have to hand-build each revision — see
+[Continuous builds](#continuous-builds-ci).
+
 > Built by **The TinkerHaus** for right-to-repair tinkering on vehicles you own.
 > Wrong as-built values can disable real safety systems — see [Safety](#safety).
 
@@ -24,7 +29,8 @@ every bit position and feature name is looked up offline.
 - [Build & flash](#build--flash)
 - [Using it](#using-it)
 - [Safety](#safety)
-- [Dual-mode dongle & cluster bench](#dual-mode-dongle--cluster-bench)
+- [The dongle (Forza C2 gateway)](#the-dongle-forza-c2-gateway)
+- [Continuous builds (CI)](#continuous-builds-ci)
 - [Themes](#themes)
 - [microSD card](#microsd-card)
 - [Versioning](#versioning)
@@ -138,15 +144,25 @@ Build the image with `pio run -e tablet` → `.pio/build/tablet/firmware.bin`.
 Install [PlatformIO](https://platformio.org/install), then from this folder:
 
 ```bash
+# Tablet (Waveshare ESP32-S3-Touch-LCD-7)
 pio run -e tablet              # build tablet firmware
 pio run -e tablet -t upload    # flash tablet over USB (UART port)
 pio run -e tablet -t uploadfs  # flash feature databases (data/db) to LittleFS
-pio run -e dongle -t upload    # build & flash the OBD-II dongle firmware
+
+# Dongle (Forza C2 gateway, classic ESP32) — self-contained project in dongle/
+pio run -d dongle              # build the dongle firmware
+pio run -d dongle -t upload    # flash the dongle over USB
 ```
 
 The tablet build targets 8 MB flash (`partitions_8mb.csv`: two OTA app slots + a
-LittleFS database partition), so it fits both the N8R8 and N16R8 modules. Toolchain
-is pinned to Arduino-ESP32 3.2 (ESP-IDF 5.4) via pioarduino; LVGL 8.4; NimBLE.
+LittleFS database partition), so it fits both the N8R8 and N16R8 modules. The dongle
+build targets a 4 MB classic ESP32 with `min_spiffs` (two OTA app slots for FOTA).
+Both are pinned to Arduino-ESP32 3.2 (ESP-IDF 5.4) via pioarduino and NimBLE; the
+tablet also uses LVGL 8.4.
+
+> There is also an earlier clean-room dongle reimplementation under `src/dongle/`
+> (the `dongle` env in the root `platformio.ini`), kept for reference. The
+> **production dongle firmware is `dongle/`** — that's what ships on the hardware.
 
 A PC simulator builds the portable core and UI for fast iteration and tests:
 
@@ -180,23 +196,89 @@ sim/run_tests.sh        # ISO-TP / UDS / as-built round-trip tests
 Use only on vehicles you own or are authorised to service. Wrong as-built values
 can disable airbags, ABS and lighting.
 
-## Dual-mode dongle & cluster bench
+## The dongle (Forza C2 gateway)
 
-The dongle firmware does two jobs on one CAN bus:
+The dongle ([`dongle/`](dongle/)) is a classic ESP32 that plugs into the OBD-II
+port and does two jobs on one 500 kbit/s CAN bus:
 
-1. **UDS bridge** for the tablet over WiFi or BLE.
+1. **UDS bridge** for the tablet. The dongle runs ISO-TP locally (flow-control
+   timing is too tight to do over a wireless link) and exposes a simple "send this
+   UDS request, give me the response" frame protocol to the tablet over **BLE** or
+   WiFi. This is what the tablet drives for every as-built read/write in the car.
 2. **Cluster bench** — drives a Ford digital instrument cluster on the bench from
-   racing-sim telemetry, with a web control panel. The two coexist: periodic
-   cluster traffic pauses during a tablet UDS transaction so ISO-TP flow control
-   isn't disturbed.
+   racing-sim telemetry, with its own web control panel.
+
+### Vehicle-safe by default (important)
+
+The bench role *broadcasts* a full suite of simulated vehicle frames (network
+keepalives, park-interlock, EPB, gateway/BCM frames, powertrain, lighting…) to make
+a loose cluster come alive. On a **live vehicle** those frames collide with the real
+modules and trigger them — so the firmware gates all of it behind a mode flag:
+
+- **Vehicle-safe (passive)** — the power-on default, **not persisted**, so the
+  dongle comes up passive on *every* boot, including the moment you plug it into the
+  car. It transmits **nothing** except the UDS tester requests the tablet asks for
+  (exactly how FORScan behaves). `/api/status` shows `bench_broadcast:false` and
+  `can_tx` stays at 0 when idle.
+- **Bench sim (broadcast)** — enabled deliberately per session for bench cluster
+  work. Enabling it on the web page asks for confirmation first.
+
+The guard is a single choke-point: no simulation frame can reach the bus unless
+bench mode is on, so plugging into a car can't repeat the park-brake/interior-light
+incident that prompted this design.
+
+### Switching modes (two one-touch toggles)
+
+- **Dongle web page** — a mode pill in the header: green **VEHICLE-SAFE** ↔ red
+  **BENCH SIM**. Also `GET /api/benchmode?on=1` / `?on=0`.
+- **Tablet → Settings → "Bench simulation broadcast"** — drives the dongle over the
+  BLE bridge (`BR_MODE`), so you can flip modes from the tablet even in the car with
+  no laptop. The tablet reads the dongle's current mode on connect so the switch
+  reflects reality.
+
+### Auto-link
+
+With the dongle and tablet both powered, they **auto-link over BLE** with no manual
+pairing — the tablet advertises for and connects to the dongle (`FAB-Dongle`,
+service `fab10001…`) automatically whenever it's in range. WiFi and BLE coexist on
+the dongle's single radio (BT-classic memory released + WiFi modem-sleep), so it can
+hold home-LAN WiFi for FOTA while the BLE link is live.
+
+### Updating the dongle
+
+- **FOTA** — the dongle's own web page has an "Upload & Flash OTA" box; upload
+  `forza_dongle_app_0x10000.bin`. Writes the standby OTA slot and reboots into it.
+- **USB (esptool / esptool-js)** — classic ESP32, bootloader at `0x1000`:
+  - `forza_dongle_update_0xe000.bin` at **`0xe000`** — updates the app **and** points
+    the boot-selector at it, keeping NVS (saved WiFi). Reliable, no re-setup.
+  - `forza_dongle_full_0x0.bin` at **`0x0`** — full recovery image; wipes NVS, so the
+    dongle boots to its own AP (`Forza-C2-Cluster` / `192.168.4.1`).
+
+All of these are produced automatically by CI — see below.
 
 **Supported clusters:** C2 (2020+ FNV 12.3", ROM-verified frames) and CGEA
 (2013–2020 Fusion/MKZ/Edge and the Mondeo/MKZ "10849" retrofit units, DBC-derived).
 **Telemetry sources:** Forza, BeamNG.drive (OutGauge), Project CARS 2 / AMS2, and a
-zero-jitter USB-serial bridge. The panel also exposes ignition/needle-sweep,
+zero-jitter USB-serial bridge. The bench panel also exposes ignition/needle-sweep,
 telltales, live gauges, CAN health, a raw UDS console, as-built read/write, and
 **odometer read/write** (for legitimate mileage-matching on a cluster swap — the
 cluster firmware accepts increases only).
+
+## Continuous builds (CI)
+
+[`.github/workflows/build.yml`](.github/workflows/build.yml) builds **both**
+firmwares on every push to `main` (and on PRs and manual runs), so a revision never
+depends on remembering to build locally:
+
+- Runs the portable core unit tests.
+- Builds the **tablet** (`pio run -e tablet`) and the **dongle** (`pio run -d dongle`).
+- Assembles ready-to-flash images for each device — the OTA app bin, the full USB
+  recovery image (`…_full_0x0.bin`), and the WiFi/settings-preserving USB image
+  (`…_update_0xe000.bin`) — and uploads them as build artifacts on every run.
+- On a version tag (`vX.Y.Z`) it publishes a **GitHub Release** with all of those
+  images attached and auto-generated notes.
+
+So: push to build-and-check; tag to cut a release with downloadable firmware.
 
 ## Themes
 
@@ -226,17 +308,26 @@ the RGB panel.
 ## Repository layout
 
 ```
-lib/fab_core/     portable core: ISO-TP, UDS, as-built model, VIN, catalogue, database, bridge
-lib/fab_cluster/  cluster bench: C2 + CGEA encoders, sim telemetry, driver, seed/key
-lib/fab_sim/      simulated vehicle (Demo link and tests)
-src/app/          application state and vehicle jobs (portable)
-src/ui/           LVGL 8.4 interface (portable)
-src/tablet/       Waveshare board: display, touch, ADXL345, CAN, WiFi, BLE, SD, OTA, boot
-src/dongle/       dongle firmware
-src/esp_common/   shared CAN driver wrapper
-sim/              PC simulator and unit tests
-tools/            database converter (build_fabdb.py)
-data/db/          feature databases (tablet filesystem image)
+TABLET (repo root)
+  lib/fab_core/     portable core: ISO-TP, UDS, as-built model, VIN, catalogue, database, bridge
+  lib/fab_cluster/  cluster bench: C2 + CGEA encoders, sim telemetry, driver, seed/key
+  lib/fab_sim/      simulated vehicle (Demo link and tests)
+  src/app/          application state and vehicle jobs (portable)
+  src/ui/           LVGL 8.4 interface (portable)
+  src/tablet/       Waveshare board: display, touch, ADXL345, CAN, WiFi, BLE, SD, OTA, boot
+  src/dongle/       clean-room dongle reimplementation (reference; the `dongle` env)
+  src/esp_common/   shared CAN driver wrapper
+  sim/              PC simulator and unit tests
+  tools/            database converter (build_fabdb.py)
+  data/db/          feature databases (tablet filesystem image)
+  partitions_8mb.csv, platformio.ini
+
+DONGLE (dongle/)      production Forza C2 gateway firmware — flashed on the hardware
+  src/main.cpp        gateway + UDS/ISO-TP bridge + BLE + cluster sim (vehicle-safe gated)
+  include/            C2/CGEA encoders, Forza packet, Ford CAN bitpack, web GUI
+  platformio.ini      classic ESP32 (esp32doit-devkit-v1), min_spiffs (dual OTA slots)
+
+.github/workflows/build.yml   CI: builds both firmwares, publishes release images
 ```
 
 ## Legal

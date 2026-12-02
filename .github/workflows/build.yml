@@ -34,32 +34,73 @@ jobs:
           path: |
             ~/.platformio
             ~/.cache/pip
-          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'dongle/platformio.ini') }}
       - name: Install PlatformIO + esptool
-        run: pip install --upgrade platformio esptool
+        # esptool pinned: 4.8.x keeps the merge_bin / --flash_* syntax used below.
+        run: pip install --upgrade platformio "esptool==4.8.1"
+
+      # ---- Tablet (Waveshare ESP32-S3-Touch-LCD-7) ----------------------------
       - name: Build tablet firmware
         run: pio run -e tablet
+
+      # ---- Dongle (Forza C2 gateway, classic ESP32) --------------------------
+      - name: Build dongle firmware
+        run: pio run -d dongle
 
       - name: Assemble release images
         run: |
           set -eo pipefail
           mkdir -p dist
-          cp .pio/build/tablet/firmware.bin dist/fab_tablet_OTA.bin
-          # Merged single-file USB recovery image. esptool is pip-installed above, so
-          # invoke it as a module (robust across versions). If boot_app0 can't be found,
-          # skip the merge rather than failing the whole release.
           BOOTAPP0=$(find ~/.platformio -name boot_app0.bin | head -1 || true)
+
+          # merge_app0 <chip> <freq> <size> <bootloader> <partitions> <app> <out-prefix>
+          # Produces: <prefix>_app_0x10000.bin   (OTA / app-only USB @ 0x10000)
+          #           <prefix>_full_0x0.bin      (full USB recovery @ 0x0)
+          #           <prefix>_update_0xe000.bin (otadata+app @ 0xe000: USB flash that
+          #                                       keeps NVS / saved Wi-Fi + settings)
+          merge_app0() {
+            local chip=$1 freq=$2 size=$3 boot=$4 part=$5 app=$6 prefix=$7
+            cp "$app" "dist/${prefix}_app_0x10000.bin"
+            if [ -z "$BOOTAPP0" ]; then echo "boot_app0.bin not found; skipping merged images for $prefix"; return 0; fi
+            # Full image at 0x0
+            python -m esptool --chip "$chip" merge_bin -o "dist/${prefix}_full_0x0.bin" \
+              --flash_mode dio --flash_freq "$freq" --flash_size "$size" \
+              0x1000 "$boot" 0x8000 "$part" 0xe000 "$BOOTAPP0" 0x10000 "$app" \
+              || { echo "full merge failed for $prefix"; return 0; }
+            # otadata(->app0) + app, then strip the 0xe000 (57344 B) of leading 0xFF pad
+            # so the file begins exactly at 0xe000. Flash this at 0xe000 to update the
+            # app and point the boot-selector at it without touching bootloader/NVS.
+            python -m esptool --chip "$chip" merge_bin -o "/tmp/${prefix}_from0.bin" \
+              --flash_mode dio --flash_freq "$freq" --flash_size "$size" \
+              0xe000 "$BOOTAPP0" 0x10000 "$app" \
+              && dd if="/tmp/${prefix}_from0.bin" of="dist/${prefix}_update_0xe000.bin" bs=4096 skip=14 status=none \
+              || echo "0xe000 merge failed for $prefix"
+          }
+
+          # Tablet: ESP32-S3, 8 MB, 80 MHz. Bootloader lives at 0x0 on the S3, so the
+          # full image is assembled with the S3 offset below.
+          cp .pio/build/tablet/firmware.bin dist/fab_tablet_app_0x10000.bin
           if [ -n "$BOOTAPP0" ]; then
-            python -m esptool --chip esp32s3 merge_bin \
-              -o dist/fab_tablet_app_0x0.bin \
+            python -m esptool --chip esp32s3 merge_bin -o dist/fab_tablet_full_0x0.bin \
               --flash_mode dio --flash_freq 80m --flash_size 8MB \
               0x0 .pio/build/tablet/bootloader.bin \
               0x8000 .pio/build/tablet/partitions.bin \
               0xe000 "$BOOTAPP0" \
-              0x10000 .pio/build/tablet/firmware.bin || echo "merge_bin failed; OTA bin still published"
-          else
-            echo "boot_app0.bin not found; skipping merged image"
+              0x10000 .pio/build/tablet/firmware.bin || echo "tablet full merge failed"
+            python -m esptool --chip esp32s3 merge_bin -o /tmp/fab_tablet_from0.bin \
+              --flash_mode dio --flash_freq 80m --flash_size 8MB \
+              0xe000 "$BOOTAPP0" 0x10000 .pio/build/tablet/firmware.bin \
+              && dd if=/tmp/fab_tablet_from0.bin of=dist/fab_tablet_update_0xe000.bin bs=4096 skip=14 status=none \
+              || echo "tablet 0xe000 merge failed"
           fi
+
+          # Dongle: classic ESP32, 4 MB, 40 MHz. Bootloader at 0x1000.
+          merge_app0 esp32 40m 4MB \
+            dongle/.pio/build/esp32doit-devkit-v1/bootloader.bin \
+            dongle/.pio/build/esp32doit-devkit-v1/partitions.bin \
+            dongle/.pio/build/esp32doit-devkit-v1/firmware.bin \
+            forza_dongle
+
           ls -l dist
 
       - name: Upload build artifacts
@@ -77,5 +118,14 @@ jobs:
           body: |
             Firmware images for ${{ github.ref_name }}.
 
-            - **fab_tablet_OTA.bin** — upload via the tablet's wireless update page (Settings → the device IP).
-            - **fab_tablet_app_0x0.bin** — full image for USB recovery: flash to offset 0x0 with esptool (`--chip esp32s3 --flash_mode dio --flash_freq 80m --flash_size 8MB 0x0 fab_tablet_app_0x0.bin`).
+            ## Tablet (Waveshare ESP32-S3-Touch-LCD-7)
+            - **fab_tablet_app_0x10000.bin** — wireless update: open the tablet's IP in a browser and upload this.
+            - **fab_tablet_update_0xe000.bin** — USB flash at offset `0xe000` (esptool, `--chip esp32s3`). Updates the app and keeps saved Wi-Fi/settings.
+            - **fab_tablet_full_0x0.bin** — full USB recovery at offset `0x0` (`--chip esp32s3 --flash_size 8MB`). Wipes settings.
+
+            ## Dongle (Forza C2 gateway, classic ESP32)
+            - **forza_dongle_app_0x10000.bin** — wireless update via the dongle's web page (FOTA), or USB app-only at `0x10000`.
+            - **forza_dongle_update_0xe000.bin** — USB flash at offset `0xe000` (`--chip esp32`). Updates the app and keeps saved Wi-Fi.
+            - **forza_dongle_full_0x0.bin** — full USB recovery at offset `0x0` (`--chip esp32 --flash_size 4MB`). Wipes Wi-Fi (boots to AP mode).
+
+            The dongle always boots **vehicle-safe (passive)**; it never transmits onto the bus until bench simulation is explicitly enabled.

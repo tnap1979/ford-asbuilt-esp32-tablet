@@ -7,6 +7,37 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1022 / dongle v0.37] — 2026-12-02
+
+Dongle firmware added to the repository and documented, CI now builds both devices,
+plus the tablet/dongle mode-control work.
+
+### Dongle (Forza C2 gateway, new `dongle/`)
+- **Vehicle-safe by default.** All cluster-simulation CAN transmission is gated at a
+  single choke-point behind a `g_bench_broadcast` flag that defaults off and is **not
+  persisted**, so the dongle boots passive on every power-up — including when plugged
+  into a live vehicle. Only UDS tester requests are sent in this mode. (Fixes a live
+  incident where the sim broadcast tripped the parking brake / interior lights.)
+- **BLE bridge + auto-link.** `FABBR_*` bridge over NimBLE (`FAB-Dongle`, service
+  `fab10001…`) so the tablet reaches UDS over Bluetooth; WiFi+BLE coexistence (BT-
+  classic memory released, WiFi modem-sleep) lets it hold home-LAN FOTA with the BLE
+  link live.
+- **Mode toggle** on the dongle web page (VEHICLE-SAFE ↔ BENCH SIM pill,
+  `GET /api/benchmode`) and over BLE (`FABBR_MODE`); `/api/status` reports
+  `bench_broadcast`.
+
+### Tablet (build 1022)
+- Settings → **"Bench simulation broadcast"** switch drives the dongle's mode over
+  the BLE bridge (`BR_MODE`); the dongle's current mode is read on connect.
+- `BridgeClient::benchMode()` + `plat_dongle_bench_mode()` + `SetDongleMode` job.
+- (1021) BLE auto-link to the dongle; auto-VIN + module scan on connect; saved WiFi
+  profiles; Resources tab; PATS and SYNC 3 tools; auto-apply as-built presets/bits.
+
+### CI / repo
+- `.github/workflows/build.yml` builds the tablet **and** the dongle, and publishes
+  OTA, full-`0x0`, and NVS-preserving `0xe000` images for each on version tags.
+- README documents the dongle alongside the tablet and the repo's two-device layout.
+
 ## [v1.0.0] — Master base (build 1004) — 2026-12-01
 
 First known-good base. Everything below is confirmed working on the

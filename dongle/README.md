@@ -1,0 +1,43 @@
+# Forza C2 Dongle (OBD-II gateway)
+
+Production firmware for the ESP32 OBD-II dongle that the
+[Ford/Lincoln As-Built Tablet](../README.md) links to.
+
+It is a classic ESP32 (`esp32doit-devkit-v1`, 4 MB, `min_spiffs` dual OTA slots)
+that does two jobs on one 500 kbit/s CAN bus:
+
+1. **UDS bridge** — runs ISO-TP locally and exposes "send this UDS request, get the
+   response" to the tablet over **BLE** (`FAB-Dongle`, service `fab10001…`) or WiFi.
+2. **Cluster bench** — drives a Ford C2 / CGEA digital cluster from racing-sim
+   telemetry, with a web control panel.
+
+## Vehicle-safe by default
+
+The bench role broadcasts simulated vehicle frames; on a live car those collide with
+real modules. All of that transmission is gated behind `g_bench_broadcast`, which
+**defaults off and is not persisted** — so the dongle boots passive (UDS tester
+requests only) on every power-up, including the moment it's plugged into a vehicle.
+Enable bench broadcast deliberately per session:
+
+- Web: the header mode pill, or `GET /api/benchmode?on=1` (`?on=0` to disable).
+- Tablet: Settings → "Bench simulation broadcast" (sent over BLE).
+
+## Build & flash
+
+```bash
+pio run                 # build (from this dongle/ folder)
+pio run -t upload       # flash over USB
+# or, from the repo root:
+pio run -d dongle
+```
+
+CI publishes ready-to-flash images on version tags (see the root
+[workflow](../.github/workflows/build.yml)):
+
+- `forza_dongle_app_0x10000.bin` — FOTA upload (dongle web page), or USB app-only.
+- `forza_dongle_update_0xe000.bin` — USB flash at `0xe000`; updates the app and keeps
+  saved WiFi (NVS).
+- `forza_dongle_full_0x0.bin` — full USB recovery at `0x0`; wipes WiFi (boots to AP).
+
+> Use only on vehicles you own or are authorised to service. See the root README's
+> [Safety](../README.md#safety) notes.
