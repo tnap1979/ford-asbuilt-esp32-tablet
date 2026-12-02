@@ -266,6 +266,34 @@ void app_wifi_forget_profile(int i) {
   plat_wifi_profiles_save();
 }
 
+void app_apply_ab_bits(uint16_t addr, uint8_t block, uint8_t line, uint8_t startBit, uint8_t nbits,
+                       uint32_t val, const char* what) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  if (module_addr_critical(addr) && !g_app.set.expert) {
+    ui_toast("This is a safety or powertrain module. Enable Expert mode in Settings to write to it.", true);
+    return;
+  }
+  Job job;
+  job.kind = JobKind::ApplyAbBits;
+  job.kbps = g_app.set.canKbps;
+  job.addr = addr;
+  job.resetAfter = g_app.set.resetAfterWrite;
+  job.bitBlock = block;
+  job.bitLine = line;
+  job.bitStart = startBit;
+  job.bitN = nbits;
+  job.bitVal = val;
+  job.presetWhat = what ? what : "setting";
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Working...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
 void app_pats_read() {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
@@ -685,6 +713,49 @@ void app_run_job(const Job& job) {
           else snprintf(msg, sizeof(msg), "Block %02d failed: %s. %d written before it (original backed up).", res.failedBlock, why, res.written);
           ui_toast(msg, true);
         }
+      });
+      break;
+    }
+    case JobKind::ApplyAbBits: {
+      if (!t) return fail("Apply", FAB_ERR_LINK);
+      post_progress(5, "Reading current configuration...", nullptr);
+      auto m = std::make_shared<AbModule>();
+      int r = ab_read_module(*t, job.addr, *m, post_progress, nullptr);
+      if (r < 0) return fail(r == FAB_ERR_NRC ? "Module has no readable as-built blocks" : "Read as-built", r);
+      AbBlock* b = m->find(job.bitBlock);
+      std::string what = job.presetWhat ? job.presetWhat : "setting";
+      if (!b) { finish([what]() { ui_toast((std::string("This module has no block for ") + what).c_str(), true); }); return; }
+      uint32_t cur = ab_get_bits(*b, job.bitLine, job.bitStart, job.bitN);
+      if (cur == job.bitVal) {
+        finish([what]() { ui_toast((what + " is already set").c_str()); });
+        return;
+      }
+      ab_set_bits(*b, job.bitLine, job.bitStart, job.bitN, job.bitVal);
+      if (m->dirtyCount() == 0) { finish([what]() { ui_toast((std::string("No change needed for ") + what).c_str()); }); return; }
+      {
+        Job bj = job;
+        bj.ab = std::make_shared<AbModule>(*m);
+        bj.ab->revert();
+        char path[96];
+        post_progress(35, "Saving backup of original...", nullptr);
+        if (!save_backup(bj, true, path, sizeof(path))) {
+          finish([]() { ui_toast("Backup failed - nothing was written", true); });
+          return;
+        }
+      }
+      post_progress(55, "Writing change...", nullptr);
+      AbWriteResult res = ab_write_module(*t, *m, job.resetAfter, post_progress, nullptr);
+      uint16_t addr = job.addr;
+      finish([res, m, addr, what]() {
+        const ModuleEntry* sel = app_sel_module();
+        if (sel && sel->addr == addr) { g_app.ab = *m; g_app.backedUp = true; }
+        char msg[128];
+        if (res.failedBlock == 0) snprintf(msg, sizeof(msg), "%s applied on-device & verified (no FORScan)", what.c_str());
+        else {
+          char why[64]; uds_describe(res.error, why, sizeof(why));
+          snprintf(msg, sizeof(msg), "Write failed: %s (original backed up)", why);
+        }
+        ui_toast(msg, res.failedBlock != 0);
       });
       break;
     }

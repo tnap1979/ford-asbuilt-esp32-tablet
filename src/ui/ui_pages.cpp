@@ -1348,6 +1348,33 @@ static void sync_open_asbuilt_cb(lv_event_t*) {
   ui_refresh();
 }
 
+// SYNC 3 navigation lives in as-built 7D0-01-02, the 2nd nibble (block 1, line 2, startBit 4,
+// 4 bits). 0 = nav off, 2 = Telenav Common HMI (SYNC 3.0), 4 = NNG External HMI (SYNC 3.4).
+static void sync_nav_go_cb(lv_event_t* e) {
+  ui_modal_close();
+  app_apply_ab_bits(0x7D0, 1, 2, 4, 4, (uint32_t)(intptr_t)lv_event_get_user_data(e), "Navigation");
+}
+static void sync_nav_cb(lv_event_t* e) {
+  int v = (int)(intptr_t)lv_event_get_user_data(e);
+  const Pal& p = pal();
+  lv_obj_t* body = ui_modal_open(v == 0 ? "Turn navigation OFF?" : "Enable navigation?", false);
+  lv_obj_t* list = ui_col(body, 6);
+  lv_obj_set_flex_grow(list, 1);
+  lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  ui_wrap_label(list,
+                "Reads APIM 7D0 now and changes only the navigation setting (one nibble of 7D0-01-02) - "
+                "everything else is left exactly as it is. The original is backed up first, then written "
+                "and read back to verify. No FORScan.", F16, p.text);
+  if (v != 0) ui_wrap_label(list,
+                "Nav only works on a nav-capable APIM. Use Telenav for SYNC 3.0 APIMs and NNG for SYNC 3.4 - "
+                "wrong provider just means the nav app won't load, switch and re-apply.", F14, p.text2);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+  ui_button(btns, LV_SYMBOL_UPLOAD "  Apply", BTN_RED, sync_nav_go_cb, (void*)(intptr_t)v);
+}
+
 static void tool_sync3(lv_obj_t* parent) {
   const Pal& p = pal();
   lv_obj_t* head = tool_header(parent, LV_SYMBOL_AUDIO, "SYNC 3 Retrofit");
@@ -1397,10 +1424,21 @@ static void tool_sync3(lv_obj_t* parent) {
                     "steering-wheel controls, bezel type, cameras) to match your car, then Write.",
                     F14, p.text2);
       ui_button(body, LV_SYMBOL_LIST "  Open As-Built (7D0)", BTN_GOLD, sync_open_asbuilt_cb);
+      ui_label(body, "Navigation - one-tap (surgical)", F16, p.gold);
       ui_wrap_label(body,
-                    "Both routes read-modify-write and verify on the device. Send me your target APIM part and "
-                    "options and I'll add a verified one-tap preset here, like the cluster wizard has. (Pulling "
-                    "the stock as-built straight from your VIN online is coming too.)", F12, p.text2);
+                    "Flips only the nav setting in 7D0-01-02 and writes it back (backed up + verified). "
+                    "Pick the provider that matches the APIM's SYNC version:", F14, p.text2);
+      {
+        lv_obj_t* navrow = ui_row(body);
+        lv_obj_set_flex_align(navrow, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        ui_button(navrow, "Telenav (3.0)", BTN_GOLD, sync_nav_cb, (void*)(intptr_t)2);
+        ui_button(navrow, "NNG (3.4)", BTN_GOLD, sync_nav_cb, (void*)(intptr_t)4);
+        ui_button(navrow, "Off", BTN_OUTLINE, sync_nav_cb, (void*)(intptr_t)0);
+      }
+      ui_wrap_label(body,
+                    "Known APIMs: JM5T-14G370-HKC = MY18, nav-capable, SYNC 3.0 -> Telenav. "
+                    "LN1T-14G371-NCB = MY20, SYNC 3.4 -> NNG. Enabling nav on a non-nav APIM just errors.",
+                    F12, p.text2);
       break;
     case 4:
       ui_label(body, "4. Finish & master reset", F20, p.text);

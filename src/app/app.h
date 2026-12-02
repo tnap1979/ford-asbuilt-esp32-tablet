@@ -14,7 +14,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1017
+#define FW_BUILD 1018
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -137,7 +137,7 @@ extern AbDb g_db;
 
 enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, WriteAb, SaveBackup, VinOnline,
                                ScanDtcs, ClearDtcs, ReadOdo, WriteOdo, LiveData,
-                               ApplyAbPreset, PatsRead };
+                               ApplyAbPreset, ApplyAbBits, PatsRead };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -155,6 +155,11 @@ struct Job {
   int presetCount = 0;
   std::shared_ptr<std::vector<std::string>> presetOwned;  // keeps dynamic presets alive
   const char* presetWhat = "configuration";               // shown in the result toast
+  // ApplyAbBits: surgically set one bit-field of one as-built line (read-modify-write),
+  // leaving every other bit of that module untouched.
+  uint8_t bitBlock = 0, bitLine = 0;
+  uint8_t bitStart = 0, bitN = 0;
+  uint32_t bitVal = 0;
 };
 
 // --- called by the UI (UI thread) --------------------------------------------
@@ -172,6 +177,11 @@ void app_write_odometer(uint32_t km);  // program the cluster odometer to a true
 void app_apply_ab_preset(uint16_t addr, const char* const* lines, int count, const char* what,
                          std::shared_ptr<std::vector<std::string>> owned = nullptr);
 void app_pats_read();                  // read PATS/immobilizer config from the body control module
+// Surgically change one as-built bit-field on a module (read-modify-write-verify, backed up
+// first). block/line are 1-based; startBit is the bit offset within the line (nibble i -> 4*i),
+// nbits the field width, val the new value. Used for safe single-setting changes like SYNC nav.
+void app_apply_ab_bits(uint16_t addr, uint8_t block, uint8_t line, uint8_t startBit, uint8_t nbits,
+                       uint32_t val, const char* what);
 void app_wifi_save_current();          // remember the active SSID/password as a profile (dedup by SSID)
 void app_wifi_use_profile(int i);      // load profile i into the active network and reconnect
 void app_wifi_forget_profile(int i);   // delete profile i
