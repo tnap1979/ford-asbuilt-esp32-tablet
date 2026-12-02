@@ -70,7 +70,7 @@ bool plat_fw_check(FwManifest* m, char* err, size_t cap) {
   esp_http_client_handle_t c = open_url(FW_BASE_URL "manifest.txt", 0, &st);
   if (!c) { snprintf(err, cap, "Could not reach GitHub (check internet on this WiFi)"); return false; }
   if (st != 200) { close_url(c); snprintf(err, cap, "GitHub answered HTTP %d", st); return false; }
-  char buf[640];
+  char buf[1024];
   int n = 0, r;
   while (n < (int)sizeof(buf) - 1 && (r = esp_http_client_read(c, buf + n, sizeof(buf) - 1 - n)) > 0) n += r;
   buf[n] = 0;
@@ -83,6 +83,8 @@ bool plat_fw_check(FwManifest* m, char* err, size_t cap) {
   kv(buf, "dongle_size", v, sizeof(v));    m->dongleSize = (uint32_t)atol(v);
   kv(buf, "commit", m->commit, sizeof(m->commit));
   kv(buf, "date", m->date, sizeof(m->date));
+  kv(buf, "tablet_url", m->tabletUrl, sizeof(m->tabletUrl));
+  kv(buf, "dongle_url", m->dongleUrl, sizeof(m->dongleUrl));
   if (!m->tabletBuild || !m->tabletSize || strlen(m->tabletMd5) != 32) {
     snprintf(err, cap, "Update manifest incomplete");
     return false;
@@ -100,7 +102,7 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
   while (got < m.tabletSize) {
     if (retries > 8) { snprintf(err, cap, "Download kept dropping (8 retries)"); break; }
     int st = 0;
-    esp_http_client_handle_t c = open_url(FW_BASE_URL "tablet_app.bin", got, &st);
+    esp_http_client_handle_t c = open_url(m.tabletUrl[0] ? m.tabletUrl : FW_BASE_URL "tablet_app.bin", got, &st);
     if (!c || (st != 200 && st != 206)) {
       close_url(c);
       retries++;

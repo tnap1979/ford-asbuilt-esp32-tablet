@@ -117,6 +117,18 @@ jobs:
           cp dist/forza_dongle_app_0x10000.bin fw/dongle_app.bin
           TB=$(grep -oP '#define FW_BUILD\s+\K[0-9]+' src/app/app.h)
           DV=$(grep -oP '#define FIRMWARE_VERSION\s+"v\K[0-9.]+' dongle/src/main.cpp)
+          # Commit the images first so the manifest can pin download URLs to that commit:
+          # raw.githubusercontent caches each path for 5 min (query strings don't bust it), so
+          # a stale manifest + fresh image (or vice versa) failed the MD5 check. Commit-pinned
+          # URLs are immutable, so manifest and image always match.
+          cd fw
+          git init -q
+          git checkout -q -b fw-latest
+          git add tablet_app.bin dongle_app.bin
+          git -c user.name="fab-ci" -c user.email="fab-ci@users.noreply.github.com" commit -qm "images: tablet $TB, dongle $DV (${GITHUB_SHA::7})"
+          IMG=$(git rev-parse HEAD)
+          cd ..
+          RAW="https://raw.githubusercontent.com/${{ github.repository }}/$IMG"
           {
             echo "tablet_build=$TB"
             echo "tablet_size=$(stat -c%s fw/tablet_app.bin)"
@@ -126,13 +138,13 @@ jobs:
             echo "dongle_md5=$(md5sum fw/dongle_app.bin | cut -d' ' -f1)"
             echo "commit=${GITHUB_SHA::7}"
             echo "date=$(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "tablet_url=$RAW/tablet_app.bin"
+            echo "dongle_url=$RAW/dongle_app.bin"
           } > fw/manifest.txt
           cat fw/manifest.txt
           cd fw
-          git init -q
-          git checkout -q -b fw-latest
-          git add .
-          git -c user.name="fab-ci" -c user.email="fab-ci@users.noreply.github.com" commit -qm "firmware: tablet $TB, dongle $DV (${GITHUB_SHA::7})"
+          git add manifest.txt
+          git -c user.name="fab-ci" -c user.email="fab-ci@users.noreply.github.com" commit -qm "manifest: tablet $TB, dongle $DV (${GITHUB_SHA::7})"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" fw-latest
 
       - name: Upload build artifacts

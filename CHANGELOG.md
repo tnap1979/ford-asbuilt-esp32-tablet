@@ -7,6 +7,15 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1038 + dongle v0.47] — 2026-12-02
+
+- **"Download corrupted (MD5 mismatch)" on the tablet's GitHub update.** raw.githubusercontent
+  caches each path for 5 minutes and ignores query strings, so right after a publish the
+  tablet got the old manifest with the new image. The safety check caught it (nothing was
+  installed). CI now commits the images first and the manifest second, with
+  `tablet_url` / `dongle_url` pinned to the image commit; both devices download from those
+  immutable URLs, so manifest and image always match.
+
 ## [tablet build 1037] — 2026-12-02
 
 - **Tablet GitHub update failed with "Could not reach GitHub".** The Arduino core forces

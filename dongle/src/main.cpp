@@ -26,7 +26,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.46 [VEHICLE-SAFE + DUAL CAN + OLED + VSENSE + FOTA]"
+#define FIRMWARE_VERSION     "v0.47 [VEHICLE-SAFE + DUAL CAN + OLED + VSENSE + FOTA]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -174,6 +174,7 @@ static char     g_fota_err[72]         = "";
 static char     g_fw_remote[12]        = "";   // dongle_version in the manifest ("0.45")
 static char     g_fw_md5[33]           = "";
 static uint32_t g_fw_size              = 0;
+static char     g_fw_url[160]          = "";   // commit-pinned image URL from the manifest
 static bool fota_start(char* err, size_t errCap);
 static bool fw_check_manifest(char* err, size_t errCap);
 
@@ -3198,7 +3199,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 46;           // firmware 0.46
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 47;           // firmware 0.47
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3362,7 +3363,8 @@ static bool fw_check_manifest(char* err, size_t errCap) {
         v.trim();
         return v;
     };
-    String v = val("dongle_version"), sz = val("dongle_size"), md = val("dongle_md5");
+    String v = val("dongle_version"), sz = val("dongle_size"), md = val("dongle_md5"), url = val("dongle_url");
+    snprintf(g_fw_url, sizeof(g_fw_url), "%s", url.c_str());
     if (!v.length() || !sz.length() || md.length() != 32) { snprintf(err, errCap, "manifest incomplete"); return false; }
     snprintf(g_fw_remote, sizeof(g_fw_remote), "%s", v.c_str());
     g_fw_size = (uint32_t)sz.toInt();
@@ -3414,7 +3416,7 @@ static void fota_task(void*) {
         cli.setTimeout(15);
         HTTPClient http;
         http.setTimeout(15000);
-        http.begin(cli, FW_BASE_URL "dongle_app.bin");
+        http.begin(cli, g_fw_url[0] ? g_fw_url : FW_BASE_URL "dongle_app.bin");
         char range[40];
         if (got) { snprintf(range, sizeof(range), "bytes=%u-", (unsigned)got); http.addHeader("Range", range); }
         int code = http.GET();
