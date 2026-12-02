@@ -19,8 +19,9 @@
 #include "sim_multiverse.h"
 #include "sim_protocol.h"
 #include "web_gui.h"
+#include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.39 [VEHICLE-SAFE + AUTO DUAL CAN]"
+#define FIRMWARE_VERSION     "v0.40 [VEHICLE-SAFE + AUTO DUAL CAN + OLED]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -229,6 +230,10 @@ static uint16_t g_bus2_kbps    = 500;    // 500 / 250 / 125 (auto-detected in AU
 static bool     g_twai_listen  = false;  // true only while sniffing bus 2 (never transmits)
 static uint32_t g_last_uds_ms  = 0;      // last UDS activity (auto-detect waits for idle)
 static uint32_t g_bus2_last_try = 0;
+// Last UDS transaction, for the OLED status screen.
+static uint16_t g_last_uds_addr = 0;
+static bool     g_last_uds_ok   = false;
+static uint32_t g_uds_count     = 0;
 struct BusRoute { uint16_t addr; uint8_t bus; };
 static BusRoute g_routes[48];
 static uint8_t  g_route_n = 0;
@@ -2144,8 +2149,18 @@ static bool uds_txn_raw(const uint8_t *req, uint16_t req_len, uint8_t *resp, uin
 //   - module already learned                             -> its bus only
 //   - unknown module -> bus 1 first, then bus 2 on timeout; the bus that answers
 //     (any reply, including a negative response) is remembered.
+static bool uds_routed(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint16_t &resp_len, uint32_t timeout_ms,
+                       uint32_t tx_id, uint32_t rx_id);
 static bool execute_uds_iso_tp(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint16_t &resp_len, uint32_t timeout_ms = 550,
                                uint32_t tx_id = 0x720U, uint32_t rx_id = 0x728U) {
+    bool ok = uds_routed(req, req_len, resp, resp_len, timeout_ms, tx_id, rx_id);
+    g_last_uds_addr = (uint16_t)tx_id;
+    g_last_uds_ok = ok;
+    g_uds_count++;
+    return ok;
+}
+static bool uds_routed(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint16_t &resp_len, uint32_t timeout_ms,
+                       uint32_t tx_id, uint32_t rx_id) {
     const uint16_t addr = (uint16_t)tx_id;
     g_last_uds_ms = millis();
     if (!g_bus2_enabled || g_bench_broadcast || tx_id == 0x7DFU) {
@@ -3139,7 +3154,7 @@ static void fabbr_serve() {
     uint8_t type = g_fabbr_parser.type, seq = g_fabbr_parser.seq;
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 39;           // firmware 0.39
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 40;           // firmware 0.40
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3222,6 +3237,58 @@ static void fabbr_poll() {
             if (g_fabbr_parser.feed(buf[i])) fabbr_serve();
         }
     }
+}
+
+// ============================================================================
+// Optional OLED status screen (v0.40). SDA=GPIO21, SCL=GPIO22. Redrawn twice a second;
+// the transfer is spread one page per loop pass so CAN/BLE/web are never held up.
+// ============================================================================
+static oled::Display g_oled;
+static bool g_oled_sh1106 = false;
+
+static void oled_render() {
+    char l[24];
+    g_oled.clear();
+    // Yellow band (rows 0-1 on two-colour panels): identity + links.
+    snprintf(l, sizeof(l), "FAB DONGLE  %.5s", FIRMWARE_VERSION);
+    g_oled.text(0, 0, l);
+    snprintf(l, sizeof(l), "BLE %-4s  WIFI %s", g_fabbr_connected ? "LINK" : "--",
+             WiFi.status() == WL_CONNECTED ? "OK" : (WiFi.getMode() & WIFI_AP) ? "AP" : "--");
+    g_oled.text(0, 1, l);
+    g_oled.hline(1, 0x80);
+    // Blue area: bus + diagnostic status.
+    g_oled.text(0, 2, g_bench_broadcast ? " BENCH SIM BROADCAST " : "VEHICLE-SAFE passive", g_bench_broadcast);
+    snprintf(l, sizeof(l), "BUS1 500K %-7s", get_twai_state_str());
+    g_oled.text(0, 3, l);
+    if (g_bus2_enabled) {
+        int n2 = 0;
+        for (uint8_t i = 0; i < g_route_n; i++) n2 += (g_routes[i].bus == 2);
+        snprintf(l, sizeof(l), "BUS2 %uK  %d module%s", (unsigned)g_bus2_kbps, n2, n2 == 1 ? "" : "s");
+    } else {
+        snprintf(l, sizeof(l), "BUS2 %s", g_bus2_auto ? "AUTO (listening)" : "OFF");
+    }
+    g_oled.text(0, 4, l);
+    if (g_uds_count) {
+        int b = route_lookup(g_last_uds_addr);
+        snprintf(l, sizeof(l), "LAST %03X %s%s", g_last_uds_addr, g_last_uds_ok ? "OK" : "NO REPLY",
+                 b ? (b == 2 ? " B2" : " B1") : "");
+    } else {
+        snprintf(l, sizeof(l), "LAST --");
+    }
+    g_oled.text(0, 5, l);
+    snprintf(l, sizeof(l), "REQ %lu  RX %lu", (unsigned long)g_uds_count, (unsigned long)g_can_rx_count);
+    g_oled.text(0, 6, l);
+    IPAddress ip = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP() : WiFi.softAPIP();
+    snprintf(l, sizeof(l), "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+    g_oled.text(0, 7, l);
+    g_oled.commit();
+}
+
+static void oled_service() {
+    if (!g_oled.ok()) return;
+    static uint32_t s_last = 0;
+    if (millis() - s_last >= 500U) { s_last = millis(); oled_render(); }
+    g_oled.flush_step();
 }
 
 void setup() {
@@ -3446,6 +3513,20 @@ void setup() {
         g_server.sendHeader("Access-Control-Allow-Origin", "*");
         g_server.send(200, "application/json", j);
     });
+    // OLED: /api/oled reports it; /api/oled?sh1106=1 for 1.3" SH1106 panels (picture shifted/garbled)
+    g_server.on("/api/oled", HTTP_ANY, []() {
+        if (g_server.hasArg("sh1106")) {
+            g_oled_sh1106 = (g_server.arg("sh1106") == "1");
+            g_prefs.begin("forzac2_bus", false);
+            g_prefs.putBool("oled_sh1106", g_oled_sh1106);
+            g_prefs.end();
+        }
+        String j = String("{\"present\":") + (g_oled.ok() ? "true" : "false") +
+                   ",\"addr\":" + g_oled.address() + ",\"sh1106\":" + (g_oled_sh1106 ? "true" : "false") +
+                   ",\"note\":\"sh1106 change applies after reboot\"}";
+        g_server.sendHeader("Access-Control-Allow-Origin", "*");
+        g_server.send(200, "application/json", j);
+    });
     g_server.on("/api/odometer", HTTP_ANY, handle_api_odometer);
     g_server.on("/update", HTTP_POST, handle_ota_done, handle_ota_upload);
     g_server.onNotFound(handle_root);
@@ -3482,6 +3563,15 @@ void setup() {
     init_twai();
     if (g_bus2_auto) bus2_detect();   // listen-only sniff of the second pair
 
+    // Optional OLED status display. Absent display = nothing else changes.
+    g_prefs.begin("forzac2_bus", true);
+    g_oled_sh1106 = g_prefs.getBool("oled_sh1106", false);
+    g_prefs.end();
+    if (g_oled.begin(21, 22, g_oled_sh1106))
+        Serial.printf("[OLED] Status display found at 0x%02X (%s)\n", g_oled.address(), g_oled_sh1106 ? "SH1106" : "SSD1306");
+    else
+        Serial.println("[OLED] No display on I2C (GPIO21/22) - status screen disabled");
+
     // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;
     // coexists with the WiFi gateway + sim).
     ble_bridge_begin();
@@ -3508,6 +3598,7 @@ void setup() {
 // Main Loop
 // ============================================================================
 void loop() {
+    oled_service();
     // Bus 2 AUTO: keep sniffing (listen-only) until the second pair is found, but
     // only while the dongle is idle so it never delays a tablet/web request.
     if (g_bus2_auto && !g_bus2_enabled && !g_bench_broadcast && !g_ota_active &&

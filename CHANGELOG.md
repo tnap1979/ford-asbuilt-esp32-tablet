@@ -7,6 +7,20 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.40] — 2026-12-02
+
+**Optional OLED status screen.** A 0.96" 128x64 SSD1306 I2C OLED on SDA=GPIO21 /
+SCL=GPIO22 (3V3, GND) shows: firmware version, BLE link and WiFi state (yellow band on
+two-colour panels), Vehicle-Safe / Bench mode, bus 1 state, bus 2 state and how many modules
+were routed to it, the last UDS target and whether it answered, request/frame counters and
+the IP address.
+
+- Self-contained driver (no extra libraries, ~2 KB RAM). The frame is redrawn every
+  500 ms and sent one 128-byte page per loop pass (~3 ms), so CAN, BLE and the web server
+  are never held up. With no display fitted nothing changes: it is detected at boot and
+  otherwise disabled; if the display stops answering, the driver stops using the bus.
+- 1.3" SH1106 panels: `/api/oled?sh1106=1`, then reboot. `/api/oled` reports what was found.
+
 ## [tablet build 1032] — 2026-12-02
 
 - 7D5 renamed **DACMC** (Digital Audio Control Module C). Confirmed against the owner's two

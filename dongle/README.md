@@ -41,6 +41,20 @@ on the second pair, detects its speed, and turns bus 2 on by itself. The **BUS2*
 shows `AUTO…` while listening and `500K · n` once found. Modules are routed automatically. (GPIO16/17 are free on a
 WROOM board; on a WROVER they are used by PSRAM.)
 
+## Optional OLED status screen (v0.40)
+
+| OLED pin | Dongle (ESP32 DOIT) |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO21 (D21) |
+| SCL | GPIO22 (D22) |
+
+Any 0.96" 128x64 SSD1306 I2C module works, including the yellow/blue two-colour ones (the
+top yellow band is the status bar). Nothing to configure; with no display connected the
+dongle behaves exactly as before. For a 1.3" SH1106 panel, open `/api/oled?sh1106=1` once
+and reboot.
+
 ## Build & flash
 
 ```bash
