@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.48 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
+#define FIRMWARE_VERSION     "v0.49 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3278,7 +3278,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 48;           // firmware 0.48
+        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 49;           // firmware 0.49
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -4274,8 +4274,9 @@ void setup() {
     g_server.on("/api/dtcscan", HTTP_ANY, handle_api_dtcscan);
     g_server.on("/api/dtcclear", HTTP_ANY, handle_api_dtcclear);
     g_server.on("/api/capture", HTTP_ANY, handle_api_capture);
-    // Power: /api/power (status + drain log), ?sleep=0|1, ?test=crank|charge
-    g_server.on("/api/power", HTTP_ANY, []() {
+    // Battery + sleep: /api/battery (status + drain log), ?sleep=0|1, ?test=crank|charge
+    // (not /api/power - that route already belongs to the bench sim's ignition control)
+    g_server.on("/api/battery", HTTP_ANY, []() {
         char err[64] = "";
         bool ok = true;
         if (g_server.hasArg("sleep")) {

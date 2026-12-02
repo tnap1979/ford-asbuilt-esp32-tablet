@@ -1485,7 +1485,7 @@ function toggleEngineStart() {
 }
 
 function setIgnition(state) {
-  fetch('/api/power?state=' + state, { method: 'POST', cache: 'no-store' })
+  fetch('/api/battery?state=' + state, { method: 'POST', cache: 'no-store' })
     .then(() => { pollBusy = false; pollStatus(); })
     .catch(() => {});
 }
@@ -1735,11 +1735,11 @@ function paintPower(j) {
   if (d && j.drain) d.textContent = j.drain.mv.length > 2 ? ('Overnight log: ' + j.drain.mv.length + ' samples, ' +
       (j.drain.rate_vph * 1000).toFixed(0) + ' mV/hour ' + (j.drain.rate_vph > 0.05 ? '(HIGH drain)' : '(normal)')) : '';
 }
-async function powerPoll() { try { const j = await (await fetch('/api/power')).json(); paintPower(j);
+async function powerPoll() { try { const j = await (await fetch('/api/battery')).json(); paintPower(j);
   if (j.test.state === 'crank_wait' || j.test.state === 'charging_test') setTimeout(powerPoll, 1000); } catch (e) {} }
-async function batTest(k) { try { const j = await (await fetch('/api/power?test=' + k)).json(); if (!j.ok) alert(j.err); paintPower(j); setTimeout(powerPoll, 800); } catch (e) {} }
+async function batTest(k) { try { const j = await (await fetch('/api/battery?test=' + k)).json(); if (!j.ok) alert(j.err); paintPower(j); setTimeout(powerPoll, 800); } catch (e) {} }
 async function toggleSleep() { try { const cur = document.getElementById('sleepBtn').textContent.indexOf('ON') > 0;
-  paintPower(await (await fetch('/api/power?sleep=' + (cur ? 0 : 1))).json()); } catch (e) {} }
+  paintPower(await (await fetch('/api/battery?sleep=' + (cur ? 0 : 1))).json()); } catch (e) {} }
 powerPoll();
 
 // ---- GitHub self-update ----

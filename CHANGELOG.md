@@ -7,6 +7,13 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [dongle v0.49] — 2026-12-02
+
+- Battery/sleep endpoint renamed `/api/battery`: `/api/power` was already the bench sim's
+  ignition route, which answered first ("OK"), so the web page's battery tests and sleep
+  toggle never reached the new code. (The tablet uses the BR_BATT bridge command and was
+  unaffected.)
+
 ## [tablet build 1042] — 2026-12-02  (release C: live-data tools)
 
 - **Live Gauges**: 8 tiles (RPM, speed, boost from MAP minus *measured* barometric pressure,
@@ -29,13 +36,13 @@ identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 Dongle:
 - **Battery tests** (sampled at 200 Hz from the ADC D32 supply sense): crank test (resting
   voltage + lowest voltage while cranking; 10.0 V+ = good) and charging test (10 s average
-  with the engine running; 13.6-14.8 V = good). Web `/api/power?test=crank|charge`, bridge
+  with the engine running; 13.6-14.8 V = good). Web `/api/battery?test=crank|charge`, bridge
   command `BR_BATT` (0x07) for the tablet.
 - **Auto-sleep ("nap")**: when the dongle can see the car is off (on OBD power, below 13 V),
   the bus has been quiet for 3 min and nobody is connected, it turns WiFi + BLE off, stops
   CAN, drops to 80 MHz and watches the CAN receive pin; any bus activity (or the BOOT
   button) restarts it. True deep/light sleep doesn't fit: the Arduino core's Bluetooth +
-  PSRAM code already fill IRAM (2.6 KB short). `/api/power?sleep=0|1`.
+  PSRAM code already fill IRAM (2.6 KB short). `/api/battery?sleep=0|1`.
 - **Overnight drain log**: while napping, the battery is logged every 30 min (24 h ring in
   RTC memory, survives the wake restart); drain rate in mV/hour.
 - **OLED pages** on the BOOT button (GPIO0): status, live PCM gauges (RPM, speed, boost,
