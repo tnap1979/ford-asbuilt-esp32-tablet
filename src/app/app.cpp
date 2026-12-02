@@ -585,11 +585,14 @@ void app_run_job(const Job& job) {
       if (!t) return fail("Read odometer", FAB_ERR_LINK);
       post_progress(40, "Reading odometer...", nullptr);
       uint16_t did = 0;
-      long km = uds_read_odometer_km(*t, &did);
+      uint8_t scale = 0;
+      long km = uds_read_odometer_km(*t, &did, 1000, &scale);
       if (km < 0) return fail("Read odometer", km == FAB_ERR_NRC ? FAB_ERR_NRC : (int)km);
-      finish([km, did]() {
+      LOGI("JOB", "odometer %ld km did=%04X scale=%u", km, did, scale);
+      finish([km, did, scale]() {
         g_app.odoKm = km;
         g_app.odoDid = did;
+        g_app.odoScale = scale;
         char msg[72];
         snprintf(msg, sizeof(msg), "Odometer: %ld km (%ld mi)%s", km, (long)(km * 0.621371f + 0.5f),
                  did == FAB_DID_TOTAL_DISTANCE ? " via PCM/BCM" : "");
@@ -600,8 +603,9 @@ void app_run_job(const Job& job) {
     case JobKind::WriteOdo: {
       if (!t) return fail("Write odometer", FAB_ERR_LINK);
       uint16_t did = g_app.odoDid;
-      if (!did) {  // not read yet: detect which DID the cluster uses
-        long km = uds_read_odometer_km(*t, &did);
+      uint8_t scale = g_app.odoScale;
+      if (!did || !scale) {  // not read yet: detect the cluster's DID and unit
+        long km = uds_read_odometer_km(*t, &did, 1000, &scale);
         if (km < 0 || !did) return fail("Write odometer", FAB_ERR_NRC);
       }
       // Programming only ever targets the cluster's own odometer DIDs. A value read via the
@@ -614,8 +618,16 @@ void app_run_job(const Job& job) {
         });
         break;
       }
+      if (scale != 1 && scale != 10) {
+        LOGW("JOB", "odometer program refused: unit not confirmed against PCM");
+        finish([]() {
+          ui_toast("Can't confirm the cluster's odometer units against the PCM, so programming "
+                   "is blocked to avoid a wrong mileage.", true);
+        });
+        break;
+      }
       post_progress(40, "Programming odometer...", nullptr);
-      UdsReply r = uds_write_odometer_km(*t, job.odoKm, did);
+      UdsReply r = uds_write_odometer_km(*t, job.odoKm, did, 3000, scale);
       if (!r.ok()) {
         int code = r.len;
         uint8_t nrc = r.nrc;

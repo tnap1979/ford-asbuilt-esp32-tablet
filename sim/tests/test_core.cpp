@@ -220,6 +220,8 @@ static void test_uds(IUdsTransport& t, FakeCar& car, const char* label) {
   CHECK(uds_read_odometer_km(t, &odoDid) == 123456 && odoDid == 0x404C);
   CHECK(uds_write_odometer_km(t, 200000, odoDid).ok());
   CHECK(uds_read_odometer_km(t, nullptr) == 200000);
+  CHECK(!uds_write_odometer_km(t, 250000, odoDid, 1000, 0).ok());  // unit unconfirmed: refused
+  CHECK(uds_read_odometer_km(t, nullptr) == 200000);
 
   // RoutineControl helper
   CHECK(uds_routine_control(t, 0x726, 0x01, 0x0203).ok());

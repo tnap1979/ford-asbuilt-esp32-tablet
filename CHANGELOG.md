@@ -7,6 +7,17 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [tablet build 1027] — 2026-12-02
+
+First car test with dongle v0.39 and the second CAN pair wired: **22 modules answer**
+(up from 4), including the IPC, ABS, RCM, PSCM, doors, seats, TCU, cameras and radar.
+DTCs read across all 22, and the cluster odometer is reachable.
+
+- **Odometer units.** This cluster's 404C value is in 0.1 km (2733887 = 273,388.7 km);
+  the PCM's DD01 reads 273,388 km. The reader now confirms the unit against the PCM and
+  scales to match. Programming is refused unless the unit was confirmed, so a wrong unit
+  can never write a mileage ten times too high. Regression test added.
+
 ## [dongle v0.39] — 2026-12-02
 
 **Bus 2 is fully automatic, like FORScan + vLinker.** No speed to pick.

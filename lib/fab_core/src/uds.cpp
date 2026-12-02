@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "uds.h"
 #include "fab_platform.h"
 #include "ford_seedkey.h"
@@ -398,41 +399,64 @@ UdsReply uds_clear_dtcs(IUdsTransport& t, uint16_t addr, uint32_t group, uint32_
 
 // --- Odometer --------------------------------------------------------------
 
-long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed, uint32_t timeoutMs) {
+// Ford total distance from the PCM (DD01), used to cross-check the cluster's scale.
+static long read_dd01_km(IUdsTransport& t, uint16_t addr, uint32_t timeoutMs, int* err) {
+  uint8_t buf[16];
+  UdsReply r = uds_read_did(t, addr, FAB_DID_TOTAL_DISTANCE, buf, sizeof(buf), timeoutMs);
+  if (err) *err = r.len;
+  if (r.ok() && r.len >= 3 && r.len <= 4) {
+    uint32_t v = 0;
+    for (int i = 0; i < r.len; i++) v = (v << 8) | buf[i];
+    if (v > 0 && v < 2000000UL) return (long)v;
+  }
+  return -1;
+}
+
+long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed, uint32_t timeoutMs, uint8_t* scaleUsed) {
+  if (scaleUsed) *scaleUsed = 0;
   const uint16_t dids[2] = {0x404C, 0x1E00};  // C2, then CGEA
   for (uint16_t did : dids) {
     uint8_t buf[16];
     UdsReply r = uds_read_did(t, 0x720, did, buf, sizeof(buf), timeoutMs);
     if (r.ok() && r.len >= 3) {
       if (didUsed) *didUsed = did;
-      return (long)(((uint32_t)buf[0] << 16) | ((uint32_t)buf[1] << 8) | buf[2]);
+      const long raw = (long)(((uint32_t)buf[0] << 16) | ((uint32_t)buf[1] << 8) | buf[2]);
+      // Some clusters store 0.1 km units (seen on the 2017 Fusion: 404C = 2733887 while
+      // the PCM DD01 = 273388 km). Confirm the unit against the PCM before trusting it.
+      const long ref = read_dd01_km(t, 0x7E0, timeoutMs, nullptr);
+      if (ref > 0) {
+        const long tol = ref / 100 > 50 ? ref / 100 : 50;
+        if (labs(raw / 10 - ref) <= tol) { if (scaleUsed) *scaleUsed = 10; return raw / 10; }
+        if (labs(raw - ref) <= tol)      { if (scaleUsed) *scaleUsed = 1;  return raw; }
+      }
+      // Unconfirmed (scale stays 0, so writes are refused): best guess for display only.
+      return raw >= 2000000L ? raw / 10 : raw;
     }
     if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return r.len;
   }
-  // Fallback (read-only): Ford total-distance DID DD01 on the PCM, then the BCM. These sit
-  // on the main OBD bus even when the cluster doesn't. Decode big-endian over the returned
-  // bytes (3 bytes, or 4 with a leading zero), and reject anything implausible.
+  // Fallback (read-only): Ford total-distance DID DD01 on the PCM, then the BCM.
   const uint16_t fallback[2] = {0x7E0, 0x726};
   for (uint16_t addr : fallback) {
-    uint8_t buf[16];
-    UdsReply r = uds_read_did(t, addr, FAB_DID_TOTAL_DISTANCE, buf, sizeof(buf), timeoutMs);
-    if (r.ok() && r.len >= 3 && r.len <= 4) {
-      uint32_t v = 0;
-      for (int i = 0; i < r.len; i++) v = (v << 8) | buf[i];
-      if (v > 0 && v < 2000000UL) {
-        if (didUsed) *didUsed = FAB_DID_TOTAL_DISTANCE;
-        return (long)v;
-      }
+    int err = 0;
+    long v = read_dd01_km(t, addr, timeoutMs, &err);
+    if (v > 0) {
+      if (didUsed) *didUsed = FAB_DID_TOTAL_DISTANCE;
+      return v;
     }
-    if (r.len == FAB_ERR_LINK || r.len == FAB_ERR_BUS) return r.len;
+    if (err == FAB_ERR_LINK || err == FAB_ERR_BUS) return err;
   }
   return FAB_ERR_NRC;  // no source returned a value
 }
 
-UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint32_t timeoutMs) {
+UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint32_t timeoutMs, uint8_t scale) {
+  UdsReply bad;
+  bad.len = FAB_ERR_NRC;
+  if (scale != 1 && scale != 10) return bad;   // unit not confirmed: never guess on a write
+  const uint32_t raw = km * scale;
+  if (raw > 0xFFFFFFUL) return bad;
   uds_session(t, 0x720, 0x03);        // extended session
   uds_unlock_for_write(t, 0x720);     // security access if the cluster wants it
-  uint8_t val[3] = {(uint8_t)(km >> 16), (uint8_t)(km >> 8), (uint8_t)km};
+  uint8_t val[3] = {(uint8_t)(raw >> 16), (uint8_t)(raw >> 8), (uint8_t)raw};
   return uds_write_did(t, 0x720, did, val, 3, timeoutMs);
 }
 

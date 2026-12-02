@@ -112,8 +112,10 @@ int obd_read_pid(IUdsTransport& t, uint8_t pid, uint8_t* out, size_t cap, uint32
 // didUsed = FAB_DID_TOTAL_DISTANCE. That value is READ-ONLY: programming the odometer
 // always targets the cluster.
 #define FAB_DID_TOTAL_DISTANCE 0xDD01
-long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed = nullptr, uint32_t timeoutMs = 1000);
+long uds_read_odometer_km(IUdsTransport& t, uint16_t* didUsed = nullptr, uint32_t timeoutMs = 1000,
+                          uint8_t* scaleUsed = nullptr);  // scale: 1 or 10 if confirmed vs PCM DD01, else 0
 // Writes the vehicle's TRUE mileage in km to `did`. The cluster firmware accepts
 // INCREASES ONLY (NRC 0x31 RequestOutOfRange on any decrease - its anti-rollback
 // guard). Opens an extended session and unlocks first; does not reset the cluster.
-UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint32_t timeoutMs = 3000);
+UdsReply uds_write_odometer_km(IUdsTransport& t, uint32_t km, uint16_t did, uint32_t timeoutMs = 3000,
+                               uint8_t scale = 1);  // refuses unless scale is 1 or 10
