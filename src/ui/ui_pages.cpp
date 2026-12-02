@@ -7,6 +7,7 @@
 #include <vector>
 
 static void req_cb(lv_event_t* e) { app_request((JobKind)(intptr_t)lv_event_get_user_data(e)); }
+static void related_guides_row(lv_obj_t* parent, uint16_t addr);  // defined with the Resources tool
 
 static lv_obj_t* empty_state(lv_obj_t* parent, const char* title, const char* text) {
   lv_obj_t* c = ui_card(parent);
@@ -650,6 +651,7 @@ void page_asbuilt(lv_obj_t* parent) {
   ui_button(acts, "Revert", BTN_GHOST, revert_cb);
   s_writeBtn = ui_button(acts, "", BTN_RED, write_cb);
   s_writeLabel = lv_obj_get_child(s_writeBtn, 0);
+  related_guides_row(parent, m->addr);   // retrofit how-tos that touch this module
 
   if (!g_app.ab.loaded) {
     dbg_crumb(63);
@@ -990,7 +992,7 @@ static void odo_write_cb(lv_event_t*) {
 
 // Tool launcher: -1 = menu; 0 = Odometer, 1 = BMS reset, 2 = Cluster-swap wizard.
 static void tool_open_cb(lv_event_t* e) { g_app.toolSel = (int)(intptr_t)lv_event_get_user_data(e); ui_refresh(); }
-static void tool_back_cb(lv_event_t*) { g_app.toolSel = -1; ui_refresh(); }
+static void tool_back_cb(lv_event_t*) { g_app.toolSel = -1; g_app.resSel = -1; ui_refresh(); }
 
 static lv_obj_t* tool_header(lv_obj_t* parent, const char* icon, const char* title) {
   const Pal& p = pal();
@@ -1459,6 +1461,145 @@ static void tool_sync3(lv_obj_t* parent) {
   else ui_button(pager, LV_SYMBOL_OK "  Done", BTN_GOLD, tool_back_cb);
 }
 
+// ---- Tool: Resources (retrofit how-tos, cross-linked to modules) ----
+// On-device quick reference. The full detail lives in docs/ford_retrofit_compendium.md.
+// `mods` lists related module addresses (0-terminated) so a module's As-Built page can link
+// straight to the guides that touch it.
+struct RetrofitGuide {
+  const char* title;
+  const char* summary;
+  const char* body;
+  uint16_t mods[6];
+};
+static const RetrofitGuide kGuides[] = {
+  { "SYNC 1/2 -> SYNC 3", "Swap an older head unit to SYNC 3 (APIM 7D0).",
+    "Hardware: SYNC 3 APIM + screen, USB hub + conversion harness, GPS antenna (nav), bezel.\n"
+    "NAV vs non-NAV is HARDWARE - as-built can't add nav to a non-nav APIM.\n\n"
+    "Pull a donor as-built from a same-year SYNC-3 car (motorcraftservice.com/AsBuilt), diff, apply.\n\n"
+    "Key 7D0 lines:\n"
+    "- 7D0-01-02 nibble 2 = Navigation: 0 off, 2 Telenav (3.0), 4 NNG (3.4).\n"
+    "- 7D0-07-xx = GPS/antenna; wrong = GPS wandering (the classic gotcha).\n"
+    "- 7D0-01-01 = audio + reverse camera / parking-sensor display.\n"
+    "- 7D0-02-01 / 7D0-03-01 = SYNC theme / brand UI.\n"
+    "Use the SYNC 3 Retrofit wizard for the guided version.",
+    { 0x7D0, 0x727, 0x716, 0 } },
+  { "Reverse camera", "Enable the backup camera on SYNC 3.",
+    "- 7D0-01-01 enables Reverse View Camera + parking-sensor display.\n"
+    "  Example (MY16 SYNC3): 2330 6105 C052.\n"
+    "- Camera won't auto-switch on reverse? 7D0-01-02 nibble often 8 -> 9, and confirm the\n"
+    "  IPC/BCM is broadcasting reverse gear.\n"
+    "- Park assist on C1-via-CGEA cars: BCMii 726-01-06  1 -> 9.\n"
+    "Always load a donor APIM as-built first; these are deltas on top of it.",
+    { 0x7D0, 0x726, 0x706, 0 } },
+  { "360 / split-view camera", "Add surround-view (needs image processors).",
+    "Requires the IPMA (706) and IPMB (7B1) image processors fitted - as-built alone won't add it.\n\n"
+    "IPMA lines seen on platforms with 360: 706-01-01, 706-01-02, 706-02-02, 706-16-01.\n"
+    "Front-camera-on-sensor fix: 706-16-01, if value 0-7 add 8 hex (3 -> B).\n"
+    "Match a donor that has the exact camera package for your model/year.",
+    { 0x706, 0x7B1, 0x7D0, 0 } },
+  { "TCU / FordPass", "Add SYNC Connect modem + FordPass (TCU 754).",
+    "Modem base 14G087 = 14G229 (interchangeable). US and CA TCUs differ in Block 5 - not\n"
+    "cross-compatible. 3G->4G needs a 4G TCU + antenna kit.\n\n"
+    "As-built change-set:\n"
+    "- APIM TCU present: 7D0-02-02 xxxx *xxx xxxx,  8 -> 9.\n"
+    "- APIM hotspot capable: 7D0-02-03 *xxx,  0 -> 4.\n"
+    "- BCM remote start (if equipped): 726-22-02 xxx1  (older 726-19-01 0148=on/0047=off).\n"
+    "- IPC remote-start menu: 720-02-02 xxxx Axxx.\n"
+    "- GWM (716): update firmware + match the donor TCU's vehicle as-built, or auth fails\n"
+    "  (U0198 / no modem ESN / U2100).\n"
+    "Activation: remove the car from FordPass + clear app cache the day before, then re-auth.",
+    { 0x754, 0x7D0, 0x726, 0x720, 0x716, 0 } },
+  { "Analog -> digital cluster", "Retrofit a digital IPC (720).",
+    "Some IPC blocks can't be written live (720-07-01 is REJECTED). Best path: order the cluster\n"
+    "pre-programmed to your VIN + mileage, or load a donor VIN's as-built.\n\n"
+    "Odometer is INCREASE-ONLY (anti-rollback). Use the Odometer tool; match true mileage.\n\n"
+    "- 720-02-02 xxxx **zz: 00 off, AA on, FD +climate, FE +climate+heated wheel.\n"
+    "- 720-01-03 (11-15MY): climate-seat/HSW variant (e.g. FC27).\n"
+    "CGEA Fusion/MKZ: use the Cluster-Swap wizard (verified Fusion Sport AWD set built in).",
+    { 0x720, 0x724, 0 } },
+  { "Remote start", "Enable factory remote start + cluster menu.",
+    "Car must be equipped and programmed for factory remote start.\n"
+    "- BCM: 726-22-02 xxx1 xxxx xxxx  (enable).  Older: 726-19-01 0148=on / 0047=off.\n"
+    "- IPC remote-start menu: 720-02-02 xxxx Axxx.\n"
+    "Pairs with the TCU/FordPass retrofit for app-based remote start.",
+    { 0x726, 0x720, 0 } },
+  { "Ambient lighting / units", "Interior lighting menu + measurement units.",
+    "Lives in APIM 7D0-01-02 nibble 4 (ECALL region + miles/feet vs miles/yards + ambient-light\n"
+    "availability + door-keypad menu). The ambient-light setting only shows the control screen in\n"
+    "SYNC; the LEDs must be physically fitted.",
+    { 0x7D0, 0x726, 0 } },
+  { "PATS / keys", "Immobilizer config + key programming.",
+    "Readable config (BCM 726): 726-39-01 timed security access, 726-47-01 key read, 726-41-01\n"
+    "transceiver type. See the PATS / Keys tool.\n\n"
+    "- Add a key with 2 working keys: manual owner's-manual ignition sequence, no tool.\n"
+    "- Erase-all / add with <2 keys: needs PATS security access (seed -> incode from your\n"
+    "  licensed source; the device relays it).",
+    { 0x726, 0x7E0, 0 } },
+};
+static const int kGuideCount = (int)(sizeof(kGuides) / sizeof(kGuides[0]));
+
+static int res_guides_for(uint16_t addr, int* out, int maxN) {
+  int n = 0;
+  for (int i = 0; i < kGuideCount && n < maxN; i++)
+    for (int j = 0; j < 6 && kGuides[i].mods[j]; j++)
+      if (kGuides[i].mods[j] == addr) { out[n++] = i; break; }
+  return n;
+}
+// Jump from anywhere (e.g. a module's As-Built page) straight to a guide.
+static void open_resource(int i) { g_app.page = Page::Tools; g_app.toolSel = 6; g_app.resSel = i; ui_refresh(); }
+
+static void res_open_cb(lv_event_t* e) { g_app.resSel = (int)(intptr_t)lv_event_get_user_data(e); ui_refresh(); }
+static void res_back_cb(lv_event_t*) { g_app.resSel = -1; ui_refresh(); }
+static void res_link_cb(lv_event_t* e) { open_resource((int)(intptr_t)lv_event_get_user_data(e)); }
+
+static void related_guides_row(lv_obj_t* parent, uint16_t addr) {
+  int idx[8];
+  int n = res_guides_for(addr, idx, 8);
+  if (n == 0) return;
+  lv_obj_t* row = ui_row(parent, 6);
+  lv_obj_set_flex_align(row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  ui_label(row, LV_SYMBOL_FILE "  Guides:", F12, pal().text2);
+  for (int k = 0; k < n; k++)
+    ui_button(row, kGuides[idx[k]].title, BTN_OUTLINE, res_link_cb, (void*)(intptr_t)idx[k]);
+}
+
+static void tool_resources(lv_obj_t* parent) {
+  const Pal& p = pal();
+  if (g_app.resSel >= 0 && g_app.resSel < kGuideCount) {
+    const RetrofitGuide& g = kGuides[g_app.resSel];
+    lv_obj_t* head = ui_row(parent);
+    lv_obj_set_flex_align(head, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_button(head, LV_SYMBOL_LEFT "  Guides", BTN_GHOST, res_back_cb);
+    ui_label(head, g.title, F20, p.gold);
+    lv_obj_t* body = tool_body(parent);
+    ui_wrap_label(body, g.summary, F16, p.text);
+    ui_wrap_label(body, g.body, F14, p.text2);
+    // Related modules - open As-Built on that module.
+    lv_obj_t* mrow = ui_row(body);
+    lv_obj_set_flex_align(mrow, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_label(mrow, "Modules:", F12, p.text2);
+    for (int j = 0; j < 6 && g.mods[j]; j++) {
+      char t[8];
+      snprintf(t, sizeof(t), "%03X", g.mods[j]);
+      ui_chip(mrow, t, p.goldSoft, p.gold);
+    }
+    return;
+  }
+  tool_header(parent, LV_SYMBOL_FILE, "Resources");
+  lv_obj_t* body = tool_body(parent);
+  ui_wrap_label(body, "Retrofit how-tos and the as-built changes each one needs. A quick on-device "
+                      "reference - the full compendium is in the project docs.", F14, p.text2);
+  for (int i = 0; i < kGuideCount; i++) {
+    lv_obj_t* r = ui_card(body);
+    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_set_style_bg_color(r, p.goldSoft, LV_STATE_PRESSED);
+    lv_obj_add_event_cb(r, res_open_cb, LV_EVENT_CLICKED, (void*)(intptr_t)i);
+    ui_label(r, kGuides[i].title, F16, p.text);
+    lv_obj_t* d = ui_wrap_label(r, kGuides[i].summary, F12, p.text2);
+    lv_obj_set_width(d, lv_pct(100));
+  }
+}
+
 // Launcher card
 static void tool_card(lv_obj_t* parent, int idx, const char* icon, const char* title, const char* desc,
                       bool enabled) {
@@ -1503,6 +1644,7 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 3) { tool_gauges(parent); return; }
   if (g_app.toolSel == 4) { tool_pats(parent); return; }
   if (g_app.toolSel == 5) { if (s_syncStep < 0 || s_syncStep >= kSyncSteps) s_syncStep = 0; tool_sync3(parent); return; }
+  if (g_app.toolSel == 6) { tool_resources(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1519,6 +1661,7 @@ void page_tools(lv_obj_t* parent) {
   tool_card(list, 3, LV_SYMBOL_EYE_OPEN, "Live Gauges", "Real-time RPM, boost, temps and throttle.", true);
   tool_card(list, 4, LV_SYMBOL_SETTINGS, "PATS / Keys", "Immobilizer config and key-programming methods.", true);
   tool_card(list, 5, LV_SYMBOL_AUDIO, "SYNC 3 Retrofit", "Guided SYNC 1/2 -> SYNC 3 swap with on-device as-built.", true);
+  tool_card(list, 6, LV_SYMBOL_FILE, "Resources", "Retrofit how-tos + the as-built changes each needs.", true);
 }
 
 void page_link(lv_obj_t* parent) {
