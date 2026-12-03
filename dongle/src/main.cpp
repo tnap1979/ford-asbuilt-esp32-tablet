@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v0.49 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
+#define FIRMWARE_VERSION     "v1.00 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3278,7 +3278,7 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        p[0] = FABBR_PROTO; p[1] = 0; p[2] = 49;           // firmware 0.49
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 0;            // firmware 1.00
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;

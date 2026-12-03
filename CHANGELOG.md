@@ -7,6 +7,22 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [1.0] — 2026-12-03 — tablet build 1048, dongle v1.00
+
+**Version 1.0: field-proven.** On 2026-12-03 the tablet + dongle diagnosed and repaired a
+real fault on the 2017 Fusion Sport (parking sensors disabled in the PAM, 736-03-01 `0700`)
+with one tap of Auto-Fix, end to end over Bluetooth, with backups, verify and reset.
+
+What 1.0 is:
+- **Tablet** (Waveshare ESP32-S3 7"): auto-connect to the dongle, module scan (34 known
+  modules, decoded part numbers), as-built read/edit/write with backups, DTCs, Auto-Fix,
+  TPMS On/Off, VIN-verified Factory Restore, Factory Comparison, Health Report, Reports &
+  History, Battery tests, Live Gauges, Performance timer, Swap assistant, phone dashboard,
+  self-updating from GitHub (screen-off fast download).
+- **Dongle** (ESP32 + 2 CAN transceivers): dual-bus auto-detect + learned routing, BLE
+  bridge, OLED status display, phone web tools, GitHub FOTA, low-power nap, battery tests.
+- Earlier `v1.0.0`-`v1.3.1` tags were development milestones from before field testing.
+
 ## [build 1047] — 2026-12-03
 
 - **TPMS On / Off** (Tools): two buttons for wheels without sensors. OFF turns tire pressure
