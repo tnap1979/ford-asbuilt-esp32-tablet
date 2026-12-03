@@ -641,7 +641,7 @@ void app_auto_update_tick() {
 
 void app_fw_check() { fw_start(JobKind::FwCheck, "Checking GitHub for firmware updates..."); }
 void app_fw_update_tablet() {
-  fw_start(JobKind::FwUpdateTablet, "Downloading tablet firmware...");
+  fw_start(JobKind::FwUpdateTablet, "Downloading " DEV_NAME " firmware...");
 }
 void app_fw_update_dongle() {
   if (g_app.linkStatus != LinkStatus::Connected ||
@@ -1315,7 +1315,7 @@ void app_run_job(const Job& job) {
       if (!xml) err = std::string("No factory file for ") + carVin + " - put " + carVin + ".ab in /factory on the SD card";
       else if (!ab_xml_vin(xml, fileVin)) err = "The factory file has no VIN inside - refusing to use it";
       else if (strcmp(fileVin, carVin) != 0) err = std::string("VIN MISMATCH: car ") + carVin + ", file " + fileVin + " - nothing will be written";
-      else if (job.vin[0] && strcmp(job.vin, carVin) != 0) err = std::string("The tablet's vehicle (") + job.vin + ") is not this car (" + carVin + ") - reconnect / rescan first";
+      else if (job.vin[0] && strcmp(job.vin, carVin) != 0) err = std::string("The " DEV_NAME "'s vehicle (") + job.vin + ") is not this car (" + carVin + ") - reconnect / rescan first";
       if (!err.empty()) {
         free(xml);
         finish([err]() { snprintf(g_app.frMsg, sizeof(g_app.frMsg), "%s", err.c_str()); g_app.frVinOk = false;
@@ -1689,12 +1689,12 @@ void app_run_job(const Job& job) {
       char err[96] = "";
       if (job.modeOn) {   // silent background auto-update check (app_auto_update_tick)
         if (!plat_fw_check(&m, err, sizeof(err))) { LOGW("FW", "auto-check: %s", err); break; }
-        LOGI("FW", "auto-check: latest tablet %d (running %d)", m.tabletBuild, FW_BUILD);
+        LOGI("FW", "auto-check: latest " DEV_NAME " %d (running %d)", m.tabletBuild, FW_BUILD);
         plat_post_ui([m]() {
           g_app.fw = m;
           g_app.fwChecked = true;
           if (m.tabletBuild > FW_BUILD && !g_app.busy && g_app.linkStatus != LinkStatus::Connected) {
-            ui_toast("New tablet firmware - installing automatically");
+            ui_toast("New " DEV_NAME " firmware - installing automatically");
             app_fw_update_tablet();
           }
         });
@@ -1709,9 +1709,9 @@ void app_run_job(const Job& job) {
         g_app.fw = m;
         g_app.fwChecked = true;
         const bool tNew = m.tabletBuild > FW_BUILD;
-        snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "Latest: tablet build %d, dongle v%s  (published %s, %s)",
+        snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "Latest: " DEV_NAME " build %d, dongle v%s  (published %s, %s)",
                  m.tabletBuild, m.dongleVersion, m.date, m.commit);
-        ui_toast(tNew ? "Tablet update available" : "Tablet is up to date");
+        ui_toast(tNew ? DEV_NAME_CAP " update available" : DEV_NAME_CAP " is up to date");
       });
       break;
     }
@@ -1731,7 +1731,7 @@ void app_run_job(const Job& job) {
       if (!plat_fw_check(&m, err, sizeof(err)) ||
           !plat_fw_download_tablet(m, [](int pct, const char* t) { post_progress(pct, t, nullptr); }, err, sizeof(err))) {
         std::string e = err;
-        LOGE("FW", "tablet update failed: %s", err);
+        LOGE("FW", DEV_NAME " update failed: %s", err);
         finish([e]() { snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "Update failed: %s", e.c_str()); ui_toast(e.c_str(), true); });
         break;
       }

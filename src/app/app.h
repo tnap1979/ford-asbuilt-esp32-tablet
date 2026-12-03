@@ -12,10 +12,24 @@
 #include <vector>
 
 #define FAB_VERSION "1.0.0"
+// What this unit calls itself on screen, on the network and to the dongle.
+#if defined(BOARD_TEMBED)
+#define DEV_NAME "portable"
+#define DEV_NAME_CAP "Portable"
+#define DEV_BLE_NAME "FAB-Portable"
+#define DEV_HOSTNAME "fab-portable"
+#define DEV_KIND 2
+#else
+#define DEV_NAME "tablet"
+#define DEV_NAME_CAP "Tablet"
+#define DEV_BLE_NAME "FAB-Tablet"
+#define DEV_HOSTNAME "fab-tablet"
+#define DEV_KIND 1
+#endif
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1054
+#define FW_BUILD 1055
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)

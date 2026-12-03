@@ -77,7 +77,8 @@ class IByteStream {
 class BridgeClient : public IUdsTransport {
  public:
   explicit BridgeClient(IByteStream& s) : s_(s) {}
-  bool hello(uint8_t info[5]);
+  // clientKind tells the dongle what connected (1 = tablet, 2 = portable); older dongles ignore it.
+  bool hello(uint8_t info[5], uint8_t clientKind = 1);
   bool setBitrate(uint16_t kbps);
   // Set (or query, with set=false) the dongle's bench-sim broadcast mode.
   // Returns true on a valid reply; *result (if given) = resulting broadcast state.

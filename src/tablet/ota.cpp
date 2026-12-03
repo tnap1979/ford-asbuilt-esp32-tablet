@@ -75,7 +75,7 @@ static bool web_path_ok(const String& p, bool write) {
 }
 
 static const char UI_PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1"><title>FAB Tablet</title><style>
+<meta name=viewport content="width=device-width,initial-scale=1">)HTML" "<title>FAB " DEV_NAME_CAP "</title>" R"HTML(<style>
 body{font:15px system-ui;background:#111;color:#eee;margin:0;padding:14px}h1{font-size:16px;letter-spacing:2px;color:#d4af37;margin:4px 0 12px}
 .c{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:12px;margin-bottom:12px}.t{color:#d4af37;font-size:12px;letter-spacing:1px;margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px;border-bottom:1px solid #2a2a2a;vertical-align:top}
@@ -90,7 +90,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px;bord
 async function go(){try{const s=await (await fetch('/api/state')).json();
 document.getElementById('veh').innerHTML=(s.vehicle||'Unknown')+'<br><span class=d>VIN '+(s.vin||'-')+'</span>'+(s.odo>0?'<br>Odometer '+s.odo+' km':'');
 document.getElementById('link').innerHTML=s.link+(s.volts?' &middot; <b class='+(s.volts<11.8?'r':'g')+'>'+s.volts.toFixed(1)+' V</b>':'')+
- '<br><span class=d>tablet build '+s.build+(s.dongle?' &middot; dongle v'+s.dongle:'')+(s.shop?' &middot; SHOP MODE':'')+'</span>';
+ )HTML" "'<br><span class=d>" DEV_NAME " build '" R"HTML(+s.build+(s.dongle?' &middot; dongle v'+s.dongle:'')+(s.shop?' &middot; SHOP MODE':'')+'</span>';
 let d='';for(const m of s.dtc){for(const c of m.codes)d+='<div><b>'+m.tag+'</b> '+c.code+' <span class=d>'+c.desc+'</span></div>'}
 document.getElementById('dtc').innerHTML=s.dtcScanned?(d||'<span class=g>No fault codes</span>'):'<span class=d>Not scanned yet</span>';
 let t='';for(const m of s.modules)if(m.present)t+='<tr><td><b>'+m.tag+'</b><br><span class=d>'+m.addr+'</span></td><td>'+m.name+'<br><span class=d>'+m.sw+' '+m.hw+'</span></td></tr>';
@@ -121,11 +121,11 @@ bool ota_flashing() { return s_flashing; }
 
 static const char OTA_PAGE[] PROGMEM =
     "<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-    "<title>Tablet Update</title><style>body{font:16px system-ui;background:#111;color:#eee;margin:0;padding:24px;text-align:center}"
+    "<title>" DEV_NAME_CAP " Update</title><style>body{font:16px system-ui;background:#111;color:#eee;margin:0;padding:24px;text-align:center}"
     "h1{font-size:18px;letter-spacing:2px;color:#d4af37}input[type=file]{margin:16px 0}"
     "button{font:16px system-ui;border:0;border-radius:22px;padding:12px 22px;background:#d4af37;color:#111}"
     "#p{height:10px;background:#333;border-radius:5px;margin-top:16px;overflow:hidden}#b{height:100%;width:0;background:#d4af37}"
-    "small{color:#999}</style></head><body><h1>FORD AS-BUILT TABLET</h1><p>Select any tablet .bin (app, update_0xe000 or full) and upload.<br><small>Or update straight from GitHub: <a href=/fw?update=tablet style=color:#d4af37>/fw?update=tablet</a></small></p>"
+    "small{color:#999}</style></head><body><h1>FORD AS-BUILT " DEV_NAME_CAP "</h1><p>Select a " DEV_NAME " .bin (app, update_0xe000 or full) and upload.<br><small>Or update straight from GitHub: <a href=/fw?update=self style=color:#d4af37>/fw?update=self</a></small></p>"
     "<input type=file id=f accept='.bin'><br><button onclick=up()>Upload &amp; flash</button>"
     "<div id=p><div id=b></div></div><p id=s><small>Do not close until it reboots.</small></p>"
     "<script>function up(){var f=document.getElementById('f').files[0];if(!f)return alert('pick a .bin');"
@@ -182,7 +182,7 @@ static void start_server() {
     char* buf = (char*)heap_caps_malloc(cap, MALLOC_CAP_SPIRAM);
     if (!buf) { s_srv->send(500, "text/plain", "log: out of memory"); return; }
     char hdr[160];
-    snprintf(hdr, sizeof(hdr), "# fab tablet log  fw=%d  lines=%u/%u\n",
+    snprintf(hdr, sizeof(hdr), "# fab " DEV_NAME " log  fw=%d  lines=%u/%u\n",
              (int)FW_BUILD, (unsigned)fab_log_held(), (unsigned)fab_log_total());
     size_t hn = strlen(hdr);
     memcpy(buf, hdr, hn);
@@ -194,12 +194,12 @@ static void start_server() {
   s_srv->on("/fw", [] {
     if (s_srv->hasArg("check")) app_fw_check();
     if (s_srv->hasArg("update")) {
-      if (s_srv->arg("update") == "tablet") app_fw_update_tablet();   // re-checks the manifest itself
+      if (s_srv->arg("update") == "tablet" || s_srv->arg("update") == "portable" || s_srv->arg("update") == "self") app_fw_update_tablet();   // re-checks the manifest itself
       else if (s_srv->arg("update") == "dongle") app_fw_update_dongle();
     }
     char b[480];
     snprintf(b, sizeof(b),
-             "tablet_build=%d\nlatest_tablet_build=%d\ndongle_fw=%s\nlatest_dongle=%s\nchecked=%d\n"
+             DEV_NAME "_build=%d\nlatest_" DEV_NAME "_build=%d\ndongle_fw=%s\nlatest_dongle=%s\nchecked=%d\n"
              "busy=%d\nprogress=%d\nstatus=%s\nmessage=%s\n",
              (int)FW_BUILD, g_app.fw.tabletBuild, plat_dongle_fw(), g_app.fw.dongleVersion, g_app.fwChecked ? 1 : 0,
              g_app.busy ? 1 : 0, g_app.busyPct, g_app.busy ? g_app.busyText : "", g_app.fwMsg);
@@ -331,7 +331,7 @@ static void start_server() {
     s_srv->send(200, "text/plain", out);
   });
   s_srv->on("/do", HTTP_POST,
-            [] { s_srv->send(200, "text/plain", s_ok ? "Update OK - tablet is rebooting" : "Update FAILED"); },
+            [] { s_srv->send(200, "text/plain", s_ok ? "Update OK - " DEV_NAME " is rebooting" : "Update FAILED"); },
             on_upload);
   s_srv->onNotFound([] {
     if (s_ap) {   // captive portal: every phone "is there internet?" probe lands on the setup page
@@ -376,7 +376,7 @@ void ota_begin_wifi() {
   // If the setup hotspot is up, keep it up while joining (AP+STA) so the phone can still see
   // the result at 192.168.4.1/setup; it closes once the home network gives us an address.
   if (link_wifi_in_use()) return;            // the WiFi dongle owns the radio
-  WiFi.setHostname("fab-tablet");
+  WiFi.setHostname(DEV_HOSTNAME);
   if (s_ap) WiFi.disconnect(false, false);
   WiFi.mode(s_ap ? WIFI_AP_STA : WIFI_STA);
   WiFi.setSleep(false);   // no modem-sleep: steady radio instead of periodic wake bursts

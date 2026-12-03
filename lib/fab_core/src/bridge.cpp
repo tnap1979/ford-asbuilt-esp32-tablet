@@ -70,8 +70,9 @@ int BridgeClient::exchange(uint8_t type, const uint8_t* payload, size_t len, uin
   }
 }
 
-bool BridgeClient::hello(uint8_t info[5]) {
-  int n = exchange(BR_HELLO, nullptr, 0, 1500);
+bool BridgeClient::hello(uint8_t info[5], uint8_t clientKind) {
+  uint8_t p[1] = {clientKind};
+  int n = exchange(BR_HELLO, p, 1, 1500);
   if (n < 5) return false;
   memcpy(info, parser_.payload, 5);
   return info[0] == BRIDGE_PROTO_VERSION;

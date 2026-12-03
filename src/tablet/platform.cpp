@@ -172,7 +172,7 @@ bool plat_save_log_sd(char* pathOut, size_t cap) {
   char* buf = (char*)heap_caps_malloc(bufcap, MALLOC_CAP_SPIRAM);
   if (!buf) return false;
   char hdr[160];
-  int hn = snprintf(hdr, sizeof(hdr), "# fab tablet log  fw=%d  lines=%u/%u\n",
+  int hn = snprintf(hdr, sizeof(hdr), "# fab " DEV_NAME " log  fw=%d  lines=%u/%u\n",
                     (int)FW_BUILD, (unsigned)fab_log_held(), (unsigned)fab_log_total());
   memcpy(buf, hdr, hn);
   size_t n = fab_log_dump(buf + hn, bufcap - hn);

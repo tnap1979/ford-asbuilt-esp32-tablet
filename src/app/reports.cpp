@@ -124,7 +124,7 @@ void report_factory_diff(IUdsTransport& t, const char* vin, uint16_t year, const
     out.modules.push_back(dm);
   }
   free(xml);
-  if (out.modules.empty()) { out.error = "The factory file has no as-built data for any module this tablet knows"; return; }
+  if (out.modules.empty()) { out.error = "The factory file has no as-built data for any module this " DEV_NAME " knows"; return; }
 
   // Text report on SD.
   std::string r;

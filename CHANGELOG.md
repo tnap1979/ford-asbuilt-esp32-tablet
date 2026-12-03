@@ -7,6 +7,15 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1055 / dongle v1.01] — 2026-12-03
+
+- The T-Embed build calls itself **"portable"** everywhere: toasts, update messages, log
+  header, phone page title, web upload page, WiFi hostname `fab-portable`, BLE name
+  `FAB-Portable` (DEV_NAME / DEV_NAME_CAP / DEV_BLE_NAME / DEV_HOSTNAME in app.h).
+- Bridge HELLO now carries the client kind (1 tablet, 2 portable); dongle v1.01 shows
+  "FAB PORTABLE" or "FAB TABLET" on its OLED and status page. Older dongles ignore the byte.
+- `/fw?update=self` (and `=portable`) works alongside `=tablet`.
+
 ## [build 1054] — 2026-12-03
 
 - T-Embed: LVGL now yields while waiting for the SPI display DMA (wait_cb) and gives up on a

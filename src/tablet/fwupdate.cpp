@@ -92,7 +92,7 @@ static void kv(const char* text, const char* key, char* out, size_t cap) {
 }
 
 bool plat_fw_check(FwManifest* m, char* err, size_t cap) {
-  if (!plat_ota_ip()[0]) { snprintf(err, cap, "Tablet is not on WiFi (Settings)"); return false; }
+  if (!plat_ota_ip()[0]) { snprintf(err, cap, DEV_NAME_CAP " is not on WiFi (Settings)"); return false; }
   int st = 0;
   esp_http_client_handle_t c = nullptr;
   for (int attempt = 0; attempt < 3 && !c; attempt++) {   // DNS/TLS can hiccup right after WiFi joins
@@ -177,7 +177,7 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
       if (pct != lastPct && progress) {
         lastPct = pct;
         char t[64];
-        snprintf(t, sizeof(t), "Downloading tablet build %d...  %u%%%s", m.tabletBuild, (unsigned)pct,
+        snprintf(t, sizeof(t), "Downloading " DEV_NAME " build %d...  %u%%%s", m.tabletBuild, (unsigned)pct,
                  retries ? "  (resumed)" : "");
         progress((int)(5 + pct * 85 / 100), t);
       }
@@ -201,12 +201,12 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
     return dark_fail(err);
   }
   if (!FwImageFilter::is_app(s_img)) {
-    snprintf(err, cap, "Downloaded file is not a tablet firmware image");
+    snprintf(err, cap, "Downloaded file is not a firmware image for this device");
     heap_caps_free(s_img); s_img = nullptr;
     return dark_fail(err);
   }
   s_imgLen = m.tabletSize;
-  LOGI("FW", "tablet build %d downloaded + verified (%u bytes)", m.tabletBuild, (unsigned)s_imgLen);
+  LOGI("FW", DEV_NAME " build %d downloaded + verified (%u bytes)", m.tabletBuild, (unsigned)s_imgLen);
   return true;
 }
 
@@ -214,7 +214,7 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
 // failure (after restoring nothing: the panel is down, so it reboots into the old build).
 void plat_fw_install_tablet() {
   if (!s_img || !s_imgLen) return;
-  LOGI("FW", "installing tablet image (%u bytes)", (unsigned)s_imgLen);
+  LOGI("FW", "installing " DEV_NAME " image (%u bytes)", (unsigned)s_imgLen);
   display_stop();                 // free the PSRAM bus for flash writes (see ota.cpp)
   bool ok = Update.begin(s_imgLen);
   for (uint32_t off = 0; ok && off < s_imgLen; off += 4096) {

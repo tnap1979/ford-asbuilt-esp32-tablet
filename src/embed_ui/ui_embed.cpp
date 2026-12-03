@@ -766,7 +766,7 @@ static void scr_about() {
   plat_wifi_info(&w);
   char t[420];
   snprintf(t, sizeof(t),
-           "Ford As-Built Pocket  v" FAB_VERSION "  (build %d)\nLilyGO T-Embed CC1101\n\nBattery: %d%%  %.2f V  %+d mA\n"
+           "Ford As-Built Portable  v" FAB_VERSION "  (build %d)\nLilyGO T-Embed CC1101\n\nBattery: %d%%  %.2f V  %+d mA\n"
            "Capacity %d / %d mAh  %s%s\nWiFi: %s  %s\nDongle: %s",
            FW_BUILD, b.pct, b.mv / 1000.0f, b.ma, b.fullMah, b.designMah, b.usb ? "USB " : "",
            b.charging ? "charging" : b.full ? "full" : "", w.connected ? w.ssid : "off", w.connected ? w.ip : "",
@@ -1101,7 +1101,7 @@ void ui_boot_sequence() {
   lv_obj_set_style_bg_color(scr, C_BG, 0);
   lv_obj_t* a = label(scr, "FORD AS-BUILT", &lv_font_montserrat_28, C_GOLD);
   lv_obj_align(a, LV_ALIGN_CENTER, 0, -14);
-  lv_obj_t* b = label(scr, "pocket edition  -  TinkerHaus", &lv_font_montserrat_14, C_DIM);
+  lv_obj_t* b = label(scr, "portable  -  TinkerHaus", &lv_font_montserrat_14, C_DIM);
   lv_obj_align(b, LV_ALIGN_CENTER, 0, 18);
   for (int i = 0; i < 40; i++) { lv_timer_handler(); delay(25); }
   lv_obj_del(a);

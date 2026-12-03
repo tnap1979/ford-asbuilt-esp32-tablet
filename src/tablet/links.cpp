@@ -65,7 +65,7 @@ static void ble_notify_cb(NimBLERemoteCharacteristic*, uint8_t* data, size_t len
 
 static bool ble_connect(char* detail, size_t cap) {
   if (!s_bleInit) {
-    NimBLEDevice::init("FAB-Tablet");
+    NimBLEDevice::init(DEV_BLE_NAME);
     NimBLEDevice::setMTU(247);
     s_ble.inbox = xStreamBufferCreate(2048, 1);
     s_bleInit = true;
@@ -105,7 +105,7 @@ const char* link_dongle_fw() { return s_dongleFw; }
 
 static bool bridge_handshake(BridgeClient& b, uint16_t kbps, const char* via, char* detail, size_t cap) {
   uint8_t info[5];
-  if (!b.hello(info)) { snprintf(detail, cap, "Dongle did not answer (%s). Firmware mismatch?", via); return false; }
+  if (!b.hello(info, DEV_KIND)) { snprintf(detail, cap, "Dongle did not answer (%s). Firmware mismatch?", via); return false; }
   if (!b.setBitrate(kbps)) { snprintf(detail, cap, "Dongle could not start CAN at %d kbit/s", kbps); return false; }
   snprintf(detail, cap, "Dongle v%d.%d over %s, CAN %d kbit/s", info[1], info[2], via, kbps);
   snprintf(s_dongleFw, sizeof(s_dongleFw), "%d.%02d", info[1], info[2]);
