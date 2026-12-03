@@ -14,11 +14,18 @@
 #include <string>
 #include <vector>
 
+#ifdef SIM_EMBED
+#define W 320
+#define H 170
+uint32_t sim_millis();
+#else
 #define W 800
 #define H 480
+#endif
 static lv_color_t s_fb[W * H];
 static uint32_t s_tick = 0;
 extern "C" uint32_t fab_lv_tick(void) { return s_tick; }
+uint32_t sim_millis() { return s_tick; }
 
 static FakeCar s_car;
 static IsoTpUds s_uds(s_car);
@@ -199,6 +206,50 @@ static void load_abt_into_car(const char* path) {
   free(text);
 }
 
+#ifdef SIM_EMBED
+#include "../src/app/autofix.h"
+static void scroll_to(const char* text) {   // focus the row so it scrolls into view, like turning the knob
+  lv_obj_t* l = find_label(lv_scr_act(), text);
+  lv_obj_t* o = l;
+  while (o && !lv_obj_has_flag(o, LV_OBJ_FLAG_CLICKABLE)) o = lv_obj_get_parent(o);
+  if (o) { lv_group_focus_obj(o); lv_obj_scroll_to_view(o, LV_ANIM_OFF); }
+}
+static int embed_script() {
+  g_noToast = true;
+  ui_init();
+  shot("e01_home");
+  click("Connect to dongle");
+  app_request(JobKind::Connect, LinkKind::Demo);
+  app_request(JobKind::ReadVin);
+  ui_refresh();
+  shot("e02_home_connected");
+  click("Vehicle"); shot("e03_vehicle");
+  click("Back");
+  app_request(JobKind::Scan);
+  click("Modules"); shot("e04_modules");
+  scroll_to("IPC"); click("IPC"); shot("e05_module");
+  click("Back"); click("Back");
+  app_request(JobKind::ScanDtcs);
+  click("Trouble codes"); shot("e06_dtcs");
+  click("Back");
+  click("Auto-Fix"); click("Parking sensors"); app_autofix(0, false); ui_refresh(); shot("e07_autofix_check");
+  click("Back"); click("Back");
+  scroll_to("TPMS on"); click("TPMS on"); app_autofix(autofix_find("TPMS OFF"), false); ui_refresh(); shot("e08_tpms");
+  click("TPMS OFF"); shot("e09_confirm");
+  click("Cancel"); click("Back");
+  scroll_to("Live gauges"); click("Live gauges");
+  g_app.live.rpm = 2450; g_app.live.speedKph = 72; g_app.live.coolantC = 91; g_app.live.mapKpa = 168; g_app.live.baroKpa = 99;
+  g_app.live.throttlePct = 38; g_app.live.ecuVolts = 14.2f; ui_live_update(); shot("e10_gauges");
+  click("Back");
+  scroll_to("Settings"); click("Settings"); shot("e11_settings");
+  scroll_to("Knob"); click("Knob"); shot("e12_knob");
+  click("Knob test"); shot("e13_knob_test");
+  click("Back"); click("Back");
+  click("Brightness"); shot("e14_brightness");
+  return 0;
+}
+#endif
+
 int main(int argc, char** argv) {
   if (argc > 1) s_outdir = argv[1];
   const char* vin = argc > 2 ? argv[2] : "3FA6P0VP8HR345192";
@@ -219,6 +270,9 @@ int main(int argc, char** argv) {
   lv_disp_drv_register(&drv);
 
   app_init();
+#ifdef SIM_EMBED
+  return embed_script();
+#endif
   ui_init();
   printf("%d feature databases indexed\n", g_app.dbCount);
 

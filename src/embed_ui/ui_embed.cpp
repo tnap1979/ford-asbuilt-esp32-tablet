@@ -8,7 +8,7 @@
 #include "../app/reports.h"
 #include "../embed/embed.h"
 #include "../embed/encoder.h"
-#include "../tablet/board.h"
+#include "../embed/board_tembed.h"
 #include "../tablet/hal.h"
 #include <Preferences.h>
 #include "../ui/ui.h"
@@ -142,7 +142,7 @@ static lv_obj_t* row(const char* icon, const char* text, std::function<void()> f
   lv_obj_t* l = label(r, t, &lv_font_montserrat_16, C_TEXT);
   lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
   lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(l, value ? 190 : 290);
+  lv_obj_set_size(l, value ? 190 : 290, 20);   // one line; long names end in "..."
   if (value) {
     lv_obj_t* v = label(r, value, &lv_font_montserrat_14, valColor);
     lv_obj_align(v, LV_ALIGN_RIGHT_MID, 0, 0);
@@ -367,22 +367,22 @@ static void scr_gauges() {
   static const char* names[6] = {"RPM", "km/h", "Coolant C", "Boost psi", "Throttle %", "Volts"};
   lv_obj_t* grid = lv_obj_create(s_body);
   lv_obj_remove_style_all(grid);
-  lv_obj_set_size(grid, LV_PCT(100), 140);
+  lv_obj_set_size(grid, LV_PCT(100), 112);
   lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
   lv_obj_set_style_pad_gap(grid, 4, 0);
   for (int i = 0; i < 6; i++) {
     lv_obj_t* c = lv_obj_create(grid);
     lv_obj_remove_style_all(c);
-    lv_obj_set_size(c, 98, 66);
+    lv_obj_set_size(c, 98, 54);
     lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(c, C_PANEL, 0);
     lv_obj_set_style_radius(c, 6, 0);
     lv_obj_t* n = label(c, names[i], &lv_font_montserrat_12, C_DIM);
-    lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 4);
+    lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 2);
     char v[16];
     gauge_text(i, v, sizeof(v));
     s_gauge[i] = label(c, v, &lv_font_montserrat_24, C_GOLD);
-    lv_obj_align(s_gauge[i], LV_ALIGN_BOTTOM_MID, 0, -6);
+    lv_obj_align(s_gauge[i], LV_ALIGN_BOTTOM_MID, 0, -3);
   }
   if (g_app.linkStatus == LinkStatus::Connected && !g_app.liveActive) app_start_live();
   // Focus sink so Back works by knob press too.
@@ -870,6 +870,7 @@ void ui_rebuild() { s_rebuildPending = true; }
 
 void ui_refresh() {
   if (!s_body) return;
+  ui_busy_changed();   // a finished job clears busy and only calls ui_refresh
   // Keep the focused row across the rebuild.
   lv_obj_t* f = lv_group_get_focused(s_group);
   for (size_t i = 0; i < s_rows.size(); i++) if (s_rows[i] == f) top().focus = (int)i;
