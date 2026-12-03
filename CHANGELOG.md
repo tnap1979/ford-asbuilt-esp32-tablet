@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1060
+- Portable: Odometer tool in Tools (same as the tablet): read the cluster mileage, or program it for a cluster swap with a digit-by-digit knob entry and a confirm step. Increases only.
+
 ## 1059
 - Portable: fixed hard resets during Auto-Fix and the Health Report. The screen, SD card and CC1101 share one SPI bus; background jobs reading the SD card collided with the screen's DMA updates from the other CPU core. All three now take turns through one bus lock.
 - Tablet + portable: crash files now include the crashed task, fault address and backtrace from the core dump, so a crash points at the exact code.

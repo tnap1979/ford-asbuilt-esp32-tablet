@@ -263,6 +263,10 @@ static int embed_script() {
   scroll_to("Settings"); click("Settings"); scroll_to("Theme"); click("Theme"); click("Gold Dark"); pump(200);
   ui_side_key(); pump(100); ui_side_key(); pump(100);
   scroll_to("Tools"); click("Tools"); shot("e20a_tools");
+  scroll_to("Odometer"); click("Odometer"); app_request(JobKind::ReadOdo); ui_refresh(); shot("e26_odometer");
+  click("Program"); shot("e27_odo_edit");
+  ui_side_key(); pump(100); ui_side_key(); pump(100);
+  scroll_to("TPMS Sensors");
   click("TPMS Sensors"); shot("e20_tpms_rf_empty");
   tpms_inject_demo_tires(); pump(200); shot("e21_tpms_rf_4tires");
   scroll_to("Learn 4 tires"); click("Learn 4 tires"); shot("e22_tpms_learn");

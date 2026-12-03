@@ -52,7 +52,7 @@ static const int BAR_H = 20;
 enum class Scr : uint8_t {
   Home, Vehicle, Modules, Module, Dtcs, DtcMod, Tools, AutoFix, Recipe, Tpms,
   TpmsRf, TpmsLearn, TpmsHeard, TpmsSensor, TpmsDiag,
-  Gauges, BattTest, Factory,
+  Gauges, BattTest, Factory, Odometer, OdoEdit,
   Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest, Wifi,
   Firmware, About, Confirm,
 };
@@ -380,11 +380,86 @@ static void scr_tools() {
   row(LV_SYMBOL_POWER, "TPMS On / Off & BCM", []() { push(Scr::Tpms); });
   row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
   row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
+  row(LV_SYMBOL_GPS, "Odometer", []() { push(Scr::Odometer); });
   row(LV_SYMBOL_BATTERY_FULL, "Car battery test", []() { push(Scr::BattTest); });
   row(LV_SYMBOL_UPLOAD, "Factory restore", []() { push(Scr::Factory); });
   row(LV_SYMBOL_SHUFFLE, "Factory comparison", []() { if (need_link()) app_factory_diff(); });
   row(LV_SYMBOL_OK, "Health report", []() { if (need_link()) app_health_report(); });
   row(LV_SYMBOL_FILE, "Reports", []() { push(Scr::Reports); });
+}
+
+// ---- Odometer (same tool as the tablet): read the cluster mileage, or program it for a swap.
+static uint32_t s_odoKm = 0;       // value being entered (km)
+static int s_odoDigit = 0;         // 0 = millions ... 6 = ones
+static lv_obj_t* s_odoLbl = nullptr;
+
+static void scr_odometer() {
+  back_row();
+  char v[48];
+  if (g_app.odoKm >= 0) {
+    snprintf(v, sizeof(v), "%ld km  (%ld mi)", g_app.odoKm, (long)(g_app.odoKm * 0.621371f + 0.5f));
+    note(v, C_GOLD, &lv_font_montserrat_20);
+    if (g_app.odoDid == FAB_DID_TOTAL_DISTANCE)
+      note("Read from the PCM/BCM total distance - the cluster isn't on this bus. Programming needs the cluster.");
+  }
+  row(LV_SYMBOL_DOWNLOAD, "Read mileage", []() { if (need_link()) app_request(JobKind::ReadOdo); });
+  if (g_app.odoDid != FAB_DID_TOTAL_DISTANCE)
+    row(LV_SYMBOL_UPLOAD, "Program (cluster swap)...", []() {
+      if (!need_link()) return;
+      s_odoKm = g_app.odoKm > 0 ? (uint32_t)g_app.odoKm : 0;
+      s_odoDigit = 0;
+      push(Scr::OdoEdit);
+    });
+  note("The cluster accepts increases only. Use the TRUE mileage - for matching a replacement cluster you own.");
+}
+
+static uint32_t odo_pow10(int d) { uint32_t p = 1; for (int i = 0; i < 6 - d; i++) p *= 10; return p; }
+static void odo_show() {
+  if (!s_odoLbl) return;
+  char digits[8], t[96];
+  snprintf(digits, sizeof(digits), "%07lu", (unsigned long)s_odoKm);
+  int o = 0;
+  for (int i = 0; i < 7; i++)
+    o += snprintf(t + o, sizeof(t) - o, i == s_odoDigit ? "#d4af37 [%c]#" : " %c ", digits[i]);
+  lv_label_set_text(s_odoLbl, t);
+}
+static void odo_key(lv_event_t* e) {
+  const uint32_t k = lv_event_get_key(e);
+  int d = (k == LV_KEY_RIGHT || k == LV_KEY_UP) ? 1 : (k == LV_KEY_LEFT || k == LV_KEY_DOWN) ? -1 : 0;
+  if (!d) return;
+  const uint32_t p = odo_pow10(s_odoDigit);
+  int dig = (int)((s_odoKm / p) % 10);
+  int nd = (dig + d + 10) % 10;                       // each digit wraps 0..9 on its own
+  s_odoKm = s_odoKm - (uint32_t)dig * p + (uint32_t)nd * p;
+  odo_show();
+  beep(3000, 4);
+}
+static void odo_click(lv_event_t*) {
+  if (s_odoDigit < 6) { s_odoDigit++; odo_show(); return; }   // press = next digit
+  if (s_odoKm == 0 || s_odoKm > 2000000U) { ui_toast("Enter 1 to 2,000,000 km", true); s_odoDigit = 0; odo_show(); return; }
+  static char msg[200];
+  snprintf(msg, sizeof(msg), "Program the cluster to %lu km (%lu mi)?\nIncreases only - it can't be lowered.\nIgnition ON, engine OFF.",
+           (unsigned long)s_odoKm, (unsigned long)(s_odoKm * 0.621371f + 0.5f));
+  const uint32_t km = s_odoKm;
+  back();
+  confirm(msg, [km]() { app_write_odometer(km); });
+}
+static void scr_odo_edit() {
+  note("Turn = change digit, press = next digit. Press on the last digit to finish. Side key cancels.", C_DIM);
+  lv_obj_t* box = lv_obj_create(s_body);
+  lv_obj_remove_style_all(box);
+  lv_obj_set_size(box, LV_PCT(100), 56);
+  s_odoLbl = label(box, "", &lv_font_montserrat_28, C_TEXT);
+  lv_label_set_recolor(s_odoLbl, true);
+  lv_obj_center(s_odoLbl);
+  odo_show();
+  note("km", C_DIM);
+  lv_obj_add_event_cb(box, odo_key, LV_EVENT_KEY, nullptr);
+  lv_obj_add_event_cb(box, odo_click, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_flag(box, LV_OBJ_FLAG_CLICKABLE);
+  lv_group_add_obj(s_group, box);
+  lv_group_focus_obj(box);
+  lv_group_set_editing(s_group, true);
 }
 
 static void scr_autofix() {
@@ -1168,6 +1243,8 @@ static const char* title_of(Scr s) {
     case Scr::TpmsSensor: return "TPMS Sensor";
     case Scr::TpmsDiag: return "CC1101 RF";
     case Scr::Gauges: return "Live";
+    case Scr::Odometer: return "Odometer";
+    case Scr::OdoEdit: return "Program km";
     case Scr::BattTest: return "Car battery";
     case Scr::Factory: return "Factory restore";
     case Scr::Reports: return "Reports";
@@ -1193,6 +1270,7 @@ static void rebuild() {
   s_rows.clear();
   s_scroll = nullptr;
   s_valueLbl = nullptr;
+  s_odoLbl = nullptr;
   s_knobLbl = nullptr;
   for (auto& g : s_gauge) g = nullptr;
   for (int i = 0; i < 4; i++) s_tpmsTop[i] = s_tpmsSub[i] = s_tpmsVal[i] = s_tpmsTag[i] = s_tpmsTile[i] = nullptr;
@@ -1217,6 +1295,8 @@ static void rebuild() {
     case Scr::TpmsSensor: scr_tpms_sensor(); break;
     case Scr::TpmsDiag: scr_tpms_diag(); break;
     case Scr::Gauges: scr_gauges(); break;
+    case Scr::Odometer: scr_odometer(); break;
+    case Scr::OdoEdit: scr_odo_edit(); break;
     case Scr::BattTest: scr_batt(); break;
     case Scr::Factory: scr_factory(); break;
     case Scr::Reports: scr_reports(); break;
