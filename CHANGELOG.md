@@ -7,6 +7,16 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1047] — 2026-12-03
+
+- **TPMS On / Off** (Tools): two buttons for wheels without sensors. OFF turns tire pressure
+  monitoring off in the BCM (726-08-01 digit 2) and hides the tire screens on the 2018+
+  digital cluster (720-04-01 TPMS-by-location + placard) and SYNC (7D0-08-01 TPMS). The exact
+  previous digits are remembered on SD (/config/tpms_<VIN>.txt) and ON puts them back.
+  "Which is it now?" reads the modules and says whether TPMS is on or off. Backups, verify,
+  module reset and code clear as with every Auto-Fix.
+- Auto-Fix engine: remembered-value recipes (saveKey / FIX_SAVED_ELSE_FIXED), hidden recipes.
+
 ## [build 1046] — 2026-12-02
 
 - **Fast firmware download**: the screen now switches off while the tablet downloads its

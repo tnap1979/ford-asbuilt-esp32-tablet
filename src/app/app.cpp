@@ -1426,6 +1426,23 @@ void app_run_job(const Job& job) {
         for (uint16_t x : *p->v) if (x == a) return true;
         return false;
       };
+      // Remembered digits (TPMS off/on): /config/<key>_<VIN>.txt on the SD card.
+      std::vector<std::pair<std::string, uint8_t>> saved, saveOut;
+      char savePath[80] = "";
+      bool restoring = false;
+      for (int i = 0; i < R.count; i++) restoring |= R.rules[i].src == FIX_SAVED_ELSE_FIXED;
+      if (R.saveKey) {
+        snprintf(savePath, sizeof(savePath), "/config/%s_%s.txt", R.saveKey, job.vin[0] ? job.vin : "NOVIN");
+        char sdp[96];
+        snprintf(sdp, sizeof(sdp), "/sd%s", savePath);
+        char* txt = plat_read_file(sdp);
+        autofix_saved_parse(txt, saved);
+        free(txt);
+        ctx.saved = &saved;
+        if (!restoring) ctx.saveOut = &saveOut;
+        snprintf(b, sizeof(b), "Remembered settings: %s (%d entr%s)\r\n\r\n", savePath, (int)saved.size(), saved.size() == 1 ? "y" : "ies");
+        rep += b;
+      }
       auto mods = autofix_modules(R);
       int found = 0, fixed = 0, failed = 0, step = 0;
       for (uint16_t addr : mods) {
@@ -1496,6 +1513,17 @@ void app_run_job(const Job& job) {
         rep += "\r\n";
       }
       free(xml);
+      // "Off" recipe: remember what it changed (merged by key) so "On" restores it exactly.
+      if (R.saveKey && !restoring && job.fixApply && fixed && !saveOut.empty()) {
+        for (auto& kv : saveOut) {
+          bool rep2 = false;
+          for (auto& old : saved) if (old.first == kv.first) { old.second = kv.second; rep2 = true; }
+          if (!rep2) saved.push_back(kv);
+        }
+        std::string txt = autofix_saved_serialize(saved);
+        rep += plat_write_sd(savePath, txt.c_str(), txt.size()) ? std::string("Saved the previous values to ") + savePath + "\r\n\r\n"
+                                                               : std::string("WARNING: could not save the previous values\r\n\r\n");
+      }
       // Fault codes: after a fix, let the modules come back, clear the config codes, then re-read.
       if (job.fixApply && fixed) {
         post_progress(80, "Letting the modules restart...", nullptr);
@@ -1529,6 +1557,9 @@ void app_run_job(const Job& job) {
         snprintf(b, sizeof(b), fixed ? "Fixed %d setting%s - cycle the key and test in reverse" : "Nothing needed changing", fixed, fixed == 1 ? "" : "s");
       }
       summary = b;
+      if (R.saveKey && job.fixApply && !failed)   // toggle recipes (TPMS): say the resulting state
+        summary = std::string(R.title[5] == 'O' && R.title[6] == 'N' ? "TPMS is now ON" : "TPMS is now OFF") +
+                  (fixed ? " - turn the key off for 30 s, then back on" : " (it already was)");
       if (codes) { snprintf(b, sizeof(b), " | %d fault code%s", codes, codes == 1 ? "" : "s"); summary += b; }
       rep += "\r\nRESULT: " + summary + "\r\n";
       char path[80];
@@ -1536,12 +1567,16 @@ void app_run_job(const Job& job) {
         snprintf(path, sizeof(path), "/reports/autofix_%s_%03d.txt", job.vin[0] ? job.vin : "NOVIN", n);
         if (!plat_sd_exists(path)) break;
       }
-      bool saved = plat_write_sd(path, rep.c_str(), rep.size());
+      bool repSaved = plat_write_sd(path, rep.c_str(), rep.size());
       auto rp = std::make_shared<std::string>(rep);
-      std::string ps = saved ? path : "";
+      std::string ps = repSaved ? path : "";
       int pend = job.fixApply ? 0 : found;
-      bool bad = failed > 0 || (!job.fixApply && found > 0);
-      finish([rp, summary, ps, pend, bad]() {
+      bool bad = failed > 0 || (!job.fixApply && found > 0 && !R.hidden);
+      const bool applied = job.fixApply;
+      const int sel = job.fixRecipe;
+      finish([rp, summary, ps, pend, bad, applied, sel]() {
+        g_app.fixLastApply = applied;
+        g_app.fixSel = sel;
         g_app.fixReport = rp;
         g_app.fixPending = pend;
         snprintf(g_app.fixSummary, sizeof(g_app.fixSummary), "%s", summary.c_str());

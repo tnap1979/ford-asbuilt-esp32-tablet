@@ -112,6 +112,45 @@ int main(int argc, char** argv) {
   factory_plan_module(empty, f736, false, true, em);
   CHECK(!em.layoutOk && !em.include && !em.forceable, "layout mismatch");
 
+  // ---- TPMS off / on with the car's real lines ----
+  {
+    int offI = autofix_find("TPMS OFF"), onI = autofix_find("TPMS ON");
+    CHECK(offI >= 0 && onI >= 0, "tpms recipes");
+    AbModule bcm; ab_import_ford_xml(xml, bcm, 0x726);
+    AbModule ipc; ab_import_ford_xml(xml, ipc, 0x720);
+    AbModule sync; ab_import_ford_xml(xml, sync, 0x7D0);
+    const char* ipcCar[] = {"720-04-01 2495 03C0 01A9"};
+    const char* syncCar[] = {"7D0-08-01 60C4 0280 73F9"};
+    ab_apply_lines(ipc, ipcCar, 1); ab_apply_lines(sync, syncCar, 1);
+    std::string b0 = line(0x726, bcm, 8, 1), i0 = line(0x720, ipc, 4, 1), s0 = line(0x7D0, sync, 8, 1);
+    std::vector<std::pair<std::string, uint8_t>> mem;
+    FixCtx off = ctx; off.saveOut = &mem;
+    std::vector<std::string> f;
+    int n = autofix_eval(kFixRecipes[offI], 0x726, bcm, nullptr, off, f) + autofix_eval(kFixRecipes[offI], 0x720, ipc, nullptr, off, f) +
+            autofix_eval(kFixRecipes[offI], 0x7D0, sync, nullptr, off, f);
+    CHECK(n == 4, "tpms off changes %d", n);
+    CHECK(line(0x726, bcm, 8, 1).find("0001 0000") != std::string::npos, "bcm off %s", line(0x726, bcm, 8, 1).c_str());
+    CHECK(line(0x720, ipc, 4, 1).find("2015 03C0") != std::string::npos, "ipc off %s", line(0x720, ipc, 4, 1).c_str());
+    CHECK(line(0x7D0, sync, 8, 1).find("6084 0280") != std::string::npos, "sync off %s", line(0x7D0, sync, 8, 1).c_str());
+    // Round trip through the saved file.
+    std::string txt = autofix_saved_serialize(mem);
+    std::vector<std::pair<std::string, uint8_t>> back;
+    autofix_saved_parse(txt.c_str(), back);
+    CHECK(back.size() == mem.size(), "saved roundtrip");
+    FixCtx on = ctx; on.saved = &back;
+    f.clear();
+    n = autofix_eval(kFixRecipes[onI], 0x726, bcm, nullptr, on, f) + autofix_eval(kFixRecipes[onI], 0x720, ipc, nullptr, on, f) +
+        autofix_eval(kFixRecipes[onI], 0x7D0, sync, nullptr, on, f);
+    CHECK(n == 4, "tpms on changes %d", n);
+    CHECK(line(0x726, bcm, 8, 1) == b0 && line(0x720, ipc, 4, 1) == i0 && line(0x7D0, sync, 8, 1) == s0, "tpms restored exactly");
+    // Second OFF on an already-off car changes nothing.
+    autofix_eval(kFixRecipes[offI], 0x726, bcm, nullptr, off, f);
+    AbModule bcm2 = bcm; const char* offl[] = {"726-08-01 0001 0000 37"};
+    ab_apply_lines(bcm2, offl, 1); f.clear();
+    CHECK(autofix_eval(kFixRecipes[offI], 0x726, bcm2, nullptr, ctx, f) == 0, "already off");
+    printf("TPMS: %s | %s | %s\n", b0.c_str(), i0.c_str(), s0.c_str());
+  }
+
   printf("autofix: %d ok, %d failed\n", g_ok, g_fail);
   free(xml);
   return g_fail ? 1 : 0;

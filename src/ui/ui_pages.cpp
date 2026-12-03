@@ -1855,6 +1855,7 @@ static void tool_tpms(lv_obj_t* parent);
 static void tool_swap(lv_obj_t* parent);
 static void tool_autofix(lv_obj_t* parent);
 static void tool_factory_restore(lv_obj_t* parent);
+static void tool_tpms_toggle(lv_obj_t* parent);
 
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
@@ -1877,6 +1878,7 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 14) { tool_swap(parent); return; }
   if (g_app.toolSel == 15) { tool_autofix(parent); return; }
   if (g_app.toolSel == 16) { tool_factory_restore(parent); return; }
+  if (g_app.toolSel == 17) { tool_tpms_toggle(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1887,6 +1889,7 @@ void page_tools(lv_obj_t* parent) {
   lv_obj_set_flex_grow(list, 1);
   lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  tool_card(list, 17, LV_SYMBOL_POWER, "TPMS On / Off", "Winter wheels without sensors? Turn tire pressure monitoring off (and back on) in one tap.", true);
   tool_card(list, 15, LV_SYMBOL_CHARGE, "Auto-Fix", "One tap: finds the settings that broke a feature (parking sensors...) and fixes them.", true);
   tool_card(list, 16, LV_SYMBOL_UPLOAD, "Factory Restore (all modules)", "Checks the car's VIN against its factory file, then puts every module back to factory in one go.", true);
   tool_card(list, 9, LV_SYMBOL_OK, "Health Report", "One tap: every module, fault codes, backups, odometer check - saved to SD.", true);
@@ -2519,6 +2522,41 @@ static void tool_perf(lv_obj_t* parent) {
   ui_wrap_label(body, "Results are added to /reports/performance.csv on the SD card.", F12, p.text2);
 }
 
+// ---- Tool: TPMS on/off ----
+static void tool_tpms_toggle(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_POWER, "TPMS On / Off");
+  lv_obj_t* body = tool_body(parent);
+  const int offIdx = autofix_find("TPMS OFF"), onIdx = autofix_find("TPMS ON");
+  lv_obj_t* c = ui_card(body);
+  ui_wrap_label(c, "For wheels without TPMS sensors (winter set, spare set). OFF turns tire pressure monitoring off in the "
+                   "body module (no warning light, no 'TPMS fault'), and hides the tire screens on the cluster and SYNC. "
+                   "ON puts back exactly what was there. Each module is backed up first. Ignition ON.", F14, p.text2);
+  lv_obj_t* row = ui_row(c, 14);
+  lv_obj_t* off = ui_button(row, LV_SYMBOL_CLOSE "  TPMS OFF", BTN_RED,
+                            [](lv_event_t* e) { app_autofix((int)(intptr_t)lv_event_get_user_data(e), true); }, (void*)(intptr_t)offIdx);
+  lv_obj_t* on = ui_button(row, LV_SYMBOL_OK "  TPMS ON", BTN_GOLD,
+                           [](lv_event_t* e) { app_autofix((int)(intptr_t)lv_event_get_user_data(e), true); }, (void*)(intptr_t)onIdx);
+  lv_obj_set_height(off, 64);
+  lv_obj_set_height(on, 64);
+  lv_obj_set_flex_grow(off, 1);
+  lv_obj_set_flex_grow(on, 1);
+  ui_button(c, LV_SYMBOL_EYE_OPEN "  Which is it now?", BTN_OUTLINE,
+            [](lv_event_t* e) { app_autofix((int)(intptr_t)lv_event_get_user_data(e), false); }, (void*)(intptr_t)offIdx);
+  ui_wrap_label(c, "Keep sensors fitted whenever you can - this is for sensor-less wheels only. Turn it back ON when the "
+                   "sensor wheels go back on.", F12, p.text2);
+
+  if (g_app.fixReport && (g_app.fixSel == offIdx || g_app.fixSel == onIdx)) {
+    lv_obj_t* r = ui_card(body);
+    const char* state = nullptr;
+    if (!g_app.fixLastApply && g_app.fixSel == offIdx)
+      state = g_app.fixPending > 0 ? "TPMS is currently ON" : "TPMS is currently OFF";
+    if (state) ui_label(r, state, F20, g_app.fixPending > 0 ? p.text : p.gold);
+    else ui_label(r, g_app.fixSummary, F16, p.text);
+    ui_wrap_label(r, g_app.fixReport->c_str(), F12, p.text2);
+  }
+}
+
 // ---- Tool: Factory restore (all modules) ----
 static void fr_toggle_cb(lv_event_t* e) {
   int i = (int)(intptr_t)lv_event_get_user_data(e);
@@ -2588,6 +2626,7 @@ static void tool_autofix(lv_obj_t* parent) {
   if (g_app.fixSel < 0 || g_app.fixSel >= kFixRecipeCount) g_app.fixSel = 0;
   for (int i = 0; i < kFixRecipeCount; i++) {
     const FixRecipe& r = kFixRecipes[i];
+    if (r.hidden) continue;
     lv_obj_t* c = ui_card(body);
     ui_label(c, r.title, F20, p.text);
     ui_wrap_label(c, r.desc, F14, p.text2);
@@ -2603,7 +2642,7 @@ static void tool_autofix(lv_obj_t* parent) {
   ui_wrap_label(c, "Fix it reads each module, writes ONLY the digits that are wrong (each module is backed up to SD "
                    "first), resets the modules, clears their configuration fault codes and re-reads them. Needs the "
                    "ignition ON. With your factory file in /factory the exact factory values are used.", F12, p.text2);
-  if (g_app.fixReport) {
+  if (g_app.fixReport && !kFixRecipes[g_app.fixSel].hidden) {
     lv_obj_t* r = ui_card(body);
     ui_label(r, g_app.fixSummary, F16, g_app.fixPending > 0 ? p.gold : p.text);
     ui_wrap_label(r, g_app.fixReport->c_str(), F12, p.text);

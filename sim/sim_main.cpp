@@ -327,6 +327,10 @@ int main(int argc, char** argv) {
   { FrModule a; a.addr=0x7D0; a.tag="APIM"; a.name="SYNC Accessory Protocol Interface"; a.include=true; a.forceable=true; a.reason="3 of 15 lines will go back to factory"; g_app.frPlan->push_back(a); }
   { FrModule a; a.addr=0x736; a.tag="PAM"; a.name="Parking Aid Module"; a.reason="Already factory"; g_app.frPlan->push_back(a); }
   ui_rebuild(); shot("28_factory_restore");
+  g_app.toolSel = 17;
+  g_app.fixSel = autofix_find("TPMS OFF"); g_app.fixLastApply = false; g_app.fixPending = 4;
+  g_app.fixReport = std::make_shared<std::string>("AUTO-FIX: TPMS OFF\nMode: CHECK ONLY\n\n== BCM (726) ==\nFIX  BCM: tire pressure monitoring OFF\n       digit 2: 1 -> 0\n");
+  ui_rebuild(); shot("29_tpms_toggle");
 
   return 0;
 }

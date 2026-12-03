@@ -13,6 +13,7 @@ enum FixSrc : uint8_t {
   FIX_FACTORY_ELSE_FIXED,   // factory digit (from <VIN>.ab) under mask if known, else FIX_FIXED
   FIX_FACTORY_ONLY,         // factory digit under mask; skipped when there is no factory file
   FIX_FACTORY_MODULE,       // whole module: every line that differs from the factory file is restored
+  FIX_SAVED_ELSE_FIXED,     // the value remembered by the paired "off" recipe (saveKey), else FIX_FIXED
 };
 enum FixCond : uint8_t {
   FIX_ALWAYS = 0,
@@ -36,10 +37,16 @@ struct FixRecipe {
   int count;
   const uint16_t* dtcAddrs;  // modules whose fault codes are reported (and cleared after a fix)
   int dtcCount;
+  const char* saveKey = nullptr;  // "off" recipe: remember the digits it changes under this key;
+                                  // "on" recipe (FIX_SAVED_ELSE_FIXED): put them back
+  bool hidden = false;            // not listed on the Auto-Fix page (has its own tool page)
 };
 
 struct FixCtx {
   bool modernCluster = false;
+  // Remembered digits for saveKey recipes: "720-04-01.2" -> old value (0-15).
+  std::vector<std::pair<std::string, uint8_t>>* saved = nullptr;    // read (on)
+  std::vector<std::pair<std::string, uint8_t>>* saveOut = nullptr;  // written (off)
   bool (*present)(uint16_t addr, void* user) = nullptr;
   void* user = nullptr;
 };
@@ -59,6 +66,10 @@ int autofix_eval(const FixRecipe& r, uint16_t addr, AbModule& live, const AbModu
 // True for cluster strategy part numbers of the 2018+ digital-cluster generation
 // (year letter J or later: JS7T, KS7T, LS7T, LP5T, LJ6T...).
 bool autofix_modern_cluster(const char* f188);
+int autofix_find(const char* title);   // index into kFixRecipes, -1 if none
+// Remembered-digit file: one "key=value" per line.
+std::string autofix_saved_serialize(const std::vector<std::pair<std::string, uint8_t>>& v);
+void autofix_saved_parse(const char* text, std::vector<std::pair<std::string, uint8_t>>& v);
 
 // ---- Factory restore (all modules) ------------------------------------------------------
 // Plan for one module: compares what the car holds with the factory file.

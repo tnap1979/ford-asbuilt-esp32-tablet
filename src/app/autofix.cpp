@@ -29,12 +29,37 @@ static const FixRule kParkAidRules[] = {
 };
 static const uint16_t kParkAidDtc[] = {0x736, 0x720, 0x7D0};
 
+// ---- TPMS off / on (winter wheels without sensors) -----------------------------------------
+// BCM 726-08-01 digit 2 = Tire Pressure Monitor (the BCM is the TPMS master: off = no
+// sensor learning, no low-pressure / "TPMS fault" warnings). The cluster (2018+ digital
+// layout) and SYNC lose their tire-pressure screens so nothing shows "--" or a fault.
+// "On" puts back exactly what "off" found (remembered on SD), else the enabled values.
+static const FixRule kTpmsOffRules[] = {
+    {0x726, 8, 1, 1, 0xF, 0x0, FIX_FIXED, FIX_ALWAYS, 0, "BCM: tire pressure monitoring OFF"},
+    {0x720, 4, 1, 1, 0x4, 0x0, FIX_FIXED, FIX_IF_MODERN_CLUSTER, 0, "Cluster: tire pressures by location screen OFF"},
+    {0x720, 4, 1, 2, 0x8, 0x0, FIX_FIXED, FIX_IF_MODERN_CLUSTER, 0, "Cluster: placard pressure display OFF"},
+    {0x7D0, 8, 1, 2, 0x4, 0x0, FIX_FIXED, FIX_ALWAYS, 0, "SYNC: tire pressure screen OFF"},
+};
+static const FixRule kTpmsOnRules[] = {
+    {0x726, 8, 1, 1, 0xF, 0x1, FIX_SAVED_ELSE_FIXED, FIX_ALWAYS, 0, "BCM: tire pressure monitoring ON"},
+    {0x720, 4, 1, 1, 0x4, 0x4, FIX_SAVED_ELSE_FIXED, FIX_IF_MODERN_CLUSTER, 0, "Cluster: tire pressures by location screen ON"},
+    {0x720, 4, 1, 2, 0x8, 0x8, FIX_SAVED_ELSE_FIXED, FIX_IF_MODERN_CLUSTER, 0, "Cluster: placard pressure display ON"},
+    {0x7D0, 8, 1, 2, 0x4, 0x4, FIX_SAVED_ELSE_FIXED, FIX_ALWAYS, 0, "SYNC: tire pressure screen ON"},
+};
+static const uint16_t kTpmsDtc[] = {0x726, 0x720, 0x751};
+
 const FixRecipe kFixRecipes[] = {
     {"Parking sensors (beeps + display)",
      "No reverse beeps, no park-aid picture on SYNC or the cluster. Checks the cluster, SYNC and the "
      "parking aid module for the settings that switch it off, and puts them right.",
      kParkAidRules, (int)(sizeof(kParkAidRules) / sizeof(kParkAidRules[0])),
      kParkAidDtc, (int)(sizeof(kParkAidDtc) / sizeof(kParkAidDtc[0]))},
+    {"TPMS OFF", "Turns tire pressure monitoring off in the BCM, cluster and SYNC - for wheels without sensors.",
+     kTpmsOffRules, (int)(sizeof(kTpmsOffRules) / sizeof(kTpmsOffRules[0])),
+     kTpmsDtc, (int)(sizeof(kTpmsDtc) / sizeof(kTpmsDtc[0])), "tpms", true},
+    {"TPMS ON", "Puts tire pressure monitoring back exactly as it was before TPMS OFF.",
+     kTpmsOnRules, (int)(sizeof(kTpmsOnRules) / sizeof(kTpmsOnRules[0])),
+     kTpmsDtc, (int)(sizeof(kTpmsDtc) / sizeof(kTpmsDtc[0])), "tpms", true},
 };
 const int kFixRecipeCount = (int)(sizeof(kFixRecipes) / sizeof(kFixRecipes[0]));
 
@@ -44,6 +69,42 @@ bool autofix_modern_cluster(const char* p) {
   if (c >= 'a' && c <= 'z') c = (char)(c - 32);
   // Ford year letters: H = 2017, J = 2018, K = 2019, L = 2020 ... (I and O are never used).
   return c >= 'J' && c <= 'Z';
+}
+
+int autofix_find(const char* title) {
+  for (int i = 0; i < kFixRecipeCount; i++) if (!strcmp(kFixRecipes[i].title, title)) return i;
+  return -1;
+}
+
+std::string autofix_saved_serialize(const std::vector<std::pair<std::string, uint8_t>>& v) {
+  std::string out;
+  char b[48];
+  for (auto& kv : v) { snprintf(b, sizeof(b), "%s=%X\n", kv.first.c_str(), kv.second & 0xF); out += b; }
+  return out;
+}
+
+void autofix_saved_parse(const char* text, std::vector<std::pair<std::string, uint8_t>>& v) {
+  v.clear();
+  if (!text) return;
+  const char* p = text;
+  while (*p) {
+    const char* e = strchr(p, '\n');
+    std::string ln = e ? std::string(p, e - p) : std::string(p);
+    size_t eq = ln.find('=');
+    if (eq != std::string::npos && eq + 1 < ln.size()) {
+      char c = ln[eq + 1];
+      int val = (c >= '0' && c <= '9') ? c - '0' : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : (c >= 'a' && c <= 'f') ? c - 'a' + 10 : -1;
+      if (val >= 0) v.push_back({ln.substr(0, eq), (uint8_t)val});
+    }
+    if (!e) break;
+    p = e + 1;
+  }
+}
+
+static std::string save_key(uint16_t addr, const FixRule& fr) {
+  char k[32];
+  snprintf(k, sizeof(k), "%03X-%02X-%02X.%d", addr, fr.block, fr.line, fr.nib);
+  return k;
 }
 
 std::vector<uint16_t> autofix_modules(const FixRecipe& r) {
@@ -120,6 +181,12 @@ int autofix_eval(const FixRecipe& r, uint16_t addr, AbModule& live, const AbModu
       }
     }
     if (fr.src == FIX_FACTORY_ONLY && !haveFact) continue;
+    bool haveSaved = false;
+    uint8_t sv = 0;
+    if (fr.src == FIX_SAVED_ELSE_FIXED && ctx.saved) {
+      std::string k = save_key(addr, fr);
+      for (auto& kv : *ctx.saved) if (kv.first == k) { sv = kv.second; haveSaved = true; }
+    }
     if (!haveFact) {
       if (fr.cond == FIX_IF_MODERN_CLUSTER && !ctx.modernCluster) {
         snprintf(msg, sizeof(msg), "  %s skipped: original-style cluster (%s)", la, fr.what);
@@ -128,17 +195,19 @@ int autofix_eval(const FixRecipe& r, uint16_t addr, AbModule& live, const AbModu
       }
       if (fr.cond == FIX_IF_PRESENT && !(ctx.present && ctx.present(fr.condAddr, ctx.user))) continue;
     }
-    const uint8_t want = (uint8_t)((cur & ~fr.mask) | ((haveFact ? fv : fr.val) & fr.mask));
+    const uint8_t src = haveSaved ? sv : haveFact ? fv : fr.val;
+    const uint8_t want = (uint8_t)((cur & ~fr.mask) | (src & fr.mask));
     if (want == cur) {
       snprintf(msg, sizeof(msg), "OK   %s", fr.what);
       findings.push_back(msg);
       continue;
     }
+    if (ctx.saveOut) ctx.saveOut->push_back({save_key(addr, fr), cur});
     ab_format_line(addr, *lb, fr.line, before, sizeof(before));
     ab_set_bits(*lb, fr.line, bit, 4, want);
     ab_format_line(addr, *lb, fr.line, after, sizeof(after));
     snprintf(msg, sizeof(msg), "FIX  %s\n       digit %d: %X -> %X%s\n       %s\n    -> %s", fr.what, fr.nib + 1, cur, want,
-             haveFact ? " (factory value)" : "", before, after);
+             haveSaved ? " (as it was before)" : haveFact ? " (factory value)" : "", before, after);
     findings.push_back(msg);
     changes++;
   }
