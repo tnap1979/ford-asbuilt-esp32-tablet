@@ -25,6 +25,22 @@
 #define FW_BASE_URL "https://raw.githubusercontent.com/tnap1979/ford-asbuilt-esp32-tablet/fw-latest/"
 
 static uint8_t* s_img = nullptr;     // verified tablet image in PSRAM, ready to install
+// "Dark download": the RGB panel's framebuffer DMA saturates the PSRAM bus that TLS, the
+// WiFi buffers and the image all live on, so with the screen running the download crawled
+// at ~2-3 KB/s. The worker asks the main loop to stop the panel (s_darkReq), downloads with
+// the screen off, then installs and reboots - success or failure - into a fresh screen.
+static volatile bool s_darkReq = false, s_dark = false;
+bool fw_dark_requested() { return s_darkReq && !s_dark; }
+void fw_go_dark() { display_stop(); s_dark = true; }
+bool fw_dark() { return s_dark; }
+static bool dark_fail(char* err) {
+  if (s_dark) {          // no screen to show the error on: log it and start over clean
+    LOGE("FW", "dark download failed: %s - rebooting into the current build", err);
+    delay(500);
+    ESP.restart();
+  }
+  return false;
+}
 static uint32_t s_imgLen = 0;
 
 static char s_netErr[80] = "";   // detail of the last connection failure
@@ -112,6 +128,12 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
   if (s_img) { heap_caps_free(s_img); s_img = nullptr; s_imgLen = 0; }
   s_img = (uint8_t*)heap_caps_malloc(m.tabletSize, MALLOC_CAP_SPIRAM);
   if (!s_img) { snprintf(err, cap, "Not enough PSRAM for the image"); return false; }
+  if (progress) progress(4, "Screen turns OFF while it downloads (about a minute), then it reboots by itself");
+  delay(2500);
+  s_darkReq = true;
+  for (int i = 0; i < 40 && !s_dark; i++) delay(50);   // main loop stops the panel
+  LOGI("FW", "download starting, screen %s", s_dark ? "off" : "still on");
+  const uint32_t t0 = millis();
   uint32_t got = 0;
   int retries = 0, fails = 0;          // fails = consecutive attempts that made no progress
   while (got < m.tabletSize) {
@@ -157,7 +179,8 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
     if (got > before) fails = 0; else fails++;
     if (got < m.tabletSize) { retries++; LOGW("FW", "dropped at %u/%u, resuming", (unsigned)got, (unsigned)m.tabletSize); delay(1500); }
   }
-  if (got < m.tabletSize) { heap_caps_free(s_img); s_img = nullptr; return false; }
+  if (got < m.tabletSize) { heap_caps_free(s_img); s_img = nullptr; return dark_fail(err); }
+  LOGI("FW", "downloaded %u bytes in %u s", (unsigned)got, (unsigned)((millis() - t0) / 1000));
 
   if (progress) progress(92, "Verifying download...");
   MD5Builder md5;
@@ -167,12 +190,12 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
   if (strcasecmp(md5.toString().c_str(), m.tabletMd5) != 0) {
     snprintf(err, cap, "Download corrupted (MD5 mismatch) - nothing was installed");
     heap_caps_free(s_img); s_img = nullptr;
-    return false;
+    return dark_fail(err);
   }
   if (!FwImageFilter::is_app(s_img)) {
     snprintf(err, cap, "Downloaded file is not a tablet firmware image");
     heap_caps_free(s_img); s_img = nullptr;
-    return false;
+    return dark_fail(err);
   }
   s_imgLen = m.tabletSize;
   LOGI("FW", "tablet build %d downloaded + verified (%u bytes)", m.tabletBuild, (unsigned)s_imgLen);

@@ -67,6 +67,9 @@ static void crash_collect(uint32_t reason) {
 bool platform_begin();
 void platform_load_settings();
 void platform_drain_ui();
+bool fw_dark_requested();
+void fw_go_dark();
+bool fw_dark();
 void platform_console_poll();
 
 // The Arduino loop task runs setup(), lv_timer_handler(), and our deferred page
@@ -147,6 +150,15 @@ void loop() {
   if (ota_flashing()) {
     dbg_crumb(36);
     ota_loop();
+    return;
+  }
+  // Firmware download with the screen off (see fwupdate.cpp): stop the panel when asked,
+  // then only keep WiFi + the job queue moving - no LVGL rendering until the reboot.
+  if (fw_dark_requested()) fw_go_dark();
+  if (fw_dark()) {
+    ota_loop();
+    platform_drain_ui();   // carries the "install now" hand-off from the worker
+    delay(2);
     return;
   }
 

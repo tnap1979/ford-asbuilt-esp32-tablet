@@ -7,6 +7,13 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1046] — 2026-12-02
+
+- **Fast firmware download**: the screen now switches off while the tablet downloads its
+  update, then it installs and reboots by itself. With the panel scanning, its framebuffer
+  DMA saturated the PSRAM bus that TLS, WiFi and the image share (~2-3 KB/s, stalls).
+  Any failure while dark logs the reason and reboots into the current build.
+
 ## [build 1045] — 2026-12-02
 
 - **Firmware download froze at 37% "(resumed)"**: with the Bluetooth link to the dongle up,
