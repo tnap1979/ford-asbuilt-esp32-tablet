@@ -307,6 +307,8 @@ int main(int argc, char** argv) {
   // New tools: Auto-Fix + Factory Restore (sample results).
   ui_modal_close();
   g_app.set.themeId = 1; g_app.set.dark = ui_theme_dark(1);
+  g_app.set.autoRotate = false; g_app.set.rotation = 0;   // the tablet UI is landscape
+  plat_settings_changed();
   g_app.page = Page::Tools; g_app.toolSel = -1; ui_rebuild(); shot("26_tools_list");
   g_app.toolSel = 15;
   g_app.fixReport = std::make_shared<std::string>(
