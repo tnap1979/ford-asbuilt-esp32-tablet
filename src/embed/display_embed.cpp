@@ -32,6 +32,7 @@ static lv_color_t* b2 = nullptr;             // draw buffers (internal DMA RAM)
 
 static bool on_flush_done(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data_t*, void* ctx) {
   s_flushStart = 0;
+  embed_bus_release_from_isr();
   lv_disp_flush_ready((lv_disp_drv_t*)ctx);
   return false;
 }
@@ -41,12 +42,15 @@ static bool on_flush_done(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data
 // contention with the SD card), give up after 300 ms instead of hanging forever.
 static void wait_cb(lv_disp_drv_t* drv) {
   vTaskDelay(1);
-  if (s_flushStart && millis() - s_flushStart > 300) { s_flushStart = 0; lv_disp_flush_ready(drv); }
+  if (s_flushStart && millis() - s_flushStart > 300) { s_flushStart = 0; embed_bus_release_from_isr(); lv_disp_flush_ready(drv); }
 }
 
 static void flush_cb(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {
   s_flushStart = millis();
   if (!s_panel) { lv_disp_flush_ready(drv); return; }
+  // Wait for the SD card / radio to finish with the shared bus. If it stays busy, drop this
+  // strip (LVGL redraws it next frame) rather than collide with the other transfer.
+  if (!embed_bus_lock_for_display()) { s_flushStart = 0; lv_disp_flush_ready(drv); return; }
   esp_lcd_panel_draw_bitmap(s_panel, a->x1, a->y1, a->x2 + 1, a->y2 + 1, px);   // DMA; ready in callback
 }
 

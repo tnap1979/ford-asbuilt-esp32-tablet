@@ -38,6 +38,7 @@ static void tls_free(void* p) { heap_caps_free(p); }
 // The last 24 log lines are mirrored into RTC memory, which survives a panic, watchdog
 // or brownout reset. If the previous run ended that way, they're saved to SD as
 // /logs/crash_<build>_NNN.txt and served at /crash, so a crash explains itself.
+#include "esp_core_dump.h"
 #define CRASH_LINES 24
 #define CRASH_W 112
 struct CrashRing { uint32_t magic; uint32_t head; char lines[CRASH_LINES][CRASH_W]; };
@@ -52,19 +53,34 @@ static void crash_collect(uint32_t reason) {
   const bool crashed = reason == ESP_RST_PANIC || reason == ESP_RST_INT_WDT || reason == ESP_RST_TASK_WDT ||
                        reason == ESP_RST_WDT || reason == ESP_RST_BROWNOUT;
   if (crashed && s_crash.magic == 0xC4A5F00Du && s_crash.head) {
-    g_crashText = (char*)heap_caps_malloc(CRASH_LINES * CRASH_W + 160, MALLOC_CAP_SPIRAM);
+    g_crashText = (char*)heap_caps_malloc(CRASH_LINES * CRASH_W + 900, MALLOC_CAP_SPIRAM);
     if (g_crashText) {
       static const char* names[] = {"?", "power-on", "external", "software", "PANIC (crash)", "interrupt watchdog",
                                     "task watchdog", "watchdog", "deep sleep", "BROWNOUT (low power)", "SDIO"};
+      const int cap = CRASH_LINES * CRASH_W + 900;
       int o = snprintf(g_crashText, 160, "# previous run ended by: %s (reset reason %u), build %d\n",
                        reason < 11 ? names[reason] : "?", (unsigned)reason, (int)FW_BUILD);
+      // Where it died: the panic handler writes a core dump to the coredump partition. Its summary
+      // names the task and gives the backtrace; decode with
+      //   xtensa-esp32s3-elf-addr2line -pfiaC -e firmware.elf <addresses>
+      esp_core_dump_summary_t* sum = (esp_core_dump_summary_t*)heap_caps_malloc(sizeof(esp_core_dump_summary_t), MALLOC_CAP_SPIRAM);
+      if (sum && esp_core_dump_image_check() == ESP_OK && esp_core_dump_get_summary(sum) == ESP_OK) {
+        o += snprintf(g_crashText + o, cap - o, "# crashed task: %s  PC 0x%08lx  cause %lu  addr 0x%08lx\n# backtrace:",
+                      sum->exc_task, (unsigned long)sum->exc_pc, (unsigned long)sum->ex_info.exc_cause,
+                      (unsigned long)sum->ex_info.exc_vaddr);
+        for (uint32_t i = 0; i < sum->exc_bt_info.depth && i < 16; i++)
+          o += snprintf(g_crashText + o, cap - o, " 0x%08lx", (unsigned long)sum->exc_bt_info.bt[i]);
+        o += snprintf(g_crashText + o, cap - o, "%s\n", sum->exc_bt_info.corrupted ? " (corrupted)" : "");
+      }
+      if (sum) heap_caps_free(sum);
       uint32_t n = s_crash.head < CRASH_LINES ? s_crash.head : CRASH_LINES;
       for (uint32_t i = s_crash.head - n; i < s_crash.head; i++)
-        o += snprintf(g_crashText + o, CRASH_LINES * CRASH_W + 160 - o, "%s\n", s_crash.lines[i % CRASH_LINES]);
+        o += snprintf(g_crashText + o, cap - o, "%s\n", s_crash.lines[i % CRASH_LINES]);
     }
   }
   memset(&s_crash, 0, sizeof(s_crash));
   s_crash.magic = 0xC4A5F00Du;
+  esp_core_dump_image_erase();   // so an old dump is never reported against a later crash
 }
 #include "esp_heap_caps.h"
 #include "../app/fab_log.h"
@@ -238,7 +254,7 @@ void loop() {
   dbg_crumb(35);
 #if defined(BOARD_TEMBED)
   leds_tick();
-  tpms_radio_poll();
+  { EmbedBusGuard g; tpms_radio_poll(); }   // shared SPI bus with the SD card and screen
   static uint32_t s_nextPwr = 0;
   if (millis() >= s_nextPwr) { s_nextPwr = millis() + 2000; power_poll(); }
 #endif

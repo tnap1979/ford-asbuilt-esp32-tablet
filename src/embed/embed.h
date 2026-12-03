@@ -8,6 +8,15 @@
 #endif
 
 bool embed_spi_begin();               // shared SPI bus (display, SD, CC1101); safe to call twice
+// One user of the shared SPI bus at a time. The screen's DMA flush (main loop, core 1), the SD
+// card (background jobs on core 0, and the web server) and the CC1101 all sit on SPI2; without
+// this they collided and the portable panicked (Auto-Fix / Health Report reading the SD card).
+// Re-entrant per task. The display takes it in flush_cb and the DMA-done ISR releases it.
+void embed_bus_lock();
+void embed_bus_unlock();
+bool embed_bus_lock_for_display();    // flush_cb: false if the bus stayed busy (skip this flush)
+void embed_bus_release_from_isr();    // DMA done / flush timeout
+struct EmbedBusGuard { EmbedBusGuard() { embed_bus_lock(); } ~EmbedBusGuard() { embed_bus_unlock(); } };
 lv_indev_t* embed_encoder_indev();
 void embed_set_brightness(uint8_t level);   // 10..255
 uint8_t embed_brightness();

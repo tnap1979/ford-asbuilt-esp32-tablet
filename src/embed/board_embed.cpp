@@ -21,6 +21,49 @@
 
 // ---------------------------------------------------------------- shared SPI bus
 static bool s_spiUp = false;
+// ---------------------------------------------------------------- shared-bus lock
+static SemaphoreHandle_t s_bus = nullptr;
+static TaskHandle_t s_busOwner = nullptr;
+static int s_busDepth = 0;
+static volatile bool s_busDisplay = false;      // held by an in-flight display DMA flush
+
+static void bus_init() {
+  if (!s_bus) { s_bus = xSemaphoreCreateBinary(); xSemaphoreGive(s_bus); }
+}
+void embed_bus_lock() {
+  bus_init();
+  TaskHandle_t me = xTaskGetCurrentTaskHandle();
+  if (s_busOwner == me) { s_busDepth++; return; }
+  // 2 s is far longer than any single SD/radio/display operation; if it ever expires we proceed
+  // rather than freeze the UI (and log it), but every normal path gets exclusive access.
+  if (xSemaphoreTake(s_bus, pdMS_TO_TICKS(2000)) != pdTRUE) {
+    Serial.println("[bus] lock timeout - proceeding");   // not holding it: unlock() won't give
+    return;
+  }
+  s_busOwner = me;
+  s_busDepth = 1;
+}
+void embed_bus_unlock() {
+  if (!s_bus || s_busOwner != xTaskGetCurrentTaskHandle()) return;
+  if (--s_busDepth > 0) return;
+  s_busOwner = nullptr;
+  xSemaphoreGive(s_bus);
+}
+bool embed_bus_lock_for_display() {
+  bus_init();
+  if (s_busOwner == xTaskGetCurrentTaskHandle()) return false;   // this task is mid SD/radio op
+  if (xSemaphoreTake(s_bus, pdMS_TO_TICKS(250)) != pdTRUE) return false;
+  s_busDisplay = true;
+  return true;
+}
+void IRAM_ATTR embed_bus_release_from_isr() {
+  if (!s_busDisplay) return;
+  s_busDisplay = false;
+  BaseType_t woken = pdFALSE;
+  if (xPortInIsrContext()) { xSemaphoreGiveFromISR(s_bus, &woken); if (woken) portYIELD_FROM_ISR(); }
+  else xSemaphoreGive(s_bus);
+}
+
 bool embed_spi_begin() {
   if (s_spiUp) return true;
   // Deselect every device on the bus before the first transaction.
@@ -114,6 +157,7 @@ bool sd_begin() {
   mc.format_if_mount_failed = false;
   mc.max_files = 6;
   mc.allocation_unit_size = 16 * 1024;
+  EmbedBusGuard g;
   s_sd = esp_vfs_fat_sdspi_mount(MNT, &host, &dev, &mc, &s_card) == ESP_OK;
   Serial.printf("[sd] %s\n", s_sd ? "mounted" : "no card / mount failed");
   return s_sd;
@@ -121,6 +165,7 @@ bool sd_begin() {
 bool sd_present() { return s_sd; }
 bool sd_exists(const char* path) {
   if (!s_sd) return false;
+  EmbedBusGuard g;
   char f[160]; full(path, f, sizeof(f));
   struct stat st;
   return stat(f, &st) == 0;
@@ -128,12 +173,14 @@ bool sd_exists(const char* path) {
 uint64_t sd_size_mb() { return s_card ? ((uint64_t)s_card->csd.capacity * s_card->csd.sector_size) / (1024ULL * 1024ULL) : 0; }
 long sd_file_size(const char* path) {
   if (!s_sd) return -1;
+  EmbedBusGuard g;
   char f[160]; full(path, f, sizeof(f));
   struct stat st;
   if (stat(f, &st) != 0 || S_ISDIR(st.st_mode)) return -1;
   return (long)st.st_size;
 }
 char* sd_read(const char* path) {
+  EmbedBusGuard g;
   long n = sd_file_size(path);
   if (n < 0) return nullptr;
   char f[160]; full(path, f, sizeof(f));
@@ -154,6 +201,7 @@ static void ensure_dir(const char* full_path) {
 }
 static bool put(const char* path, const char* data, size_t len, const char* mode) {
   if (!s_sd) return false;
+  EmbedBusGuard g;
   char f[160]; full(path, f, sizeof(f));
   ensure_dir(f);
   FILE* fp = fopen(f, mode);
@@ -178,6 +226,7 @@ static bool ext_match(const char* name, const char* exts) {
 int sd_list(const char* dir, const char* exts, char* out, size_t cap) {
   out[0] = 0;
   if (!s_sd) return 0;
+  EmbedBusGuard g;
   char f[160]; full(dir, f, sizeof(f));
   DIR* d = opendir(f);
   if (!d) return 0;

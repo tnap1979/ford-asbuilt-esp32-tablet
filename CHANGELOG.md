@@ -7,6 +7,10 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1059
+- Portable: fixed hard resets during Auto-Fix and the Health Report. The screen, SD card and CC1101 share one SPI bus; background jobs reading the SD card collided with the screen's DMA updates from the other CPU core. All three now take turns through one bus lock.
+- Tablet + portable: crash files now include the crashed task, fault address and backtrace from the core dump, so a crash points at the exact code.
+
 ## 1058
 - **CC1101 TPMS Sensor System** on the Portable (LilyGO T-Embed CC1101):
   - Shared-SPI2 ESP-IDF `spi_master` passive RX driver (`CS=12`, `GDO0=3`, `GDO2=38`) with automatic `SW1/SW0` (GPIO 47/48) RF matching-network switching for 315.00 MHz and 433.92 MHz.
