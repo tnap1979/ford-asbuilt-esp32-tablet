@@ -145,6 +145,9 @@ void setup() {
   if (!g_app.set.autoRotate) display_set_rotation(g_app.set.rotation);
   else g_app.set.rotation = 0;
   app_init();
+#if defined(BOARD_TEMBED)
+  if (!g_app.set.wifiSsid[0]) ota_setup_ap_start();   // no keyboard: phone sets the network
+#endif
   // First boot after a (new) firmware: land on the setup wizard instead of the app.
   if (plat_setup_version() < FW_SETUP_VERSION) g_app.page = Page::Setup;
   display_backlight(true);

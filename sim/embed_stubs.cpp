@@ -29,3 +29,8 @@ void display_backlight(bool) {}
 void display_set_rotation(uint8_t) {}
 void motion_note_activity() {}
 bool motion_swallow_touch() { return false; }
+bool ota_setup_ap_active() { return true; }
+const char* ota_setup_ap_ssid() { return "FAB-Pocket-3A7C"; }
+const char* ota_setup_ap_pass() { return "fordasbuilt"; }
+void ota_setup_ap_start() {}
+const char* ota_status() { return "Connecting..."; }

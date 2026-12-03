@@ -7,6 +7,14 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1052] — 2026-12-03
+
+- **WiFi setup hotspot + captive portal** (shared ota.cpp): the device opens
+  `FAB-Pocket-XXXX` (password `fordasbuilt`); joining it pops up a page listing nearby
+  networks with a password box; saving joins the home network and closes the hotspot.
+  The T-Embed starts it automatically when no network is set, and from Settings > WiFi;
+  its screen shows a QR code your phone camera can scan to join.
+
 ## [build 1051] — 2026-12-03
 
 - T-Embed **themes**: Gold Dark, Ford Blue, Red Line, Night Green, Amber, Purple, Mono Light,

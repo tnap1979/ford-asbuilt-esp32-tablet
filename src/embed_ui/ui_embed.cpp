@@ -10,6 +10,7 @@
 #include "../embed/encoder.h"
 #include "../embed/board_tembed.h"
 #include "../tablet/hal.h"
+#include "../tablet/ota.h"
 #include <Preferences.h>
 #include "../ui/ui.h"
 #include "ford_part.h"
@@ -49,7 +50,7 @@ static const int BAR_H = 20;
 
 enum class Scr : uint8_t {
   Home, Vehicle, Modules, Module, Dtcs, DtcMod, AutoFix, Recipe, Tpms, Gauges, BattTest, Factory,
-  Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest,
+  Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest, Wifi,
   Firmware, About, Confirm,
 };
 struct Frame { Scr s; int focus; int arg; };
@@ -210,6 +211,7 @@ static const char* link_text() {
 
 static void scr_home() {
   const bool up = g_app.linkStatus == LinkStatus::Connected;
+  if (ota_setup_ap_active()) row(LV_SYMBOL_WIFI, "Set up WiFi", []() { push(Scr::Wifi); }, "phone", C_GOLD);
   row(LV_SYMBOL_BLUETOOTH, up ? "Disconnect" : "Connect to dongle",
       [up]() { app_request(up ? JobKind::Disconnect : JobKind::Connect, up ? LinkKind::None : LinkKind::BleDongle); },
       link_text(), up ? C_GREEN : C_DIM);
@@ -574,13 +576,8 @@ static void scr_settings() {
   WifiInfo w;
   plat_wifi_info(&w);
   if (w.connected) snprintf(v, sizeof(v), "%s", w.ip);
-  row(LV_SYMBOL_WIFI, "WiFi", []() {
-    WifiInfo w; plat_wifi_info(&w);
-    char t[300];
-    snprintf(t, sizeof(t), "Network: %s\nIP: %s\nSignal: %d dBm\n\nSet the network from the web page (http://<ip>/ui) or the "
-             "setup hotspot. Remembered networks reconnect by themselves.", w.ssid, w.ip, w.rssi);
-    open_text("WiFi", t);
-  }, w.connected ? v : "off");
+  row(LV_SYMBOL_WIFI, "WiFi", []() { push(Scr::Wifi); },
+      ota_setup_ap_active() ? "setup" : w.connected ? v : (g_app.set.wifiSsid[0] ? "not joined" : "not set"));
   row(LV_SYMBOL_POWER, "Power off", []() {
     confirm("Turn the T-Embed off?\nPlug in USB to turn it back on.", []() { leds_off(); display_backlight(false); power_off(); });
   });
@@ -690,6 +687,39 @@ static void scr_color_test() {
 }
 
 static void knob_test_key(lv_event_t*) {}
+
+static void scr_wifi() {
+  back_row();
+  WifiInfo w;
+  plat_wifi_info(&w);
+  if (ota_setup_ap_active()) {
+    lv_obj_t* box = lv_obj_create(s_body);
+    lv_obj_remove_style_all(box);
+    lv_obj_set_size(box, LV_PCT(100), 112);
+    char qr[96];
+    snprintf(qr, sizeof(qr), "WIFI:T:WPA;S:%s;P:%s;;", ota_setup_ap_ssid(), ota_setup_ap_pass());
+    lv_obj_t* q = lv_qrcode_create(box, 104, lv_color_hex(0x000000), lv_color_hex(0xFFFFFF));
+    lv_qrcode_update(q, qr, strlen(qr));
+    lv_obj_set_style_border_width(q, 4, 0);
+    lv_obj_set_style_border_color(q, lv_color_hex(0xFFFFFF), 0);
+    lv_obj_align(q, LV_ALIGN_LEFT_MID, 2, 0);
+    char t[200];
+    snprintf(t, sizeof(t), "Scan with your phone camera, or join:\n%s\npassword %s\nA setup page opens (or go to 192.168.4.1).",
+             ota_setup_ap_ssid(), ota_setup_ap_pass());
+    lv_obj_t* l = label(box, t, &lv_font_montserrat_14, C_TEXT);
+    lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(l, 190);
+    lv_obj_align(l, LV_ALIGN_RIGHT_MID, 0, 0);
+  } else {
+    char t[200];
+    if (w.connected) snprintf(t, sizeof(t), "Connected to %s\nIP %s   %d dBm\nWeb page: http://%s/ui", w.ssid, w.ip, w.rssi, w.ip);
+    else if (g_app.set.wifiSsid[0]) snprintf(t, sizeof(t), "Trying to join \"%s\"...\n%s", g_app.set.wifiSsid, ota_status());
+    else snprintf(t, sizeof(t), "No network set yet.");
+    note(t, C_TEXT, &lv_font_montserrat_14);
+    row(LV_SYMBOL_WIFI, w.connected ? "Change network (hotspot)" : "Set up with phone (hotspot)",
+        []() { ota_setup_ap_start(); ui_refresh(); });
+  }
+}
 static void scr_knob_test() {
   s_knobLbl = label(s_body, "", &lv_font_montserrat_16, C_TEXT);
   lv_label_set_long_mode(s_knobLbl, LV_LABEL_LONG_WRAP);
@@ -766,6 +796,7 @@ static const char* title_of(Scr s) {
     case Scr::Settings: case Scr::Brightness: case Scr::Sleep: case Scr::LedLevel: case Scr::Capacity: return "Settings";
     case Scr::Knob: case Scr::KnobTest: case Scr::KnobCal: return "Knob";
     case Scr::Theme: case Scr::ColorTest: return "Theme";
+    case Scr::Wifi: return "WiFi";
     case Scr::Firmware: return "Updates";
     case Scr::About: return "About";
     case Scr::Confirm: return "Are you sure?";
@@ -829,6 +860,7 @@ static void rebuild() {
     case Scr::KnobTest: scr_knob_test(); break;
     case Scr::KnobCal: scr_knob_cal(); break;
     case Scr::Theme: scr_theme(); break;
+    case Scr::Wifi: scr_wifi(); break;
     case Scr::ColorTest: scr_color_test(); break;
     case Scr::Firmware: scr_firmware(); break;
     case Scr::About: scr_about(); break;
@@ -893,6 +925,8 @@ static void ui_tick(lv_timer_t*) {
 
 static void status_tick(lv_timer_t*) {
   update_status();
+  static int n = 0;
+  if (top().s == Scr::Wifi && ++n % 3 == 0) ui_refresh();   // follow the join progress
   app_poll_dongle_status(false);
   app_auto_update_tick();
   // LED ring: link state when idle.

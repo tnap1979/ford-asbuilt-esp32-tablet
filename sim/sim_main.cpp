@@ -219,6 +219,8 @@ static int embed_script() {
   g_noToast = true;
   ui_init();
   shot("e01_home");
+  click("Set up WiFi"); shot("e01b_wifi_setup");
+  ui_side_key(); pump(100);
   click("Connect to dongle");
   app_request(JobKind::Connect, LinkKind::Demo);
   app_request(JobKind::ReadVin);

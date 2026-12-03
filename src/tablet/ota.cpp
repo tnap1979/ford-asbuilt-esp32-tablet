@@ -7,6 +7,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <DNSServer.h>
 #include <Update.h>
 #include "esp_heap_caps.h"
 #include "esp_system.h"
@@ -15,6 +16,31 @@
 #include <string.h>
 
 static FwImageFilter s_filter;   // accepts app / update_0xe000 / full_0x0 images
+
+// ---- WiFi setup hotspot --------------------------------------------------------------------
+// For devices without a keyboard (the T-Embed) - or any time no network is set: the device
+// opens its own network "FAB-Pocket-XXXX"; joining it pops up a page (captive portal) that
+// lists nearby networks and takes the password. Saving switches to the home network.
+static bool s_ap = false;
+static DNSServer* s_dns = nullptr;
+static char s_apSsid[24] = "";
+static const char* kApPass = "fordasbuilt";
+static const char SETUP_PAGE_HEAD[] PROGMEM = R"HTML(<!DOCTYPE html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>WiFi setup</title><style>
+body{font:16px system-ui;background:#111;color:#eee;margin:0;padding:18px}h1{font-size:18px;color:#d4af37;letter-spacing:2px}
+label{display:block;margin:14px 0 6px;color:#aaa}select,input{width:100%;box-sizing:border-box;font:17px system-ui;padding:12px;
+border-radius:10px;border:1px solid #444;background:#1c1c20;color:#eee}button{margin-top:18px;width:100%;padding:14px;border:0;
+border-radius:24px;background:#d4af37;color:#111;font:bold 17px system-ui}small{color:#888}</style></head><body>
+<h1>FORD AS-BUILT &middot; WIFI SETUP</h1><form method=post action=/setup/save><label>Network</label><select name=s
+onchange="document.getElementById('m').value=this.value">)HTML";
+static const char SETUP_PAGE_TAIL[] PROGMEM = R"HTML(</select><label>...or type the name</label><input id=m name=m
+placeholder="network name (2.4 GHz)"><label>Password</label><input name=p type=password autocomplete=off>
+<button>Save &amp; connect</button></form><p><small>The device leaves this hotspot and joins your network.
+Its screen then shows its new address.</small></p></body></html>)HTML";
+
+bool ota_setup_ap_active() { return s_ap; }
+const char* ota_setup_ap_ssid() { return s_apSsid; }
+const char* ota_setup_ap_pass() { return kApPass; }
 extern char* g_crashText;        // main.cpp: previous run's crash trail, or nullptr
 
 // Only these SD folders are readable / writable over the web.
@@ -157,6 +183,37 @@ static void start_server() {
     s_srv->send(200, "text/plain", b);
   });
   s_srv->on("/ui", [] { s_srv->send_P(200, "text/html", UI_PAGE); });
+  s_srv->on("/setup", [] {
+    int n = WiFi.scanNetworks(false, false);
+    String page = FPSTR(SETUP_PAGE_HEAD);
+    page += "<option value=''>-- pick --</option>";
+    for (int i = 0; i < n && i < 30; i++) {
+      String ss = WiFi.SSID(i);
+      if (!ss.length()) continue;
+      ss.replace("\"", "&quot;");
+      ss.replace("<", "&lt;");
+      page += "<option value=\"" + ss + "\">" + ss + "  (" + String(WiFi.RSSI(i)) + " dBm)</option>";
+    }
+    WiFi.scanDelete();
+    page += FPSTR(SETUP_PAGE_TAIL);
+    s_srv->send(200, "text/html", page);
+  });
+  s_srv->on("/setup/save", HTTP_POST, [] {
+    String ss = s_srv->arg("m");
+    if (!ss.length()) ss = s_srv->arg("s");
+    String pw = s_srv->arg("p");
+    if (!ss.length() || ss.length() > 32 || pw.length() > 64) {
+      s_srv->send(400, "text/html", "<meta name=viewport content='width=device-width'><p>Pick or type a network name.</p><a href=/setup>Back</a>");
+      return;
+    }
+    snprintf(g_app.set.wifiSsid, sizeof(g_app.set.wifiSsid), "%s", ss.c_str());
+    snprintf(g_app.set.wifiPass, sizeof(g_app.set.wifiPass), "%s", pw.c_str());
+    s_srv->send(200, "text/html", "<meta name=viewport content='width=device-width,initial-scale=1'><body style='font:17px system-ui;"
+                "background:#111;color:#eee;padding:20px'><h2 style='color:#d4af37'>Saved</h2><p>Joining <b>" + ss +
+                "</b> now. This hotspot closes; reconnect your phone to your home WiFi. The device shows its new address on screen.</p>");
+    LOGI("WIFI", "setup portal: network set to \"%s\"", ss.c_str());
+    g_app.pendingWifiApply = true;   // main loop saves + joins (after this reply has gone out)
+  });
   s_srv->on("/api/state", [] {
     String o;
     o.reserve(6000);
@@ -250,13 +307,44 @@ static void start_server() {
   s_srv->on("/do", HTTP_POST,
             [] { s_srv->send(200, "text/plain", s_ok ? "Update OK - tablet is rebooting" : "Update FAILED"); },
             on_upload);
-  s_srv->onNotFound([] { s_srv->send_P(200, "text/html", OTA_PAGE); });
+  s_srv->onNotFound([] {
+    if (s_ap) {   // captive portal: every phone "is there internet?" probe lands on the setup page
+      s_srv->sendHeader("Location", "http://192.168.4.1/setup", true);
+      s_srv->send(302, "text/plain", "");
+      return;
+    }
+    s_srv->send_P(200, "text/html", OTA_PAGE);
+  });
   s_srv->begin();
   s_serverUp = true;
 }
 
+static void setup_ap_stop() {
+  if (!s_ap) return;
+  if (s_dns) { s_dns->stop(); delete s_dns; s_dns = nullptr; }
+  WiFi.softAPdisconnect(true);
+  s_ap = false;
+  LOGI("WIFI", "setup hotspot closed");
+}
+
+void ota_setup_ap_start() {
+  if (s_ap) return;
+  uint8_t mac[6];
+  WiFi.macAddress(mac);
+  snprintf(s_apSsid, sizeof(s_apSsid), "FAB-Pocket-%02X%02X", mac[4], mac[5]);
+  WiFi.mode(WIFI_AP_STA);
+  WiFi.softAP(s_apSsid, kApPass);
+  delay(100);
+  if (!s_dns) s_dns = new DNSServer();
+  s_dns->start(53, "*", WiFi.softAPIP());
+  s_ap = true;
+  start_server();
+  LOGI("WIFI", "setup hotspot %s up at %s", s_apSsid, WiFi.softAPIP().toString().c_str());
+}
+
 void ota_begin_wifi() {
   if (!g_app.set.wifiSsid[0]) return;        // no network configured
+  setup_ap_stop();
   if (link_wifi_in_use()) return;            // the WiFi dongle owns the radio
   WiFi.setHostname("fab-tablet");
   WiFi.mode(WIFI_STA);
@@ -303,6 +391,7 @@ void ota_loop() {
       s_nextTry = millis() + 30000;
     }
   }
+  if (s_ap && s_dns) s_dns->processNextRequest();
   if (s_serverUp) {
     if (WiFi.status() != WL_CONNECTED) { s_ip[0] = 0; }      // dropped; localIP refreshed on reconnect
     else if (!s_ip[0]) snprintf(s_ip, sizeof(s_ip), "%s", WiFi.localIP().toString().c_str());
