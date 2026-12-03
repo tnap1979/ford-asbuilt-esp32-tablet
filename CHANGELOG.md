@@ -7,6 +7,22 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1049] — 2026-12-03 — Pocket edition (LilyGO T-Embed CC1101), first cut
+
+- New firmware target `embed` (`pio run -e embed`): the tablet's app layer on the LilyGO
+  T-Embed CC1101 - BLE dongle link, module scan, DTCs, Auto-Fix, TPMS On/Off, Factory
+  Restore, live gauges, battery tests, reports, web GUI and GitHub self-update (embed_* keys
+  in the fw-latest manifest).
+- Knob-driven UI for the 320x170 screen: turn = move, press = select, side key = back;
+  value editor, text viewer, confirm screens, busy overlay, LED-ring status/progress, beeps.
+- Encoder: interrupt-driven Gray-code decoder that only reports a step when the knob settles
+  in a detent after a full, consistent movement (bounce cancels itself). Settings > Knob:
+  direction, 2/4 edges per click, live Knob Test (clicks / edges / ignored bounce).
+- Power: PWR_EN, BQ25896 charger (watchdog off, 1.5 A), BQ27220 gauge readings, writing the
+  real battery capacity into the gauge (e.g. Molicel P45 4500 mAh), power-off (ship mode).
+- CI: builds the T-Embed, publishes `embed_app.bin` to fw-latest, releases any tag (not only
+  `v*`), and can attach images to an existing release via workflow_dispatch (release_tag).
+
 ## [1.0] — 2026-12-03 — tablet build 1048, dongle v1.00
 
 **Version 1.0: field-proven.** On 2026-12-03 the tablet + dongle diagnosed and repaired a

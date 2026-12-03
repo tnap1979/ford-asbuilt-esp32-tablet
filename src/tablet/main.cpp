@@ -11,6 +11,10 @@
 #include "esp_system.h"
 #include "esp_heap_caps.h"
 #include "mbedtls/platform.h"
+#if defined(BOARD_TEMBED)
+#include "../embed/embed.h"
+#include "../embed/encoder.h"
+#endif
 
 // HTTPS (GitHub updates, online VIN lookup) needs ~40 KB for mbedTLS, and this core build
 // forces it into internal RAM - which BLE + WiFi + the display leave too little of
@@ -109,6 +113,11 @@ void setup() {
   }
   Wire.begin(I2C_SDA, I2C_SCL, I2C_HZ);
   if (!exio_begin()) Serial.println("[fab] IO expander not found");
+#if defined(BOARD_TEMBED)
+  power_begin();
+  leds_begin();
+  leds_status(212, 175, 55, 1);   // gold breathing while it boots
+#endif
   bool fs = platform_begin();
   platform_load_settings();
   if (g_crashText) {                      // save the previous run's crash trail to SD
@@ -128,6 +137,10 @@ void setup() {
     for (;;) delay(1000);
   }
   if (!touch_begin()) Serial.println("[fab] touch controller not found");
+#if defined(BOARD_TEMBED)
+  enc_config(plat_flag_get("enc4", false) ? 4 : 2, plat_flag_get("encinv", false));
+  beep_enable(plat_flag_get("beep", true));
+#endif
   motion_begin();
   if (!g_app.set.autoRotate) display_set_rotation(g_app.set.rotation);
   else g_app.set.rotation = 0;
@@ -216,5 +229,10 @@ void loop() {
   dbg_crumb(33); ota_loop();  // keep WiFi up and serve firmware uploads
   dbg_crumb(34); if (!motion_asleep() && !ota_flashing()) lv_timer_handler();
   dbg_crumb(35);
+#if defined(BOARD_TEMBED)
+  leds_tick();
+  static uint32_t s_nextPwr = 0;
+  if (millis() >= s_nextPwr) { s_nextPwr = millis() + 2000; power_poll(); }
+#endif
   delay(motion_asleep() ? 20 : 5);
 }

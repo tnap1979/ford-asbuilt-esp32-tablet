@@ -107,14 +107,22 @@ bool plat_fw_check(FwManifest* m, char* err, size_t cap) {
   buf[n] = 0;
   close_url(c);
   char v[40];
-  kv(buf, "tablet_build", v, sizeof(v));   m->tabletBuild = atoi(v);
-  kv(buf, "tablet_size", v, sizeof(v));    m->tabletSize = (uint32_t)atol(v);
-  kv(buf, "tablet_md5", m->tabletMd5, sizeof(m->tabletMd5));
+// The T-Embed reads its own image from the same manifest (embed_*), into the same fields.
+#if defined(BOARD_TEMBED)
+#define FWK(x) "embed_" x
+#define FW_DEFAULT_BIN "embed_app.bin"
+#else
+#define FWK(x) "tablet_" x
+#define FW_DEFAULT_BIN "tablet_app.bin"
+#endif
+  kv(buf, FWK("build"), v, sizeof(v));   m->tabletBuild = atoi(v);
+  kv(buf, FWK("size"), v, sizeof(v));    m->tabletSize = (uint32_t)atol(v);
+  kv(buf, FWK("md5"), m->tabletMd5, sizeof(m->tabletMd5));
   kv(buf, "dongle_version", m->dongleVersion, sizeof(m->dongleVersion));
   kv(buf, "dongle_size", v, sizeof(v));    m->dongleSize = (uint32_t)atol(v);
   kv(buf, "commit", m->commit, sizeof(m->commit));
   kv(buf, "date", m->date, sizeof(m->date));
-  kv(buf, "tablet_url", m->tabletUrl, sizeof(m->tabletUrl));
+  kv(buf, FWK("url"), m->tabletUrl, sizeof(m->tabletUrl));
   kv(buf, "dongle_url", m->dongleUrl, sizeof(m->dongleUrl));
   if (!m->tabletBuild || !m->tabletSize || strlen(m->tabletMd5) != 32) {
     snprintf(err, cap, "Update manifest incomplete");
@@ -140,7 +148,7 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
     if (fails > 10) { snprintf(err, cap, "Download kept dropping (10 tries without progress at %u%%)", (unsigned)((uint64_t)got * 100 / m.tabletSize)); break; }
     const uint32_t before = got;
     int st = 0;
-    esp_http_client_handle_t c = open_url(m.tabletUrl[0] ? m.tabletUrl : FW_BASE_URL "tablet_app.bin", got, &st);
+    esp_http_client_handle_t c = open_url(m.tabletUrl[0] ? m.tabletUrl : FW_BASE_URL FW_DEFAULT_BIN, got, &st);
     if (!c || (st != 200 && st != 206)) {
       close_url(c);
       retries++; fails++;

@@ -1,0 +1,931 @@
+// T-Embed user interface: 320x170, driven entirely by the knob (turn = move, press = select)
+// and the side key (Back). Every screen is a vertical menu of rows; value rows (brightness,
+// sleep...) enter an edit mode where the knob changes the value and a press confirms.
+// Same app layer as the tablet: every job, report and fix is shared code.
+#include "../app/app.h"
+#include "../app/autofix.h"
+#include "../app/fab_log.h"
+#include "../app/reports.h"
+#include "../embed/embed.h"
+#include "../embed/encoder.h"
+#include "../tablet/board.h"
+#include "../tablet/hal.h"
+#include <Preferences.h>
+#include "../ui/ui.h"
+#include "ford_part.h"
+#include "lvgl.h"
+#include "uds.h"
+#include <Arduino.h>
+#include <functional>
+#include <string>
+#include <vector>
+
+// ------------------------------------------------------------------ look
+#define C_BG lv_color_hex(0x0B0B0D)
+#define C_PANEL lv_color_hex(0x17171B)
+#define C_FOCUS lv_color_hex(0x2A2614)
+#define C_GOLD lv_color_hex(0xD4AF37)
+#define C_TEXT lv_color_hex(0xEDEDED)
+#define C_DIM lv_color_hex(0x8A8A90)
+#define C_RED lv_color_hex(0xE5484D)
+#define C_GREEN lv_color_hex(0x3CCB7F)
+#define C_BLUE lv_color_hex(0x4EA1FF)
+static const int BAR_H = 20;
+
+enum class Scr : uint8_t {
+  Home, Vehicle, Modules, Module, Dtcs, DtcMod, AutoFix, Recipe, Tpms, Gauges, BattTest, Factory,
+  Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, Firmware, About, Confirm,
+};
+struct Frame { Scr s; int focus; int arg; };
+static std::vector<Frame> s_stack;
+
+static lv_obj_t* s_root = nullptr;
+static lv_obj_t* s_bar = nullptr;
+static lv_obj_t* s_title = nullptr;
+static lv_obj_t* s_stat = nullptr;      // right side of the bar: link, volts, wifi, battery
+static lv_obj_t* s_body = nullptr;
+static lv_obj_t* s_toast = nullptr;
+static lv_obj_t* s_busy = nullptr;
+static lv_obj_t* s_busyLbl = nullptr;
+static lv_obj_t* s_busyBar = nullptr;
+static lv_group_t* s_group = nullptr;
+static std::vector<std::function<void()>> s_actions;
+static std::vector<lv_obj_t*> s_rows;
+static uint32_t s_toastUntil = 0;
+static bool s_rebuildPending = false;
+
+// Text viewer / confirm / generic state
+static std::string s_text, s_textTitle;
+static std::string s_confirmText;
+static std::function<void()> s_confirmYes;
+static lv_obj_t* s_scroll = nullptr;      // scrollable body for text screens
+static lv_obj_t* s_valueLbl = nullptr;    // live value on edit screens
+static lv_obj_t* s_gauge[8] = {nullptr};
+static lv_obj_t* s_knobLbl = nullptr;
+static int s_editVal = 0;
+static char s_reportList[2048];
+
+static Frame& top() { return s_stack.back(); }
+
+// Small numbers (brightness, LED level, battery size) live in their own NVS namespace.
+static int plat_kv_get_int(const char* k, int def) {
+  Preferences p;
+  if (!p.begin("embed", true)) return def;
+  int v = p.getInt(k, def);
+  p.end();
+  return v;
+}
+static void plat_kv_set_int(const char* k, int v) {
+  Preferences p;
+  if (!p.begin("embed", false)) return;
+  p.putInt(k, v);
+  p.end();
+}
+static void rebuild();
+static void push(Scr s, int arg = 0) {
+  if (!s_stack.empty()) {
+    lv_obj_t* f = lv_group_get_focused(s_group);
+    for (size_t i = 0; i < s_rows.size(); i++) if (s_rows[i] == f) top().focus = (int)i;
+  }
+  s_stack.push_back({s, -1, arg});
+  beep(2400, 8);
+  rebuild();
+}
+static void back() {
+  if (s_stack.size() <= 1) return;
+  if (top().s == Scr::Gauges) app_stop_live();
+  s_stack.pop_back();
+  beep(1600, 8);
+  rebuild();
+}
+
+// ------------------------------------------------------------------ widgets
+static lv_obj_t* label(lv_obj_t* parent, const char* t, const lv_font_t* f, lv_color_t c) {
+  lv_obj_t* l = lv_label_create(parent);
+  lv_label_set_text(l, t);
+  lv_obj_set_style_text_font(l, f, 0);
+  lv_obj_set_style_text_color(l, c, 0);
+  return l;
+}
+
+static void row_event(lv_event_t* e) {
+  const lv_event_code_t code = lv_event_get_code(e);
+  const int i = (int)(intptr_t)lv_event_get_user_data(e);
+  if (code == LV_EVENT_CLICKED) {
+    if (i >= 0 && i < (int)s_actions.size() && s_actions[i]) {
+      beep(2400, 8);
+      auto fn = s_actions[i];   // copy: the action may rebuild the screen
+      fn();
+    }
+  } else if (code == LV_EVENT_FOCUSED) {
+    lv_obj_scroll_to_view(lv_event_get_target(e), LV_ANIM_ON);
+  }
+}
+
+// A menu row: icon + text (+ optional right-hand value). Returns the row.
+static lv_obj_t* row(const char* icon, const char* text, std::function<void()> fn, const char* value = nullptr,
+                     lv_color_t valColor = C_DIM) {
+  lv_obj_t* r = lv_obj_create(s_body);
+  lv_obj_remove_style_all(r);
+  lv_obj_set_size(r, LV_PCT(100), 30);
+  lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(r, C_PANEL, 0);
+  lv_obj_set_style_radius(r, 6, 0);
+  lv_obj_set_style_pad_hor(r, 8, 0);
+  lv_obj_set_style_bg_color(r, C_FOCUS, LV_STATE_FOCUSED);
+  lv_obj_set_style_border_width(r, 2, LV_STATE_FOCUSED);
+  lv_obj_set_style_border_color(r, C_GOLD, LV_STATE_FOCUSED);
+  lv_obj_clear_flag(r, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+  char t[96];
+  snprintf(t, sizeof(t), "%s%s%s", icon ? icon : "", icon ? "  " : "", text);
+  lv_obj_t* l = label(r, t, &lv_font_montserrat_16, C_TEXT);
+  lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_label_set_long_mode(l, LV_LABEL_LONG_DOT);
+  lv_obj_set_width(l, value ? 190 : 290);
+  if (value) {
+    lv_obj_t* v = label(r, value, &lv_font_montserrat_14, valColor);
+    lv_obj_align(v, LV_ALIGN_RIGHT_MID, 0, 0);
+  }
+  const int idx = (int)s_actions.size();
+  s_actions.push_back(fn);
+  s_rows.push_back(r);
+  lv_obj_add_event_cb(r, row_event, LV_EVENT_ALL, (void*)(intptr_t)idx);
+  lv_group_add_obj(s_group, r);
+  return r;
+}
+static void back_row() { row(LV_SYMBOL_LEFT, "Back", back); }
+
+// Plain text block in the menu (not focusable).
+static lv_obj_t* note(const char* text, lv_color_t c = C_DIM, const lv_font_t* f = &lv_font_montserrat_14) {
+  lv_obj_t* l = label(s_body, text, f, c);
+  lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(l, LV_PCT(100));
+  return l;
+}
+
+static void open_text(const char* title, const std::string& text) {
+  s_textTitle = title;
+  s_text = text;
+  push(Scr::Text);
+}
+static void confirm(const char* text, std::function<void()> yes) {
+  s_confirmText = text;
+  s_confirmYes = yes;
+  push(Scr::Confirm);
+}
+static bool need_link() {
+  if (g_app.linkStatus == LinkStatus::Connected) return true;
+  ui_toast("Connect to the dongle first", true);
+  return false;
+}
+
+// ------------------------------------------------------------------ screens
+static const char* link_text() {
+  switch (g_app.linkStatus) {
+    case LinkStatus::Connected: return "Connected";
+    case LinkStatus::Connecting: return "Connecting...";
+    case LinkStatus::Error: return "Failed";
+    default: return "Not connected";
+  }
+}
+
+static void scr_home() {
+  const bool up = g_app.linkStatus == LinkStatus::Connected;
+  row(LV_SYMBOL_BLUETOOTH, up ? "Disconnect" : "Connect to dongle",
+      [up]() { app_request(up ? JobKind::Disconnect : JobKind::Connect, up ? LinkKind::None : LinkKind::BleDongle); },
+      link_text(), up ? C_GREEN : C_DIM);
+  char v[40];
+  snprintf(v, sizeof(v), "%s", g_app.vin[0] ? g_app.vin + 9 : "-");
+  row(LV_SYMBOL_HOME, "Vehicle", []() { push(Scr::Vehicle); }, v);
+  int present = 0;
+  for (int i = 0; i < g_app.moduleCount; i++) present += g_app.modules[i].present;
+  snprintf(v, sizeof(v), "%d", present);
+  row(LV_SYMBOL_LIST, "Modules", []() { push(Scr::Modules); }, g_app.scanned ? v : nullptr);
+  snprintf(v, sizeof(v), "%d", g_app.dtcTotal);
+  row(LV_SYMBOL_WARNING, "Trouble codes", []() { push(Scr::Dtcs); }, g_app.dtcScanned ? v : nullptr,
+      g_app.dtcTotal ? C_RED : C_GREEN);
+  row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
+  row(LV_SYMBOL_POWER, "TPMS on / off", []() { push(Scr::Tpms); });
+  row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
+  row(LV_SYMBOL_BATTERY_FULL, "Car battery test", []() { push(Scr::BattTest); });
+  row(LV_SYMBOL_UPLOAD, "Factory restore", []() { push(Scr::Factory); });
+  row(LV_SYMBOL_FILE, "Reports", []() { push(Scr::Reports); });
+  row(LV_SYMBOL_SETTINGS, "Settings", []() { push(Scr::Settings); });
+  row(LV_SYMBOL_DUMMY "i", "About", []() { push(Scr::About); });
+}
+
+static void scr_vehicle() {
+  back_row();
+  char t[160];
+  snprintf(t, sizeof(t), "%s %s %s\nVIN %s\n%s", g_app.veh.year ? String(g_app.veh.year).c_str() : "", g_app.veh.make,
+           g_app.veh.model, g_app.vin[0] ? g_app.vin : "(not read)", g_app.linkDetail);
+  note(t, C_TEXT);
+  if (g_app.dstatKnown && g_app.dstatSupplyValid) {
+    snprintf(t, sizeof(t), "Dongle supply %.2f V%s", g_app.dstatSupplyV, g_app.dstatUsbOnly ? " (USB only)" : "");
+    note(t);
+  }
+  row(LV_SYMBOL_DOWNLOAD, "Read VIN", []() { if (need_link()) app_request(JobKind::ReadVin); });
+  row(LV_SYMBOL_REFRESH, "Scan modules", []() { if (need_link()) app_request(JobKind::Scan); });
+  row(LV_SYMBOL_OK, "Health report", []() { if (need_link()) app_health_report(); });
+  if (g_app.healthSummary[0]) note(g_app.healthSummary);
+}
+
+static void scr_modules() {
+  back_row();
+  row(LV_SYMBOL_REFRESH, "Scan modules", []() { if (need_link()) app_request(JobKind::Scan); });
+  if (!g_app.scanned) { note("Not scanned yet."); return; }
+  for (int i = 0; i < g_app.moduleCount; i++) {
+    const ModuleEntry& m = g_app.modules[i];
+    if (!m.present) continue;
+    char t[48], a[8];
+    snprintf(t, sizeof(t), "%s  %s", m.tag, m.name);
+    snprintf(a, sizeof(a), "%03X", m.addr);
+    row(nullptr, t, [i]() { push(Scr::Module, i); }, a);
+  }
+}
+
+static void scr_module() {
+  back_row();
+  const int i = top().arg;
+  if (i < 0 || i >= g_app.moduleCount) return;
+  const ModuleEntry& m = g_app.modules[i];
+  char t[320], d1[96] = "", d2[96] = "";
+  if (m.part[0]) ford_part_describe(m.part, d1, sizeof(d1));
+  if (m.hw[0]) ford_part_describe(m.hw, d2, sizeof(d2));
+  snprintf(t, sizeof(t), "%s (%03X)\n%s\nSoftware: %s\n  %s\nHardware: %s\n  %s", m.tag, m.addr, m.name,
+           m.part[0] ? m.part : "-", d1, m.hw[0] ? m.hw : "-", d2);
+  note(t, C_TEXT);
+  if (g_app.dtcScanned)
+    for (int k = 0; k < g_app.dtcModCount; k++)
+      if (g_app.dtc[k].addr == m.addr) {
+        char c[32];
+        snprintf(c, sizeof(c), "%d code%s", g_app.dtc[k].count, g_app.dtc[k].count == 1 ? "" : "s");
+        row(LV_SYMBOL_WARNING, "Trouble codes", [k]() { push(Scr::DtcMod, k); }, c,
+            g_app.dtc[k].count ? C_RED : C_GREEN);
+      }
+}
+
+static void scr_dtcs() {
+  back_row();
+  row(LV_SYMBOL_REFRESH, "Scan all modules", []() { if (need_link()) app_request(JobKind::ScanDtcs); });
+  row(LV_SYMBOL_TRASH, "Clear all codes", []() {
+    if (!need_link()) return;
+    confirm("Clear the fault codes in every module?", []() { g_app.dtcSelMod = -1; app_request(JobKind::ClearDtcs); });
+  });
+  if (!g_app.dtcScanned) { note("Not scanned yet."); return; }
+  char t[64];
+  snprintf(t, sizeof(t), "%d code%s in %d modules", g_app.dtcTotal, g_app.dtcTotal == 1 ? "" : "s", g_app.dtcModCount);
+  note(t, g_app.dtcTotal ? C_RED : C_GREEN);
+  for (int k = 0; k < g_app.dtcModCount; k++) {
+    const ModuleDtcs& m = g_app.dtc[k];
+    if (!m.count) continue;
+    char n[48], c[8];
+    snprintf(n, sizeof(n), "%s  %s", m.tag, m.name);
+    snprintf(c, sizeof(c), "%d", m.count);
+    row(nullptr, n, [k]() { push(Scr::DtcMod, k); }, c, C_RED);
+  }
+}
+
+static void scr_dtc_mod() {
+  back_row();
+  const int k = top().arg;
+  if (k < 0 || k >= g_app.dtcModCount) return;
+  const ModuleDtcs& m = g_app.dtc[k];
+  char t[64];
+  snprintf(t, sizeof(t), "%s (%03X)", m.name, m.addr);
+  note(t, C_TEXT);
+  for (int i = 0; i < m.count; i++) {
+    char code[16], line[160];
+    dtc_format(m.codes[i], code, sizeof(code));
+    snprintf(line, sizeof(line), "%s%s  %s", code, dtc_confirmed(m.codes[i].status) ? "" : " (pending)", dtc_describe(m.codes[i]));
+    note(line, dtc_confirmed(m.codes[i].status) ? C_RED : C_GOLD);
+  }
+  row(LV_SYMBOL_TRASH, "Clear this module", [k]() {
+    if (!need_link()) return;
+    confirm("Clear this module's codes?", [k]() { g_app.dtcSelMod = k; app_request(JobKind::ClearDtcs); });
+  });
+}
+
+static void scr_autofix() {
+  back_row();
+  for (int i = 0; i < kFixRecipeCount; i++) {
+    if (kFixRecipes[i].hidden) continue;
+    row(LV_SYMBOL_CHARGE, kFixRecipes[i].title, [i]() { push(Scr::Recipe, i); });
+  }
+}
+
+static void result_block(int idx) {
+  if (!g_app.fixReport || g_app.fixSel != idx) return;
+  note(g_app.fixSummary, g_app.fixPending > 0 ? C_GOLD : C_TEXT, &lv_font_montserrat_16);
+  auto rep = g_app.fixReport;
+  row(LV_SYMBOL_FILE, "Full report", [rep]() { open_text("Report", *rep); });
+}
+
+static void scr_recipe() {
+  back_row();
+  const int i = top().arg;
+  note(kFixRecipes[i].desc);
+  row(LV_SYMBOL_EYE_OPEN, "Check only", [i]() { if (need_link()) app_autofix(i, false); });
+  row(LV_SYMBOL_CHARGE, "Fix it", [i]() { if (need_link()) app_autofix(i, true); });
+  result_block(i);
+}
+
+static void scr_tpms() {
+  back_row();
+  const int off = autofix_find("TPMS OFF"), on = autofix_find("TPMS ON");
+  row(LV_SYMBOL_CLOSE, "TPMS OFF (no-sensor wheels)", [off]() {
+    if (!need_link()) return;
+    confirm("Turn tire pressure monitoring OFF?\nUse it only for wheels without sensors.", [off]() { app_autofix(off, true); });
+  });
+  row(LV_SYMBOL_OK, "TPMS ON", [on]() { if (need_link()) app_autofix(on, true); });
+  row(LV_SYMBOL_EYE_OPEN, "Which is it now?", [off]() { if (need_link()) app_autofix(off, false); });
+  if (g_app.fixReport && (g_app.fixSel == off || g_app.fixSel == on)) {
+    if (!g_app.fixLastApply && g_app.fixSel == off)
+      note(g_app.fixPending > 0 ? "TPMS is currently ON" : "TPMS is currently OFF", C_GOLD, &lv_font_montserrat_20);
+    else note(g_app.fixSummary, C_TEXT, &lv_font_montserrat_16);
+    auto rep = g_app.fixReport;
+    row(LV_SYMBOL_FILE, "Full report", [rep]() { open_text("TPMS", *rep); });
+  }
+}
+
+static void gauge_text(int i, char* out, size_t cap) {
+  const LiveData& d = g_app.live;
+  switch (i) {
+    case 0: snprintf(out, cap, d.rpm >= 0 ? "%d" : "--", d.rpm); break;
+    case 1: snprintf(out, cap, d.speedKph >= 0 ? "%d" : "--", d.speedKph); break;
+    case 2: if (d.coolantC > -1000) snprintf(out, cap, "%d", d.coolantC); else snprintf(out, cap, "--"); break;
+    case 3:
+      if (d.mapKpa >= 0) snprintf(out, cap, "%.1f", (d.mapKpa - (d.baroKpa > 0 ? d.baroKpa : 101)) * 0.145f);
+      else snprintf(out, cap, "--");
+      break;
+    case 4: snprintf(out, cap, d.throttlePct >= 0 ? "%d" : "--", d.throttlePct); break;
+    case 5: if (d.ecuVolts > 0) snprintf(out, cap, "%.1f", d.ecuVolts); else snprintf(out, cap, "--"); break;
+  }
+}
+static void scr_gauges() {
+  static const char* names[6] = {"RPM", "km/h", "Coolant C", "Boost psi", "Throttle %", "Volts"};
+  lv_obj_t* grid = lv_obj_create(s_body);
+  lv_obj_remove_style_all(grid);
+  lv_obj_set_size(grid, LV_PCT(100), 140);
+  lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_style_pad_gap(grid, 4, 0);
+  for (int i = 0; i < 6; i++) {
+    lv_obj_t* c = lv_obj_create(grid);
+    lv_obj_remove_style_all(c);
+    lv_obj_set_size(c, 98, 66);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(c, C_PANEL, 0);
+    lv_obj_set_style_radius(c, 6, 0);
+    lv_obj_t* n = label(c, names[i], &lv_font_montserrat_12, C_DIM);
+    lv_obj_align(n, LV_ALIGN_TOP_MID, 0, 4);
+    char v[16];
+    gauge_text(i, v, sizeof(v));
+    s_gauge[i] = label(c, v, &lv_font_montserrat_24, C_GOLD);
+    lv_obj_align(s_gauge[i], LV_ALIGN_BOTTOM_MID, 0, -6);
+  }
+  if (g_app.linkStatus == LinkStatus::Connected && !g_app.liveActive) app_start_live();
+  // Focus sink so Back works by knob press too.
+  row(LV_SYMBOL_LEFT, "Back", back);
+}
+
+static void scr_batt() {
+  back_row();
+  row(LV_SYMBOL_POWER, "Cranking test", []() { if (need_link()) app_battery_test(1); });
+  row(LV_SYMBOL_CHARGE, "Charging test", []() { if (need_link()) app_battery_test(2); });
+  if (g_app.battKnown) {
+    char t[200];
+    snprintf(t, sizeof(t), "Rest %.2f V  Min %.2f V  Avg %.2f V\n%s", g_app.battRest, g_app.battMin, g_app.battAvg,
+             g_app.battVerdict);
+    note(t, C_TEXT);
+  } else {
+    note("Cranking: run it, then start the engine.\nCharging: engine running.");
+  }
+}
+
+static void scr_factory() {
+  back_row();
+  row(LV_SYMBOL_REFRESH, "Check VIN + modules", []() { if (need_link()) app_factory_plan(); });
+  if (g_app.frMsg[0]) note(g_app.frMsg, g_app.frVinOk ? C_GOLD : C_RED);
+  if (!g_app.frPlan) return;
+  if (g_app.frVinOk) {
+    row(LV_SYMBOL_UPLOAD, "Restore selected", []() {
+      int n = 0;
+      for (auto& m : *g_app.frPlan) n += m.include;
+      char t[96];
+      snprintf(t, sizeof(t), "Write %d module%s back to factory?\nEach one is backed up first.", n, n == 1 ? "" : "s");
+      confirm(t, []() { app_factory_restore(); });
+    });
+  }
+  for (size_t i = 0; i < g_app.frPlan->size(); i++) {
+    const FrModule& m = (*g_app.frPlan)[i];
+    char t[48];
+    snprintf(t, sizeof(t), "%s %03X", m.tag, m.addr);
+    const bool can = g_app.frVinOk && (m.forceable || m.include);
+    row(m.include ? LV_SYMBOL_OK : LV_SYMBOL_MINUS, t, [i, can]() {
+      if (!can || !g_app.frPlan) return;
+      (*g_app.frPlan)[i].include = !(*g_app.frPlan)[i].include;
+      ui_refresh();
+    }, m.include ? "restore" : (m.diff ? "skip" : "ok"), m.include ? C_GOLD : C_DIM);
+  }
+}
+
+static void scr_reports() {
+  back_row();
+  int n = plat_list_sd("/reports", ".txt", s_reportList, sizeof(s_reportList));
+  if (n <= 0) { note("No reports on the SD card yet."); return; }
+  // Newest last on the card: list in reverse.
+  std::vector<std::string> files;
+  for (char* p = s_reportList; *p;) {
+    char* e = strchr(p, '\n');
+    files.push_back(e ? std::string(p, e - p) : std::string(p));
+    if (!e) break;
+    p = e + 1;
+  }
+  for (int i = (int)files.size() - 1; i >= 0; i--) {
+    const std::string path = files[i];
+    const char* base = strrchr(path.c_str(), '/');
+    row(LV_SYMBOL_FILE, base ? base + 1 : path.c_str(), [path]() {
+      char sdp[112];
+      snprintf(sdp, sizeof(sdp), "/sd%s", path.c_str());
+      char* t = plat_read_file(sdp);
+      if (!t) { ui_toast("Could not read it", true); return; }
+      std::string s(t);
+      free(t);
+      if (s.size() > 12000) s.resize(12000);
+      open_text("Report", s);
+    });
+  }
+}
+
+// Text viewer: the knob scrolls (the scroll box is in edit mode), press or Back leaves.
+static void text_key(lv_event_t* e) {
+  const uint32_t k = lv_event_get_key(e);
+  if (!s_scroll) return;
+  if (k == LV_KEY_RIGHT || k == LV_KEY_DOWN) lv_obj_scroll_by_bounded(s_scroll, 0, -40, LV_ANIM_ON);
+  else if (k == LV_KEY_LEFT || k == LV_KEY_UP) lv_obj_scroll_by_bounded(s_scroll, 0, 40, LV_ANIM_ON);
+}
+static void text_click(lv_event_t*) { back(); }
+static void scr_text() {
+  s_scroll = lv_obj_create(s_body);
+  lv_obj_remove_style_all(s_scroll);
+  lv_obj_set_size(s_scroll, LV_PCT(100), LV_PCT(100));
+  lv_obj_set_scroll_dir(s_scroll, LV_DIR_VER);
+  lv_obj_set_scrollbar_mode(s_scroll, LV_SCROLLBAR_MODE_ON);
+  lv_obj_t* l = label(s_scroll, s_text.c_str(), &lv_font_montserrat_12, C_TEXT);
+  lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(l, 300);
+  lv_obj_add_event_cb(s_scroll, text_key, LV_EVENT_KEY, nullptr);
+  lv_obj_add_event_cb(s_scroll, text_click, LV_EVENT_CLICKED, nullptr);
+  lv_group_add_obj(s_group, s_scroll);
+  lv_group_focus_obj(s_scroll);
+  lv_group_set_editing(s_group, true);
+}
+
+// Value editor: knob changes, press saves.
+struct ValueEdit { const char* title; int lo, hi, step; const char* unit; std::function<void(int)> live, save; };
+static ValueEdit s_ve;
+static void value_show() {
+  if (!s_valueLbl) return;
+  char t[32];
+  const bool sleep = s_ve.unit && !strcmp(s_ve.unit, "sleep");
+  if (sleep && s_editVal == 0) snprintf(t, sizeof(t), "Never");
+  else snprintf(t, sizeof(t), "%d%s", s_editVal, sleep ? " s" : (s_ve.unit ? s_ve.unit : ""));
+  lv_label_set_text(s_valueLbl, t);
+}
+static void value_key(lv_event_t* e) {
+  const uint32_t k = lv_event_get_key(e);
+  int d = (k == LV_KEY_RIGHT || k == LV_KEY_UP) ? 1 : (k == LV_KEY_LEFT || k == LV_KEY_DOWN) ? -1 : 0;
+  if (!d) return;
+  s_editVal = constrain(s_editVal + d * s_ve.step, s_ve.lo, s_ve.hi);
+  if (s_ve.live) s_ve.live(s_editVal);
+  value_show();
+  beep(3000, 4);
+}
+static void value_click(lv_event_t*) {
+  if (s_ve.save) s_ve.save(s_editVal);
+  ui_toast("Saved");
+  back();
+}
+static void scr_value(const ValueEdit& ve, int cur) {
+  s_ve = ve;
+  s_editVal = cur;
+  note(ve.title, C_DIM, &lv_font_montserrat_16);
+  lv_obj_t* box = lv_obj_create(s_body);
+  lv_obj_remove_style_all(box);
+  lv_obj_set_size(box, LV_PCT(100), 80);
+  s_valueLbl = label(box, "", &lv_font_montserrat_28, C_GOLD);
+  lv_obj_center(s_valueLbl);
+  value_show();
+  note("Turn to change, press to save, side key to cancel.");
+  lv_obj_add_event_cb(box, value_key, LV_EVENT_KEY, nullptr);
+  lv_obj_add_event_cb(box, value_click, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_flag(box, LV_OBJ_FLAG_CLICKABLE);
+  lv_group_add_obj(s_group, box);
+  lv_group_focus_obj(box);
+  lv_group_set_editing(s_group, true);
+}
+
+static void scr_settings() {
+  back_row();
+  char v[32];
+  snprintf(v, sizeof(v), "%d%%", embed_brightness() * 100 / 255);
+  row(LV_SYMBOL_IMAGE, "Brightness", []() { push(Scr::Brightness); }, v);
+  if (g_app.set.sleepSec) snprintf(v, sizeof(v), "%d s", g_app.set.sleepSec); else snprintf(v, sizeof(v), "never");
+  row(LV_SYMBOL_EYE_CLOSE, "Screen off after", []() { push(Scr::Sleep); }, v);
+  row(LV_SYMBOL_BLUETOOTH, "Auto-connect", []() {
+    g_app.set.autoLink = !g_app.set.autoLink; plat_settings_changed(); ui_refresh(); }, g_app.set.autoLink ? "on" : "off");
+  row(LV_SYMBOL_AUDIO, "Beeps", []() {
+    bool on = !plat_flag_get("beep", true); plat_flag_set("beep", on); beep_enable(on); ui_refresh(); },
+      plat_flag_get("beep", true) ? "on" : "off");
+  snprintf(v, sizeof(v), "%d", plat_flag_get("ledoff", false) ? 0 : 1);
+  row(LV_SYMBOL_TINT, "LED ring", []() { push(Scr::LedLevel); }, plat_flag_get("ledoff", false) ? "off" : "on");
+  row(LV_SYMBOL_REFRESH, "Knob", []() { push(Scr::Knob); });
+  row(LV_SYMBOL_LOOP, "Flip screen", []() {
+    g_app.set.rotation = g_app.set.rotation == 2 ? 0 : 2; plat_settings_changed(); display_set_rotation(g_app.set.rotation); },
+      g_app.set.rotation == 2 ? "flipped" : "normal");
+  snprintf(v, sizeof(v), "%d mAh", power_info().designMah);
+  row(LV_SYMBOL_BATTERY_3, "Battery size", []() { push(Scr::Capacity); }, power_info().gauge ? v : "-");
+  row(LV_SYMBOL_DOWNLOAD, "Firmware updates", []() { push(Scr::Firmware); });
+  row(LV_SYMBOL_WARNING, "Shop mode (no writes)", []() { app_set_shop_mode(!g_app.shopMode); ui_refresh(); },
+      g_app.shopMode ? "ON" : "off", g_app.shopMode ? C_GOLD : C_DIM);
+  row(LV_SYMBOL_EDIT, "Expert mode", []() {
+    g_app.set.expert = !g_app.set.expert; plat_settings_changed(); ui_refresh(); }, g_app.set.expert ? "ON" : "off",
+      g_app.set.expert ? C_RED : C_DIM);
+  WifiInfo w;
+  plat_wifi_info(&w);
+  if (w.connected) snprintf(v, sizeof(v), "%s", w.ip);
+  row(LV_SYMBOL_WIFI, "WiFi", []() {
+    WifiInfo w; plat_wifi_info(&w);
+    char t[300];
+    snprintf(t, sizeof(t), "Network: %s\nIP: %s\nSignal: %d dBm\n\nSet the network from the web page (http://<ip>/ui) or the "
+             "setup hotspot. Remembered networks reconnect by themselves.", w.ssid, w.ip, w.rssi);
+    open_text("WiFi", t);
+  }, w.connected ? v : "off");
+  row(LV_SYMBOL_POWER, "Power off", []() {
+    confirm("Turn the T-Embed off?\nPlug in USB to turn it back on.", []() { leds_off(); display_backlight(false); power_off(); });
+  });
+}
+
+static void scr_knob() {
+  back_row();
+  row(LV_SYMBOL_SHUFFLE, "Direction", []() {
+    bool inv = !enc_inverted(); plat_flag_set("encinv", inv); enc_config(enc_edges_per_detent(), inv); ui_refresh(); },
+      enc_inverted() ? "reversed" : "normal");
+  row(LV_SYMBOL_SETTINGS, "Steps per click", []() {
+    uint8_t e = enc_edges_per_detent() == 2 ? 4 : 2; plat_flag_set("enc4", e == 4); enc_config(e, enc_inverted()); ui_refresh(); },
+      enc_edges_per_detent() == 2 ? "2 (T-Embed)" : "4");
+  row(LV_SYMBOL_EYE_OPEN, "Knob test", []() { push(Scr::KnobTest); });
+  note("If one click moves two rows, set steps to 4. If it needs two clicks per row, set 2.");
+}
+
+static void knob_test_key(lv_event_t*) {}
+static void scr_knob_test() {
+  s_knobLbl = label(s_body, "", &lv_font_montserrat_16, C_TEXT);
+  lv_label_set_long_mode(s_knobLbl, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(s_knobLbl, LV_PCT(100));
+  note("Turn slowly, then fast. 'clicks' must match what you feel. Press or side key = back.");
+  lv_obj_t* sink = lv_obj_create(s_body);
+  lv_obj_remove_style_all(sink);
+  lv_obj_set_size(sink, 1, 1);
+  lv_obj_add_flag(sink, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(sink, knob_test_key, LV_EVENT_KEY, nullptr);
+  lv_obj_add_event_cb(sink, text_click, LV_EVENT_CLICKED, nullptr);
+  lv_group_add_obj(s_group, sink);
+  lv_group_focus_obj(sink);
+  lv_group_set_editing(s_group, true);
+}
+
+static void scr_firmware() {
+  back_row();
+  char v[48];
+  snprintf(v, sizeof(v), "build %d", FW_BUILD);
+  row(LV_SYMBOL_REFRESH, "Check GitHub", []() { app_fw_check(); }, v);
+  if (g_app.fwChecked) {
+    snprintf(v, sizeof(v), "latest %d", g_app.fw.tabletBuild);
+    row(LV_SYMBOL_DOWNLOAD, "Update this device", []() {
+      if (g_app.fw.tabletBuild <= FW_BUILD) { ui_toast("Already up to date"); return; }
+      app_fw_update_tablet();
+    }, v, g_app.fw.tabletBuild > FW_BUILD ? C_GOLD : C_DIM);
+    snprintf(v, sizeof(v), "%s -> %s", plat_dongle_fw()[0] ? plat_dongle_fw() : "?", g_app.fw.dongleVersion);
+    row(LV_SYMBOL_DOWNLOAD, "Update dongle", []() { if (need_link()) app_fw_update_dongle(); }, v);
+  }
+  if (g_app.fwMsg[0]) note(g_app.fwMsg);
+  note("Updates also install by themselves while idle on WiFi (not connected to a car).");
+}
+
+static void scr_about() {
+  back_row();
+  const BattInfo& b = power_info();
+  WifiInfo w;
+  plat_wifi_info(&w);
+  char t[420];
+  snprintf(t, sizeof(t),
+           "Ford As-Built Pocket  v" FAB_VERSION "  (build %d)\nLilyGO T-Embed CC1101\n\nBattery: %d%%  %.2f V  %+d mA\n"
+           "Capacity %d / %d mAh  %s%s\nWiFi: %s  %s\nDongle: %s",
+           FW_BUILD, b.pct, b.mv / 1000.0f, b.ma, b.fullMah, b.designMah, b.usb ? "USB " : "",
+           b.charging ? "charging" : b.full ? "full" : "", w.connected ? w.ssid : "off", w.connected ? w.ip : "",
+           plat_dongle_fw()[0] ? plat_dongle_fw() : "-");
+  note(t, C_TEXT, &lv_font_montserrat_12);
+}
+
+static void scr_confirm() {
+  note(s_confirmText.c_str(), C_TEXT, &lv_font_montserrat_16);
+  row(LV_SYMBOL_CLOSE, "Cancel", back);
+  row(LV_SYMBOL_OK, "Yes, do it", []() {
+    auto fn = s_confirmYes;
+    back();
+    if (fn) fn();
+  });
+}
+
+// ------------------------------------------------------------------ frame
+static const char* title_of(Scr s) {
+  switch (s) {
+    case Scr::Home: return "AS-BUILT";
+    case Scr::Vehicle: return "Vehicle";
+    case Scr::Modules: case Scr::Module: return "Modules";
+    case Scr::Dtcs: case Scr::DtcMod: return "Trouble codes";
+    case Scr::AutoFix: case Scr::Recipe: return "Auto-Fix";
+    case Scr::Tpms: return "TPMS";
+    case Scr::Gauges: return "Live";
+    case Scr::BattTest: return "Car battery";
+    case Scr::Factory: return "Factory restore";
+    case Scr::Reports: return "Reports";
+    case Scr::Text: return s_textTitle.c_str();
+    case Scr::Settings: case Scr::Brightness: case Scr::Sleep: case Scr::LedLevel: case Scr::Capacity: return "Settings";
+    case Scr::Knob: case Scr::KnobTest: return "Knob";
+    case Scr::Firmware: return "Updates";
+    case Scr::About: return "About";
+    case Scr::Confirm: return "Are you sure?";
+  }
+  return "";
+}
+
+static void rebuild() {
+  s_rebuildPending = false;
+  if (!s_body) return;
+  lv_group_remove_all_objs(s_group);
+  lv_group_set_editing(s_group, false);
+  lv_obj_clean(s_body);
+  s_actions.clear();
+  s_rows.clear();
+  s_scroll = nullptr;
+  s_valueLbl = nullptr;
+  s_knobLbl = nullptr;
+  for (auto& g : s_gauge) g = nullptr;
+  lv_obj_scroll_to_y(s_body, 0, LV_ANIM_OFF);
+  lv_label_set_text(s_title, title_of(top().s));
+  switch (top().s) {
+    case Scr::Home: scr_home(); break;
+    case Scr::Vehicle: scr_vehicle(); break;
+    case Scr::Modules: scr_modules(); break;
+    case Scr::Module: scr_module(); break;
+    case Scr::Dtcs: scr_dtcs(); break;
+    case Scr::DtcMod: scr_dtc_mod(); break;
+    case Scr::AutoFix: scr_autofix(); break;
+    case Scr::Recipe: scr_recipe(); break;
+    case Scr::Tpms: scr_tpms(); break;
+    case Scr::Gauges: scr_gauges(); break;
+    case Scr::BattTest: scr_batt(); break;
+    case Scr::Factory: scr_factory(); break;
+    case Scr::Reports: scr_reports(); break;
+    case Scr::Text: scr_text(); break;
+    case Scr::Settings: scr_settings(); break;
+    case Scr::Brightness:
+      scr_value({"Screen brightness", 10, 100, 5, "%", [](int v) { embed_set_brightness(v * 255 / 100); },
+                 [](int v) { plat_kv_set_int("brightness", v); }},
+                embed_brightness() * 100 / 255);
+      break;
+    case Scr::Sleep:
+      scr_value({"Screen off after (0 = never)", 0, 600, 15, "sleep", nullptr,
+                 [](int v) { g_app.set.sleepSec = v; plat_settings_changed(); }}, g_app.set.sleepSec);
+      break;
+    case Scr::LedLevel:
+      scr_value({"LED ring brightness (0 = off)", 0, 100, 10, "%", [](int v) { leds_set_level(v * 255 / 100); leds_status(212, 175, 55, 0); },
+                 [](int v) { plat_flag_set("ledoff", v == 0); plat_kv_set_int("ledlevel", v); }},
+                plat_kv_get_int("ledlevel", 25));
+      break;
+    case Scr::Capacity:
+      scr_value({"Battery capacity (Molicel P45 = 4500)", 1000, 6000, 100, " mAh", nullptr,
+                 [](int v) {
+                   plat_kv_set_int("battmah", v);
+                   ui_toast(power_set_capacity((uint16_t)v) ? "Battery gauge updated" : "Gauge did not accept it", false);
+                 }},
+                power_info().designMah > 0 ? power_info().designMah : 4500);
+      break;
+    case Scr::Knob: scr_knob(); break;
+    case Scr::KnobTest: scr_knob_test(); break;
+    case Scr::Firmware: scr_firmware(); break;
+    case Scr::About: scr_about(); break;
+    case Scr::Confirm: scr_confirm(); break;
+  }
+  // Restore focus (first real row by default; skip "Back").
+  if (!s_rows.empty() && !lv_group_get_editing(s_group)) {
+    int f = top().focus;
+    if (f < 0 || f >= (int)s_rows.size()) f = (s_rows.size() > 1 && top().s != Scr::Home && top().s != Scr::Confirm) ? 1 : 0;
+    lv_group_focus_obj(s_rows[f]);
+  }
+}
+
+// ------------------------------------------------------------------ status bar + timers
+static void update_status() {
+  char t[96];
+  const BattInfo& b = power_info();
+  const char* batt = b.pct >= 80 ? LV_SYMBOL_BATTERY_FULL : b.pct >= 55 ? LV_SYMBOL_BATTERY_3 : b.pct >= 30 ? LV_SYMBOL_BATTERY_2
+                     : b.pct >= 10 ? LV_SYMBOL_BATTERY_1 : LV_SYMBOL_BATTERY_EMPTY;
+  WifiInfo w;
+  plat_wifi_info(&w);
+  char volts[12] = "";
+  if (g_app.linkStatus == LinkStatus::Connected && g_app.dstatKnown && g_app.dstatSupplyValid && !g_app.dstatUsbOnly)
+    snprintf(volts, sizeof(volts), "%.1fV ", g_app.dstatSupplyV);
+  snprintf(t, sizeof(t), "%s%s%s %s%s%d%%", volts,
+           g_app.linkStatus == LinkStatus::Connected ? "#3CCB7F " LV_SYMBOL_BLUETOOTH "# " : "#8A8A90 " LV_SYMBOL_BLUETOOTH "# ",
+           w.connected ? LV_SYMBOL_WIFI " " : "", b.charging ? LV_SYMBOL_CHARGE : "", batt, b.pct < 0 ? 0 : b.pct);
+  lv_label_set_text(s_stat, t);
+}
+
+static void ui_tick(lv_timer_t*) {
+  static bool lastBack = false;
+  const bool bk = back_key_down();
+  if (bk && !lastBack) {
+    motion_note_activity();
+    if (g_app.busy) ui_toast("Busy - please wait");
+    else back();
+  }
+  lastBack = bk;
+  if (s_toast && s_toastUntil && millis() > s_toastUntil) {
+    lv_obj_add_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
+    s_toastUntil = 0;
+  }
+  if (s_knobLbl) {
+    EncStats st = enc_stats();
+    char t[160];
+    snprintf(t, sizeof(t), "clicks %ld   edges %lu\nignored bounce %lu   bad edges %lu\nA/B now %d%d   %d steps/click%s",
+             (long)st.detents, (unsigned long)st.edges, (unsigned long)st.bounced, (unsigned long)st.rejected,
+             (st.state >> 1) & 1, st.state & 1, enc_edges_per_detent(), enc_inverted() ? "  reversed" : "");
+    lv_label_set_text(s_knobLbl, t);
+  }
+  if (s_rebuildPending) rebuild();
+}
+
+static void status_tick(lv_timer_t*) {
+  update_status();
+  app_poll_dongle_status(false);
+  app_auto_update_tick();
+  // LED ring: link state when idle.
+  if (!g_app.busy && !plat_flag_get("ledoff", false)) {
+    if (g_app.linkStatus == LinkStatus::Connected) leds_status(60, 200, 120, 0);
+    else if (g_app.linkStatus == LinkStatus::Connecting) leds_status(78, 161, 255, 2);
+    else leds_status(212, 175, 55, 1);
+  }
+}
+
+// ------------------------------------------------------------------ public UI API
+void ui_init() {
+  lv_obj_t* scr = lv_scr_act();
+  lv_obj_set_style_bg_color(scr, C_BG, 0);
+  lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
+  s_root = scr;
+  s_group = lv_group_create();
+  lv_group_set_wrap(s_group, false);
+  if (embed_encoder_indev()) lv_indev_set_group(embed_encoder_indev(), s_group);
+
+  s_bar = lv_obj_create(scr);
+  lv_obj_remove_style_all(s_bar);
+  lv_obj_set_size(s_bar, LCD_H_RES, BAR_H);
+  lv_obj_set_style_bg_opa(s_bar, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(s_bar, lv_color_hex(0x000000), 0);
+  lv_obj_set_style_border_side(s_bar, LV_BORDER_SIDE_BOTTOM, 0);
+  lv_obj_set_style_border_width(s_bar, 1, 0);
+  lv_obj_set_style_border_color(s_bar, C_GOLD, 0);
+  s_title = label(s_bar, "AS-BUILT", &lv_font_montserrat_14, C_GOLD);
+  lv_obj_align(s_title, LV_ALIGN_LEFT_MID, 6, 0);
+  s_stat = label(s_bar, "", &lv_font_montserrat_14, C_TEXT);
+  lv_label_set_recolor(s_stat, true);
+  lv_obj_align(s_stat, LV_ALIGN_RIGHT_MID, -6, 0);
+
+  s_body = lv_obj_create(scr);
+  lv_obj_remove_style_all(s_body);
+  lv_obj_set_pos(s_body, 0, BAR_H + 1);
+  lv_obj_set_size(s_body, LCD_H_RES, LCD_V_RES - BAR_H - 1);
+  lv_obj_set_style_pad_all(s_body, 4, 0);
+  lv_obj_set_style_pad_row(s_body, 4, 0);
+  lv_obj_set_flex_flow(s_body, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_scroll_dir(s_body, LV_DIR_VER);
+  lv_obj_set_scrollbar_mode(s_body, LV_SCROLLBAR_MODE_ACTIVE);
+
+  s_toast = lv_label_create(scr);
+  lv_obj_set_style_bg_opa(s_toast, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(s_toast, lv_color_hex(0x222228), 0);
+  lv_obj_set_style_border_width(s_toast, 1, 0);
+  lv_obj_set_style_border_color(s_toast, C_GOLD, 0);
+  lv_obj_set_style_radius(s_toast, 6, 0);
+  lv_obj_set_style_pad_all(s_toast, 6, 0);
+  lv_obj_set_style_text_font(s_toast, &lv_font_montserrat_14, 0);
+  lv_obj_set_style_text_color(s_toast, C_TEXT, 0);
+  lv_obj_set_width(s_toast, 300);
+  lv_label_set_long_mode(s_toast, LV_LABEL_LONG_WRAP);
+  lv_obj_align(s_toast, LV_ALIGN_BOTTOM_MID, 0, -4);
+  lv_obj_add_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
+
+  s_busy = lv_obj_create(scr);
+  lv_obj_remove_style_all(s_busy);
+  lv_obj_set_size(s_busy, 300, 74);
+  lv_obj_center(s_busy);
+  lv_obj_set_style_bg_opa(s_busy, LV_OPA_COVER, 0);
+  lv_obj_set_style_bg_color(s_busy, lv_color_hex(0x101014), 0);
+  lv_obj_set_style_border_width(s_busy, 2, 0);
+  lv_obj_set_style_border_color(s_busy, C_GOLD, 0);
+  lv_obj_set_style_radius(s_busy, 8, 0);
+  s_busyLbl = label(s_busy, "", &lv_font_montserrat_16, C_TEXT);
+  lv_obj_set_width(s_busyLbl, 280);
+  lv_label_set_long_mode(s_busyLbl, LV_LABEL_LONG_DOT);
+  lv_obj_align(s_busyLbl, LV_ALIGN_TOP_MID, 0, 12);
+  s_busyBar = lv_bar_create(s_busy);
+  lv_obj_set_size(s_busyBar, 270, 10);
+  lv_obj_align(s_busyBar, LV_ALIGN_BOTTOM_MID, 0, -14);
+  lv_obj_set_style_bg_color(s_busyBar, lv_color_hex(0x333338), 0);
+  lv_obj_set_style_bg_color(s_busyBar, C_GOLD, LV_PART_INDICATOR);
+  lv_obj_add_flag(s_busy, LV_OBJ_FLAG_HIDDEN);
+
+  int b = plat_kv_get_int("brightness", 80);
+  embed_set_brightness((uint8_t)(b * 255 / 100));
+  int ll = plat_kv_get_int("ledlevel", 25);
+  leds_set_level(plat_flag_get("ledoff", false) ? 0 : (uint8_t)(ll * 255 / 100));
+  if (power_info().gauge && power_info().designMah > 0) {   // apply the remembered battery size once
+    int want = plat_kv_get_int("battmah", 0);
+    if (want && want != power_info().designMah) power_set_capacity((uint16_t)want);
+  }
+
+  s_stack.clear();
+  s_stack.push_back({Scr::Home, 0, 0});
+  rebuild();
+  update_status();
+  lv_timer_create(ui_tick, 30, nullptr);
+  lv_timer_create(status_tick, 1000, nullptr);
+}
+
+void ui_rebuild() { s_rebuildPending = true; }
+
+void ui_refresh() {
+  if (!s_body) return;
+  // Keep the focused row across the rebuild.
+  lv_obj_t* f = lv_group_get_focused(s_group);
+  for (size_t i = 0; i < s_rows.size(); i++) if (s_rows[i] == f) top().focus = (int)i;
+  if (top().s == Scr::Text || lv_group_get_editing(s_group)) { update_status(); return; }   // don't yank an open viewer/editor
+  s_rebuildPending = true;
+}
+
+void ui_busy_changed() {
+  if (!s_busy) return;
+  if (g_app.busy) {
+    lv_label_set_text(s_busyLbl, g_app.busyText);
+    lv_bar_set_value(s_busyBar, g_app.busyPct, LV_ANIM_OFF);
+    lv_obj_clear_flag(s_busy, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_move_foreground(s_busy);
+    if (!plat_flag_get("ledoff", false)) {
+      if (g_app.busyPct > 0) leds_progress(g_app.busyPct, 212, 175, 55);
+      else leds_status(212, 175, 55, 2);
+    }
+  } else {
+    lv_obj_add_flag(s_busy, LV_OBJ_FLAG_HIDDEN);
+  }
+}
+
+void ui_toast(const char* text, bool error) {
+  LOGI("TOAST", "%s", text);
+  if (!s_toast) return;
+  lv_label_set_text(s_toast, text);
+  lv_obj_set_style_border_color(s_toast, error ? C_RED : C_GOLD, 0);
+  lv_obj_clear_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_move_foreground(s_toast);
+  s_toastUntil = millis() + (error ? 4000 : 2500);
+  if (error) beep(600, 120);
+  motion_note_activity();
+}
+
+void ui_live_update() {
+  if (top().s != Scr::Gauges) return;
+  for (int i = 0; i < 6; i++)
+    if (s_gauge[i]) {
+      char v[16];
+      gauge_text(i, v, sizeof(v));
+      lv_label_set_text(s_gauge[i], v);
+    }
+}
+
+void ui_boot_sequence() {
+  lv_obj_t* scr = lv_scr_act();
+  lv_obj_set_style_bg_color(scr, C_BG, 0);
+  lv_obj_t* a = label(scr, "FORD AS-BUILT", &lv_font_montserrat_28, C_GOLD);
+  lv_obj_align(a, LV_ALIGN_CENTER, 0, -14);
+  lv_obj_t* b = label(scr, "pocket edition  -  TinkerHaus", &lv_font_montserrat_14, C_DIM);
+  lv_obj_align(b, LV_ALIGN_CENTER, 0, 18);
+  for (int i = 0; i < 40; i++) { lv_timer_handler(); delay(25); }
+  lv_obj_del(a);
+  lv_obj_del(b);
+}
+
+int ui_theme_count() { return 8; }
+bool ui_theme_add_json(const char*) { return false; }

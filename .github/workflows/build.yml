@@ -3,10 +3,15 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', '[0-9]*']
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Build this tag and attach the images to its GitHub release (e.g. 2.0)'
+        required: false
+        default: ''
 
 # Needed so the release step can create a Release with the GITHUB_TOKEN.
 # (GitHub defaults Actions to read-only, which makes releases fail with 403.)
@@ -23,8 +28,12 @@ jobs:
 
   firmware:
     runs-on: ubuntu-latest
+    env:
+      REL_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -46,6 +55,11 @@ jobs:
       # ---- Dongle (Forza C2 gateway, classic ESP32) --------------------------
       - name: Build dongle firmware
         run: pio run -d dongle
+
+      # ---- Pocket (LilyGO T-Embed CC1101), when the tree has it ----------------
+      - name: Build T-Embed firmware
+        run: |
+          if grep -q '^\[env:embed\]' platformio.ini; then pio run -e embed; else echo "no embed env in this tree"; fi
 
       - name: Assemble release images
         run: |
@@ -101,6 +115,19 @@ jobs:
             dongle/.pio/build/esp32doit-devkit-v1/firmware.bin \
             forza_dongle
 
+          # T-Embed: ESP32-S3, 16 MB (8 MB layout), 80 MHz.
+          if [ -f .pio/build/embed/firmware.bin ]; then
+            cp .pio/build/embed/firmware.bin dist/fab_embed_app_0x10000.bin
+            if [ -n "$BOOTAPP0" ]; then
+              python -m esptool --chip esp32s3 merge_bin -o dist/fab_embed_full_0x0.bin \
+                --flash_mode dio --flash_freq 80m --flash_size 16MB \
+                0x0 .pio/build/embed/bootloader.bin \
+                0x8000 .pio/build/embed/partitions.bin \
+                0xe000 "$BOOTAPP0" \
+                0x10000 .pio/build/embed/firmware.bin || echo "embed full merge failed"
+            fi
+          fi
+
           ls -l dist
 
       # ---- Rolling "latest firmware" for over-the-air updates --------------------
@@ -115,6 +142,7 @@ jobs:
           mkdir -p fw
           cp dist/fab_tablet_app_0x10000.bin fw/tablet_app.bin
           cp dist/forza_dongle_app_0x10000.bin fw/dongle_app.bin
+          [ -f dist/fab_embed_app_0x10000.bin ] && cp dist/fab_embed_app_0x10000.bin fw/embed_app.bin
           TB=$(grep -oP '#define FW_BUILD\s+\K[0-9]+' src/app/app.h)
           DV=$(grep -oP '#define FIRMWARE_VERSION\s+"v\K[0-9.]+' dongle/src/main.cpp)
           # Commit the images first so the manifest can pin download URLs to that commit:
@@ -125,6 +153,7 @@ jobs:
           git init -q
           git checkout -q -b fw-latest
           git add tablet_app.bin dongle_app.bin
+          [ -f embed_app.bin ] && git add embed_app.bin
           git -c user.name="fab-ci" -c user.email="fab-ci@users.noreply.github.com" commit -qm "images: tablet $TB, dongle $DV (${GITHUB_SHA::7})"
           IMG=$(git rev-parse HEAD)
           cd ..
@@ -140,6 +169,12 @@ jobs:
             echo "date=$(date -u +%Y-%m-%dT%H:%MZ)"
             echo "tablet_url=$RAW/tablet_app.bin"
             echo "dongle_url=$RAW/dongle_app.bin"
+            if [ -f fw/embed_app.bin ]; then
+              echo "embed_build=$TB"
+              echo "embed_size=$(stat -c%s fw/embed_app.bin)"
+              echo "embed_md5=$(md5sum fw/embed_app.bin | cut -d' ' -f1)"
+              echo "embed_url=$RAW/embed_app.bin"
+            fi
           } > fw/manifest.txt
           cat fw/manifest.txt
           cd fw
@@ -153,14 +188,16 @@ jobs:
           name: firmware-${{ github.sha }}
           path: dist/*.bin
 
-      - name: Publish release (on version tags)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish release (on tags, or a dispatch with release_tag)
+        if: env.REL_TAG != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.REL_TAG }}
           files: dist/*.bin
           generate_release_notes: true
+          append_body: true
           body: |
-            Firmware images for ${{ github.ref_name }}.
+            Firmware images for ${{ env.REL_TAG }}.
 
             ## Tablet (Waveshare ESP32-S3-Touch-LCD-7)
             - **fab_tablet_app_0x10000.bin** — wireless update: open the tablet's IP in a browser and upload this.
@@ -171,5 +208,9 @@ jobs:
             - **forza_dongle_app_0x10000.bin** — wireless update via the dongle's web page (FOTA), or USB app-only at `0x10000`.
             - **forza_dongle_update_0xe000.bin** — USB flash at offset `0xe000` (`--chip esp32`). Updates the app and keeps saved Wi-Fi.
             - **forza_dongle_full_0x0.bin** — full USB recovery at offset `0x0` (`--chip esp32 --flash_size 4MB`). Wipes Wi-Fi (boots to AP mode).
+
+            ## Pocket (LilyGO T-Embed CC1101), when included
+            - **fab_embed_app_0x10000.bin** — wireless update / app-only USB at `0x10000`.
+            - **fab_embed_full_0x0.bin** — full USB flash at `0x0` (`--chip esp32s3 --flash_size 16MB`).
 
             The dongle always boots **vehicle-safe (passive)**; it never transmits onto the bus until bench simulation is explicitly enabled.

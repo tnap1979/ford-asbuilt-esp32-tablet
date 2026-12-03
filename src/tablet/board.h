@@ -1,3 +1,7 @@
+#pragma once
+#if defined(BOARD_TEMBED)
+#include "../embed/board_tembed.h"
+#else
 // Board configuration: Waveshare ESP32-S3-Touch-LCD-7 (800x480) + ADXL345 on the
 // I2C header. Everything you may need to adapt to your wiring is in this file.
 #pragma once
@@ -54,3 +58,4 @@
 #define DONGLE_WIFI_SSID "FAB-Dongle"
 #define DONGLE_WIFI_PASS "fordasbuilt"
 #define DONGLE_IP "192.168.4.1"
+#endif  // BOARD_TEMBED
