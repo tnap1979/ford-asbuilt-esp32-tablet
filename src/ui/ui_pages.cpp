@@ -1897,7 +1897,7 @@ void page_tools(lv_obj_t* parent) {
   tool_card(list, 11, LV_SYMBOL_BATTERY_FULL, "Battery Tests", "Crank test, charging test and overnight battery drain (via the dongle).", true);
   tool_card(list, 14, LV_SYMBOL_LOOP, "Module Swap Assistant", "Back up, swap, read the new module, restore the old configuration.", true);
   tool_card(list, 12, LV_SYMBOL_GPS, "Performance Timer", "0-60 mph, 0-100 km/h and quarter mile from the PCM's speed.", true);
-  tool_card(list, 13, LV_SYMBOL_WARNING, "Tire Pressures (probe)", "Experimental: reads the body module's tire-pressure data.", true);
+  tool_card(list, 13, LV_SYMBOL_WIFI, "Tire Pressures (BCM)", "Reads all 4 wheel pressures (LF, RF, RR, LR) from BCM 726 DIDs 2813-2816.", true);
   tool_card(list, 10, LV_SYMBOL_DIRECTORY, "Reports & History", "Saved reports, fault-code history and crash logs on the SD card.", true);
   tool_card(list, 0, LV_SYMBOL_GPS, "Odometer", "Read the cluster mileage, or program it for a swap.", true);
   tool_card(list, 1, LV_SYMBOL_CHARGE, "Battery (BMS) Reset", "After a battery change - reset the monitoring system.", true);
@@ -2654,13 +2654,13 @@ static void tool_autofix(lv_obj_t* parent) {
 // ---- Tool: Tire pressures (probe) ----
 static void tool_tpms(lv_obj_t* parent) {
   const Pal& p = pal();
-  tool_header(parent, LV_SYMBOL_WARNING, "Tire Pressures (probe)");
+  tool_header(parent, LV_SYMBOL_WIFI, "Tire Pressures (BCM)");
   lv_obj_t* body = tool_body(parent);
   lv_obj_t* c = ui_card(body);
-  ui_wrap_label(c, "EXPERIMENTAL. Ford doesn't publish which body-module data IDs hold the tire pressures, so this "
-                   "tries the likely ones and shows the raw answer with a best guess. Compare with the pressures on "
-                   "your dash and tell me which line is right - then it becomes a proper gauge.", F14, p.text2);
-  ui_button(c, LV_SYMBOL_REFRESH "  Read tire pressures", BTN_GOLD, [](lv_event_t*) { app_tpms_probe(); });
+  ui_wrap_label(c, "Reads the 4 wheel tire pressures stored in the Body Control Module (BCM 726, DIDs 2813-2816: "
+                   "LF, RF, RR, LR). On the Portable (T-Embed CC1101), Tools -> TPMS Sensor System also reads live "
+                   "315 / 433.92 MHz sensor packets directly over the air with no OBD link needed.", F14, p.text2);
+  ui_button(c, LV_SYMBOL_REFRESH "  Read BCM tire pressures", BTN_GOLD, [](lv_event_t*) { app_tpms_probe(); });
   if (g_app.tpmsRead) {
     lv_obj_t* r = ui_card(body);
     for (int i = 0; i < 4; i++) ui_label(r, g_app.tpms[i], F16, p.text);

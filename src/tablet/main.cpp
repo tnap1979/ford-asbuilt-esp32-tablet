@@ -14,6 +14,7 @@
 #if defined(BOARD_TEMBED)
 #include "../embed/embed.h"
 #include "../embed/encoder.h"
+#include "../embed/tpms_radio.h"
 #endif
 
 // HTTPS (GitHub updates, online VIN lookup) needs ~40 KB for mbedTLS, and this core build
@@ -140,6 +141,7 @@ void setup() {
 #if defined(BOARD_TEMBED)
   enc_config(plat_flag_get("enc4", false) ? 4 : plat_flag_get("enc1", false) ? 1 : 2, plat_flag_get("encinv", false));
   beep_enable(plat_flag_get("beep", true));
+  tpms_radio_begin();
 #endif
   motion_begin();
   if (!g_app.set.autoRotate) display_set_rotation(g_app.set.rotation);
@@ -236,6 +238,7 @@ void loop() {
   dbg_crumb(35);
 #if defined(BOARD_TEMBED)
   leds_tick();
+  tpms_radio_poll();
   static uint32_t s_nextPwr = 0;
   if (millis() >= s_nextPwr) { s_nextPwr = millis() + 2000; power_poll(); }
 #endif

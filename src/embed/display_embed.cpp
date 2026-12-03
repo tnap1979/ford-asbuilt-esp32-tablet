@@ -6,6 +6,7 @@
 #include "board_tembed.h"
 #include "embed.h"
 #include "encoder.h"
+#include "tpms_radio.h"
 #include "driver/ledc.h"
 #include "driver/spi_master.h"
 #include "esp_heap_caps.h"
@@ -152,6 +153,7 @@ bool display_begin() {
 }
 
 void display_stop() {
+  tpms_radio_sleep();
   // Only used right before a firmware download/install, which always ends in a reboot:
   // also hand the ~25 KB of internal DMA draw buffers back to WiFi/TLS.
   display_backlight(false);

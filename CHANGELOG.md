@@ -7,6 +7,14 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1058
+- **CC1101 TPMS Sensor System** on the Portable (LilyGO T-Embed CC1101):
+  - Shared-SPI2 ESP-IDF `spi_master` passive RX driver (`CS=12`, `GDO0=3`, `GDO2=38`) with automatic `SW1/SW0` (GPIO 47/48) RF matching-network switching for 315.00 MHz and 433.92 MHz.
+  - Multi-protocol bit-level Manchester / Differential-Manchester decoder (`lib/fab_core/src/tpms_decode.*`): Ford FSK (`TPMS-35` / `F2GT-1A180-AB` / Continental, normal & inverted polarity), Schrader CRC-8, Schrader OOK (`EG53MA4` / `SMD3MA4`), and Pacific/Toyota `PMV-C210` FSK.
+  - Portable knob UI (`TPMS sensors (RF)`): 2x2 car corner dashboard (`LF/RF/LR/RR`) with color-coded pressures, temperatures, RSSI and status badges; 4-corner Walk-Around Learn wizard (`LF -> RF -> RR -> LR`); Summer & Winter wheel-set memory (NVS + `/config/tpms_rf.txt` on SD); heard-sensor inspector; RF diagnostics & bench self-test; SD report export (`/reports/tpms_rf_NNN.txt`).
+  - Phone web dashboard (`/ui` + `/api/tpms`): live 4-corner TPMS card and remote scan/mode/wheel-set controls.
+- Fixed BCM (`726`) OBD tire-pressure formula on DIDs `2813-2816` (`kPa = ((256*A + B) + 22) / 3`, flagging `0xFFFF` / ~150 psi failsafe as no sensor data), and fixed `/ui` header title on the portable.
+
 ## 1057
 - Bluetooth stack shut down before a firmware download (WiFi gets the whole radio and the RAM); drops now log WiFi signal and free RAM.
 

@@ -4,6 +4,9 @@
 #include "sdcard.h"
 #include "hal.h"
 #include "links.h"
+#if defined(BOARD_TEMBED)
+#include "../embed/tpms_radio.h"
+#endif
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
@@ -79,9 +82,10 @@ static const char UI_PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html><head><meta ch
 body{font:15px system-ui;background:#111;color:#eee;margin:0;padding:14px}h1{font-size:16px;letter-spacing:2px;color:#d4af37;margin:4px 0 12px}
 .c{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:12px;margin-bottom:12px}.t{color:#d4af37;font-size:12px;letter-spacing:1px;margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px;border-bottom:1px solid #2a2a2a;vertical-align:top}
-.d{color:#999}.r{color:#ff6b6b}.g{color:#4ade80}a{color:#d4af37}</style></head><body><h1>FAB AS-BUILT TABLET</h1>
+.d{color:#999}.r{color:#ff6b6b}.g{color:#4ade80}a{color:#d4af37}button.b{background:#2a2a30;color:#eee;border:1px solid #444;border-radius:8px;padding:6px 10px;margin:2px;font-size:12px;cursor:pointer}</style></head><body><h1>FAB AS-BUILT )HTML" DEV_NAME_CAP R"HTML(</h1>
 <div class=c><div class=t>VEHICLE</div><div id=veh>...</div></div>
 <div class=c><div class=t>LINK &amp; POWER</div><div id=link>...</div></div>
+<div class=c id=tpms_box style=display:none><div class=t>TPMS RADIO (CC1101)</div><div id=tpms>...</div></div>
 <div class=c><div class=t>FAULT CODES (last scan)</div><div id=dtc>...</div></div>
 <div class=c><div class=t>MODULES</div><table id=mods></table></div>
 <div class=c><div class=t>REPORTS</div><div id=reps>...</div></div>
@@ -97,8 +101,23 @@ let t='';for(const m of s.modules)if(m.present)t+='<tr><td><b>'+m.tag+'</b><br><
 document.getElementById('mods').innerHTML=t||'<tr><td class=d>Not scanned yet</td></tr>';
 const r=await (await fetch('/api/reports')).text();let h='';for(const f of r.split('
 '))if(f)h+='<div><a href="/report?f='+f+'">'+f.split('/').pop()+'</a></div>';
-document.getElementById('reps').innerHTML=h||'<span class=d>None yet</span>';}catch(e){}}
-go();setInterval(go,5000);</script></body></html>)HTML";
+document.getElementById('reps').innerHTML=h||'<span class=d>None yet</span>';}catch(e){}
+try{const tr=await fetch('/api/tpms');if(tr.ok){const tp=await tr.json();document.getElementById('tpms_box').style.display='block';
+let th='<div style="margin-bottom:8px">'+(tp.hw?'<span class=g>CC1101 OK (v0x'+tp.ver+')</span>':'<span class=r>CC1101 missing</span>')+
+' &middot; <b>'+tp.mode+'</b> &middot; '+(tp.scanning?'<span class=g>SCANNING ('+tp.rssi+' dBm)</span>':'<span class=d>Paused</span>')+
+' &middot; Set: <b>'+tp.set+'</b></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">';
+const order=[0,1,3,2];for(const ci of order){const c=tp.corners[ci];const bad=c.valid&&(c.psi<26||c.psi>48||c.lowBat);
+th+='<div style="background:#141418;border:1px solid '+(bad?'#ff6b6b':'#333')+';border-radius:8px;padding:6px 8px"><div class=d style="font-size:11px"><b>'+c.pos+'</b> &middot; '+(c.id||'unassigned')+'</div>'+
+'<div style="font-size:18px;font-weight:bold;color:'+(c.valid?(bad?'#ff6b6b':'#4ade80'):'#777')+'">'+(c.valid?c.psi.toFixed(1)+' psi':'--.-')+'</div>'+
+'<div class=d style="font-size:11px">'+(c.valid?c.tempC.toFixed(0)+'&deg;C &middot; '+c.rssi+' dBm &middot; '+c.age+'s':'waiting')+'</div></div>';}
+th+='</div><div><button class=b onclick="tcmd(\'scan='+(tp.scanning?0:1)+'\')">'+(tp.scanning?'Pause Scan':'Start Scan')+'</button>'+
+'<button class=b onclick="tcmd(\'mode='+((tp.modeId+1)%4)+'\')">Mode</button>'+
+'<button class=b onclick="tcmd(\'set='+(tp.setId^1)+'\')">Summer/Winter</button></div>';
+if(tp.heard.length){th+='<div class=d style="margin-top:6px;font-size:12px">Heard ('+tp.heard.length+'): ';
+for(const x of tp.heard)th+='<span style="margin-right:8px"><code>'+x.id+'</code> '+x.psi.toFixed(1)+'psi ('+x.proto+')</span>';th+='</div>';}
+document.getElementById('tpms').innerHTML=th;}}catch(e){}}
+async function tcmd(q){await fetch('/api/tpms?'+q);go();}
+go();setInterval(go,3000);</script></body></html>)HTML";
 
 static void json_esc(String& o, const char* s) {
   for (; s && *s; s++) {
@@ -279,6 +298,60 @@ static void start_server() {
     o += "]}";
     s_srv->send(200, "application/json", o);
   });
+#if defined(BOARD_TEMBED)
+  s_srv->on("/api/tpms", [] {
+    if (s_srv->hasArg("scan")) tpms_radio_set_scanning(s_srv->arg("scan").toInt() != 0);
+    if (s_srv->hasArg("mode")) tpms_radio_set_mode((TpmsRfMode)(s_srv->arg("mode").toInt() & 3));
+    if (s_srv->hasArg("set")) tpms_set_active_set((uint8_t)(s_srv->arg("set").toInt() & 1));
+    if (s_srv->hasArg("demo")) tpms_inject_demo_tires();
+    if (s_srv->hasArg("clear")) tpms_clear_heard();
+    const TpmsRadioStatus& st = tpms_radio_status();
+    const uint32_t now = millis();
+    String o;
+    o.reserve(1536);
+    char b[192];
+    snprintf(b, sizeof(b),
+             "{\"hw\":%s,\"ver\":\"%02X\",\"scanning\":%s,\"modeId\":%d,\"mode\":\"%s\","
+             "\"freqKhz\":%lu,\"rssi\":%d,\"peakRssi\":%d,\"validPkts\":%lu,"
+             "\"setId\":%d,\"set\":\"%s\",\"learnStep\":%d,\"corners\":[",
+             st.hwPresent ? "true" : "false", st.version, st.scanning ? "true" : "false",
+             (int)st.mode, tpms_mode_name(st.mode), (unsigned long)st.activeFreqKhz,
+             st.liveRssiDbm, st.peakRssiDbm, (unsigned long)st.validPackets,
+             (int)st.activeSet, tpms_set_name(st.activeSet), (int)st.learnStep);
+    o += b;
+    for (int c = 0; c < TPMS_CORNERS; c++) {
+      const TpmsSensorEntry* e = tpms_corner_sensor(c);
+      uint32_t sid = st.slotIds[st.activeSet][c];
+      if (e) {
+        snprintf(b, sizeof(b),
+                 "%s{\"pos\":\"%s\",\"valid\":true,\"id\":\"%0*lX\",\"psi\":%.2f,\"kpa\":%.1f,"
+                 "\"tempC\":%.1f,\"rssi\":%d,\"age\":%lu,\"lowBat\":%s,\"proto\":\"%s\"}",
+                 c ? "," : "", tpms_corner_short(c), (int)e->idHexDigits, (unsigned long)e->id,
+                 e->psi, e->kpa, e->tempC, e->rssiDbm, (unsigned long)((now - e->lastMs) / 1000),
+                 e->batteryLow ? "true" : "false", tpms_proto_name(e->proto));
+      } else {
+        char idStr[12] = "";
+        if (sid) snprintf(idStr, sizeof(idStr), "%08lX", (unsigned long)sid);
+        snprintf(b, sizeof(b), "%s{\"pos\":\"%s\",\"valid\":false,\"id\":\"%s\"}",
+                 c ? "," : "", tpms_corner_short(c), idStr);
+      }
+      o += b;
+    }
+    o += "],\"heard\":[";
+    int hc = tpms_heard_count();
+    for (int i = 0; i < hc; i++) {
+      const TpmsSensorEntry* e = tpms_heard_get(i);
+      if (!e) continue;
+      snprintf(b, sizeof(b),
+               "%s{\"id\":\"%0*lX\",\"psi\":%.2f,\"tempC\":%.1f,\"rssi\":%d,\"age\":%lu,\"proto\":\"%s\"}",
+               i ? "," : "", (int)e->idHexDigits, (unsigned long)e->id, e->psi, e->tempC,
+               e->rssiDbm, (unsigned long)((now - e->lastMs) / 1000), tpms_proto_name(e->proto));
+      o += b;
+    }
+    o += "]}";
+    s_srv->send(200, "application/json", o);
+  });
+#endif
   s_srv->on("/api/reports", [] {
     std::unique_ptr<char[]> buf(new char[6144]);
     String o;

@@ -9,6 +9,7 @@
 #include "../embed/embed.h"
 #include "../embed/encoder.h"
 #include "../embed/board_tembed.h"
+#include "../embed/tpms_radio.h"
 #include "../tablet/hal.h"
 #include "../tablet/ota.h"
 #include <Preferences.h>
@@ -49,7 +50,9 @@ static const EPal* s_pal = &kThemes[0];
 static const int BAR_H = 20;
 
 enum class Scr : uint8_t {
-  Home, Vehicle, Modules, Module, Dtcs, DtcMod, AutoFix, Recipe, Tpms, Gauges, BattTest, Factory,
+  Home, Vehicle, Modules, Module, Dtcs, DtcMod, Tools, AutoFix, Recipe, Tpms,
+  TpmsRf, TpmsLearn, TpmsHeard, TpmsSensor, TpmsDiag,
+  Gauges, BattTest, Factory,
   Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest, Wifi,
   Firmware, About, Confirm,
 };
@@ -78,7 +81,19 @@ static std::function<void()> s_confirmYes;
 static lv_obj_t* s_scroll = nullptr;      // scrollable body for text screens
 static lv_obj_t* s_valueLbl = nullptr;    // live value on edit screens
 static lv_obj_t* s_gauge[8] = {nullptr};
+static lv_obj_t* s_tpmsTop[4] = {nullptr};
+static lv_obj_t* s_tpmsSub[4] = {nullptr};
+static lv_obj_t* s_tpmsVal[4] = {nullptr};
+static lv_obj_t* s_tpmsTag[4] = {nullptr};
+static lv_obj_t* s_tpmsTile[4] = {nullptr};
+static lv_obj_t* s_tpmsScanVal = nullptr;
+static lv_obj_t* s_tpmsDiagLbl = nullptr;
 static lv_obj_t* s_knobLbl = nullptr;
+
+static bool is_tpms_rf_scr(Scr sc) {
+  return sc == Scr::TpmsRf || sc == Scr::TpmsLearn || sc == Scr::TpmsHeard ||
+         sc == Scr::TpmsSensor || sc == Scr::TpmsDiag;
+}
 static int s_editVal = 0;
 static char s_reportList[2048];
 
@@ -110,8 +125,14 @@ static void push(Scr s, int arg = 0) {
 }
 static void back() {
   if (s_stack.size() <= 1) return;
-  if (top().s == Scr::Gauges) app_stop_live();
+  const Scr leaving = top().s;
+  if (leaving == Scr::Gauges) app_stop_live();
+  if (leaving == Scr::TpmsLearn) tpms_learn_stop();
   s_stack.pop_back();
+  if (is_tpms_rf_scr(leaving) && !is_tpms_rf_scr(top().s)) {
+    plat_inhibit_sleep(false);
+    if (!tpms_radio_status().bgScan) tpms_radio_set_scanning(false);
+  }
   beep(1600, 8);
   s_rebuildPending = true;
 }
@@ -135,7 +156,10 @@ static void row_event(lv_event_t* e) {
       fn();
     }
   } else if (code == LV_EVENT_FOCUSED) {
-    lv_obj_scroll_to_view(lv_event_get_target(e), LV_ANIM_OFF);   // instant: the row is where the knob says
+    if (!s_stack.empty() && top().s == Scr::TpmsRf && i == 0)
+      lv_obj_scroll_to_y(s_body, 0, LV_ANIM_OFF);   // keep the 2x2 tire grid visible at top row!
+    else
+      lv_obj_scroll_to_view(lv_event_get_target(e), LV_ANIM_OFF);   // instant: the row is where the knob says
   }
 }
 
@@ -224,7 +248,20 @@ static void scr_home() {
   snprintf(v, sizeof(v), "%d", g_app.dtcTotal);
   row(LV_SYMBOL_WARNING, "Trouble codes", []() { push(Scr::Dtcs); }, g_app.dtcScanned ? v : nullptr,
       g_app.dtcTotal ? C_RED : C_GREEN);
+  row(LV_SYMBOL_SETTINGS, "Tools", []() { push(Scr::Tools); }, "TPMS+", C_GOLD);
   row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
+  {
+    char tv[16];
+    const TpmsRadioStatus& ts = tpms_radio_status();
+    const int hc = tpms_heard_count();
+    if (hc > 0) snprintf(tv, sizeof(tv), "%d tire%s", hc, hc == 1 ? "" : "s");
+    else snprintf(tv, sizeof(tv), "%s", ts.scanning ? "SCAN" : "315/433");
+    row(LV_SYMBOL_WIFI, "TPMS Sensors", []() {
+      plat_inhibit_sleep(true);
+      tpms_radio_set_scanning(true);
+      push(Scr::TpmsRf);
+    }, tv, hc > 0 ? C_GREEN : (ts.scanning ? C_BLUE : C_GOLD));
+  }
   row(LV_SYMBOL_POWER, "TPMS on / off", []() { push(Scr::Tpms); });
   row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
   row(LV_SYMBOL_BATTERY_FULL, "Car battery test", []() { push(Scr::BattTest); });
@@ -326,6 +363,30 @@ static void scr_dtc_mod() {
   });
 }
 
+static void scr_tools() {
+  back_row();
+  {
+    char tv[16];
+    const TpmsRadioStatus& ts = tpms_radio_status();
+    const int hc = tpms_heard_count();
+    if (hc > 0) snprintf(tv, sizeof(tv), "%d tire%s", hc, hc == 1 ? "" : "s");
+    else snprintf(tv, sizeof(tv), "%s", ts.scanning ? "SCAN" : "CC1101");
+    row(LV_SYMBOL_WIFI, "TPMS Sensors", []() {
+      plat_inhibit_sleep(true);
+      tpms_radio_set_scanning(true);
+      push(Scr::TpmsRf);
+    }, tv, hc > 0 ? C_GREEN : C_GOLD);
+  }
+  row(LV_SYMBOL_POWER, "TPMS On / Off & BCM", []() { push(Scr::Tpms); });
+  row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
+  row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
+  row(LV_SYMBOL_BATTERY_FULL, "Car battery test", []() { push(Scr::BattTest); });
+  row(LV_SYMBOL_UPLOAD, "Factory restore", []() { push(Scr::Factory); });
+  row(LV_SYMBOL_SHUFFLE, "Factory comparison", []() { if (need_link()) app_factory_diff(); });
+  row(LV_SYMBOL_OK, "Health report", []() { if (need_link()) app_health_report(); });
+  row(LV_SYMBOL_FILE, "Reports", []() { push(Scr::Reports); });
+}
+
 static void scr_autofix() {
   back_row();
   for (int i = 0; i < kFixRecipeCount; i++) {
@@ -350,8 +411,307 @@ static void scr_recipe() {
   result_block(i);
 }
 
+static void tpms_format_temp(float tempC, bool degF, char* out, size_t cap) {
+  if (degF) snprintf(out, cap, "%.0fF", tempC * 1.8f + 32.0f);
+  else snprintf(out, cap, "%.0fC", tempC);
+}
+
+static void tpms_format_press(float psi, float kpa, bool useKpa, char* out, size_t cap) {
+  if (useKpa) snprintf(out, cap, "%.0f kPa", kpa);
+  else snprintf(out, cap, "%.1f psi", psi);
+}
+
+static void tpms_tile_refresh() {
+  const TpmsRadioStatus& st = tpms_radio_status();
+  const uint32_t now = millis();
+  static const int kGridCorner[4] = {0, 1, 3, 2};
+  for (int g = 0; g < 4; g++) {
+    if (!s_tpmsVal[g]) continue;
+    const int c = kGridCorner[g];
+    const TpmsSensorEntry* e = tpms_corner_sensor(c);
+    const uint32_t sid = st.slotIds[st.activeSet][c];
+    char topL[20], subR[24], valL[20], tagR[16];
+    if (sid) snprintf(topL, sizeof(topL), "%s %04lX", tpms_corner_short(c), (unsigned long)(sid & 0xFFFFu));
+    else if (e) snprintf(topL, sizeof(topL), "%s*%04lX", tpms_corner_short(c), (unsigned long)(e->id & 0xFFFFu));
+    else snprintf(topL, sizeof(topL), "%s", tpms_corner_short(c));
+
+    lv_color_t vc = C_DIM;
+    lv_color_t bc = lv_color_hex(s_pal->panel);
+    if (e) {
+      tpms_format_press(e->psi, e->kpa, st.unitKpa, valL, sizeof(valL));
+      char tStr[10];
+      tpms_format_temp(e->tempC, st.tempFahrenheit, tStr, sizeof(tStr));
+      snprintf(subR, sizeof(subR), "%s %ddB", tStr, e->rssiDbm);
+      const uint32_t ageS = (now - e->lastMs) / 1000u;
+      if (e->batteryLow) snprintf(tagR, sizeof(tagR), "BAT!");
+      else if (e->learn) snprintf(tagR, sizeof(tagR), "LRN");
+      else if (ageS < 60) snprintf(tagR, sizeof(tagR), "%lus", (unsigned long)ageS);
+      else snprintf(tagR, sizeof(tagR), "%lum", (unsigned long)(ageS / 60u));
+
+      const bool alert = e->psi < 26.0f || e->psi > 48.0f || e->batteryLow;
+      const bool warn = !alert && (e->psi < 28.0f || e->psi > 44.0f);
+      vc = alert ? C_RED : (warn ? C_GOLD : C_GREEN);
+      if (alert) bc = C_RED;
+    } else {
+      snprintf(valL, sizeof(valL), st.unitKpa ? "--- kPa" : "--.- psi");
+      snprintf(subR, sizeof(subR), "%s", sid ? "saved" : "waiting");
+      tagR[0] = 0;
+    }
+    lv_label_set_text(s_tpmsTop[g], topL);
+    lv_label_set_text(s_tpmsSub[g], subR);
+    lv_label_set_text(s_tpmsVal[g], valL);
+    lv_obj_set_style_text_color(s_tpmsVal[g], vc, 0);
+    lv_label_set_text(s_tpmsTag[g], tagR);
+    lv_obj_set_style_text_color(s_tpmsTag[g], (e && e->batteryLow) ? C_RED : C_GOLD, 0);
+    if (s_tpmsTile[g]) {
+      const bool alert = e && (e->psi < 26.0f || e->psi > 48.0f || e->batteryLow);
+      lv_obj_set_style_border_width(s_tpmsTile[g], alert ? 1 : 0, 0);
+      if (alert) lv_obj_set_style_border_color(s_tpmsTile[g], bc, 0);
+    }
+  }
+  if (s_tpmsScanVal) {
+    char sv[24];
+    if (!st.hwPresent) snprintf(sv, sizeof(sv), "no CC1101");
+    else if (st.scanning) snprintf(sv, sizeof(sv), "%d dBm", st.liveRssiDbm);
+    else snprintf(sv, sizeof(sv), "paused");
+    lv_label_set_text(s_tpmsScanVal, sv);
+    lv_obj_set_style_text_color(s_tpmsScanVal, !st.hwPresent ? C_RED : (st.scanning ? C_GREEN : C_DIM), 0);
+  }
+}
+
+static void scr_tpms_rf() {
+  const TpmsRadioStatus& st = tpms_radio_status();
+  lv_obj_t* grid = lv_obj_create(s_body);
+  lv_obj_remove_style_all(grid);
+  lv_obj_set_size(grid, LV_PCT(100), 98);
+  lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_style_pad_gap(grid, 4, 0);
+  lv_obj_clear_flag(grid, LV_OBJ_FLAG_SCROLLABLE);
+
+  for (int g = 0; g < 4; g++) {
+    lv_obj_t* c = lv_obj_create(grid);
+    lv_obj_remove_style_all(c);
+    lv_obj_set_size(c, 154, 47);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(c, C_PANEL, 0);
+    lv_obj_set_style_radius(c, 6, 0);
+    lv_obj_clear_flag(c, LV_OBJ_FLAG_SCROLLABLE);
+    s_tpmsTile[g] = c;
+
+    s_tpmsTop[g] = label(c, "", &lv_font_montserrat_12, C_GOLD);
+    lv_obj_align(s_tpmsTop[g], LV_ALIGN_TOP_LEFT, 6, 3);
+
+    s_tpmsSub[g] = label(c, "", &lv_font_montserrat_12, C_DIM);
+    lv_obj_align(s_tpmsSub[g], LV_ALIGN_TOP_RIGHT, -6, 3);
+
+    s_tpmsVal[g] = label(c, "", &lv_font_montserrat_20, C_DIM);
+    lv_obj_align(s_tpmsVal[g], LV_ALIGN_BOTTOM_LEFT, 6, -3);
+
+    s_tpmsTag[g] = label(c, "", &lv_font_montserrat_12, C_GOLD);
+    lv_obj_align(s_tpmsTag[g], LV_ALIGN_BOTTOM_RIGHT, -6, -4);
+  }
+
+  lv_obj_t* sr = row(st.scanning ? LV_SYMBOL_REFRESH : LV_SYMBOL_PLAY, st.scanning ? "RF Scanner" : "Start Scan", []() {
+    tpms_radio_set_scanning(!tpms_radio_status().scanning);
+    ui_refresh();
+  }, "...");
+  if (lv_obj_get_child_cnt(sr) >= 2) s_tpmsScanVal = lv_obj_get_child(sr, 1);
+
+  tpms_tile_refresh();
+
+  char hcStr[16];
+  snprintf(hcStr, sizeof(hcStr), "%d", tpms_heard_count());
+  row(LV_SYMBOL_GPS, "Learn 4 tires", []() {
+    tpms_learn_start();
+    push(Scr::TpmsLearn);
+  }, "LF-RF-RR-LR", C_GOLD);
+  row(LV_SYMBOL_LIST, "Heard list", []() { push(Scr::TpmsHeard); }, hcStr,
+      tpms_heard_count() ? C_GREEN : C_DIM);
+  row(LV_SYMBOL_LOOP, "Wheel set", []() {
+    tpms_set_active_set(tpms_radio_status().activeSet ^ 1u);
+    ui_refresh();
+  }, tpms_set_name(st.activeSet), C_GOLD);
+  row(LV_SYMBOL_WIFI, "Radio mode", []() {
+    uint8_t next = ((uint8_t)tpms_radio_status().mode + 1u) & 3u;
+    tpms_radio_set_mode((TpmsRfMode)next);
+    ui_refresh();
+  }, tpms_mode_name(st.mode));
+
+  char unitStr[16];
+  snprintf(unitStr, sizeof(unitStr), "%s / %s", st.unitKpa ? "kPa" : "psi", st.tempFahrenheit ? "F" : "C");
+  row(LV_SYMBOL_SETTINGS, "Units", []() {
+    const TpmsRadioStatus& cur = tpms_radio_status();
+    if (!cur.unitKpa && !cur.tempFahrenheit) tpms_set_units(false, true);
+    else if (!cur.unitKpa && cur.tempFahrenheit) tpms_set_units(true, false);
+    else tpms_set_units(false, false);
+    ui_refresh();
+  }, unitStr);
+
+  row(LV_SYMBOL_EYE_OPEN, "Keep scanning", []() {
+    tpms_radio_set_bg_scan(!tpms_radio_status().bgScan);
+    ui_refresh();
+  }, st.bgScan ? "on" : "off", st.bgScan ? C_GREEN : C_DIM);
+
+  row(LV_SYMBOL_CHARGE, "RF status & self-test", []() { push(Scr::TpmsDiag); });
+  row(LV_SYMBOL_POWER, "TPMS ON/OFF & BCM", []() { push(Scr::Tpms); });
+  back_row();
+}
+
+static void scr_tpms_learn() {
+  const TpmsRadioStatus& st = tpms_radio_status();
+  if (st.learnStep >= 0 && st.learnStep < 4) {
+    char hdr[64];
+    snprintf(hdr, sizeof(hdr), "Step %d of 4: %s (%s)", st.learnStep + 1,
+             tpms_corner_long(st.learnStep), tpms_corner_short(st.learnStep));
+    note(hdr, C_GOLD, &lv_font_montserrat_16);
+    s_tpmsDiagLbl = label(s_body, "", &lv_font_montserrat_14, C_TEXT);
+    lv_label_set_long_mode(s_tpmsDiagLbl, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(s_tpmsDiagLbl, LV_PCT(100));
+    row(LV_SYMBOL_NEXT, "Skip this corner", []() { tpms_learn_skip_step(); ui_refresh(); });
+    row(LV_SYMBOL_CLOSE, "Cancel", []() { tpms_learn_stop(); back(); });
+  } else {
+    char msg[128];
+    snprintf(msg, sizeof(msg), "All 4 %s wheels configured!\nSaved to flash & SD card.",
+             tpms_set_name(st.activeSet));
+    note(msg, C_GREEN, &lv_font_montserrat_16);
+    row(LV_SYMBOL_OK, "Done", []() { tpms_learn_stop(); back(); });
+  }
+}
+
+static void scr_tpms_heard() {
+  back_row();
+  const TpmsRadioStatus& st = tpms_radio_status();
+  const int n = tpms_heard_count();
+  if (n <= 0) {
+    note("No TPMS packets received yet.\nDrive briefly, use a 125 kHz LF trigger tool, or run RF status & self-test -> Simulate burst.");
+    return;
+  }
+  for (int i = 0; i < n; i++) {
+    const TpmsSensorEntry* e = tpms_heard_get(i);
+    if (!e) continue;
+    const int c = tpms_corner_of_id(e->id);
+    char l[56], r[28], pStr[16], tStr[10];
+    tpms_format_press(e->psi, e->kpa, st.unitKpa, pStr, sizeof(pStr));
+    tpms_format_temp(e->tempC, st.tempFahrenheit, tStr, sizeof(tStr));
+    if (c >= 0)
+      snprintf(l, sizeof(l), "[%s] %0*lX  %s", tpms_corner_short(c), (int)e->idHexDigits, (unsigned long)e->id, pStr);
+    else
+      snprintf(l, sizeof(l), "%0*lX  %s", (int)e->idHexDigits, (unsigned long)e->id, pStr);
+    snprintf(r, sizeof(r), "%s %ddB", tStr, e->rssiDbm);
+    row(nullptr, l, [i]() { push(Scr::TpmsSensor, i); }, r, c >= 0 ? C_GOLD : C_DIM);
+  }
+}
+
+static void scr_tpms_sensor() {
+  back_row();
+  const int idx = top().arg;
+  const TpmsSensorEntry* e = tpms_heard_get(idx);
+  if (!e) { note("Sensor entry expired."); return; }
+  char rawHex[36] = "";
+  int ro = 0;
+  for (int i = 0; i < e->rawLen && ro + 4 < (int)sizeof(rawHex); i++)
+    ro += snprintf(rawHex + ro, sizeof(rawHex) - ro, "%s%02X", i ? " " : "", e->raw[i]);
+
+  const uint32_t ageS = (millis() - e->lastMs) / 1000u;
+  char info[320];
+  snprintf(info, sizeof(info),
+           "ID: %0*lX  (%s, %.2f MHz)%s\n"
+           "Pressure: %.2f psi  (%.1f kPa)\n"
+           "Temp: %.1f C  (%.1f F)   RSSI: %d dBm\n"
+           "Hits: %lu   Age: %lus   Flags: 0x%02X%s%s\n"
+           "Raw: %s",
+           (int)e->idHexDigits, (unsigned long)e->id, tpms_proto_name(e->proto), e->freqKhz / 1000.0f,
+           e->simulated ? " [SIM]" : "",
+           e->psi, e->kpa, e->tempC, e->tempC * 1.8f + 32.0f, e->rssiDbm,
+           (unsigned long)e->count, (unsigned long)ageS, e->flags,
+           e->learn ? " LEARN" : "", e->batteryLow ? " LOW-BAT" : "", rawHex);
+  note(info, C_TEXT, &lv_font_montserrat_12);
+
+  const uint32_t sid = e->id;
+  for (int c = 0; c < TPMS_CORNERS; c++) {
+    const bool cur = tpms_corner_of_id(sid) == c;
+    char lbl[48];
+    snprintf(lbl, sizeof(lbl), "Assign to %s (%s)", tpms_corner_long(c), tpms_corner_short(c));
+    row(cur ? LV_SYMBOL_OK : LV_SYMBOL_PLUS, lbl, [c, sid]() {
+      tpms_assign_corner(c, sid);
+      char m[48];
+      snprintf(m, sizeof(m), "Saved %08lX -> %s (%s)", (unsigned long)sid,
+               tpms_corner_short(c), tpms_set_name(tpms_radio_status().activeSet));
+      ui_toast(m);
+      ui_refresh();
+    }, cur ? "assigned" : nullptr, C_GOLD);
+  }
+}
+
+static void tpms_diag_refresh() {
+  if (!s_tpmsDiagLbl) return;
+  const TpmsRadioStatus& st = tpms_radio_status();
+  if (top().s == Scr::TpmsLearn) {
+    char t[160];
+    snprintf(t, sizeof(t),
+             "Hold portable near %s tire stem & wake sensor.\n"
+             "Live RF: %d dBm  (%s, %.2f MHz)",
+             st.learnStep >= 0 && st.learnStep < 4 ? tpms_corner_short(st.learnStep) : "-",
+             st.liveRssiDbm, st.activeFsk ? "FSK" : "OOK", st.activeFreqKhz / 1000.0f);
+    lv_label_set_text(s_tpmsDiagLbl, t);
+    return;
+  }
+  char t[260];
+  snprintf(t, sizeof(t),
+           "CC1101: %s (part 0x%02X, ver 0x%02X, state 0x%02X)\n"
+           "Active: %.2f MHz %s  |  RF switch: %s\n"
+           "Live RSSI: %d dBm  (peak %d dBm)\n"
+           "Sync captures: %lu  |  Valid packets: %lu\n"
+           "Last: %s",
+           st.hwPresent ? "READY" : "NOT DETECTED", st.partnum, st.version, st.marcstate,
+           st.activeFreqKhz / 1000.0f, st.activeFsk ? "2-FSK" : "ASK/OOK",
+           st.activeFreqKhz < 380000 ? "315M (SW1=1,SW0=0)" : "433M (SW1=1,SW0=1)",
+           st.liveRssiDbm, st.peakRssiDbm,
+           (unsigned long)st.fifoCaptures, (unsigned long)st.validPackets,
+           st.lastSummary[0] ? st.lastSummary : "-");
+  lv_label_set_text(s_tpmsDiagLbl, t);
+}
+
+static void scr_tpms_diag() {
+  back_row();
+  s_tpmsDiagLbl = label(s_body, "", &lv_font_montserrat_12, C_TEXT);
+  lv_label_set_long_mode(s_tpmsDiagLbl, LV_LABEL_LONG_WRAP);
+  lv_obj_set_width(s_tpmsDiagLbl, LV_PCT(100));
+  tpms_diag_refresh();
+
+  row(LV_SYMBOL_CHARGE, "Simulate 4-tire test burst", []() {
+    tpms_inject_demo_tires();
+    ui_toast("Decoded 4 test Ford FSK frames");
+    back();
+  });
+  row(LV_SYMBOL_SAVE, "Save TPMS report to SD", []() {
+    char p[64];
+    if (tpms_save_report(p, sizeof(p))) {
+      char m[80];
+      snprintf(m, sizeof(m), "Saved %s", p);
+      ui_toast(m);
+    } else ui_toast("No SD card mounted", true);
+  });
+  row(LV_SYMBOL_TRASH, "Clear heard sensors", []() {
+    tpms_clear_heard();
+    ui_toast("Cleared heard list");
+    ui_refresh();
+  });
+  row(LV_SYMBOL_CLOSE, "Clear learned wheel IDs", []() {
+    confirm("Clear all 4 learned sensor IDs in the active wheel set?", []() {
+      tpms_clear_set(tpms_radio_status().activeSet);
+      ui_toast("Cleared wheel set");
+    });
+  });
+}
+
 static void scr_tpms() {
   back_row();
+  row(LV_SYMBOL_WIFI, "Open TPMS radio (CC1101)", []() {
+    plat_inhibit_sleep(true);
+    tpms_radio_set_scanning(true);
+    push(Scr::TpmsRf);
+  }, "315/433", C_GOLD);
   const int off = autofix_find("TPMS OFF"), on = autofix_find("TPMS ON");
   row(LV_SYMBOL_CLOSE, "TPMS OFF (no-sensor wheels)", [off]() {
     if (!need_link()) return;
@@ -359,6 +719,12 @@ static void scr_tpms() {
   });
   row(LV_SYMBOL_OK, "TPMS ON", [on]() { if (need_link()) app_autofix(on, true); });
   row(LV_SYMBOL_EYE_OPEN, "Which is it now?", [off]() { if (need_link()) app_autofix(off, false); });
+  row(LV_SYMBOL_DOWNLOAD, "Read BCM tire pressures (OBD)", []() { if (need_link()) app_tpms_probe(); });
+  if (g_app.tpmsRead) {
+    char bcm[220];
+    snprintf(bcm, sizeof(bcm), "%s\n%s\n%s\n%s", g_app.tpms[0], g_app.tpms[1], g_app.tpms[2], g_app.tpms[3]);
+    note(bcm, C_TEXT, &lv_font_montserrat_14);
+  }
   if (g_app.fixReport && (g_app.fixSel == off || g_app.fixSel == on)) {
     if (!g_app.fixLastApply && g_app.fixSel == off)
       note(g_app.fixPending > 0 ? "TPMS is currently ON" : "TPMS is currently OFF", C_GOLD, &lv_font_montserrat_20);
@@ -578,7 +944,7 @@ static void scr_settings() {
   row(LV_SYMBOL_WIFI, "WiFi", []() { push(Scr::Wifi); },
       ota_setup_ap_active() ? "setup" : w.connected ? v : (g_app.set.wifiSsid[0] ? "not joined" : "not set"));
   row(LV_SYMBOL_POWER, "Power off", []() {
-    confirm("Turn the T-Embed off?\nPlug in USB to turn it back on.", []() { leds_off(); display_backlight(false); power_off(); });
+    confirm("Turn the T-Embed off?\nPlug in USB to turn it back on.", []() { tpms_radio_sleep(); leds_off(); display_backlight(false); power_off(); });
   });
 }
 
@@ -765,10 +1131,12 @@ static void scr_about() {
   WifiInfo w;
   plat_wifi_info(&w);
   char t[420];
+  const TpmsRadioStatus& tr = tpms_radio_status();
   snprintf(t, sizeof(t),
-           "Ford As-Built Portable  v" FAB_VERSION "  (build %d)\nLilyGO T-Embed CC1101\n\nBattery: %d%%  %.2f V  %+d mA\n"
+           "Ford As-Built Portable  v" FAB_VERSION "  (build %d)\nLilyGO T-Embed CC1101  |  RF: %s (v0x%02X)\n\nBattery: %d%%  %.2f V  %+d mA\n"
            "Capacity %d / %d mAh  %s%s\nWiFi: %s  %s\nDongle: %s",
-           FW_BUILD, b.pct, b.mv / 1000.0f, b.ma, b.fullMah, b.designMah, b.usb ? "USB " : "",
+           FW_BUILD, tr.hwPresent ? "CC1101 OK" : "no CC1101", tr.version,
+           b.pct, b.mv / 1000.0f, b.ma, b.fullMah, b.designMah, b.usb ? "USB " : "",
            b.charging ? "charging" : b.full ? "full" : "", w.connected ? w.ssid : "off", w.connected ? w.ip : "",
            plat_dongle_fw()[0] ? plat_dongle_fw() : "-");
   note(t, C_TEXT, &lv_font_montserrat_12);
@@ -791,8 +1159,14 @@ static const char* title_of(Scr s) {
     case Scr::Vehicle: return "Vehicle";
     case Scr::Modules: case Scr::Module: return "Modules";
     case Scr::Dtcs: case Scr::DtcMod: return "Trouble codes";
+    case Scr::Tools: return "Tools";
     case Scr::AutoFix: case Scr::Recipe: return "Auto-Fix";
     case Scr::Tpms: return "TPMS";
+    case Scr::TpmsRf: return "TPMS Radio";
+    case Scr::TpmsLearn: return "Learn Tires";
+    case Scr::TpmsHeard: return "Heard Sensors";
+    case Scr::TpmsSensor: return "TPMS Sensor";
+    case Scr::TpmsDiag: return "CC1101 RF";
     case Scr::Gauges: return "Live";
     case Scr::BattTest: return "Car battery";
     case Scr::Factory: return "Factory restore";
@@ -821,6 +1195,9 @@ static void rebuild() {
   s_valueLbl = nullptr;
   s_knobLbl = nullptr;
   for (auto& g : s_gauge) g = nullptr;
+  for (int i = 0; i < 4; i++) s_tpmsTop[i] = s_tpmsSub[i] = s_tpmsVal[i] = s_tpmsTag[i] = s_tpmsTile[i] = nullptr;
+  s_tpmsScanVal = nullptr;
+  s_tpmsDiagLbl = nullptr;
   lv_obj_scroll_to_y(s_body, 0, LV_ANIM_OFF);
   lv_label_set_text(s_title, title_of(top().s));
   switch (top().s) {
@@ -830,9 +1207,15 @@ static void rebuild() {
     case Scr::Module: scr_module(); break;
     case Scr::Dtcs: scr_dtcs(); break;
     case Scr::DtcMod: scr_dtc_mod(); break;
+    case Scr::Tools: scr_tools(); break;
     case Scr::AutoFix: scr_autofix(); break;
     case Scr::Recipe: scr_recipe(); break;
     case Scr::Tpms: scr_tpms(); break;
+    case Scr::TpmsRf: scr_tpms_rf(); break;
+    case Scr::TpmsLearn: scr_tpms_learn(); break;
+    case Scr::TpmsHeard: scr_tpms_heard(); break;
+    case Scr::TpmsSensor: scr_tpms_sensor(); break;
+    case Scr::TpmsDiag: scr_tpms_diag(); break;
     case Scr::Gauges: scr_gauges(); break;
     case Scr::BattTest: scr_batt(); break;
     case Scr::Factory: scr_factory(); break;
@@ -874,7 +1257,7 @@ static void rebuild() {
   // Restore focus (first real row by default; skip "Back").
   if (!s_rows.empty() && !lv_group_get_editing(s_group)) {
     int f = top().focus;
-    if (f < 0 || f >= (int)s_rows.size()) f = (s_rows.size() > 1 && top().s != Scr::Home && top().s != Scr::Confirm) ? 1 : 0;
+    if (f < 0 || f >= (int)s_rows.size()) f = (s_rows.size() > 1 && top().s != Scr::Home && top().s != Scr::Confirm && top().s != Scr::TpmsRf && top().s != Scr::TpmsLearn) ? 1 : 0;
     lv_group_focus_obj(s_rows[f]);
   }
 }
@@ -924,6 +1307,7 @@ static void ui_tick(lv_timer_t*) {
              (st.state >> 1) & 1, st.state & 1, enc_edges_per_detent(), enc_inverted() ? "  reversed" : "");
     lv_label_set_text(s_knobLbl, t);
   }
+  if (s_tpmsDiagLbl && (top().s == Scr::TpmsDiag || top().s == Scr::TpmsLearn)) tpms_diag_refresh();
   if (s_pendingTheme >= 0) { int t = s_pendingTheme; s_pendingTheme = -1; apply_theme(t); return; }
   if (s_rebuildPending) rebuild();
 }
@@ -931,6 +1315,7 @@ static void ui_tick(lv_timer_t*) {
 static void status_tick(lv_timer_t*) {
   update_status();
   static int n = 0;
+  if (top().s == Scr::TpmsRf) tpms_tile_refresh();
   if (top().s == Scr::Wifi && ++n % 3 == 0) ui_refresh();   // follow the join progress
   app_poll_dongle_status(false);
   app_auto_update_tick();

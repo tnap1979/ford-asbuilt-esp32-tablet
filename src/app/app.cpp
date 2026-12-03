@@ -1605,9 +1605,10 @@ void app_run_job(const Job& job) {
     }
     case JobKind::TpmsProbe: {
       if (!t) return fail("Tire pressures", FAB_ERR_LINK);
-      // Unverified: candidate BCM tire-pressure DIDs, shown raw + best-guess decode.
+      // Ford CGEA 1.3 BCM (726) tire pressure DIDs 2813..2816 (LF, RF, RR, LR):
+      // kPa = ((256*A + B) + 22) / 3, psi = kPa * 0.1450377 (~150 psi = 0xFFFF failsafe / no sensor).
       static const uint16_t kDid[4] = {0x2813, 0x2814, 0x2815, 0x2816};
-      static const char* kWheel[4] = {"Left front", "Right front", "Right rear", "Left rear"};
+      static const char* kWheel[4] = {"LF", "RF", "RR", "LR"};
       std::vector<std::string> out;
       for (int i = 0; i < 4; i++) {
         uint8_t b[8];
@@ -1615,9 +1616,15 @@ void app_run_job(const Job& job) {
         char s[48];
         if (r.ok() && r.len >= 2) {
           uint16_t raw = (uint16_t)((b[0] << 8) | b[1]);
-          snprintf(s, sizeof(s), "%s: raw %04X  (~%.1f psi?)", kWheel[i], raw, raw / 20.0f * 0.145038f);
+          float kpa = ((float)raw + 22.0f) / 3.0f;
+          float psi = kpa * 0.1450377f;
+          if (raw == 0xFFFFu || psi >= 145.0f)
+            snprintf(s, sizeof(s), "%s: no sensor data (raw %04X)", kWheel[i], raw);
+          else
+            snprintf(s, sizeof(s), "%s: %.1f psi (%.0f kPa)", kWheel[i], psi, kpa);
         } else if (r.ok() && r.len == 1) {
-          snprintf(s, sizeof(s), "%s: raw %02X  (~%.1f psi?)", kWheel[i], b[0], b[0] * 2.5f * 0.145038f);
+          float kpa = b[0] * 2.5f;
+          snprintf(s, sizeof(s), "%s: %.1f psi (%.0f kPa)", kWheel[i], kpa * 0.1450377f, kpa);
         } else snprintf(s, sizeof(s), "%s: no answer (DID %04X)", kWheel[i], kDid[i]);
         out.push_back(s);
         LOGI("TPMS", "%s", s);

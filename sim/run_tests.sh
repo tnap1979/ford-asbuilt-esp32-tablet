@@ -10,3 +10,7 @@ g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Ilib/fab_core/
 g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Ilib/fab_core/src \
   lib/fab_core/src/*.cpp sim/host_platform.cpp src/app/autofix.cpp sim/tests/test_autofix.cpp -o .build/test_autofix
 .build/test_autofix "${FACTORY_AB:-/mnt/user-data/uploads/Antigravity_Backup/.gemini/config/skills/ford-asbuilt-database/resources/3FA6P0VP8HR345192.ab}"
+
+g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Ilib/fab_core/src \
+  lib/fab_core/src/tpms_decode.cpp sim/tests/test_tpms.cpp -o .build/test_tpms
+.build/test_tpms

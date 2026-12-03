@@ -99,7 +99,9 @@ void plat_wifi_info(WifiInfo* w) { snprintf(w->mode, sizeof(w->mode), "Station")
   snprintf(w->dns1, sizeof(w->dns1), "10.10.107.1"); snprintf(w->dns2, sizeof(w->dns2), "0.0.0.0"); snprintf(w->mac, sizeof(w->mac), "34:85:18:AA:BB:CC");
   snprintf(w->bssid, sizeof(w->bssid), "60:22:32:11:22:33"); snprintf(w->hostname, sizeof(w->hostname), "fab-tablet"); w->rssi = -61; w->channel = 6; w->txPowerDbm = 15; }
 bool plat_bt_info(char* o, size_t oc, char* p, size_t pc, int* r, int* m) { snprintf(o, oc, "34:85:18:AA:BB:CE"); snprintf(p, pc, "e0:5a:1b:22:33:44"); *r = -58; *m = 247; return true; }
+#ifndef _MSC_VER
 void dbg_crumb(uint32_t) {}
+#endif
 void plat_fota_start() { ui_toast("FOTA hotspot would start on the tablet", false); }
 void plat_sd_status(char* out, size_t cap) { snprintf(out, cap, "Simulated card - 2 themes from /themes"); }
 bool plat_sd_present() { return false; }  // sim uses the bundled internal databases
@@ -208,6 +210,7 @@ static void load_abt_into_car(const char* path) {
 
 #ifdef SIM_EMBED
 #include "../src/app/autofix.h"
+#include "../src/embed/tpms_radio.h"
 static void scroll_to(const char* text) {   // focus the row so it scrolls into view, like turning the knob
   lv_obj_t* l = find_label(lv_scr_act(), text);
   lv_obj_t* o = l;
@@ -256,6 +259,18 @@ static int embed_script() {
   ui_side_key(); pump(100);
   scroll_to("Mono Light"); click("Mono Light"); pump(200); shot("e18_theme_light");
   ui_side_key(); pump(100); ui_side_key(); pump(100); shot("e19_home_light");
+  // Switch back to Gold Dark and exercise the new CC1101 TPMS Radio screens!
+  scroll_to("Settings"); click("Settings"); scroll_to("Theme"); click("Theme"); click("Gold Dark"); pump(200);
+  ui_side_key(); pump(100); ui_side_key(); pump(100);
+  scroll_to("Tools"); click("Tools"); shot("e20a_tools");
+  click("TPMS Sensors"); shot("e20_tpms_rf_empty");
+  tpms_inject_demo_tires(); pump(200); shot("e21_tpms_rf_4tires");
+  scroll_to("Learn 4 tires"); click("Learn 4 tires"); shot("e22_tpms_learn");
+  ui_side_key(); pump(100);
+  scroll_to("Heard list"); click("Heard list"); shot("e23_tpms_heard");
+  click("0A3F91C1"); shot("e24_tpms_sensor_detail");
+  ui_side_key(); pump(100); ui_side_key(); pump(100);
+  scroll_to("RF status"); click("RF status"); shot("e25_tpms_diag");
   return 0;
 }
 #endif
