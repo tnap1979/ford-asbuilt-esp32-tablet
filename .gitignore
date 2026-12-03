@@ -21,3 +21,10 @@ out/
 .build/
 firmware_1058/
 
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/local.properties

@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v1.01 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
+#define FIRMWARE_VERSION     "v1.02 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -265,7 +265,12 @@ static float    g_batt_v        = 0.0f;  // battery volts reported by the PCM (O
 static uint32_t g_batt_ms       = 0;     // when g_batt_v was last refreshed
 static char     g_ble_peer[18]  = "";    // MAC of the connected BLE central
 static bool     g_ble_is_fab    = false; // that central completed the FAB bridge HELLO
-static uint8_t  g_fab_kind      = 1;     // 1 = FAB tablet, 2 = FAB portable (HELLO payload byte)
+static uint8_t  g_fab_kind      = 1;     // 1 = FAB tablet, 2 = FAB portable, 3 = FAB phone app (HELLO payload byte)
+static const char* fab_kind_name(bool caps) {
+    if (g_fab_kind == 3) return caps ? "FAB PHONE" : "phone";
+    if (g_fab_kind == 2) return caps ? "FAB PORTABLE" : "portable";
+    return caps ? "FAB TABLET" : "tablet";
+}
 static IPAddress g_web_client;           // last browser that hit the web UI / API
 static uint32_t g_web_ms        = 0;
 static bool     g_time_set      = false; // wall clock valid (NTP or browser)
@@ -3279,8 +3284,8 @@ static void fabbr_serve() {
     uint16_t len = g_fabbr_parser.len; uint8_t* pl = g_fabbr_parser.pl;
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
-        g_fab_kind = (len >= 1 && pl[0] == 2) ? 2 : 1;
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 1;            // firmware 1.01
+        g_fab_kind = (len >= 1 && (pl[0] == 2 || pl[0] == 3)) ? pl[0] : 1;
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 2;            // firmware 1.02
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3610,7 +3615,7 @@ static void oled_build_ticker() {
     const bool sta = WiFi.status() == WL_CONNECTED;
     snprintf(g_ticker, sizeof(g_ticker), "%s  *  %s  *  %s  *  %s %s  *  BT %s  *  %.5s     ",
              clk, v, ip, sta ? "WiFi" : "AP", sta ? WiFi.SSID().c_str() : "Forza-C2-Cluster",
-             g_fabbr_connected ? (g_ble_is_fab ? (g_fab_kind == 2 ? "portable" : "tablet") : "linked") : "--", FIRMWARE_VERSION);
+             g_fabbr_connected ? (g_ble_is_fab ? fab_kind_name(false) : "linked") : "--", FIRMWARE_VERSION);
 }
 static void oled_draw_ticker() {
     g_oled.clear_rows(0, 1);
@@ -3677,7 +3682,7 @@ static void oled_draw_body() {
     g_oled.text(0, 4, l);
     // Row 5: Bluetooth - connected to what.
     if (g_fabbr_connected)
-        snprintf(l, sizeof(l), "BT %s %.5s", g_ble_is_fab ? (g_fab_kind == 2 ? "FAB PORTABLE" : "FAB TABLET") : "device", g_ble_peer[0] ? g_ble_peer + 12 : "");
+        snprintf(l, sizeof(l), "BT %s %.5s", g_ble_is_fab ? fab_kind_name(true) : "device", g_ble_peer[0] ? g_ble_peer + 12 : "");
     else
         snprintf(l, sizeof(l), "BT waiting");
     g_oled.text(0, 5, l);

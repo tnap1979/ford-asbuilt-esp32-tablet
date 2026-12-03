@@ -26,8 +26,50 @@ jobs:
       - name: Run core unit tests
         run: bash sim/run_tests.sh
 
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      # One stable signing key across builds, so each new APK installs over the previous one.
+      # (A real release key can replace it later through the FAB_KEYSTORE_* secrets.)
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: fab-android-signing-key-v1
+      - name: Create signing key (first build only)
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Build APK
+        run: gradle -p android assembleRelease --stacktrace
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/fab_phone.apk
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: dist/fab_phone.apk
+
   firmware:
     runs-on: ubuntu-latest
+    needs: [android]
+    # Firmware must publish even if the Android build fails.
+    if: ${{ always() }}
     env:
       REL_TAG: ${{ inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
     steps:
@@ -60,6 +102,13 @@ jobs:
       - name: Build T-Embed firmware
         run: |
           if grep -q '^\[env:embed\]' platformio.ini; then pio run -e embed; else echo "no embed env in this tree"; fi
+
+      - name: Fetch the Android APK (if it built)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: android-apk
+          path: apk
 
       - name: Assemble release images
         run: |
@@ -143,6 +192,7 @@ jobs:
           cp dist/fab_tablet_app_0x10000.bin fw/tablet_app.bin
           cp dist/forza_dongle_app_0x10000.bin fw/dongle_app.bin
           [ -f dist/fab_embed_app_0x10000.bin ] && cp dist/fab_embed_app_0x10000.bin fw/embed_app.bin
+          [ -f apk/fab_phone.apk ] && cp apk/fab_phone.apk fw/fab_phone.apk
           TB=$(grep -oP '#define FW_BUILD\s+\K[0-9]+' src/app/app.h)
           DV=$(grep -oP '#define FIRMWARE_VERSION\s+"v\K[0-9.]+' dongle/src/main.cpp)
           # Commit the images first so the manifest can pin download URLs to that commit:
@@ -154,6 +204,7 @@ jobs:
           git checkout -q -b fw-latest
           git add tablet_app.bin dongle_app.bin
           [ -f embed_app.bin ] && git add embed_app.bin
+          [ -f fab_phone.apk ] && git add fab_phone.apk
           git -c user.name="fab-ci" -c user.email="fab-ci@users.noreply.github.com" commit -qm "images: tablet $TB, dongle $DV (${GITHUB_SHA::7})"
           IMG=$(git rev-parse HEAD)
           cd ..
@@ -175,6 +226,12 @@ jobs:
               echo "embed_md5=$(md5sum fw/embed_app.bin | cut -d' ' -f1)"
               echo "embed_url=$RAW/embed_app.bin"
             fi
+            if [ -f fw/fab_phone.apk ]; then
+              echo "android_build=$TB"
+              echo "android_size=$(stat -c%s fw/fab_phone.apk)"
+              echo "android_md5=$(md5sum fw/fab_phone.apk | cut -d' ' -f1)"
+              echo "android_url=$RAW/fab_phone.apk"
+            fi
           } > fw/manifest.txt
           cat fw/manifest.txt
           cd fw
@@ -193,7 +250,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.REL_TAG }}
-          files: dist/*.bin
+          files: |
+            dist/*.bin
+            apk/fab_phone.apk
           generate_release_notes: true
           append_body: true
           body: |
@@ -212,5 +271,8 @@ jobs:
             ## Pocket (LilyGO T-Embed CC1101), when included
             - **fab_embed_app_0x10000.bin** — wireless update / app-only USB at `0x10000`.
             - **fab_embed_full_0x0.bin** — full USB flash at `0x0` (`--chip esp32s3 --flash_size 16MB`).
+
+            ## Android phone app
+            - **fab_phone.apk** — install on Android 12+ (allow "install unknown apps"). Connects to the dongle over Bluetooth; the dongle shows FAB PHONE.
 
             The dongle always boots **vehicle-safe (passive)**; it never transmits onto the bus until bench simulation is explicitly enabled.
