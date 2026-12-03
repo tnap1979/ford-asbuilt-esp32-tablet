@@ -16,3 +16,4 @@ flash_out/
 Thumbs.db
 
 # Note: firmware images are published as GitHub Releases, not committed to the tree.
+out/
