@@ -144,6 +144,21 @@ bool app_import_backup_text(const char* text, char* err, size_t cap) {
   return r > 0;
 }
 
+// Background auto-link to the dongle: no busy overlay and no pop-ups while it searches (it
+// retries every few seconds, so the old toasts/overlay made the screen unusable). Only a
+// successful link shows anything: the normal progress for the VIN read + module scan.
+void app_auto_connect() {
+  if (g_app.busy || g_app.autoLinking) return;
+  Job job;
+  job.kind = JobKind::Connect;
+  job.link = LinkKind::BleDongle;
+  job.kbps = g_app.set.canKbps;
+  job.autoScan = g_app.set.autoScan;
+  job.modeOn = true;   // quiet
+  g_app.autoLinking = true;
+  plat_enqueue(job);
+}
+
 void app_request(JobKind kind, LinkKind link) {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
   Job job;
@@ -738,21 +753,24 @@ void app_run_job(const Job& job) {
   switch (job.kind) {
     case JobKind::Connect: {
       char detail[64] = "";
-      post_progress(10, "Connecting...", nullptr);
+      const bool quiet = job.modeOn;
+      if (!quiet) post_progress(10, "Connecting...", nullptr);
       bool ok = plat_link_connect(job.link, job.kbps, detail, sizeof(detail));
       std::string d = detail;
       LinkKind kind = job.link;
       fab_log(ok ? LogLvl::Info : LogLvl::Err, "LINK", "connect kind=%d -> %s (%s)",
               (int)kind, ok ? "ok" : "FAIL", d.c_str());
       if (!ok) {
-        finish([d, kind]() {
+        finish([d, kind, quiet]() {
+          g_app.autoLinking = false;
           g_app.linkKind = kind;
-          g_app.linkStatus = LinkStatus::Error;
+          g_app.linkStatus = quiet ? LinkStatus::Disconnected : LinkStatus::Error;
           snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "%s", d.c_str());
-          ui_toast("Connection failed", true);
+          if (!quiet) ui_toast("Connection failed", true);
         });
         break;
       }
+      if (quiet) plat_post_ui([]() { g_app.autoLinking = false; g_app.busy = true; ui_busy_changed(); });
       // Query the dongle's bench-sim broadcast mode so Settings reflects it (dongle links only).
       bool benchKnown = false, benchOn = false;
       if (kind == LinkKind::BleDongle || kind == LinkKind::WifiDongle)

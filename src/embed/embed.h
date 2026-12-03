@@ -1,10 +1,11 @@
 // T-Embed board services used by the embed UI and the shared platform layer.
 #pragma once
 #include <stdint.h>
-#include "driver/spi_common.h"
 #include "lvgl.h"
-
+#ifndef SIM_EMBED
+#include "driver/spi_common.h"
 #define EMBED_SPI_HOST SPI2_HOST
+#endif
 
 bool embed_spi_begin();               // shared SPI bus (display, SD, CC1101); safe to call twice
 lv_indev_t* embed_encoder_indev();

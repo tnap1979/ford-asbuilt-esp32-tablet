@@ -7,6 +7,14 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1050] — 2026-12-03
+
+- **Auto-connect is silent**: the background dongle search no longer shows the busy overlay
+  or a "Connection failed" pop-up every few seconds (tablet and T-Embed). Only a successful
+  link shows progress (VIN read + module scan). Retries every ~12 s; Home shows "Searching...".
+- **T-Embed endless beeping fixed**: the I2S channel now clears its DMA buffers when idle
+  (it was replaying the last tone forever); turning Beeps off also cuts any sound in progress.
+
 ## [build 1049] — 2026-12-03 — Pocket edition (LilyGO T-Embed CC1101), first cut
 
 - New firmware target `embed` (`pio run -e embed`): the tablet's app layer on the LilyGO

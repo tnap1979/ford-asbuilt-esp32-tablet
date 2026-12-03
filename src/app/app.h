@@ -15,7 +15,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1049
+#define FW_BUILD 1050
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -151,6 +151,7 @@ struct AppState {
   int dbCount = 0;
   int selDb = -1;              // index into dbIndex for the loaded g_db
   bool busy = false;
+  bool autoLinking = false;    // a quiet background dongle search is running
   char busyText[64] = "";
   int busyPct = 0;
   // Diagnostic trouble codes
@@ -273,6 +274,7 @@ struct Job {
 // --- called by the UI (UI thread) --------------------------------------------
 void app_init();
 void app_request(JobKind kind, LinkKind link = LinkKind::None);
+void app_auto_connect();               // quiet background BLE dongle link attempt (no overlay / toasts)
 void app_set_vehicle_vin(const char* vin, VehSource src);
 void app_set_vehicle_manual(const char* make, const char* model, uint16_t year, const char* trim);
 void app_select_module(int idx);

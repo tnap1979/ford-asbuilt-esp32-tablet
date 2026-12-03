@@ -276,7 +276,10 @@ void leds_tick() {
 static i2s_chan_handle_t s_i2s = nullptr;
 static bool s_beepOn = true;
 static volatile uint16_t s_hz = 0, s_ms = 0;
-void beep_enable(bool on) { s_beepOn = on; }
+void beep_enable(bool on) {
+  s_beepOn = on;
+  if (!on && s_i2s) { i2s_channel_disable(s_i2s); i2s_channel_enable(s_i2s); }   // cut anything still playing
+}
 static void beep_task(void*) {
   int16_t buf[256];
   for (;;) {
@@ -302,6 +305,7 @@ void beep(uint16_t hz, uint16_t ms) {
   if (!s_beepOn) return;
   if (!s_i2s) {
     i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+    cc.auto_clear = true;   // without this the DMA replays the last tone forever (endless beeping)
     if (i2s_new_channel(&cc, &s_i2s, nullptr) != ESP_OK) { s_i2s = nullptr; return; }
     i2s_std_config_t sc = {};
     sc.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(16000);

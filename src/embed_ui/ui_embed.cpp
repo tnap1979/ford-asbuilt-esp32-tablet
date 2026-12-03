@@ -182,6 +182,7 @@ static bool need_link() {
 
 // ------------------------------------------------------------------ screens
 static const char* link_text() {
+  if (g_app.autoLinking) return "Searching...";
   switch (g_app.linkStatus) {
     case LinkStatus::Connected: return "Connected";
     case LinkStatus::Connecting: return "Connecting...";
