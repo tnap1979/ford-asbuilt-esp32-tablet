@@ -59,6 +59,17 @@ static BleStream s_ble;
 static BridgeClient s_bleBridge(s_ble);
 static bool s_bleInit = false;
 
+void link_ble_release() {
+  // Bluetooth and WiFi share one radio: with the BLE controller up, WiFi gets only part of the
+  // airtime and big HTTPS downloads stall. Its heap also goes back to WiFi/TLS.
+  if (!s_bleInit) return;
+  if (s_ble.client && s_ble.client->isConnected()) s_ble.client->disconnect();
+  NimBLEDevice::deinit(true);
+  s_ble.client = nullptr;
+  s_ble.rx = nullptr;
+  s_bleInit = false;
+}
+
 static void ble_notify_cb(NimBLERemoteCharacteristic*, uint8_t* data, size_t len, bool) {
   if (s_ble.inbox) xStreamBufferSend(s_ble.inbox, data, len, 0);
 }

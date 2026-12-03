@@ -141,6 +141,7 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
   delay(2500);
   s_darkReq = true;
   for (int i = 0; i < 40 && !s_dark; i++) delay(50);   // main loop stops the panel
+  link_ble_release();     // whole radio + its RAM for WiFi (we reboot afterwards anyway)
   WiFi.setSleep(false);   // full-speed radio for the download (power-save makes it crawl)
   LOGI("FW", "download starting, screen %s, WiFi %d dBm", s_dark ? "off" : "still on", (int)WiFi.RSSI());
   const uint32_t t0 = millis();
@@ -187,7 +188,8 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
     }
     close_url(c);
     if (got > before) fails = 0; else fails++;
-    if (got < m.tabletSize) { retries++; LOGW("FW", "dropped at %u/%u, resuming", (unsigned)got, (unsigned)m.tabletSize); delay(1500); }
+    if (got < m.tabletSize) { retries++; LOGW("FW", "dropped at %u/%u (WiFi %d dBm, RAM %u KB), resuming", (unsigned)got, (unsigned)m.tabletSize,
+                                         (int)WiFi.RSSI(), (unsigned)(heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024)); delay(1500); }
   }
   if (got < m.tabletSize) { heap_caps_free(s_img); s_img = nullptr; return dark_fail(err); }
   LOGI("FW", "downloaded %u bytes in %u s", (unsigned)got, (unsigned)((millis() - t0) / 1000));

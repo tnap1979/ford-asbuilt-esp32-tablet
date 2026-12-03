@@ -13,4 +13,5 @@ bool link_dongle_batt(uint8_t cmd, BridgeBatt* b);
 int link_dongle_fota(uint8_t cmd, char* text, size_t cap);  // dongle self-update (BR_FOTA)
 const char* link_dongle_fw();                          // dongle firmware "0.45" from HELLO
 bool link_ble_info(char* peerAddr, size_t acap, int* rssi, int* mtu);
+void link_ble_release();   // shut the Bluetooth stack down (before a firmware download; reboot follows)
 bool link_wifi_in_use();  // WiFi radio is busy talking to the dongle

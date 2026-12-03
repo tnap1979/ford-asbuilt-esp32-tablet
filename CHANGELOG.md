@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1057
+- Bluetooth stack shut down before a firmware download (WiFi gets the whole radio and the RAM); drops now log WiFi signal and free RAM.
+
 ## 1056
 - Portable/tablet: WiFi power-save kept off after the setup hotspot closes and during firmware downloads (downloads were crawling at ~3 KB and stalling).
 - Portable: screen draw buffers freed before a firmware download to give WiFi/TLS more internal RAM.
