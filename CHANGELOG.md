@@ -7,6 +7,20 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1044] — 2026-12-02
+
+- **Fix: Auto-Fix "Fix it" and Factory Restore did nothing** — both were wrongly gated by the
+  As-Built editor's own check ("Read the module first" / "No changes to write"). Now only
+  Shop mode blocks them.
+- Parking-sensor recipe: explicit rule for **736-03-01 digit 2** (flank guard / front / rear
+  park aid). The car read `0700` = all three DISABLED in the parking aid module; factory `0000`.
+  Also restores 736-04-01 `0760` -> `0740` (speed-mode limit).
+- Every Auto-Fix / Factory Restore write now puts the module's full UDS conversation in the
+  saved report; editor/revert writes save the log to SD automatically and name backups with
+  the VIN (they were `NOVIN_...`).
+- **Self-update**: while idle on WiFi and not connected to a car, the tablet checks GitHub
+  every 20 minutes and installs a newer build by itself (flag `autoupd`, default on).
+
 ## [build 1043] — 2026-12-02
 
 - **Auto-Fix** (Tools): one-tap recipes that find the as-built digits that switched a feature

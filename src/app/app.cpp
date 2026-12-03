@@ -11,10 +11,16 @@
 
 AppState g_app;
 AbDb g_db;
+// While a write runs, every UDS request/response is also copied here so the saved report
+// shows exactly what the module answered (worker thread only).
+static std::string* s_traceCapture = nullptr;
 
 void app_init() {
   // Route every UDS transaction into the diagnostic log (no-op until fab_log_init()).
-  uds_set_trace([](const char* line) { fab_log(LogLvl::Info, "UDS", "%s", line); });
+  uds_set_trace([](const char* line) {
+    fab_log(LogLvl::Info, "UDS", "%s", line);
+    if (s_traceCapture && s_traceCapture->size() < 12000) { *s_traceCapture += "    "; *s_traceCapture += line; *s_traceCapture += "\r\n"; }
+  });
   g_app.moduleCount = 0;
   for (int i = 0; i < kModuleDefCount && i < MAX_MODULES; i++) {
     ModuleEntry& m = g_app.modules[g_app.moduleCount++];
@@ -454,10 +460,9 @@ void app_autofix(int idx, bool apply) {
   if (idx < 0 || idx >= kFixRecipeCount) return;
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
-  if (apply) {
-    if (g_app.shopMode) { ui_toast("Shop mode is on - programming is locked", true); return; }
-    if (const char* why = app_write_blocker()) { ui_toast(why, true); return; }
-  }
+  // NOTE: not app_write_blocker() - that one is for the As-Built editor's own pending edits
+  // ("Read the module first" / "No changes to write") and wrongly blocked this tool in 1043.
+  if (apply && g_app.shopMode) { ui_toast("Shop mode is on - programming is locked (Settings)", true); return; }
   Job job;
   job.kind = JobKind::AutoFix;
   job.kbps = g_app.set.canKbps;
@@ -498,8 +503,7 @@ static bool fr_start(JobKind k, const char* text) {
 }
 void app_factory_plan() { fr_start(JobKind::FactoryPlan, "Checking VIN and factory file..."); }
 void app_factory_restore() {
-  if (g_app.shopMode) { ui_toast("Shop mode is on - programming is locked", true); return; }
-  if (const char* why = app_write_blocker()) { ui_toast(why, true); return; }
+  if (g_app.shopMode) { ui_toast("Shop mode is on - programming is locked (Settings)", true); return; }
   if (!g_app.frPlan || !g_app.frVinOk) { ui_toast("Run the check first", true); return; }
   int n = 0;
   for (auto& m : *g_app.frPlan) n += m.include;
@@ -588,6 +592,7 @@ void app_revert_to_factory(uint16_t addr, int lineIndex) {
   job.kind = JobKind::WriteAb;
   job.addr = addr;
   job.ab = m;
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);   // backups were named NOVIN_... without this
   job.needBackup = true;              // the as-read original is always saved first
   job.resetAfter = g_app.set.resetAfterWrite;
   g_app.busy = true;
@@ -595,6 +600,27 @@ void app_revert_to_factory(uint16_t addr, int lineIndex) {
   snprintf(g_app.busyText, sizeof(g_app.busyText), "Restoring %d line%s to factory...", changed, changed == 1 ? "" : "s");
   plat_inhibit_sleep(true);
   ui_refresh();
+  plat_enqueue(job);
+}
+
+// Called every second from the status timer. While the tablet is idle on WiFi and NOT
+// connected to a car, checks GitHub every 20 min and installs a newer tablet build by
+// itself (setting flag "autoupd", default on).
+void app_auto_update_tick() {
+  static uint32_t next = 90000;   // first check ~90 s after boot
+  const uint32_t now = fab_millis();
+  if ((int32_t)(now - next) < 0) return;
+  next = now + 20u * 60u * 1000u;
+  if (!plat_flag_get("autoupd", true)) return;
+  WifiInfo w;
+  plat_wifi_info(&w);
+  if (g_app.busy || g_app.linkStatus == LinkStatus::Connected || g_app.liveActive || !w.connected) {
+    next = now + 60000;            // try again in a minute
+    return;
+  }
+  Job job;
+  job.kind = JobKind::FwCheck;
+  job.modeOn = true;               // silent
   plat_enqueue(job);
 }
 
@@ -1011,6 +1037,7 @@ void app_run_job(const Job& job) {
         }
       }
       AbWriteResult res = ab_write_module(*t, *job.ab, job.resetAfter, post_progress, nullptr);
+      { char lp[64]; plat_save_log_sd(lp, sizeof(lp)); }   // every write leaves its UDS conversation on SD
       auto m = job.ab;
       uint16_t addr = job.addr;
       finish([res, m, addr]() {
@@ -1318,7 +1345,11 @@ void app_run_job(const Job& job) {
             fm.reason = "Backup failed - not written";
             failedMods++;
           } else {
+            std::string trace;
+            s_traceCapture = &trace;
             AbWriteResult wr = ab_write_module(*t, *live, true, nullptr, nullptr);
+            s_traceCapture = nullptr;
+            if (!trace.empty()) rep += "  " + std::string(d.tag) + " module conversation:\r\n" + trace;
             if (wr.failedBlock == 0) {
               snprintf(b, sizeof(b), "RESTORED %d line%s, verified, module reset (backup %s)", n, n == 1 ? "" : "s", path);
               fm.reason = b; restored++; linesDone += n; touched.push_back(d.addr);
@@ -1446,7 +1477,10 @@ void app_run_job(const Job& job) {
           rep += std::string("  Backup: ") + path + "\r\n";
           snprintf(b, sizeof(b), "Writing %s...", tag);
           post_progress(base + 10, b, nullptr);
+          std::string trace;
+          s_traceCapture = &trace;
           AbWriteResult wr = ab_write_module(*t, *m, true, nullptr, nullptr);
+          s_traceCapture = nullptr;
           if (wr.failedBlock == 0) {
             snprintf(b, sizeof(b), "  WRITTEN + VERIFIED (%d block%s), module reset\r\n", wr.written, wr.written == 1 ? "" : "s");
             fixed += n;
@@ -1457,6 +1491,7 @@ void app_run_job(const Job& job) {
             failed++;
           }
           rep += b;
+          rep += "  Module conversation:\r\n" + trace;
         }
         rep += "\r\n";
       }
@@ -1599,6 +1634,19 @@ void app_run_job(const Job& job) {
     case JobKind::FwCheck: {
       FwManifest m;
       char err[96] = "";
+      if (job.modeOn) {   // silent background auto-update check (app_auto_update_tick)
+        if (!plat_fw_check(&m, err, sizeof(err))) { LOGW("FW", "auto-check: %s", err); break; }
+        LOGI("FW", "auto-check: latest tablet %d (running %d)", m.tabletBuild, FW_BUILD);
+        plat_post_ui([m]() {
+          g_app.fw = m;
+          g_app.fwChecked = true;
+          if (m.tabletBuild > FW_BUILD && !g_app.busy && g_app.linkStatus != LinkStatus::Connected) {
+            ui_toast("New tablet firmware - installing automatically");
+            app_fw_update_tablet();
+          }
+        });
+        break;
+      }
       if (!plat_fw_check(&m, err, sizeof(err))) {
         std::string e = err;
         finish([e]() { snprintf(g_app.fwMsg, sizeof(g_app.fwMsg), "%s", e.c_str()); ui_toast(e.c_str(), true); });

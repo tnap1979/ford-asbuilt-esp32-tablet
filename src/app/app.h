@@ -15,7 +15,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1043
+#define FW_BUILD 1044
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -336,6 +336,7 @@ void app_factory_restore();
 struct BridgeBatt;
 bool plat_dongle_batt(uint8_t cmd, BridgeBatt* b);
 void app_fw_check();
+void app_auto_update_tick();   // status timer: silent GitHub check + self-install when idle (not in a car session)
 void app_fw_update_tablet();
 void app_fw_update_dongle();
 bool plat_fw_check(FwManifest* m, char* err, size_t cap);

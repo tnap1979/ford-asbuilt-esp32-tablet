@@ -551,6 +551,7 @@ static void bt_open_cb(lv_event_t*) { info_open(InfoKind::Bt); }
 static void update_status() {
   const Pal& p = pal();
   app_poll_dongle_status(false);
+  app_auto_update_tick();
   if (s_voltLabel) {
     float v = 0; bool sup = false;
     int tenths = power_volts(&v, &sup) ? (int)(v * 10.0f + 0.5f) : -1;

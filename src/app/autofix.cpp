@@ -20,6 +20,10 @@ static const FixRule kParkAidRules[] = {
      "SYNC: Smart Data Link connector back to factory"},
     {0x7D0, 2, 1, 8, 0x4, 0x4, FIX_FACTORY_ELSE_FIXED, FIX_ALWAYS, 0,
      "SYNC: full-size car settings (small-car 'B-car' mode off)"},
+    // Found on 3FA6P0VP8HR345192 (Dec 2026): 736-03-01 "0700" = flank guard, front AND rear park
+    // aid all DISABLED inside the parking aid module itself (factory "0000" = all enabled).
+    {0x736, 3, 1, 1, 0xF, 0x0, FIX_FACTORY_ELSE_FIXED, FIX_ALWAYS, 0,
+     "Parking aid module: front, rear and side (flank guard) sensors ENABLED"},
     {0x736, 0, 0, 0, 0, 0, FIX_FACTORY_MODULE, FIX_ALWAYS, 0,
      "Parking aid module back to factory configuration"},
 };

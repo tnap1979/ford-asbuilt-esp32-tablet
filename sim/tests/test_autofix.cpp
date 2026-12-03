@@ -70,6 +70,14 @@ int main(int argc, char** argv) {
   ab_apply_lines(l736, bad736, 1);
   fnd.clear();
   CHECK(autofix_eval(R, 0x736, l736, &f736, ctx, fnd) == 1, "PAM restored");
+  // The real car (Dec 2026): 736-03-01 0700 (all park aid off) + 736-04-01 0760.
+  AbModule car736; ab_import_ford_xml(xml, car736, 0x736);
+  const char* car[] = {"736-03-01 0700 4218 A2", "736-04-01 0760 2000 C9"};
+  ab_apply_lines(car736, car, 2);
+  std::vector<std::string> f2;
+  CHECK(autofix_eval(R, 0x736, car736, &f736, ctx, f2) == 2, "car PAM fixes");
+  CHECK(line(0x736, car736, 3, 1).find("0000 4218 9B") != std::string::npos && line(0x736, car736, 4, 1).find("0740 2000 A9") != std::string::npos, "car PAM lines");
+  for (auto& s2 : f2) printf("%s\n", s2.c_str());
   CHECK(line(0x736, l736, 3, 1).find("0000 4218 9B") != std::string::npos, "736 got %s", line(0x736, l736, 3, 1).c_str());
   for (auto& s : fnd) printf("%s\n", s.c_str());
 
