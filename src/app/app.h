@@ -5,6 +5,7 @@
 #include "fabdb.h"
 #include "uds.h"
 #include "vehicle_db.h"
+#include "autofix.h"
 #include <functional>
 #include <memory>
 #include <string>
@@ -14,7 +15,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1042
+#define FW_BUILD 1043
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -207,6 +208,15 @@ struct AppState {
   char swapOldSw[28] = "", swapOldHw[28] = "", swapNewSw[28] = "", swapNewHw[28] = "";
   char swapBackup[96] = "";
   char fwMsg[112] = "";
+  // Auto-Fix
+  int fixSel = 0;
+  std::shared_ptr<std::string> fixReport;   // last check/fix result (plain text)
+  char fixSummary[128] = "";
+  int fixPending = -1;       // changes found by the last check (-1 = not checked)
+  // Factory restore (all modules)
+  std::shared_ptr<std::vector<FrModule>> frPlan;
+  char frMsg[200] = "";
+  bool frVinOk = false;
   LiveData live;             // latest OBD-II gauge readings
   volatile bool liveActive = false;  // true while the gauges tool polls (worker loops on it)
   Settings set;
@@ -219,7 +229,7 @@ enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, Write
                                ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode, NetworkProbe,
                                DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle,
                                FactoryDiff, HealthReport, BattTest, PerfTimer, TpmsProbe,
-                               SwapRead, };
+                               SwapRead, AutoFix, FactoryPlan, FactoryRestore, };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -238,6 +248,11 @@ struct Job {
   char battery[64] = "";
   uint8_t battCmd = 0;
   bool swapOld = false;
+  int fixRecipe = 0;               // AutoFix: index into kFixRecipes
+  bool fixApply = false;           // AutoFix: false = check only, true = check + write
+  std::shared_ptr<std::vector<uint16_t>> present;  // modules that answered the last scan
+  std::shared_ptr<std::vector<uint16_t>> restoreAddrs;  // FactoryRestore: modules the user approved
+  bool expert = false;
   std::shared_ptr<AbModule> ab;   // snapshot for WriteAb / SaveBackup
   // ApplyAbPreset: a set of FORScan-form lines to read-modify-write onto job.addr.
   // The pointer must outlive the job (static preset tables or a shared_ptr-held buffer).
@@ -311,6 +326,13 @@ void app_perf_stop();
 void app_tpms_probe();
 void app_swap_read(bool oldModule);        // read part numbers + as-built of the module being swapped
 void app_swap_restore();                   // write the old configuration onto the new module
+// Auto-Fix: run recipe `idx` (kFixRecipes). apply=false only checks and explains; apply=true
+// also backs up, writes the corrected digits, resets the modules, clears config codes, re-checks.
+void app_autofix(int idx, bool apply);
+// Factory as-built restore: plan() verifies the car's VIN == the factory file's VIN and lists
+// what each module would get; restore() writes the approved modules back to factory.
+void app_factory_plan();
+void app_factory_restore();
 struct BridgeBatt;
 bool plat_dongle_batt(uint8_t cmd, BridgeBatt* b);
 void app_fw_check();

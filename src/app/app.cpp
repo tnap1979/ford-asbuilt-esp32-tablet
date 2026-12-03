@@ -1,6 +1,7 @@
 #include "bridge.h"
 #include "reports.h"
 #include "app.h"
+#include "autofix.h"
 #include "fab_platform.h"
 #include "fab_log.h"
 #include "vin.h"
@@ -447,6 +448,63 @@ void app_tpms_probe() {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
   if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
   fw_start(JobKind::TpmsProbe, "Reading tire pressures from the body module...");
+}
+
+void app_autofix(int idx, bool apply) {
+  if (idx < 0 || idx >= kFixRecipeCount) return;
+  if (g_app.busy) { ui_toast("Busy, please wait"); return; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return; }
+  if (apply) {
+    if (g_app.shopMode) { ui_toast("Shop mode is on - programming is locked", true); return; }
+    if (const char* why = app_write_blocker()) { ui_toast(why, true); return; }
+  }
+  Job job;
+  job.kind = JobKind::AutoFix;
+  job.kbps = g_app.set.canKbps;
+  job.fixRecipe = idx;
+  job.fixApply = apply;
+  job.present = std::make_shared<std::vector<uint16_t>>();
+  for (int i = 0; i < g_app.moduleCount; i++)
+    if (g_app.modules[i].present) job.present->push_back(g_app.modules[i].addr);
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "%s", apply ? "Fixing..." : "Checking...");
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+}
+
+static bool fr_start(JobKind k, const char* text) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return false; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the vehicle first (Link tab)", true); return false; }
+  Job job;
+  job.kind = k;
+  job.kbps = g_app.set.canKbps;
+  job.expert = g_app.set.expert;
+  snprintf(job.vin, sizeof(job.vin), "%s", g_app.vin);
+  if (k == JobKind::FactoryRestore) {
+    job.restoreAddrs = std::make_shared<std::vector<uint16_t>>();
+    if (g_app.frPlan)
+      for (auto& m : *g_app.frPlan) if (m.include) job.restoreAddrs->push_back(m.addr);
+  }
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "%s", text);
+  plat_inhibit_sleep(true);
+  ui_refresh();
+  plat_enqueue(job);
+  return true;
+}
+void app_factory_plan() { fr_start(JobKind::FactoryPlan, "Checking VIN and factory file..."); }
+void app_factory_restore() {
+  if (g_app.shopMode) { ui_toast("Shop mode is on - programming is locked", true); return; }
+  if (const char* why = app_write_blocker()) { ui_toast(why, true); return; }
+  if (!g_app.frPlan || !g_app.frVinOk) { ui_toast("Run the check first", true); return; }
+  int n = 0;
+  for (auto& m : *g_app.frPlan) n += m.include;
+  if (!n) { ui_toast("Nothing selected to restore", true); return; }
+  fr_start(JobKind::FactoryRestore, "Restoring factory as-built...");
 }
 
 void app_swap_read(bool oldModule) {
@@ -1188,6 +1246,272 @@ void app_run_job(const Job& job) {
           g_app.swapStep = 4;
           ui_toast("New module read");
         }
+      });
+      break;
+    }
+    case JobKind::FactoryPlan:
+    case JobKind::FactoryRestore: {
+      const bool restore = job.kind == JobKind::FactoryRestore;
+      if (!t) return fail("Factory restore", FAB_ERR_LINK);
+      // 1. The car's own VIN, read live - never the typed one.
+      post_progress(3, "Reading the VIN from the car...", nullptr);
+      char carVin[18] = "";
+      if (!uds_read_vin(*t, carVin) || strlen(carVin) != 17) {
+        finish([]() { snprintf(g_app.frMsg, sizeof(g_app.frMsg), "Could not read the VIN from the car - ignition ON?");
+                      g_app.frVinOk = false; ui_toast(g_app.frMsg, true); });
+        return;
+      }
+      // 2. The factory file for that VIN, and the VIN written inside it.
+      std::string fpath = report_find_factory(carVin);
+      char* xml = nullptr;
+      if (!fpath.empty()) { char sdp[96]; snprintf(sdp, sizeof(sdp), "/sd%s", fpath.c_str()); xml = plat_read_file(sdp); }
+      char fileVin[18] = "";
+      std::string err;
+      if (!xml) err = std::string("No factory file for ") + carVin + " - put " + carVin + ".ab in /factory on the SD card";
+      else if (!ab_xml_vin(xml, fileVin)) err = "The factory file has no VIN inside - refusing to use it";
+      else if (strcmp(fileVin, carVin) != 0) err = std::string("VIN MISMATCH: car ") + carVin + ", file " + fileVin + " - nothing will be written";
+      else if (job.vin[0] && strcmp(job.vin, carVin) != 0) err = std::string("The tablet's vehicle (") + job.vin + ") is not this car (" + carVin + ") - reconnect / rescan first";
+      if (!err.empty()) {
+        free(xml);
+        finish([err]() { snprintf(g_app.frMsg, sizeof(g_app.frMsg), "%s", err.c_str()); g_app.frVinOk = false;
+                         g_app.frPlan.reset(); ui_toast(err.c_str(), true); });
+        return;
+      }
+      auto plan = std::make_shared<std::vector<FrModule>>();
+      std::string rep;
+      char b[240], when[32] = "";
+      plat_time_str(when, sizeof(when));
+      snprintf(b, sizeof(b), "FACTORY AS-BUILT %s\r\nVIN (car): %s\r\nVIN (file): %s  -  MATCH\r\nFile: %s\r\nDate: %s\r\n\r\n",
+               restore ? "RESTORE" : "CHECK", carVin, fileVin, fpath.c_str(), when);
+      rep += b;
+      int restored = 0, failedMods = 0, linesDone = 0;
+      std::vector<uint16_t> touched;
+      for (int i = 0; i < kModuleDefCount; i++) {
+        const ModuleDef& d = kModuleDefs[i];
+        if (restore) {
+          bool want = false;
+          for (uint16_t a : *job.restoreAddrs) want |= a == d.addr;
+          if (!want) continue;
+        }
+        std::unique_ptr<AbModule> fact(new AbModule());
+        if (ab_import_ford_xml(xml, *fact, d.addr) <= 0 || !fact->count) continue;   // no factory data
+        FrModule fm;
+        fm.addr = d.addr; fm.tag = d.tag; fm.name = d.name;
+        snprintf(b, sizeof(b), "%s %s (%03X)...", restore ? "Restoring" : "Checking", d.tag, d.addr);
+        post_progress(5 + i * 85 / kModuleDefCount, b, nullptr);
+        UdsReply pr = uds_tester_present(*t, d.addr, 200);
+        if (pr.len == FAB_ERR_LINK) { free(xml); return fail("Factory restore", FAB_ERR_LINK); }
+        fm.present = pr.ok() || pr.len == FAB_ERR_NRC;
+        auto live = std::make_shared<AbModule>();
+        if (fm.present) fm.readOk = ab_read_module(*t, d.addr, *live, nullptr, nullptr) > 0;
+        if (!fm.present) fm.reason = "Not answering (not fitted, or on another bus)";
+        else if (!fm.readOk) fm.reason = "Could not read its as-built";
+        else factory_plan_module(*live, *fact, d.critical, job.expert, fm);
+        if (restore && fm.readOk && fm.layoutOk && fm.diff > 0 && (!d.critical || job.expert)) {
+          // The user approved this module; re-verified fresh read + layout just now.
+          Job bj = job;
+          bj.addr = d.addr;
+          char path[96] = "";
+          int n = factory_apply(*live, *fact);
+          bj.ab = std::make_shared<AbModule>(*live);   // save_backup reverts to the original read
+          if (!save_backup(bj, true, path, sizeof(path))) {
+            fm.reason = "Backup failed - not written";
+            failedMods++;
+          } else {
+            AbWriteResult wr = ab_write_module(*t, *live, true, nullptr, nullptr);
+            if (wr.failedBlock == 0) {
+              snprintf(b, sizeof(b), "RESTORED %d line%s, verified, module reset (backup %s)", n, n == 1 ? "" : "s", path);
+              fm.reason = b; restored++; linesDone += n; touched.push_back(d.addr);
+            } else {
+              char why[64];
+              uds_describe(wr.error, why, sizeof(why));
+              snprintf(b, sizeof(b), "WRITE FAILED at block %d: %s (backup %s)", wr.failedBlock, why, path);
+              fm.reason = b; failedMods++;
+            }
+          }
+        } else if (restore && fm.readOk && !(fm.layoutOk && fm.diff > 0)) {
+          fm.reason = "Not written: " + fm.reason;
+        }
+        snprintf(b, sizeof(b), "%-5s %03X  %s\r\n", d.tag, d.addr, fm.reason.c_str());
+        rep += b;
+        plan->push_back(fm);
+      }
+      free(xml);
+      if (restore && !touched.empty()) {
+        post_progress(92, "Clearing configuration fault codes...", nullptr);
+        fab_delay_ms(4000);
+        for (uint16_t a : touched) uds_clear_dtcs(*t, a);
+      }
+      int todo = 0, forceable = 0;
+      for (auto& m : *plan) { todo += m.include; forceable += (!m.include && m.forceable); }
+      std::string msg;
+      if (restore) snprintf(b, sizeof(b), "Restored %d module%s (%d lines)%s", restored, restored == 1 ? "" : "s", linesDone,
+                            failedMods ? " - some failed, see report" : " - cycle the key");
+      else snprintf(b, sizeof(b), "VIN %s matches the factory file. %d module%s to restore%s", carVin, todo, todo == 1 ? "" : "s",
+                    forceable ? ", some skipped (tap to include)" : "");
+      msg = b;
+      rep += "\r\n" + msg + "\r\n";
+      char path[80];
+      for (int n = 1; n < 1000; n++) {
+        snprintf(path, sizeof(path), "/reports/factory_restore_%s_%03d.txt", carVin, n);
+        if (!plat_sd_exists(path)) break;
+      }
+      std::string ps = plat_write_sd(path, rep.c_str(), rep.size()) ? path : "";
+      bool bad = failedMods > 0;
+      finish([plan, msg, ps, bad, restore]() {
+        g_app.frVinOk = !restore;   // after a restore, a fresh check is needed before writing again
+        g_app.frPlan = plan;
+        snprintf(g_app.frMsg, sizeof(g_app.frMsg), "%s", msg.c_str());
+        if (!ps.empty()) snprintf(g_app.lastReportPath, sizeof(g_app.lastReportPath), "%s", ps.c_str());
+        ui_toast(msg.c_str(), bad);
+      });
+      break;
+    }
+    case JobKind::AutoFix: {
+      if (!t) return fail("Auto-Fix", FAB_ERR_LINK);
+      const FixRecipe& R = kFixRecipes[job.fixRecipe];
+      std::string rep;
+      char b[200], when[32] = "";
+      plat_time_str(when, sizeof(when));
+      snprintf(b, sizeof(b), "AUTO-FIX: %s\r\nVIN: %s\r\nDate: %s\r\nMode: %s\r\n\r\n", R.title,
+               job.vin[0] ? job.vin : "unknown", when, job.fixApply ? "CHECK + FIX" : "CHECK ONLY");
+      rep += b;
+      // Factory file (optional: improves every rule that knows the factory value).
+      std::string fpath = report_find_factory(job.vin);
+      char* xml = nullptr;
+      if (!fpath.empty()) {
+        char sdp[96];
+        snprintf(sdp, sizeof(sdp), "/sd%s", fpath.c_str());
+        xml = plat_read_file(sdp);
+      }
+      rep += xml ? "Factory file: " + fpath + "\r\n\r\n" : std::string("Factory file: none (put <VIN>.ab in /factory for exact factory values)\r\n\r\n");
+      struct PresentCtx { std::shared_ptr<std::vector<uint16_t>> v; };
+      PresentCtx pc{job.present};
+      FixCtx ctx;
+      ctx.user = &pc;
+      ctx.present = [](uint16_t a, void* u) {
+        auto* p = (PresentCtx*)u;
+        if (!p->v) return false;
+        for (uint16_t x : *p->v) if (x == a) return true;
+        return false;
+      };
+      auto mods = autofix_modules(R);
+      int found = 0, fixed = 0, failed = 0, step = 0;
+      for (uint16_t addr : mods) {
+        const char* tag = "";
+        for (int i = 0; i < kModuleDefCount; i++) if (kModuleDefs[i].addr == addr) tag = kModuleDefs[i].tag;
+        int base = 5 + step++ * 70 / (int)mods.size();
+        snprintf(b, sizeof(b), "Checking %s (%03X)...", tag, addr);
+        post_progress(base, b, nullptr);
+        snprintf(b, sizeof(b), "== %s (%03X) ==\r\n", tag, addr);
+        rep += b;
+        UdsReply pr = uds_tester_present(*t, addr, 250);
+        if (pr.len == FAB_ERR_LINK) { free(xml); return fail("Auto-Fix", FAB_ERR_LINK); }
+        if (!pr.ok() && pr.len != FAB_ERR_NRC) { rep += "  Module not answering - is the ignition ON?\r\n\r\n"; continue; }
+        if (addr == 0x720) {
+          char sw[28] = "";
+          uds_read_ascii(*t, addr, 0xF188, sw, sizeof(sw));
+          ctx.modernCluster = autofix_modern_cluster(sw);
+          snprintf(b, sizeof(b), "  Cluster software %s (%s)\r\n", sw[0] ? sw : "?",
+                   ctx.modernCluster ? "2018+ digital-cluster layout" : "original layout");
+          rep += b;
+        }
+        auto m = std::make_shared<AbModule>();
+        int r = ab_read_module(*t, addr, *m, nullptr, nullptr);
+        if (r < 0) { rep += std::string("  Could not read as-built: ") + fab_err_text(r) + "\r\n\r\n"; failed++; continue; }
+        std::unique_ptr<AbModule> fact;
+        if (xml) {
+          fact.reset(new AbModule());
+          if (ab_import_ford_xml(xml, *fact, addr) <= 0 || !fact->count) fact.reset();
+        }
+        std::vector<std::string> fnd;
+        int n = autofix_eval(R, addr, *m, fact.get(), ctx, fnd);
+        for (auto& f : fnd) {
+          std::string x = f;
+          for (size_t k = 0; (k = x.find('\n', k)) != std::string::npos; k += 2) x.replace(k, 1, "\r\n");
+          rep += x + "\r\n";
+        }
+        found += n;
+        if (n && job.fixApply) {
+          Job bj = job;
+          bj.addr = addr;
+          bj.ab = std::make_shared<AbModule>(*m);
+          char path[96] = "";
+          post_progress(base + 5, "Backing up the original...", nullptr);
+          if (!save_backup(bj, true, path, sizeof(path))) {
+            rep += "  Backup FAILED - nothing written to this module\r\n\r\n";
+            failed++;
+            continue;
+          }
+          rep += std::string("  Backup: ") + path + "\r\n";
+          snprintf(b, sizeof(b), "Writing %s...", tag);
+          post_progress(base + 10, b, nullptr);
+          AbWriteResult wr = ab_write_module(*t, *m, true, nullptr, nullptr);
+          if (wr.failedBlock == 0) {
+            snprintf(b, sizeof(b), "  WRITTEN + VERIFIED (%d block%s), module reset\r\n", wr.written, wr.written == 1 ? "" : "s");
+            fixed += n;
+          } else {
+            char why[64];
+            uds_describe(wr.error, why, sizeof(why));
+            snprintf(b, sizeof(b), "  WRITE FAILED at block %d: %s (original is backed up)\r\n", wr.failedBlock, why);
+            failed++;
+          }
+          rep += b;
+        }
+        rep += "\r\n";
+      }
+      free(xml);
+      // Fault codes: after a fix, let the modules come back, clear the config codes, then re-read.
+      if (job.fixApply && fixed) {
+        post_progress(80, "Letting the modules restart...", nullptr);
+        fab_delay_ms(4000);
+        for (int i = 0; i < R.dtcCount; i++) uds_clear_dtcs(*t, R.dtcAddrs[i]);
+        fab_delay_ms(2500);
+      }
+      rep += "FAULT CODES\r\n";
+      int codes = 0;
+      for (int i = 0; i < R.dtcCount; i++) {
+        post_progress(85 + i * 10 / R.dtcCount, "Reading fault codes...", nullptr);
+        DtcCode d[24];
+        int n = uds_read_dtcs(*t, R.dtcAddrs[i], 0xFF, d, 24);
+        if (n < 0) { snprintf(b, sizeof(b), "  %03X: no answer\r\n", R.dtcAddrs[i]); rep += b; continue; }
+        for (int k = 0; k < n; k++) {
+          char code[12];
+          dtc_format(d[k], code, sizeof(code));
+          snprintf(b, sizeof(b), "  %03X  %s  %s%s\r\n", R.dtcAddrs[i], code, dtc_describe(d[k]),
+                   dtc_confirmed(d[k].status) ? "" : " (pending)");
+          rep += b;
+          codes++;
+        }
+      }
+      if (!codes) rep += "  None\r\n";
+      std::string summary;
+      if (!job.fixApply) {
+        snprintf(b, sizeof(b), found ? "%d setting%s wrong - tap Fix it" : "Nothing wrong found in the settings", found, found == 1 ? "" : "s");
+      } else if (failed) {
+        snprintf(b, sizeof(b), "Fixed %d, %d problem%s - see the report", fixed, failed, failed == 1 ? "" : "s");
+      } else {
+        snprintf(b, sizeof(b), fixed ? "Fixed %d setting%s - cycle the key and test in reverse" : "Nothing needed changing", fixed, fixed == 1 ? "" : "s");
+      }
+      summary = b;
+      if (codes) { snprintf(b, sizeof(b), " | %d fault code%s", codes, codes == 1 ? "" : "s"); summary += b; }
+      rep += "\r\nRESULT: " + summary + "\r\n";
+      char path[80];
+      for (int n = 1; n < 1000; n++) {
+        snprintf(path, sizeof(path), "/reports/autofix_%s_%03d.txt", job.vin[0] ? job.vin : "NOVIN", n);
+        if (!plat_sd_exists(path)) break;
+      }
+      bool saved = plat_write_sd(path, rep.c_str(), rep.size());
+      auto rp = std::make_shared<std::string>(rep);
+      std::string ps = saved ? path : "";
+      int pend = job.fixApply ? 0 : found;
+      bool bad = failed > 0 || (!job.fixApply && found > 0);
+      finish([rp, summary, ps, pend, bad]() {
+        g_app.fixReport = rp;
+        g_app.fixPending = pend;
+        snprintf(g_app.fixSummary, sizeof(g_app.fixSummary), "%s", summary.c_str());
+        if (!ps.empty()) snprintf(g_app.lastReportPath, sizeof(g_app.lastReportPath), "%s", ps.c_str());
+        ui_toast(summary.c_str(), bad);
       });
       break;
     }

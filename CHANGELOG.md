@@ -7,6 +7,22 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1043] — 2026-12-02
+
+- **Auto-Fix** (Tools): one-tap recipes that find the as-built digits that switched a feature
+  off and put them right. First recipe: **Parking sensors (beeps + display)** — checks the
+  cluster (720-02-02 park aid front/rear, 2018+ digital-cluster layout only), SYNC (Sony DSP
+  present, park-sensor display, B-car/SDLC flags; factory values when /factory/<VIN>.ab
+  exists) and restores the parking aid module (736) to factory. "Fix it" backs up each module,
+  writes only the wrong digits, verifies, resets, clears config codes and re-reads 736/720/7D0
+  codes. Report saved to /reports/autofix_<VIN>_NNN.txt.
+- **Factory Restore (all modules)** (Tools): reads the VIN live from the car and refuses unless
+  it matches the VIN inside the factory file (and the tablet's vehicle). Plans every module:
+  different block layout = never touched; mostly-different (swapped/converted, e.g. an
+  aftermarket digital cluster) = skipped unless switched on; safety/powertrain modules need
+  Expert mode. Restore re-reads each module, backs up, writes, verifies, resets, clears codes.
+- Host tests: Auto-Fix and factory-restore planning against the real factory file.
+
 ## [dongle v0.49] — 2026-12-02
 
 - Battery/sleep endpoint renamed `/api/battery`: `/api/power` was already the bench sim's

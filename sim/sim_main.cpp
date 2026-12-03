@@ -304,5 +304,27 @@ int main(int argc, char** argv) {
     {8,"24_sd_nardo",Page::Modules},{9,"25_sd_lime",Page::Settings}};
   for (auto& pk : picks) { g_app.set.themeId=pk.id; g_app.set.dark=ui_theme_dark(pk.id); g_app.page=pk.pg; ui_rebuild(); shot(pk.nm); }
 
+  // New tools: Auto-Fix + Factory Restore (sample results).
+  ui_modal_close();
+  g_app.set.themeId = 1; g_app.set.dark = ui_theme_dark(1);
+  g_app.page = Page::Tools; g_app.toolSel = -1; ui_rebuild(); shot("26_tools_list");
+  g_app.toolSel = 15;
+  g_app.fixReport = std::make_shared<std::string>(
+      "AUTO-FIX: Parking sensors (beeps + display)\nMode: CHECK ONLY\n\n== IPC (720) ==\n  Cluster software JS7T-14C026-AJA (2018+ digital-cluster layout)\n"
+      "FIX  Cluster: front AND rear park aid enabled\n       digit 1: 2 -> 3\n       720-02-02 2A80 FFD4\n    -> 720-02-02 3A80 FFE4\n\n"
+      "== APIM (7D0) ==\nFIX  SYNC: Sony DSP amplifier enabled (park aid tones play through it)\n       digit 1: 2 -> A (factory value)\n"
+      "OK   SYNC: parking sensor display enabled\n\n== PAM (736) ==\nOK   Parking aid module back to factory configuration - matches factory\n");
+  snprintf(g_app.fixSummary, sizeof(g_app.fixSummary), "4 settings wrong - tap Fix it");
+  g_app.fixPending = 4;
+  ui_rebuild(); shot("27_autofix");
+  g_app.toolSel = 16;
+  g_app.frVinOk = true;
+  snprintf(g_app.frMsg, sizeof(g_app.frMsg), "VIN 3FA6P0VP8HR345192 matches the factory file. 2 modules to restore, some skipped (tap to include)");
+  g_app.frPlan = std::make_shared<std::vector<FrModule>>();
+  { FrModule a; a.addr=0x720; a.tag="IPC"; a.name="Instrument Panel Cluster"; a.forceable=true; a.reason="11 of 14 lines differ - looks like a swapped/converted module. Skipped unless you include it."; g_app.frPlan->push_back(a); }
+  { FrModule a; a.addr=0x7D0; a.tag="APIM"; a.name="SYNC Accessory Protocol Interface"; a.include=true; a.forceable=true; a.reason="3 of 15 lines will go back to factory"; g_app.frPlan->push_back(a); }
+  { FrModule a; a.addr=0x736; a.tag="PAM"; a.name="Parking Aid Module"; a.reason="Already factory"; g_app.frPlan->push_back(a); }
+  ui_rebuild(); shot("28_factory_restore");
+
   return 0;
 }

@@ -1853,6 +1853,8 @@ static void tool_battery(lv_obj_t* parent);
 static void tool_perf(lv_obj_t* parent);
 static void tool_tpms(lv_obj_t* parent);
 static void tool_swap(lv_obj_t* parent);
+static void tool_autofix(lv_obj_t* parent);
+static void tool_factory_restore(lv_obj_t* parent);
 
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
@@ -1873,6 +1875,8 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 12) { tool_perf(parent); return; }
   if (g_app.toolSel == 13) { tool_tpms(parent); return; }
   if (g_app.toolSel == 14) { tool_swap(parent); return; }
+  if (g_app.toolSel == 15) { tool_autofix(parent); return; }
+  if (g_app.toolSel == 16) { tool_factory_restore(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1883,6 +1887,8 @@ void page_tools(lv_obj_t* parent) {
   lv_obj_set_flex_grow(list, 1);
   lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  tool_card(list, 15, LV_SYMBOL_CHARGE, "Auto-Fix", "One tap: finds the settings that broke a feature (parking sensors...) and fixes them.", true);
+  tool_card(list, 16, LV_SYMBOL_UPLOAD, "Factory Restore (all modules)", "Checks the car's VIN against its factory file, then puts every module back to factory in one go.", true);
   tool_card(list, 9, LV_SYMBOL_OK, "Health Report", "One tap: every module, fault codes, backups, odometer check - saved to SD.", true);
   tool_card(list, 8, LV_SYMBOL_SHUFFLE, "Factory Comparison", "What changed from factory, in plain English - with one-tap revert.", true);
   tool_card(list, 11, LV_SYMBOL_BATTERY_FULL, "Battery Tests", "Crank test, charging test and overnight battery drain (via the dongle).", true);
@@ -2511,6 +2517,99 @@ static void tool_perf(lv_obj_t* parent) {
   }
   ui_live_update();
   ui_wrap_label(body, "Results are added to /reports/performance.csv on the SD card.", F12, p.text2);
+}
+
+// ---- Tool: Factory restore (all modules) ----
+static void fr_toggle_cb(lv_event_t* e) {
+  int i = (int)(intptr_t)lv_event_get_user_data(e);
+  lv_obj_t* sw = lv_event_get_target(e);
+  if (g_app.frPlan && i >= 0 && i < (int)g_app.frPlan->size()) (*g_app.frPlan)[i].include = lv_obj_has_state(sw, LV_STATE_CHECKED);
+  ui_refresh();
+}
+static void fr_confirm_cb(lv_event_t*) {
+  ui_modal_close();
+  app_factory_restore();
+}
+static void fr_restore_cb(lv_event_t*) {
+  const Pal& p = pal();
+  int n = 0;
+  std::string list;
+  if (g_app.frPlan) for (auto& m : *g_app.frPlan) if (m.include) { n++; list += std::string(m.tag) + " "; }
+  if (!n) { ui_toast("Nothing selected to restore", true); return; }
+  lv_obj_t* body = ui_modal_open("Restore to factory?", false);
+  char t[200];
+  snprintf(t, sizeof(t), "%d module%s will be written back to the factory as-built for %s:\n%s\n\nEach one is backed up to SD first.",
+           n, n == 1 ? "" : "s", g_app.vin, list.c_str());
+  ui_wrap_label(body, t, F16, p.text);
+  lv_obj_t* row = ui_row(body, 10);
+  ui_button(row, "Cancel", BTN_OUTLINE, [](lv_event_t*) { ui_modal_close(); });
+  ui_button(row, LV_SYMBOL_UPLOAD "  Restore now", BTN_RED, fr_confirm_cb);
+}
+static void tool_factory_restore(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_UPLOAD, "Factory Restore (all modules)");
+  lv_obj_t* body = tool_body(parent);
+  lv_obj_t* c = ui_card(body);
+  ui_wrap_label(c, "1. Check: reads the VIN from the car and only continues if it matches the VIN inside the factory "
+                   "file (/factory/<VIN>.ab). Every module is read and compared.\n"
+                   "2. Restore: writes the selected modules back to factory - backed up first, verified, reset, codes cleared.\n"
+                   "Modules with a different layout are never touched. Modules that look swapped/converted (like an "
+                   "aftermarket digital cluster) are skipped unless you switch them on.", F14, p.text2);
+  lv_obj_t* row = ui_row(c, 10);
+  ui_button(row, LV_SYMBOL_REFRESH "  Check VIN + modules", BTN_GOLD, [](lv_event_t*) { app_factory_plan(); });
+  if (g_app.frPlan && g_app.frVinOk) ui_button(row, LV_SYMBOL_UPLOAD "  Restore selected", BTN_RED, fr_restore_cb);
+  if (g_app.frMsg[0]) ui_wrap_label(c, g_app.frMsg, F16, g_app.frVinOk ? p.gold : p.red);
+  if (!g_app.frPlan) return;
+  for (size_t i = 0; i < g_app.frPlan->size(); i++) {
+    const FrModule& m = (*g_app.frPlan)[i];
+    lv_obj_t* r = ui_card(body);
+    lv_obj_t* top = ui_row(r, 10);
+    char t[96];
+    snprintf(t, sizeof(t), "%s  %03X  %s", m.tag, m.addr, m.name);
+    lv_obj_t* l = ui_label(top, t, F16, p.text);
+    lv_obj_set_flex_grow(l, 1);
+    if (g_app.frVinOk && (m.forceable || m.include)) {
+      lv_obj_t* sw = lv_switch_create(top);
+      lv_obj_set_size(sw, 60, 32);
+      if (m.include) lv_obj_add_state(sw, LV_STATE_CHECKED);
+      lv_obj_add_event_cb(sw, fr_toggle_cb, LV_EVENT_VALUE_CHANGED, (void*)(intptr_t)i);
+    }
+    ui_wrap_label(r, m.reason.c_str(), F12, m.include ? p.gold : p.text2);
+  }
+  if (g_app.lastReportPath[0])
+    ui_button(body, LV_SYMBOL_FILE "  Open saved report", BTN_GHOST, [](lv_event_t*) { open_text_viewer("Factory restore", g_app.lastReportPath); });
+}
+
+// ---- Tool: Auto-Fix ----
+static void tool_autofix(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_CHARGE, "Auto-Fix");
+  lv_obj_t* body = tool_body(parent);
+  if (g_app.fixSel < 0 || g_app.fixSel >= kFixRecipeCount) g_app.fixSel = 0;
+  for (int i = 0; i < kFixRecipeCount; i++) {
+    const FixRecipe& r = kFixRecipes[i];
+    lv_obj_t* c = ui_card(body);
+    ui_label(c, r.title, F20, p.text);
+    ui_wrap_label(c, r.desc, F14, p.text2);
+    lv_obj_t* row = ui_row(c, 10);
+    ui_button(row, LV_SYMBOL_CHARGE "  Fix it", BTN_GOLD,
+              [](lv_event_t* e) { int k = (int)(intptr_t)lv_event_get_user_data(e); g_app.fixSel = k; app_autofix(k, true); },
+              (void*)(intptr_t)i);
+    ui_button(row, LV_SYMBOL_EYE_OPEN "  Check only", BTN_OUTLINE,
+              [](lv_event_t* e) { int k = (int)(intptr_t)lv_event_get_user_data(e); g_app.fixSel = k; app_autofix(k, false); },
+              (void*)(intptr_t)i);
+  }
+  lv_obj_t* c = ui_card(body);
+  ui_wrap_label(c, "Fix it reads each module, writes ONLY the digits that are wrong (each module is backed up to SD "
+                   "first), resets the modules, clears their configuration fault codes and re-reads them. Needs the "
+                   "ignition ON. With your factory file in /factory the exact factory values are used.", F12, p.text2);
+  if (g_app.fixReport) {
+    lv_obj_t* r = ui_card(body);
+    ui_label(r, g_app.fixSummary, F16, g_app.fixPending > 0 ? p.gold : p.text);
+    ui_wrap_label(r, g_app.fixReport->c_str(), F12, p.text);
+    if (g_app.lastReportPath[0])
+      ui_button(r, LV_SYMBOL_FILE "  Open saved report", BTN_GHOST, [](lv_event_t*) { open_text_viewer("Auto-Fix", g_app.lastReportPath); });
+  }
 }
 
 // ---- Tool: Tire pressures (probe) ----
