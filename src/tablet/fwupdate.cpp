@@ -113,16 +113,22 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
   s_img = (uint8_t*)heap_caps_malloc(m.tabletSize, MALLOC_CAP_SPIRAM);
   if (!s_img) { snprintf(err, cap, "Not enough PSRAM for the image"); return false; }
   uint32_t got = 0;
-  int retries = 0;
+  int retries = 0, fails = 0;          // fails = consecutive attempts that made no progress
   while (got < m.tabletSize) {
-    if (retries > 8) { snprintf(err, cap, "Download kept dropping (8 retries)"); break; }
+    if (fails > 10) { snprintf(err, cap, "Download kept dropping (10 tries without progress at %u%%)", (unsigned)((uint64_t)got * 100 / m.tabletSize)); break; }
+    const uint32_t before = got;
     int st = 0;
     esp_http_client_handle_t c = open_url(m.tabletUrl[0] ? m.tabletUrl : FW_BASE_URL "tablet_app.bin", got, &st);
     if (!c || (st != 200 && st != 206)) {
       close_url(c);
-      retries++;
+      retries++; fails++;
       LOGW("FW", "download HTTP %d at %u, retry %d", st, (unsigned)got, retries);
-      delay(2000);
+      if (progress) {
+        char t[72];
+        snprintf(t, sizeof(t), "Reconnecting to GitHub (try %d)...  %u%%", fails, (unsigned)((uint64_t)got * 100 / m.tabletSize));
+        progress((int)(5 + (uint64_t)got * 85 / m.tabletSize), t);
+      }
+      delay(3000);
       continue;
     }
     uint32_t skip = (got && st == 200) ? got : 0;   // server ignored Range: discard prefix
@@ -148,6 +154,7 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
       if (got >= m.tabletSize) break;
     }
     close_url(c);
+    if (got > before) fails = 0; else fails++;
     if (got < m.tabletSize) { retries++; LOGW("FW", "dropped at %u/%u, resuming", (unsigned)got, (unsigned)m.tabletSize); delay(1500); }
   }
   if (got < m.tabletSize) { heap_caps_free(s_img); s_img = nullptr; return false; }

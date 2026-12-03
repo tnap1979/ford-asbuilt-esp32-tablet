@@ -7,6 +7,14 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1045] — 2026-12-02
+
+- **Firmware download froze at 37% "(resumed)"**: with the Bluetooth link to the dongle up,
+  WiFi crawled (~3 KB/s), dropped, then could not reconnect (ESP_ERR_HTTP_CONNECT, 27 KB
+  largest internal block). The tablet now disconnects the dongle before downloading, shows
+  "Reconnecting to GitHub (try N)" instead of a frozen percentage, and only gives up after
+  10 attempts in a row with no progress.
+
 ## [build 1044] — 2026-12-02
 
 - **Fix: Auto-Fix "Fix it" and Factory Restore did nothing** — both were wrongly gated by the

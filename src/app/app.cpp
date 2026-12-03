@@ -1665,6 +1665,16 @@ void app_run_job(const Job& job) {
     case JobKind::FwUpdateTablet: {
       FwManifest m;
       char err[96] = "";
+      // Bluetooth to the dongle shares the radio and ~40 KB of internal RAM with WiFi/TLS:
+      // with it up, the download crawled (~3 KB/s), kept dropping and then could not even
+      // reconnect (ESP_ERR_HTTP_CONNECT, 27 KB largest block). Drop the link first.
+      if (job.link != LinkKind::None || plat_transport()) {
+        post_progress(2, "Disconnecting the dongle for a fast download...", nullptr);
+        LOGI("FW", "dropping the vehicle link for the download");
+        plat_link_disconnect();
+        plat_post_ui([]() { g_app.linkStatus = LinkStatus::Disconnected; g_app.linkKind = LinkKind::None; g_app.linkDetail[0] = 0; });
+        fab_delay_ms(1500);
+      }
       if (!plat_fw_check(&m, err, sizeof(err)) ||
           !plat_fw_download_tablet(m, [](int pct, const char* t) { post_progress(pct, t, nullptr); }, err, sizeof(err))) {
         std::string e = err;
