@@ -34,7 +34,7 @@ static void IRAM_ATTR on_edge() {
   s_acc += d;
   // Detent check: 2 edges/detent -> both 00 and 11 are rest positions; 4 -> only the
   // state the knob rested in at power-up.
-  const bool atRest = (s_epd == 2) ? (cur == 0 || cur == 3) : (cur == s_restState);
+  const bool atRest = (s_epd == 1) ? true : (s_epd == 2) ? (cur == 0 || cur == 3) : (cur == s_restState);
   if (!atRest) return;
   if (s_acc >= (int8_t)s_epd) s_detents++;
   else if (s_acc <= -(int8_t)s_epd) s_detents--;
@@ -57,7 +57,7 @@ void enc_begin() {
 }
 
 void enc_config(uint8_t edgesPerDetent, bool invert) {
-  s_epd = (edgesPerDetent == 4) ? 4 : 2;
+  s_epd = (edgesPerDetent == 4) ? 4 : (edgesPerDetent == 1) ? 1 : 2;
   s_invert = invert;
   noInterrupts();
   s_acc = 0;

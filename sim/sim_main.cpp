@@ -214,6 +214,7 @@ static void scroll_to(const char* text) {   // focus the row so it scrolls into 
   while (o && !lv_obj_has_flag(o, LV_OBJ_FLAG_CLICKABLE)) o = lv_obj_get_parent(o);
   if (o) { lv_group_focus_obj(o); lv_obj_scroll_to_view(o, LV_ANIM_OFF); }
 }
+void ui_side_key();
 static int embed_script() {
   g_noToast = true;
   ui_init();
@@ -243,9 +244,16 @@ static int embed_script() {
   click("Back");
   scroll_to("Settings"); click("Settings"); shot("e11_settings");
   scroll_to("Knob"); click("Knob"); shot("e12_knob");
-  click("Knob test"); shot("e13_knob_test");
-  click("Back"); click("Back");
-  click("Brightness"); shot("e14_brightness");
+  click("Calibrate"); shot("e13_knob_cal");
+  ui_side_key(); pump(100);
+  click("Knob test"); shot("e14_knob_test");
+  ui_side_key(); pump(100); ui_side_key(); pump(100);
+  scroll_to("Theme"); click("Theme"); shot("e15_themes");
+  click("Ford Blue"); pump(200); shot("e16_theme_blue");
+  click("Colour test"); shot("e17_color_test");
+  ui_side_key(); pump(100);
+  scroll_to("Mono Light"); click("Mono Light"); pump(200); shot("e18_theme_light");
+  ui_side_key(); pump(100); ui_side_key(); pump(100); shot("e19_home_light");
   return 0;
 }
 #endif

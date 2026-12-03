@@ -21,20 +21,36 @@
 #include <vector>
 
 // ------------------------------------------------------------------ look
-#define C_BG lv_color_hex(0x0B0B0D)
-#define C_PANEL lv_color_hex(0x17171B)
-#define C_FOCUS lv_color_hex(0x2A2614)
-#define C_GOLD lv_color_hex(0xD4AF37)
-#define C_TEXT lv_color_hex(0xEDEDED)
-#define C_DIM lv_color_hex(0x8A8A90)
-#define C_RED lv_color_hex(0xE5484D)
-#define C_GREEN lv_color_hex(0x3CCB7F)
-#define C_BLUE lv_color_hex(0x4EA1FF)
+// Themes: every colour on screen comes from the active palette (Settings > Theme).
+struct EPal { const char* name; uint32_t bg, panel, focus, accent, text, dim, red, green, blue, bar; };
+static const EPal kThemes[] = {
+    {"Gold Dark",   0x0B0B0D, 0x17171B, 0x2A2614, 0xD4AF37, 0xEDEDED, 0x8A8A90, 0xE5484D, 0x3CCB7F, 0x4EA1FF, 0x000000},
+    {"Ford Blue",   0x07101F, 0x0F1D33, 0x14325A, 0x4EA1FF, 0xEAF2FF, 0x8193AE, 0xFF5A5F, 0x3CCB7F, 0x9CC8FF, 0x020812},
+    {"Red Line",    0x0E0A0A, 0x1C1313, 0x3A1414, 0xFF3B30, 0xF2E9E9, 0x9C8A8A, 0xFF6B60, 0x3CCB7F, 0x4EA1FF, 0x050303},
+    {"Night Green", 0x07100B, 0x0F1D15, 0x163A22, 0x3CE07A, 0xE6F5EC, 0x7F9C8A, 0xFF5A5F, 0x3CE07A, 0x4EA1FF, 0x020704},
+    {"Amber",       0x100B04, 0x1E160A, 0x3A2A0C, 0xFFB000, 0xFFF1D6, 0xA8946E, 0xFF5A3C, 0x9BE15D, 0x6FB7FF, 0x060402},
+    {"Purple",      0x0D0A14, 0x1A1426, 0x2E2148, 0xB48CFF, 0xF0EAFF, 0x9488AE, 0xFF5A7A, 0x3CCB7F, 0x6FB7FF, 0x05030A},
+    {"Mono Light",  0xF2F2F4, 0xFFFFFF, 0xFFF1C4, 0x9A7400, 0x111114, 0x5E5E66, 0xC8222A, 0x14894A, 0x1D63C9, 0xE3E3E8},
+    {"High Contrast", 0x000000, 0x000000, 0x003A66, 0xFFFF00, 0xFFFFFF, 0xC8C8C8, 0xFF3030, 0x00FF66, 0x40A0FF, 0x000000},
+};
+static const int kThemeCount = (int)(sizeof(kThemes) / sizeof(kThemes[0]));
+static const EPal* s_pal = &kThemes[0];
+#define C_BG lv_color_hex(s_pal->bg)
+#define C_PANEL lv_color_hex(s_pal->panel)
+#define C_FOCUS lv_color_hex(s_pal->focus)
+#define C_GOLD lv_color_hex(s_pal->accent)
+#define C_TEXT lv_color_hex(s_pal->text)
+#define C_DIM lv_color_hex(s_pal->dim)
+#define C_RED lv_color_hex(s_pal->red)
+#define C_GREEN lv_color_hex(s_pal->green)
+#define C_BLUE lv_color_hex(s_pal->blue)
+#define C_BAR lv_color_hex(s_pal->bar)
 static const int BAR_H = 20;
 
 enum class Scr : uint8_t {
   Home, Vehicle, Modules, Module, Dtcs, DtcMod, AutoFix, Recipe, Tpms, Gauges, BattTest, Factory,
-  Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, Firmware, About, Confirm,
+  Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest,
+  Firmware, About, Confirm,
 };
 struct Frame { Scr s; int focus; int arg; };
 static std::vector<Frame> s_stack;
@@ -89,14 +105,14 @@ static void push(Scr s, int arg = 0) {
   }
   s_stack.push_back({s, -1, arg});
   beep(2400, 8);
-  rebuild();
+  s_rebuildPending = true;   // never delete the clicked row inside its own event; ui_tick rebuilds
 }
 static void back() {
   if (s_stack.size() <= 1) return;
   if (top().s == Scr::Gauges) app_stop_live();
   s_stack.pop_back();
   beep(1600, 8);
-  rebuild();
+  s_rebuildPending = true;
 }
 
 // ------------------------------------------------------------------ widgets
@@ -118,7 +134,8 @@ static void row_event(lv_event_t* e) {
       fn();
     }
   } else if (code == LV_EVENT_FOCUSED) {
-    lv_obj_scroll_to_view(lv_event_get_target(e), LV_ANIM_ON);
+    lv_obj_scroll_to_view(lv_event_get_target(e), LV_ANIM_OFF);   // instant: the row is where the knob says
+    beep(3200, 3);                                                 // soft tick per row
   }
 }
 
@@ -541,6 +558,7 @@ static void scr_settings() {
       plat_flag_get("beep", true) ? "on" : "off");
   snprintf(v, sizeof(v), "%d", plat_flag_get("ledoff", false) ? 0 : 1);
   row(LV_SYMBOL_TINT, "LED ring", []() { push(Scr::LedLevel); }, plat_flag_get("ledoff", false) ? "off" : "on");
+  row(LV_SYMBOL_IMAGE, "Theme", []() { push(Scr::Theme); }, s_pal->name);
   row(LV_SYMBOL_REFRESH, "Knob", []() { push(Scr::Knob); });
   row(LV_SYMBOL_LOOP, "Flip screen", []() {
     g_app.set.rotation = g_app.set.rotation == 2 ? 0 : 2; plat_settings_changed(); display_set_rotation(g_app.set.rotation); },
@@ -568,16 +586,107 @@ static void scr_settings() {
   });
 }
 
+static void set_epd(uint8_t e) {
+  plat_flag_set("enc4", e == 4);
+  plat_flag_set("enc1", e == 1);
+  enc_config(e, enc_inverted());
+}
 static void scr_knob() {
   back_row();
+  row(LV_SYMBOL_GPS, "Calibrate (10 clicks)", []() { push(Scr::KnobCal); });
   row(LV_SYMBOL_SHUFFLE, "Direction", []() {
     bool inv = !enc_inverted(); plat_flag_set("encinv", inv); enc_config(enc_edges_per_detent(), inv); ui_refresh(); },
       enc_inverted() ? "reversed" : "normal");
-  row(LV_SYMBOL_SETTINGS, "Steps per click", []() {
-    uint8_t e = enc_edges_per_detent() == 2 ? 4 : 2; plat_flag_set("enc4", e == 4); enc_config(e, enc_inverted()); ui_refresh(); },
-      enc_edges_per_detent() == 2 ? "2 (T-Embed)" : "4");
+  char v[24];
+  snprintf(v, sizeof(v), "%d edge%s", enc_edges_per_detent(), enc_edges_per_detent() == 1 ? "" : "s");
+  row(LV_SYMBOL_SETTINGS, "Edges per click", []() {
+    uint8_t e = enc_edges_per_detent();
+    set_epd(e == 1 ? 2 : e == 2 ? 4 : 1);
+    ui_refresh();
+  }, v);
   row(LV_SYMBOL_EYE_OPEN, "Knob test", []() { push(Scr::KnobTest); });
-  note("If one click moves two rows, set steps to 4. If it needs two clicks per row, set 2.");
+  note("Calibrate measures your knob: one click = exactly one row. Turn it 10 clicks one way and press.");
+}
+
+// Calibration: count raw edges over 10 felt clicks, then pick 1 / 2 / 4 edges per click.
+static uint32_t s_calBase = 0;
+static void cal_click(lv_event_t*) {
+  const EncStats st = enc_stats();
+  const uint32_t edges = st.edges - s_calBase;
+  if (edges < 8) { ui_toast("Turn it 10 clicks first, then press"); return; }
+  const float per = edges / 10.0f;
+  const uint8_t e = per < 1.5f ? 1 : per < 3.0f ? 2 : 4;
+  set_epd(e);
+  char t[96];
+  snprintf(t, sizeof(t), "%lu edges / 10 clicks = %.1f -> %d per click. Saved.", (unsigned long)edges, per, e);
+  ui_toast(t);
+  back();
+}
+static void scr_knob_cal() {
+  s_calBase = enc_stats().edges;
+  s_knobLbl = label(s_body, "", &lv_font_montserrat_20, C_GOLD);
+  note("Turn the knob exactly 10 clicks in one direction (any speed), then press it.", C_TEXT, &lv_font_montserrat_16);
+  lv_obj_t* sink = lv_obj_create(s_body);
+  lv_obj_remove_style_all(sink);
+  lv_obj_set_size(sink, 1, 1);
+  lv_obj_add_flag(sink, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_add_event_cb(sink, cal_click, LV_EVENT_CLICKED, nullptr);
+  lv_group_add_obj(s_group, sink);
+  lv_group_focus_obj(sink);
+  lv_group_set_editing(s_group, true);
+}
+
+// Themes + a colour test card.
+static int s_pendingTheme = -1;
+static void scr_theme() {
+  back_row();
+  row(LV_SYMBOL_IMAGE, "Colour test card", []() { push(Scr::ColorTest); });
+  for (int i = 0; i < kThemeCount; i++) {
+    char sw[48];
+    snprintf(sw, sizeof(sw), "#%06lX " LV_SYMBOL_STOP "##%06lX " LV_SYMBOL_STOP "#%s", (unsigned long)kThemes[i].accent,
+             (unsigned long)kThemes[i].panel, &kThemes[i] == s_pal ? "  " LV_SYMBOL_OK : "");
+    lv_obj_t* r = row(nullptr, kThemes[i].name, [i]() { s_pendingTheme = i; });
+    lv_obj_t* v = label(r, sw, &lv_font_montserrat_16, C_TEXT);
+    lv_label_set_recolor(v, true);
+    lv_obj_align(v, LV_ALIGN_RIGHT_MID, 0, 0);
+  }
+}
+static void scr_color_test() {
+  // Pure primaries + white/grey steps + a hue strip: red/blue swaps or washed-out greys show at once.
+  lv_obj_t* box = lv_obj_create(s_body);
+  lv_obj_remove_style_all(box);
+  lv_obj_set_size(box, LV_PCT(100), 112);
+  static const uint32_t prim[] = {0xFF0000, 0x00FF00, 0x0000FF, 0xFFFF00, 0x00FFFF, 0xFF00FF, 0xFFFFFF, 0x000000};
+  static const char* names[] = {"R", "G", "B", "Y", "C", "M", "W", "K"};
+  for (int i = 0; i < 8; i++) {
+    lv_obj_t* c = lv_obj_create(box);
+    lv_obj_remove_style_all(c);
+    lv_obj_set_size(c, 38, 34);
+    lv_obj_set_pos(c, i * 39, 0);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(c, lv_color_hex(prim[i]), 0);
+    lv_obj_t* l = label(c, names[i], &lv_font_montserrat_14, lv_color_hex(i == 6 || i == 3 || i == 4 ? 0x000000 : 0xFFFFFF));
+    lv_obj_center(l);
+  }
+  for (int i = 0; i < 16; i++) {   // grey ramp
+    lv_obj_t* c = lv_obj_create(box);
+    lv_obj_remove_style_all(c);
+    lv_obj_set_size(c, 19, 22);
+    lv_obj_set_pos(c, i * 19 + 4, 38);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(c, lv_color_make(i * 17, i * 17, i * 17), 0);
+  }
+  for (int i = 0; i < 32; i++) {   // hue strip
+    lv_obj_t* c = lv_obj_create(box);
+    lv_obj_remove_style_all(c);
+    lv_obj_set_size(c, 10, 22);
+    lv_obj_set_pos(c, i * 10, 64);
+    lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(c, lv_color_hsv_to_rgb(i * 360 / 32, 100, 100), 0);
+  }
+  lv_obj_t* t = label(box, "Red Green Blue - text 14 px", &lv_font_montserrat_14, C_TEXT);
+  lv_obj_set_pos(t, 4, 90);
+  row(LV_SYMBOL_LEFT, "Back  (left box must be RED)", back);
 }
 
 static void knob_test_key(lv_event_t*) {}
@@ -655,7 +764,8 @@ static const char* title_of(Scr s) {
     case Scr::Reports: return "Reports";
     case Scr::Text: return s_textTitle.c_str();
     case Scr::Settings: case Scr::Brightness: case Scr::Sleep: case Scr::LedLevel: case Scr::Capacity: return "Settings";
-    case Scr::Knob: case Scr::KnobTest: return "Knob";
+    case Scr::Knob: case Scr::KnobTest: case Scr::KnobCal: return "Knob";
+    case Scr::Theme: case Scr::ColorTest: return "Theme";
     case Scr::Firmware: return "Updates";
     case Scr::About: return "About";
     case Scr::Confirm: return "Are you sure?";
@@ -717,6 +827,9 @@ static void rebuild() {
       break;
     case Scr::Knob: scr_knob(); break;
     case Scr::KnobTest: scr_knob_test(); break;
+    case Scr::KnobCal: scr_knob_cal(); break;
+    case Scr::Theme: scr_theme(); break;
+    case Scr::ColorTest: scr_color_test(); break;
     case Scr::Firmware: scr_firmware(); break;
     case Scr::About: scr_about(); break;
     case Scr::Confirm: scr_confirm(); break;
@@ -740,12 +853,15 @@ static void update_status() {
   char volts[12] = "";
   if (g_app.linkStatus == LinkStatus::Connected && g_app.dstatKnown && g_app.dstatSupplyValid && !g_app.dstatUsbOnly)
     snprintf(volts, sizeof(volts), "%.1fV ", g_app.dstatSupplyV);
-  snprintf(t, sizeof(t), "%s%s%s %s%s%d%%", volts,
-           g_app.linkStatus == LinkStatus::Connected ? "#3CCB7F " LV_SYMBOL_BLUETOOTH "# " : "#8A8A90 " LV_SYMBOL_BLUETOOTH "# ",
+  char bt[24];
+  snprintf(bt, sizeof(bt), "#%06lX " LV_SYMBOL_BLUETOOTH "# ",
+           (unsigned long)(g_app.linkStatus == LinkStatus::Connected ? s_pal->green : g_app.autoLinking ? s_pal->blue : s_pal->dim));
+  snprintf(t, sizeof(t), "%s%s%s %s%s%d%%", volts, bt,
            w.connected ? LV_SYMBOL_WIFI " " : "", b.charging ? LV_SYMBOL_CHARGE : "", batt, b.pct < 0 ? 0 : b.pct);
   lv_label_set_text(s_stat, t);
 }
 
+static void apply_theme(int i);
 static void ui_tick(lv_timer_t*) {
   static bool lastBack = false;
   const bool bk = back_key_down();
@@ -759,7 +875,11 @@ static void ui_tick(lv_timer_t*) {
     lv_obj_add_flag(s_toast, LV_OBJ_FLAG_HIDDEN);
     s_toastUntil = 0;
   }
-  if (s_knobLbl) {
+  if (s_knobLbl && top().s == Scr::KnobCal) {
+    char t[64];
+    snprintf(t, sizeof(t), "edges counted: %lu", (unsigned long)(enc_stats().edges - s_calBase));
+    lv_label_set_text(s_knobLbl, t);
+  } else if (s_knobLbl) {
     EncStats st = enc_stats();
     char t[160];
     snprintf(t, sizeof(t), "clicks %ld   edges %lu\nignored bounce %lu   bad edges %lu\nA/B now %d%d   %d steps/click%s",
@@ -767,6 +887,7 @@ static void ui_tick(lv_timer_t*) {
              (st.state >> 1) & 1, st.state & 1, enc_edges_per_detent(), enc_inverted() ? "  reversed" : "");
     lv_label_set_text(s_knobLbl, t);
   }
+  if (s_pendingTheme >= 0) { int t = s_pendingTheme; s_pendingTheme = -1; apply_theme(t); return; }
   if (s_rebuildPending) rebuild();
 }
 
@@ -783,20 +904,16 @@ static void status_tick(lv_timer_t*) {
 }
 
 // ------------------------------------------------------------------ public UI API
-void ui_init() {
+static void build_chrome() {
   lv_obj_t* scr = lv_scr_act();
+  lv_obj_clean(scr);
   lv_obj_set_style_bg_color(scr, C_BG, 0);
   lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
-  s_root = scr;
-  s_group = lv_group_create();
-  lv_group_set_wrap(s_group, false);
-  if (embed_encoder_indev()) lv_indev_set_group(embed_encoder_indev(), s_group);
-
   s_bar = lv_obj_create(scr);
   lv_obj_remove_style_all(s_bar);
   lv_obj_set_size(s_bar, LCD_H_RES, BAR_H);
   lv_obj_set_style_bg_opa(s_bar, LV_OPA_COVER, 0);
-  lv_obj_set_style_bg_color(s_bar, lv_color_hex(0x000000), 0);
+  lv_obj_set_style_bg_color(s_bar, C_BAR, 0);
   lv_obj_set_style_border_side(s_bar, LV_BORDER_SIDE_BOTTOM, 0);
   lv_obj_set_style_border_width(s_bar, 1, 0);
   lv_obj_set_style_border_color(s_bar, C_GOLD, 0);
@@ -818,7 +935,7 @@ void ui_init() {
 
   s_toast = lv_label_create(scr);
   lv_obj_set_style_bg_opa(s_toast, LV_OPA_COVER, 0);
-  lv_obj_set_style_bg_color(s_toast, lv_color_hex(0x222228), 0);
+  lv_obj_set_style_bg_color(s_toast, C_PANEL, 0);
   lv_obj_set_style_border_width(s_toast, 1, 0);
   lv_obj_set_style_border_color(s_toast, C_GOLD, 0);
   lv_obj_set_style_radius(s_toast, 6, 0);
@@ -835,7 +952,7 @@ void ui_init() {
   lv_obj_set_size(s_busy, 300, 74);
   lv_obj_center(s_busy);
   lv_obj_set_style_bg_opa(s_busy, LV_OPA_COVER, 0);
-  lv_obj_set_style_bg_color(s_busy, lv_color_hex(0x101014), 0);
+  lv_obj_set_style_bg_color(s_busy, C_PANEL, 0);
   lv_obj_set_style_border_width(s_busy, 2, 0);
   lv_obj_set_style_border_color(s_busy, C_GOLD, 0);
   lv_obj_set_style_radius(s_busy, 8, 0);
@@ -846,9 +963,32 @@ void ui_init() {
   s_busyBar = lv_bar_create(s_busy);
   lv_obj_set_size(s_busyBar, 270, 10);
   lv_obj_align(s_busyBar, LV_ALIGN_BOTTOM_MID, 0, -14);
-  lv_obj_set_style_bg_color(s_busyBar, lv_color_hex(0x333338), 0);
+  lv_obj_set_style_bg_color(s_busyBar, C_FOCUS, 0);
   lv_obj_set_style_bg_color(s_busyBar, C_GOLD, LV_PART_INDICATOR);
   lv_obj_add_flag(s_busy, LV_OBJ_FLAG_HIDDEN);
+
+}
+
+static void apply_theme(int i) {
+  if (i < 0 || i >= kThemeCount) i = 0;
+  s_pal = &kThemes[i];
+  plat_kv_set_int("theme", i);
+  lv_group_remove_all_objs(s_group);
+  s_body = nullptr;
+  build_chrome();
+  if (!s_stack.empty()) top().focus = -1;
+  rebuild();
+  update_status();
+}
+
+void ui_init() {
+  s_root = lv_scr_act();
+  s_pal = &kThemes[constrain(plat_kv_get_int("theme", 0), 0, kThemeCount - 1)];
+  s_group = lv_group_create();
+  lv_group_set_wrap(s_group, false);
+  if (embed_encoder_indev()) lv_indev_set_group(embed_encoder_indev(), s_group);
+
+  build_chrome();
 
   int b = plat_kv_get_int("brightness", 80);
   embed_set_brightness((uint8_t)(b * 255 / 100));
@@ -931,3 +1071,4 @@ void ui_boot_sequence() {
 
 int ui_theme_count() { return 8; }
 bool ui_theme_add_json(const char*) { return false; }
+void ui_side_key() { back(); }   // same as the side key (used by the host simulator)

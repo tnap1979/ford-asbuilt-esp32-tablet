@@ -15,7 +15,7 @@ bool enc_key_down();            // knob pressed (debounced)
 bool back_key_down();           // side key pressed (debounced)
 uint32_t enc_last_activity();   // millis() of the last turn or press
 
-// Tuning (Settings > Knob): 2 or 4 Gray-code edges per detent (the T-Embed's 24-detent /
+// Tuning (Settings > Knob): 1, 2 or 4 Gray-code edges per detent (the T-Embed's 24-detent /
 // 12-pulse encoder is 2), and direction.
 void enc_config(uint8_t edgesPerDetent, bool invert);
 uint8_t enc_edges_per_detent();

@@ -138,7 +138,7 @@ void setup() {
   }
   if (!touch_begin()) Serial.println("[fab] touch controller not found");
 #if defined(BOARD_TEMBED)
-  enc_config(plat_flag_get("enc4", false) ? 4 : 2, plat_flag_get("encinv", false));
+  enc_config(plat_flag_get("enc4", false) ? 4 : plat_flag_get("enc1", false) ? 1 : 2, plat_flag_get("encinv", false));
   beep_enable(plat_flag_get("beep", true));
 #endif
   motion_begin();

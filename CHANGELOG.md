@@ -7,6 +7,15 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1051] — 2026-12-03
+
+- T-Embed **themes**: Gold Dark, Ford Blue, Red Line, Night Green, Amber, Purple, Mono Light,
+  High Contrast (Settings > Theme, applied live, remembered) + a **colour test card**
+  (primaries, grey ramp, hue strip) to check the panel's colours.
+- T-Embed **knob**: Calibrate (turn 10 clicks, press: measures the encoder and sets 1/2/4
+  edges per click so one click = exactly one row), instant focus scrolling (no animation
+  lag), a soft tick per row. Screen changes are deferred out of the click event.
+
 ## [build 1050] — 2026-12-03
 
 - **Auto-connect is silent**: the background dongle search no longer shows the busy overlay
