@@ -7,6 +7,13 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1054] — 2026-12-03
+
+- T-Embed: LVGL now yields while waiting for the SPI display DMA (wait_cb) and gives up on a
+  transfer that never completes after 300 ms - a spinning loop task had starved the idle task
+  (task-watchdog reset seen on 1053). No "feature databases" warning on the pocket build.
+- T-Embed self-update confirmed: it reads embed_* from fw-latest and installs by itself.
+
 ## [build 1053] — 2026-12-03
 
 - T-Embed: the row "tick" beep now only sounds for a real knob step (the WiFi screen's

@@ -25,13 +25,24 @@ static lv_indev_drv_t s_encDrv;
 static lv_indev_t* s_encIndev = nullptr;
 static uint8_t s_rot = 0;
 static uint8_t s_bright = 200;
+static volatile uint32_t s_flushStart = 0;   // millis() when the current SPI flush began
 
 static bool on_flush_done(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data_t*, void* ctx) {
+  s_flushStart = 0;
   lv_disp_flush_ready((lv_disp_drv_t*)ctx);
   return false;
 }
 
+// While LVGL waits for the SPI DMA to finish, yield instead of spinning: a spinning loop task
+// starved the idle task (task-watchdog reset). If a transfer never reports done (bus
+// contention with the SD card), give up after 300 ms instead of hanging forever.
+static void wait_cb(lv_disp_drv_t* drv) {
+  vTaskDelay(1);
+  if (s_flushStart && millis() - s_flushStart > 300) { s_flushStart = 0; lv_disp_flush_ready(drv); }
+}
+
 static void flush_cb(lv_disp_drv_t* drv, const lv_area_t* a, lv_color_t* px) {
+  s_flushStart = millis();
   if (!s_panel) { lv_disp_flush_ready(drv); return; }
   esp_lcd_panel_draw_bitmap(s_panel, a->x1, a->y1, a->x2 + 1, a->y2 + 1, px);   // DMA; ready in callback
 }
@@ -127,6 +138,7 @@ bool display_begin() {
   s_drv.hor_res = LCD_H_RES;
   s_drv.ver_res = LCD_V_RES;
   s_drv.flush_cb = flush_cb;
+  s_drv.wait_cb = wait_cb;
   s_drv.draw_buf = &s_draw;
   lv_disp_drv_register(&s_drv);
 

@@ -156,7 +156,9 @@ void setup() {
   lv_timer_handler();
   ota_begin_wifi();  // join the saved WiFi in the background; run the OTA server once up
   if (!fs) ui_toast("Storage could not be mounted - backups unavailable", true);
+#if !defined(BOARD_TEMBED)   // the pocket UI has no as-built editor, so it doesn't need them
   else if (g_app.dbCount == 0) ui_toast("No feature databases found. Upload the filesystem image (see README).", true);
+#endif
 }
 
 void loop() {
