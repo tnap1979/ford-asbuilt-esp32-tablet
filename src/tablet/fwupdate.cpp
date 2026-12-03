@@ -16,6 +16,7 @@
 #include "bridge.h"
 #include "fw_image.h"
 #include <Arduino.h>
+#include <WiFi.h>
 #include <Update.h>
 #include <MD5Builder.h>
 #include "esp_crt_bundle.h"
@@ -140,7 +141,8 @@ bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, cons
   delay(2500);
   s_darkReq = true;
   for (int i = 0; i < 40 && !s_dark; i++) delay(50);   // main loop stops the panel
-  LOGI("FW", "download starting, screen %s", s_dark ? "off" : "still on");
+  WiFi.setSleep(false);   // full-speed radio for the download (power-save makes it crawl)
+  LOGI("FW", "download starting, screen %s, WiFi %d dBm", s_dark ? "off" : "still on", (int)WiFi.RSSI());
   const uint32_t t0 = millis();
   uint32_t got = 0;
   int retries = 0, fails = 0;          // fails = consecutive attempts that made no progress

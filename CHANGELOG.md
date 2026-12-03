@@ -7,6 +7,10 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1056
+- Portable/tablet: WiFi power-save kept off after the setup hotspot closes and during firmware downloads (downloads were crawling at ~3 KB and stalling).
+- Portable: screen draw buffers freed before a firmware download to give WiFi/TLS more internal RAM.
+
 ## [build 1055 / dongle v1.01] — 2026-12-03
 
 - The T-Embed build calls itself **"portable"** everywhere: toasts, update messages, log

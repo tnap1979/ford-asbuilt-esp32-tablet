@@ -26,6 +26,8 @@ static lv_indev_t* s_encIndev = nullptr;
 static uint8_t s_rot = 0;
 static uint8_t s_bright = 200;
 static volatile uint32_t s_flushStart = 0;   // millis() when the current SPI flush began
+static lv_color_t* b1 = nullptr;
+static lv_color_t* b2 = nullptr;             // draw buffers (internal DMA RAM)
 
 static bool on_flush_done(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data_t*, void* ctx) {
   s_flushStart = 0;
@@ -128,8 +130,8 @@ bool display_begin() {
 
   // Two small DMA-capable draw buffers in internal RAM (SPI DMA can't read PSRAM fast enough).
   const size_t lines = 20, px = (size_t)LCD_H_RES * lines;
-  lv_color_t* b1 = (lv_color_t*)heap_caps_malloc(px * sizeof(lv_color_t), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
-  lv_color_t* b2 = (lv_color_t*)heap_caps_malloc(px * sizeof(lv_color_t), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+  b1 = (lv_color_t*)heap_caps_malloc(px * sizeof(lv_color_t), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+  b2 = (lv_color_t*)heap_caps_malloc(px * sizeof(lv_color_t), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
   if (!b1) return false;
 
   lv_init();
@@ -150,11 +152,15 @@ bool display_begin() {
 }
 
 void display_stop() {
+  // Only used right before a firmware download/install, which always ends in a reboot:
+  // also hand the ~25 KB of internal DMA draw buffers back to WiFi/TLS.
   display_backlight(false);
   if (s_panel) {
     esp_lcd_panel_disp_on_off(s_panel, false);
     esp_lcd_panel_del(s_panel);
     s_panel = nullptr;
+    if (b2) { heap_caps_free(b2); b2 = nullptr; }
+    if (b1) { heap_caps_free(b1); b1 = nullptr; }
   }
 }
 

@@ -417,6 +417,9 @@ void ota_loop() {
       s_connecting = false;
       LOGI("WIFI", "joined %s, ip %s", g_app.set.wifiSsid, s_ip);
       if (s_ap) setup_ap_stop();
+      // Closing the hotspot changes the WiFi mode, which quietly turns modem power-save back
+      // on: big downloads then crawl at a few KB/s and stall (seen on the portable). Off again.
+      WiFi.setSleep(false);
     } else if ((int32_t)(millis() - s_nextTry) > 0) {
       // Gentle retry: re-arm without an explicit disconnect (less radio churn / fewer
       // bus-contention glitches on the panel), and back off to 30 s between attempts.
