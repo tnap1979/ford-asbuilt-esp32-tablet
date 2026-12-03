@@ -38,6 +38,29 @@ placeholder="network name (2.4 GHz)"><label>Password</label><input name=p type=p
 <button>Save &amp; connect</button></form><p><small>The device leaves this hotspot and joins your network.
 Its screen then shows its new address.</small></p></body></html>)HTML";
 
+static volatile int s_lastReason = 0;      // last STA disconnect reason (esp_wifi wifi_err_reason_t)
+static bool s_everJoined = false;
+static bool s_evtHooked = false;
+static const char* reason_text(int r) {
+  switch (r) {
+    case 0: return "";
+    case 201: return "Network not found - it must be 2.4 GHz and in range";
+    case 15: case 204: case 2: case 202: return "Wrong password (the network rejected it)";
+    case 203: return "The router refused the connection";
+    case 200: case 205: return "Lost the signal - move closer to the router";
+    default: return "Could not join (router said no)";
+  }
+}
+static void hook_events() {
+  if (s_evtHooked) return;
+  s_evtHooked = true;
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t info) {
+    s_lastReason = info.wifi_sta_disconnected.reason;
+  }, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  WiFi.onEvent([](WiFiEvent_t, WiFiEventInfo_t) { s_lastReason = 0; s_everJoined = true; }, ARDUINO_EVENT_WIFI_STA_GOT_IP);
+}
+const char* ota_last_wifi_error() { return reason_text(s_lastReason); }
+
 bool ota_setup_ap_active() { return s_ap; }
 const char* ota_setup_ap_ssid() { return s_apSsid; }
 const char* ota_setup_ap_pass() { return kApPass; }
@@ -186,6 +209,9 @@ static void start_server() {
   s_srv->on("/setup", [] {
     int n = WiFi.scanNetworks(false, false);
     String page = FPSTR(SETUP_PAGE_HEAD);
+    page.replace("<form", String(g_app.set.wifiSsid[0] ? String("<p style='color:#d4af37'>") +
+                 (WiFi.status() == WL_CONNECTED ? "Connected to " : "Trying ") + g_app.set.wifiSsid +
+                 (s_lastReason ? String(": ") + reason_text(s_lastReason) : String("")) + "</p>" : String("")) + "<form");
     page += "<option value=''>-- pick --</option>";
     for (int i = 0; i < n && i < 30; i++) {
       String ss = WiFi.SSID(i);
@@ -332,6 +358,7 @@ void ota_setup_ap_start() {
   uint8_t mac[6];
   WiFi.macAddress(mac);
   snprintf(s_apSsid, sizeof(s_apSsid), "FAB-Pocket-%02X%02X", mac[4], mac[5]);
+  hook_events();
   WiFi.mode(WIFI_AP_STA);
   WiFi.softAP(s_apSsid, kApPass);
   delay(100);
@@ -344,10 +371,14 @@ void ota_setup_ap_start() {
 
 void ota_begin_wifi() {
   if (!g_app.set.wifiSsid[0]) return;        // no network configured
-  setup_ap_stop();
+  hook_events();
+  s_lastReason = 0;
+  // If the setup hotspot is up, keep it up while joining (AP+STA) so the phone can still see
+  // the result at 192.168.4.1/setup; it closes once the home network gives us an address.
   if (link_wifi_in_use()) return;            // the WiFi dongle owns the radio
   WiFi.setHostname("fab-tablet");
-  WiFi.mode(WIFI_STA);
+  if (s_ap) WiFi.disconnect(false, false);
+  WiFi.mode(s_ap ? WIFI_AP_STA : WIFI_STA);
   WiFi.setSleep(false);   // no modem-sleep: steady radio instead of periodic wake bursts
                           // that steal the memory bus and glitch the single-FB panel
   // Cap transmit power. At full power the WiFi TX current spikes brown out this board
@@ -368,6 +399,7 @@ const char* ota_status() {
   if (link_wifi_in_use()) return "WiFi radio is in use by the OBD dongle";
   if (!g_app.set.wifiSsid[0]) return "No WiFi network set";
   if (s_serverUp && WiFi.status() == WL_CONNECTED) return "";
+  if (s_lastReason) return reason_text(s_lastReason);
   wl_status_t w = WiFi.status();
   if (w == WL_NO_SSID_AVAIL) return "Network not found - must be 2.4 GHz and in range";
   if (w == WL_CONNECT_FAILED) return "Wrong password - couldn't authenticate";
@@ -383,12 +415,20 @@ void ota_loop() {
       snprintf(s_ip, sizeof(s_ip), "%s", WiFi.localIP().toString().c_str());
       start_server();
       s_connecting = false;
+      LOGI("WIFI", "joined %s, ip %s", g_app.set.wifiSsid, s_ip);
+      if (s_ap) setup_ap_stop();
     } else if ((int32_t)(millis() - s_nextTry) > 0) {
       // Gentle retry: re-arm without an explicit disconnect (less radio churn / fewer
       // bus-contention glitches on the panel), and back off to 30 s between attempts.
       s_tries++;
+      LOGW("WIFI", "join %s failed (reason %d), retry %d", g_app.set.wifiSsid, (int)s_lastReason, s_tries);
+#if defined(BOARD_TEMBED)
+      // No keyboard: if the saved network has never worked this boot, bring the setup
+      // hotspot back so the phone can fix it.
+      if (!s_everJoined && s_tries >= 3 && !s_ap) ota_setup_ap_start();
+#endif
       WiFi.begin(g_app.set.wifiSsid, g_app.set.wifiPass);
-      s_nextTry = millis() + 30000;
+      s_nextTry = millis() + 20000;
     }
   }
   if (s_ap && s_dns) s_dns->processNextRequest();

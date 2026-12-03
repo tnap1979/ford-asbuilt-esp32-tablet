@@ -7,6 +7,15 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## [build 1053] — 2026-12-03
+
+- T-Embed: the row "tick" beep now only sounds for a real knob step (the WiFi screen's
+  periodic refresh was re-focusing a row and beeping every few seconds).
+- WiFi setup: the hotspot stays up while the device joins the home network (AP+STA) and
+  closes once it has an address; the join failure reason is captured (network not found /
+  wrong password / router refused / weak signal) and shown on the screen and the setup page;
+  if the saved network never works, the T-Embed reopens the hotspot by itself.
+
 ## [build 1052] — 2026-12-03
 
 - **WiFi setup hotspot + captive portal** (shared ota.cpp): the device opens

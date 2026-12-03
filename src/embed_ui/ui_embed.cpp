@@ -136,7 +136,6 @@ static void row_event(lv_event_t* e) {
     }
   } else if (code == LV_EVENT_FOCUSED) {
     lv_obj_scroll_to_view(lv_event_get_target(e), LV_ANIM_OFF);   // instant: the row is where the knob says
-    beep(3200, 3);                                                 // soft tick per row
   }
 }
 
@@ -710,6 +709,12 @@ static void scr_wifi() {
     lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(l, 190);
     lv_obj_align(l, LV_ALIGN_RIGHT_MID, 0, 0);
+    if (g_app.set.wifiSsid[0]) {
+      char st[160];
+      const char* e = ota_last_wifi_error();
+      snprintf(st, sizeof(st), "Joining \"%s\": %s", g_app.set.wifiSsid, e[0] ? e : (w.connected ? "connected" : "trying..."));
+      note(st, e[0] ? C_RED : C_GOLD, &lv_font_montserrat_14);
+    }
   } else {
     char t[200];
     if (w.connected) snprintf(t, sizeof(t), "Connected to %s\nIP %s   %d dBm\nWeb page: http://%s/ui", w.ssid, w.ip, w.rssi, w.ip);

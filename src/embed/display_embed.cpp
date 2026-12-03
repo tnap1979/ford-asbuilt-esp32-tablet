@@ -43,6 +43,7 @@ static void enc_read_cb(lv_indev_drv_t*, lv_indev_data_t* d) {
   bool key = enc_key_down();
   if (diff || key) motion_note_activity();
   if (motion_swallow_touch()) { diff = 0; key = false; }
+  if (diff) beep(3200, 3);   // soft tick only for a real knob step (not for screen refreshes)
   d->enc_diff = (int16_t)diff;
   d->state = key ? LV_INDEV_STATE_PR : LV_INDEV_STATE_REL;
 }

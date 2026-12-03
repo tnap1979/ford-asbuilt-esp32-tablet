@@ -34,3 +34,4 @@ const char* ota_setup_ap_ssid() { return "FAB-Pocket-3A7C"; }
 const char* ota_setup_ap_pass() { return "fordasbuilt"; }
 void ota_setup_ap_start() {}
 const char* ota_status() { return "Connecting..."; }
+const char* ota_last_wifi_error() { return ""; }

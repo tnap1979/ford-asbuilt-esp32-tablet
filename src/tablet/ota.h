@@ -18,3 +18,4 @@ void ota_setup_ap_start();
 bool ota_setup_ap_active();
 const char* ota_setup_ap_ssid();
 const char* ota_setup_ap_pass();
+const char* ota_last_wifi_error();   // human reason the last join attempt failed, "" if none
