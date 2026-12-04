@@ -36,7 +36,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1067
+#define FW_BUILD 1068
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -357,7 +357,7 @@ IUdsTransport* plat_transport();
 // Set (set=true) or query (set=false) the dongle's bench-sim broadcast over the active
 // dongle link. Returns true on a valid reply; *result = resulting broadcast state.
 // Returns false when the active link is not a dongle (direct CAN / demo).
-bool plat_dongle_bench_mode(bool on, bool set, bool* result);
+bool plat_dongle_bench_mode(bool on, bool set, bool* result, uint8_t* blockReason = nullptr, uint8_t* hits = nullptr);
 struct BridgeStatus;
 bool plat_dongle_status(BridgeStatus* st);
 void app_poll_dongle_status(bool force);   // quiet background poll (UI timer calls it)

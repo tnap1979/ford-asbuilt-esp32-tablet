@@ -84,11 +84,13 @@ bool BridgeClient::setBitrate(uint16_t kbps) {
   return n >= 1 && parser_.payload[0] == 0;
 }
 
-bool BridgeClient::benchMode(bool on, bool set, bool* result) {
+bool BridgeClient::benchMode(bool on, bool set, bool* result, uint8_t* blockReason, uint8_t* hits) {
   uint8_t p[1] = { (uint8_t)(on ? 1 : 0) };
   int n = exchange(BR_MODE, p, set ? 1 : 0, 3000);
   if (n < 1) return false;
   if (result) *result = (parser_.payload[0] != 0);
+  if (blockReason) *blockReason = n >= 2 ? parser_.payload[1] : 0;
+  if (hits) *hits = n >= 3 ? parser_.payload[2] : 0;
   return true;
 }
 

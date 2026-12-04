@@ -80,7 +80,7 @@ int plat_list_backups(uint16_t, char* out, size_t cap) {
 bool plat_vin_online(const char*, VehicleId&, char* err, size_t cap) { snprintf(err, cap, "No internet in the simulator"); return false; }
 void plat_inhibit_sleep(bool) {}
 bool plat_save_log_sd(char* pathOut, size_t cap) { if (pathOut && cap) pathOut[0] = 0; return false; }
-bool plat_dongle_bench_mode(bool, bool, bool*) { return false; }
+bool plat_dongle_bench_mode(bool, bool, bool*, uint8_t*, uint8_t*) { return false; }
 bool plat_dongle_status(BridgeStatus*) { return false; }
 bool plat_sd_exists(const char*) { return false; }
 bool plat_dongle_batt(uint8_t, BridgeBatt*) { return false; }

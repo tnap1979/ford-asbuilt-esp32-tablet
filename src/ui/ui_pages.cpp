@@ -2193,7 +2193,24 @@ static void switch_cb(lv_event_t* e) {
   if (which == SET_SHOP) { app_set_shop_mode(on); ui_refresh(); return; }
   if (which == SET_DONGLEMODE) {
     // Not a stored setting: send the mode change to the dongle over the live link.
-    app_set_dongle_mode(on);
+    // Turning OFF (back to vehicle-safe) is always allowed immediately.
+    // Turning ON asks for an explicit "not in a vehicle" confirmation first; the
+    // dongle also refuses on its own if it sees a live vehicle on the bus.
+    if (!on) { app_set_dongle_mode(false); return; }
+    lv_obj_add_state(lv_event_get_target(e), LV_STATE_CHECKED);   // hold the visual until confirmed/applied
+    lv_obj_clear_state(lv_event_get_target(e), LV_STATE_CHECKED);
+    lv_obj_t* body = ui_modal_open("Enable bench simulation?", false);
+    const Pal& p = pal();
+    ui_wrap_label(body, LV_SYMBOL_WARNING "  Bench simulation makes the dongle broadcast fake cluster, "
+                        "powertrain and body frames so modules on a bench think they're in a car.", F16, p.text);
+    ui_wrap_label(body, "NEVER run this with the dongle plugged into a real vehicle - the fake frames fight the "
+                        "car's real modules on the bus. Unplug it from the OBD port and power it externally first.", F14, p.gold);
+    ui_wrap_label(body, "The dongle will also refuse on its own if it still sees live vehicle traffic.", F12, p.text2);
+    lv_obj_t* btns = ui_row(body);
+    lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    ui_button(btns, "Cancel", BTN_GHOST, modal_close_cb);
+    ui_button(btns, LV_SYMBOL_OK "  It's NOT in a vehicle - enable", BTN_RED,
+              [](lv_event_t*) { ui_modal_close(); app_set_dongle_mode(true); });
     return;
   }
   switch (which) {
@@ -2327,6 +2344,8 @@ void page_settings(lv_obj_t* parent) {
            : "VEHICLE-SAFE: passive, UDS requests only \xE2\x80\x94 safe to plug into a car")
       : "Connect to the dongle to read or change its bus behaviour";
     add_switch(setting_row(c, "Bench simulation broadcast", desc, true), g_app.dongleBench, SET_DONGLEMODE, true);
+    if (g_app.dongleBench)
+      ui_wrap_label(c, LV_SYMBOL_WARNING "  SIM MODE ACTIVE - do NOT connect the dongle to a vehicle", F14, lv_palette_main(LV_PALETTE_RED));
   }
 
   c = ui_card(parent);

@@ -541,11 +541,16 @@ private fun DongleTool(st: JSONObject, connected: Boolean, idle: Boolean) {
             Kv("Battery (PCM)", if (d.b("battValid")) "%.2f V".format(d.d("battV")) else "-")
             Kv("Second CAN bus", if (d.b("bus2")) "${d.i("bus2Kbps")} kbit/s" else "no")
             Kv("Mode", if (!d.b("benchKnown")) "-" else if (d.b("bench")) "BENCH simulation" else "Vehicle-safe (passive)", if (d.b("bench")) Gold else Green)
+            if (d.b("bench")) Text("⚠ SIM MODE ACTIVE - do NOT connect to a vehicle", color = Red, fontSize = 13.sp)
             Buttons {
                 GhostButton("Refresh", enabled = ble) { act("dongleStatus") }
                 if (d.b("bench")) GoldButton("Vehicle-safe mode", enabled = ble && idle) { act("dongleMode", "0") }
                 else GhostButton("Bench simulation...", enabled = ble && idle) {
-                    confirm.ask("Turn on bench simulation? The dongle will transmit simulated car traffic. Only on the bench - never plugged into a running car.") { act("dongleMode", "1") }
+                    confirm.ask("Enable bench simulation?
+
+The dongle will broadcast fake cluster, powertrain and body frames so bench modules think they're in a car. NEVER run it plugged into a real vehicle - the fake frames fight the car's real modules. Unplug from the OBD port and power it externally first.
+
+The dongle also refuses on its own if it still sees live vehicle traffic.") { act("dongleMode", "1") }
                 }
             }
         }

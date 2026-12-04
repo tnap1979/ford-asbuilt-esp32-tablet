@@ -7,6 +7,10 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1068 + dongle 1.05 (Android app 1.0.1068)
+- Dongle v1.05: bench-sim SAFETY GUARD. The dongle refuses to start bench-simulation broadcast if it sees a live vehicle on the bus, and auto-stops if a real vehicle appears mid-session. It keys off vehicle-proof powertrain/chassis source IDs (engine, tach, boost, ABS, EPAS, shifter, brakes) that an infotainment bench never produces - so a noisy multi-module bench is NOT mistaken for a car. Per-frame it also never transmits an ID another node is already sending (no dual-transmit CAN errors). Enforced on the dongle itself, not just the app.
+- App (tablet + phone): enabling bench sim now needs an explicit "it's NOT in a vehicle" confirmation, shows the dongle's block reason in red if it refuses, and shows a persistent "SIM MODE ACTIVE" warning while it's on.
+
 ## 1067 + dongle 1.04 (Android app 1.0.1067)
 - Dongle v1.04: change-triggered bus capture (BR_CAPTURE). Records only frames whose payload changes, so a fob or button press stands out of the periodic bus traffic instead of drowning in it.
 - Car controls: "Capture a press" on all three devices - runs an ~8s capture while you press a fob/button, then saves a decodable, timestamped frame log (per VIN) for decoding things the learn flow can't grab, like factory remote start.

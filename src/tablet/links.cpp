@@ -269,10 +269,10 @@ static BridgeClient* active_bridge() {
   return nullptr;
 }
 BridgeClient* link_bridge() { return active_bridge(); }
-bool link_bench_mode(bool on, bool set, bool* result) {
+bool link_bench_mode(bool on, bool set, bool* result, uint8_t* reason, uint8_t* hits) {
   BridgeClient* b = active_bridge();
   if (!b) return false;
-  return b->benchMode(on, set, result);
+  return b->benchMode(on, set, result, reason, hits);
 }
 
 bool link_dongle_batt(uint8_t cmd, BridgeBatt* b) {

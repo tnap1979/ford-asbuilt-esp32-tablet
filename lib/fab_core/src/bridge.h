@@ -109,7 +109,10 @@ class BridgeClient : public IUdsTransport {
   bool setBitrate(uint16_t kbps);
   // Set (or query, with set=false) the dongle's bench-sim broadcast mode.
   // Returns true on a valid reply; *result (if given) = resulting broadcast state.
-  bool benchMode(bool on, bool set, bool* result);
+  // *result = resulting bench state. When enabling is refused because a live
+  // vehicle is on the bus, *result=false, *blockReason=1 and *hits = how many
+  // sim IDs were already live. Older firmware leaves reason/hits 0.
+  bool benchMode(bool on, bool set, bool* result, uint8_t* blockReason = nullptr, uint8_t* hits = nullptr);
   // Power + bus status. False if the dongle doesn't answer (older firmware).
   bool status(BridgeStatus& st);
   // Dongle self-update. cmd 1 = check (text = latest version), 2 = start. Returns 0 ok,

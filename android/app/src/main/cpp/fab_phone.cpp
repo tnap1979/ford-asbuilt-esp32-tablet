@@ -391,7 +391,7 @@ static char s_dongleFw[12] = "";
 IUdsTransport* plat_transport() { return s_transport; }
 const char* plat_dongle_fw() { return s_dongleFw; }
 static BridgeClient* bridge() { return s_kind == LinkKind::BleDongle ? &s_bridge : nullptr; }
-bool plat_dongle_bench_mode(bool on, bool set, bool* result) { BridgeClient* b = bridge(); return b && b->benchMode(on, set, result); }
+bool plat_dongle_bench_mode(bool on, bool set, bool* result, uint8_t* reason, uint8_t* hits) { BridgeClient* b = bridge(); return b && b->benchMode(on, set, result, reason, hits); }
 bool plat_dongle_status(BridgeStatus* st) { BridgeClient* b = bridge(); return b && st && b->status(*st); }
 bool plat_dongle_batt(uint8_t cmd, BridgeBatt* bt) { BridgeClient* b = bridge(); return b && bt && b->batt(cmd, *bt); }
 int plat_dongle_fota(uint8_t cmd, char* text, size_t cap) { BridgeClient* b = bridge(); return b ? b->fota(cmd, text, cap) : -1; }

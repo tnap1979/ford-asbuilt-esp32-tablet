@@ -7,7 +7,7 @@ void link_disconnect();
 IUdsTransport* link_transport();
 class BridgeClient;
 BridgeClient* link_bridge();   // our dongle's bridge, or nullptr
-bool link_bench_mode(bool on, bool set, bool* result);  // dongle bench-sim broadcast set/query
+bool link_bench_mode(bool on, bool set, bool* result, uint8_t* reason = nullptr, uint8_t* hits = nullptr);  // dongle bench-sim broadcast set/query
 struct BridgeStatus;
 bool link_dongle_status(BridgeStatus* st);             // dongle power + bus status (BR_STATUS)
 struct BridgeBatt;

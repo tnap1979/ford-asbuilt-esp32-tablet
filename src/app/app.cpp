@@ -2072,12 +2072,22 @@ void app_run_job(const Job& job) {
     }
     case JobKind::SetDongleMode: {
       bool res = false;
-      if (!plat_dongle_bench_mode(job.modeOn, true, &res)) return fail("Dongle mode", FAB_ERR_LINK);
-      finish([res]() {
+      uint8_t reason = 0, hits = 0;
+      if (!plat_dongle_bench_mode(job.modeOn, true, &res, &reason, &hits)) return fail("Dongle mode", FAB_ERR_LINK);
+      finish([res, reason, hits, job]() {
         g_app.dongleBench = res;
         g_app.dongleBenchKnown = true;
-        ui_toast(res ? "Dongle: BENCH SIM broadcast ON (bench only!)"
-                     : "Dongle: VEHICLE-SAFE (passive)", res);
+        if (job.modeOn && !res && reason == 1) {
+          char m[160];
+          snprintf(m, sizeof(m),
+                   "BLOCKED: the dongle sees a live vehicle (%d of its sim frames are already on the bus). "
+                   "Bench sim can't run plugged into a car - unplug from the OBD port and power the dongle externally.",
+                   hits);
+          ui_toast(m, true);
+        } else {
+          ui_toast(res ? "Dongle: BENCH SIM broadcast ON (bench only!)"
+                       : "Dongle: VEHICLE-SAFE (passive)", res);
+        }
       });
       break;
     }

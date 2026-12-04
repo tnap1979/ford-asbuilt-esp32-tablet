@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v1.04 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE]"
+#define FIRMWARE_VERSION     "v1.05 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -384,6 +384,72 @@ static bool bus2_detect() {
     return found;
 }
 
+// ---- Live-bus awareness + bench-sim safety gate (v1.05) ----------------------
+// A real vehicle always broadcasts the powertrain/body SOURCE frames that bench
+// simulation forges (engine 0x201/0x204, NM 0x59x, ...). An infotainment bench
+// never does. So before and during bench broadcast we check whether any of the
+// IDs sim is about to send are ALREADY live on the bus; if so, a real source is
+// present -> refuse / auto-exit. This is self-calibrating: it keys off sim's own
+// transmit IDs, not a guessed "is it a car" signature, so bench noise is ignored.
+// The dongle enforces this itself, independent of the app.
+// VEHICLE-PROOF source IDs: the engine / transmission / brake / ABS / EPAS / AWD
+// frames that only a real running vehicle produces. An infotainment/body bench
+// (IPC, APIM, ACM, FCIM, GPSM, DSP, TCU, even a gateway) never sources these, so
+// they cleanly separate "on a car" from "on the bench" - unlike the sim's many
+// infotainment frames, which a real APIM/ACM on the bench legitimately also sends.
+// (Derived from the Forza C2 sim source: powertrain/chassis frames only.)
+static const uint16_t kVehicleProofIds[] = {
+    0x077, 0x07E, 0x08B,   // EPAS / adaptive steering status
+    0x0F8,                 // AWD torque vectoring
+    0x108, 0x109,          // powertrain status, tach (engine RPM)
+    0x156,                 // fuel & distance-to-empty (PCM)
+    0x165,                 // gear/shifter lever position (TCM)
+    0x186, 0x187,          // brake pedal / collision brake decel
+    0x191,                 // engine run / park state
+    0x201, 0x204, 0x213,   // powertrain status / boost
+    0x20C,                 // park interlock
+    0x215, 0x217,          // electric park brake status
+    0x230,                 // shifter PRNDL source
+    0x345,                 // brake / CCD suspension
+    0x420,                 // ABS / stability / traction control status
+};
+static const int kVProofCount = (int)(sizeof(kVehicleProofIds) / sizeof(kVehicleProofIds[0]));
+static bool is_vehicle_proof(uint16_t id) {
+    for (int i = 0; i < kVProofCount; i++) if (kVehicleProofIds[i] == id) return true;
+    return false;
+}
+#define VPROOF_LIMIT 2    // this many distinct live powertrain/chassis IDs = a real vehicle
+
+// Two 2048-bit windows, swapped on a timer, so "recent" ~= the last 1.5-3 s of bus.
+static uint8_t  g_bus_seen_a[256], g_bus_seen_b[256];
+static uint32_t g_bus_swap_ms = 0;
+static inline void bus_seen_mark(uint16_t id) { if (id < 2048) g_bus_seen_a[id >> 3] |= (uint8_t)(1 << (id & 7)); }
+static inline bool bus_seen_recent(uint16_t id) {
+    if (id >= 2048) return false;
+    uint8_t m = (uint8_t)(1 << (id & 7));
+    return (g_bus_seen_a[id >> 3] & m) || (g_bus_seen_b[id >> 3] & m);
+}
+static void bus_seen_age(uint32_t now) {
+    if (now - g_bus_swap_ms < 1500) return;
+    g_bus_swap_ms = now;
+    memcpy(g_bus_seen_b, g_bus_seen_a, 256);   // previous window
+    memset(g_bus_seen_a, 0, 256);              // start a fresh current window
+}
+// How many vehicle-proof (powertrain/chassis) IDs are already live on the bus.
+static int sim_collision_count(uint16_t* firstId) {
+    int n = 0;
+    for (int i = 0; i < kVProofCount; i++)
+        if (bus_seen_recent(kVehicleProofIds[i])) { if (n == 0 && firstId) *firstId = kVehicleProofIds[i]; n++; }
+    return n;
+}
+// Runtime guard state (while broadcasting): distinct sim IDs we had to suppress
+// because a real source was already sending them.
+static uint8_t  g_collide_seen[256];
+static volatile uint8_t g_collide_count = 0;
+static volatile uint8_t g_mode_block = 0;      // 0 none, 1 blocked/auto-exited: live vehicle
+static void collide_reset() { memset(g_collide_seen, 0, sizeof(g_collide_seen)); g_collide_count = 0; }
+
+
 static inline void send_can_frame(uint32_t id, const uint8_t buf[8], uint8_t len = 8) {
     if (!g_twai_ok || g_ota_active) return;
 
@@ -394,6 +460,18 @@ static inline void send_can_frame(uint32_t id, const uint8_t buf[8], uint8_t len
     if (!g_bench_broadcast && id != g_uds_tx_id) return;
     // Bench simulation frames belong on bus 1 only.
     if (g_can_bus != 1 && id != g_uds_tx_id) return;
+    // Per-frame safety: never put a frame onto a bus where another node is already
+    // sending that ID (dual-transmit would cause CAN errors). This is safe on the
+    // bench too - a present real module is authoritative for its own frames.
+    // Only distinct *vehicle-proof* overlaps are counted; enough of them means a
+    // real car appeared and the loop auto-disables bench sim (VPROOF_LIMIT).
+    if (id != g_uds_tx_id && id < 2048 && bus_seen_recent((uint16_t)id)) {
+        if (is_vehicle_proof((uint16_t)id)) {
+            uint8_t bit = (uint8_t)(1 << (id & 7));
+            if (!(g_collide_seen[id >> 3] & bit)) { g_collide_seen[id >> 3] |= bit; if (g_collide_count < 255) g_collide_count++; }
+        }
+        return;   // suppress this frame (another node already sends this ID)
+    }
 
     twai_message_t msg = {};
     msg.identifier = id;
@@ -727,6 +805,14 @@ static void btx_service(const twai_message_t* rx, uint32_t now) {
 
 static void service_twai(uint32_t now) {
     if (!g_twai_ok) return;
+    bus_seen_age(now);
+    // Runtime safety: if a real vehicle source appears for enough of sim's IDs
+    // (e.g. the dongle was moved onto a car while broadcasting), stop at once.
+    if (g_bench_broadcast && g_collide_count >= VPROOF_LIMIT) {
+        g_bench_broadcast = false;
+        g_mode_block = 1;
+        Serial.println("[SAFETY] Live vehicle detected while broadcasting - bench sim AUTO-DISABLED");
+    }
     if (g_btx.active) btx_service(nullptr, now);   // timed button frames
 
     // Drain RX FIFO: Catch genuine cluster responses (Odo 0x430, Fuel 0x434, Chime 0x225, NM 0x591, UDS 0x728)
@@ -742,6 +828,7 @@ static void service_twai(uint32_t now) {
         entry.timestamp_ms = now;
         g_can_rx_log_head = (g_can_rx_log_head + 1) % CAN_RX_LOG_CAPACITY;
         if (g_can_rx_log_count < CAN_RX_LOG_CAPACITY) g_can_rx_log_count++;
+        bus_seen_mark((uint16_t)rx.identifier);   // always-on live-bus awareness
         if (g_learn_phase) learn_feed(rx, now);
         if (g_cap_on) cap_feed(rx, now);
         if (g_btx.active) btx_service(&rx, now);
@@ -3400,7 +3487,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 4;            // firmware 1.04
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 5;            // firmware 1.05
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3413,15 +3500,36 @@ static void fabbr_serve() {
     if (type == FABBR_MODE) {
         // Bench-broadcast mode over BLE. Payload byte0 (if present): 1=enable bench
         // sim broadcast, 0=vehicle-safe/passive. No payload = query only.
-        // Reply byte0 = resulting g_bench_broadcast state (0/1).
+        // Reply: {state(0/1), reason, hits} - reason 1 + hits>0 means the dongle
+        // refused because a live vehicle is on the bus (that many sim IDs already live).
+        uint8_t reason = 0, hits = 0;
         if (len >= 1) {
-            g_bench_broadcast = (pl[0] != 0);
-            Serial.printf("[SAFETY] Bench sim broadcast %s via BLE\n",
-                          g_bench_broadcast ? "ENABLED (bench only - not in a vehicle!)"
-                                            : "DISABLED (vehicle-safe / passive)");
+            if (pl[0] != 0) {
+                uint16_t first = 0;
+                int c = sim_collision_count(&first);
+                if (c >= VPROOF_LIMIT) {
+                    // Real powertrain/chassis sources are already on the bus -> refuse.
+                    g_bench_broadcast = false;
+                    reason = 1; hits = (uint8_t)(c > 255 ? 255 : c);
+                    Serial.printf("[SAFETY] Bench sim REFUSED - %d powertrain/chassis IDs live (e.g. 0x%03X): vehicle present\n", c, first);
+                } else {
+                    collide_reset();
+                    g_bench_broadcast = true;
+                    g_mode_block = 0;
+                    Serial.println("[SAFETY] Bench sim ENABLED (bus clear of sim source IDs - bench)");
+                }
+            } else {
+                g_bench_broadcast = false;
+                Serial.println("[SAFETY] Bench sim DISABLED (vehicle-safe / passive)");
+            }
+        } else if (g_mode_block) {
+            reason = 1;   // surface a prior auto-exit on the next query
         }
         p[0] = g_bench_broadcast ? 1 : 0;
-        fabbr_notify(out, fabbr_build(FABBR_MODE | 0x80, seq, p, 1, out));
+        p[1] = reason;
+        p[2] = hits;
+        if (len >= 1) g_mode_block = 0;   // the app has now been told
+        fabbr_notify(out, fabbr_build(FABBR_MODE | 0x80, seq, p, 3, out));
         return;
     }
     if (type == FABBR_BATT) {
