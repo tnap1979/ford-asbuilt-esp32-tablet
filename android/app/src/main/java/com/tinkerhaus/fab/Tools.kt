@@ -546,11 +546,7 @@ private fun DongleTool(st: JSONObject, connected: Boolean, idle: Boolean) {
                 GhostButton("Refresh", enabled = ble) { act("dongleStatus") }
                 if (d.b("bench")) GoldButton("Vehicle-safe mode", enabled = ble && idle) { act("dongleMode", "0") }
                 else GhostButton("Bench simulation...", enabled = ble && idle) {
-                    confirm.ask("Enable bench simulation?
-
-The dongle will broadcast fake cluster, powertrain and body frames so bench modules think they're in a car. NEVER run it plugged into a real vehicle - the fake frames fight the car's real modules. Unplug from the OBD port and power it externally first.
-
-The dongle also refuses on its own if it still sees live vehicle traffic.") { act("dongleMode", "1") }
+                    confirm.ask("Enable bench simulation?\n\nThe dongle will broadcast fake cluster, powertrain and body frames so bench modules think they are in a car. NEVER run it plugged into a real vehicle - the fake frames fight the car\u2019s real modules. Unplug from the OBD port and power it externally first.\n\nThe dongle also refuses on its own if it still sees live vehicle traffic.") { act("dongleMode", "1") }
                 }
             }
         }
