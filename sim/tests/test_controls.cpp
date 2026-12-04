@@ -48,6 +48,21 @@ int main() {
     const char* k = kCtrlSlots[i].key;
     CHECK(!strstr(k, "cruise") && !strstr(k, "lane") && !strstr(k, "brake") && !strstr(k, "steer"));
   }
+  // BR_CAPTURE fetch wire format: {running,ovf,totalLo,totalHi,n, n x [id2,dlc,data8,t2]}
+  {
+    uint8_t cp[5 + 13 * 2];
+    memset(cp, 0, sizeof(cp));
+    cp[0] = 1; cp[1] = 0; cp[2] = 2; cp[3] = 0; cp[4] = 2;   // running, no ovf, total 2, 2 here
+    cp[5] = 0xB3; cp[6] = 0x03; cp[7] = 8; cp[5 + 3] = 0x40; cp[5 + 11] = 0xA0; cp[5 + 12] = 0x04;  // 0x3B3, t=0x4A0
+    cp[18] = 0xC4; cp[19] = 0x03; cp[20] = 8;                 // 0x3C4
+    CaptureFrame cf[4];
+    bool run = false, ov = true; int tot = 0;
+    int cn = bridge_parse_capture(cp, sizeof(cp), cf, 4, &run, &ov, &tot);
+    CHECK(cn == 2 && run && !ov && tot == 2);
+    CHECK(cf[0].id == 0x3B3 && cf[0].dlc == 8 && cf[0].data[0] == 0x40 && cf[0].tRelMs == 0x04A0);
+    CHECK(cf[1].id == 0x3C4);
+    CHECK(bridge_parse_capture(cp, 3, cf, 4, &run, &ov, &tot) == -1);   // truncated header
+  }
   printf("test_controls: %d checks, %d failed\n", checks, fails);
   return fails ? 1 : 0;
 }

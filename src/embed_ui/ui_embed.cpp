@@ -678,6 +678,7 @@ static void scr_controls() {
       g_app.ctrlEnabled ? "ON" : "OFF", g_app.ctrlEnabled ? C_GREEN : C_DIM);
   row(LV_SYMBOL_EDIT, "Learn mode", []() { s_ctrlLearn = !s_ctrlLearn; ui_refresh(); },
       s_ctrlLearn ? "ON" : "OFF", s_ctrlLearn ? C_GOLD : C_DIM);
+  row(LV_SYMBOL_DOWNLOAD, "Capture a press (fob etc.)", []() { if (need_link()) app_ctrl_capture(8000); });
   if (g_app.ctrlMsg[0]) note(g_app.ctrlMsg, C_GOLD);
   if (s_ctrlLearn) note("Pick a button, hands off for 2 s, then press it on the car 3 times. Needs the FAB dongle.");
   const char* last = "";

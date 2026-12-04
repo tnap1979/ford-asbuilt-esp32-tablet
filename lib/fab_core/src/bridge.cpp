@@ -184,6 +184,48 @@ int BridgeClient::sendButton(uint16_t id, const uint8_t mask[8], const uint8_t v
   return n >= 1 ? parser_.payload[0] : -1;
 }
 
+int bridge_parse_capture(const uint8_t* p, size_t n, CaptureFrame* out, int cap,
+                         bool* running, bool* overflow, int* total) {
+  if (n < 5) return -1;
+  if (running) *running = p[0] != 0;
+  if (overflow) *overflow = p[1] != 0;
+  if (total) *total = (int)(p[2] | (p[3] << 8));
+  int cnt = p[4];
+  size_t o = 5;
+  int k = 0;
+  for (int i = 0; i < cnt; i++) {
+    if (o + 13 > n) return -1;
+    if (k < cap) {
+      CaptureFrame& f = out[k++];
+      f.id = (uint16_t)(p[o] | (p[o + 1] << 8));
+      f.dlc = p[o + 2];
+      memcpy(f.data, p + o + 3, 8);
+      f.tRelMs = (uint16_t)(p[o + 11] | (p[o + 12] << 8));
+    }
+    o += 13;
+  }
+  return k;
+}
+
+bool BridgeClient::captureStart(uint16_t ms) {
+  uint8_t p[3] = {1, (uint8_t)ms, (uint8_t)(ms >> 8)};
+  int n = exchange(BR_CAPTURE, p, 3, 2000);
+  return n >= 1 && parser_.payload[0] == 0;
+}
+
+bool BridgeClient::captureStop() {
+  uint8_t p[1] = {3};
+  int n = exchange(BR_CAPTURE, p, 1, 1500);
+  return n >= 1 && parser_.payload[0] == 0;
+}
+
+int BridgeClient::captureFetch(CaptureFrame* out, int cap, int start, bool* running, bool* overflow, int* total) {
+  uint8_t p[3] = {2, (uint8_t)start, (uint8_t)(start >> 8)};
+  int n = exchange(BR_CAPTURE, p, 3, 3000);
+  if (n < 5) return -1;
+  return bridge_parse_capture(parser_.payload, (size_t)n, out, cap, running, overflow, total);
+}
+
 int BridgeClient::fota(uint8_t cmd, char* text, size_t cap) {
   uint8_t p[1] = {cmd};
   int n = exchange(BR_FOTA, p, 1, cmd == 2 ? 20000 : 15000);   // dongle does an HTTPS fetch first

@@ -27,7 +27,21 @@ enum BridgeType : uint8_t {
   BR_LEARN = 0x08,    // button learning (v1.03): {1,msLo,msHi} baseline, {2,msLo,msHi} press, {3} fetch
   BR_BTNMODE = 0x09,  // {on} set / {} query -> {enabled}; button emulation, off at every boot (v1.03)
   BR_TX = 0x0A,       // {idLo,idHi, mask[8], value[8], repeat, intLo, intHi} -> {0 ok | 1 emulation off | 2 bad}
+  BR_CAPTURE = 0x0B,  // change-triggered bus logger (v1.04): {1,msLo,msHi} start, {2,startLo,startHi} fetch, {3} stop
 };
+
+// One change-event from the bus capture (BR_CAPTURE fetch): a frame whose payload
+// differed from the last one seen for that ID, with a timestamp relative to start.
+struct CaptureFrame {
+  uint16_t id = 0;
+  uint8_t dlc = 0;
+  uint8_t data[8] = {0};
+  uint16_t tRelMs = 0;
+};
+// Parse a BR_CAPTURE fetch payload: header {running,ovf,totalLo,totalHi,n} then n frames.
+// Returns the number of frames in this page (or -1 if malformed); sets the out flags/total.
+int bridge_parse_capture(const uint8_t* p, size_t n, CaptureFrame* out, int cap,
+                         bool* running, bool* overflow, int* total);
 
 // One message ID whose bits changed during a learn "press" capture (BR_LEARN fetch).
 struct LearnHit {
@@ -107,6 +121,11 @@ class BridgeClient : public IUdsTransport {
   int learnFetch(LearnHit* out, int cap, uint8_t* phaseNow);   // -1 = not supported / failed
   bool buttonMode(bool on, bool set, bool* result);
   int sendButton(uint16_t id, const uint8_t mask[8], const uint8_t value[8], uint8_t repeat, uint16_t intervalMs);
+  // Change-triggered bus capture (dongle v1.04+), for recording a fob / button sequence.
+  bool captureStart(uint16_t ms);                               // begin a capture window
+  bool captureStop();                                           // stop early
+  // Fetch one page from index `start`; returns frames in the page, -1 on failure.
+  int captureFetch(CaptureFrame* out, int cap, int start, bool* running, bool* overflow, int* total);
   int request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
               uint8_t* resp, size_t respCap, uint32_t timeoutMs) override;
  private:

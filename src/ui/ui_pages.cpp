@@ -2883,6 +2883,7 @@ static void tool_controls(lv_obj_t* parent) {
   (void)on;
   ui_button(head, s_ctrlLearnMode ? LV_SYMBOL_OK "  Done learning" : LV_SYMBOL_EDIT "  Learn buttons",
             s_ctrlLearnMode ? BTN_GOLD : BTN_GHOST, [](lv_event_t*) { s_ctrlLearnMode = !s_ctrlLearnMode; ui_refresh(); });
+  ui_button(head, LV_SYMBOL_DOWNLOAD "  Capture a press", BTN_GHOST, [](lv_event_t*) { app_ctrl_capture(8000); });
   lv_obj_t* body = tool_body(parent);
   int learned = 0;
   for (int i = 0; i < kCtrlSlotCount; i++) learned += g_app.ctrl[i].learned;

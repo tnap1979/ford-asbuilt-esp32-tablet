@@ -7,6 +7,10 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1067 + dongle 1.04 (Android app 1.0.1067)
+- Dongle v1.04: change-triggered bus capture (BR_CAPTURE). Records only frames whose payload changes, so a fob or button press stands out of the periodic bus traffic instead of drowning in it.
+- Car controls: "Capture a press" on all three devices - runs an ~8s capture while you press a fob/button, then saves a decodable, timestamped frame log (per VIN) for decoding things the learn flow can't grab, like factory remote start.
+
 ## 1066 (Android app 1.0.1066)
 - Car controls: full HMI / body control set for bench testing and in-car use - 76 learnable buttons across Audio, Phone, SYNC/FCIM hard keys, Cluster menu, Climate (dual zone, cooled seats, heated wheel, air direction), Seats incl. 1/2/3 memory and SET (DSM), Windows per-door + all-up/all-down (factory anti-pinch stays in the door module), Locks/mirrors, and BCM body outputs (dome, hazards, horn chirp, headlamps, wipers). Comfort/body/HMI only - nothing propulsion, steering, braking or ADAS. Capacity raised to 96 buttons per car.
 - (Remote start is handled separately via a bus capture + the factory sequence, not the learn-a-button flow - coming in the next build with a dongle raw-logger.)

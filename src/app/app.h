@@ -36,7 +36,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1066
+#define FW_BUILD 1067
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -272,7 +272,7 @@ enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, Write
                                DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle,
                                FactoryDiff, HealthReport, BattTest, PerfTimer, TpmsProbe,
                                SwapRead, AutoFix, FactoryPlan, FactoryRestore,
-                               CtrlLearn, CtrlPress, CtrlMode, };
+                               CtrlLearn, CtrlPress, CtrlMode, CtrlCapture, };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -373,6 +373,7 @@ void app_ctrl_learn(int slot);        // listen for the real button (needs the F
 void app_ctrl_press(int slot);        // replay a learned button (needs emulation on)
 void app_ctrl_enable(bool on);        // switch button emulation on/off on the dongle
 void app_ctrl_forget(int slot);
+void app_ctrl_capture(int ms);   // record a fob / button sequence off the bus (saves a log)
 void app_battery_test(uint8_t kind);       // 1 crank, 2 charging, 3 = just refresh results
 void app_live_record(bool on);
 void app_perf_start();

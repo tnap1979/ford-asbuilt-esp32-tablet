@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v1.03 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS]"
+#define FIRMWARE_VERSION     "v1.04 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -638,6 +638,49 @@ struct LiveSnap { uint16_t id; uint8_t data[8]; uint8_t dlc; uint32_t ms; };
 static LiveSnap g_btx_live = {};
 static struct { bool active; uint16_t id; uint8_t mask[8], value[8]; uint8_t left; uint16_t interval; uint32_t next, start; } g_btx = {};
 
+// ---- Change-triggered bus capture (v1.04): record frames whose payload changed,
+// for grabbing a fob / button sequence out of live bus traffic.
+#define CAP_MAX 256
+#define CAP_SEEN 160
+struct CapFrame { uint16_t id; uint8_t dlc; uint8_t data[8]; uint16_t tRel; };
+struct CapSeen  { uint16_t id; uint8_t data[8]; bool used; };
+static CapFrame g_cap[CAP_MAX];
+static CapSeen  g_cap_seen[CAP_SEEN];
+static volatile bool g_cap_on = false;
+static volatile uint16_t g_cap_count = 0;
+static volatile bool g_cap_ovf = false;
+static uint32_t g_cap_start = 0, g_cap_until = 0;
+
+static void cap_reset() {
+    g_cap_count = 0; g_cap_ovf = false;
+    memset(g_cap_seen, 0, sizeof(g_cap_seen));
+}
+static void cap_feed(const twai_message_t& rx, uint32_t now) {
+    if (g_cap_until && (int32_t)(now - g_cap_until) >= 0) { g_cap_on = false; return; }
+    if (rx.extd || rx.identifier > 0x7FF) return;
+    const uint16_t id = (uint16_t)rx.identifier;
+    const uint8_t n = rx.data_length_code > 8 ? 8 : rx.data_length_code;
+    // last-seen table (linear with a free slot) so periodic unchanged traffic is dropped
+    CapSeen* s = nullptr;
+    int free = -1;
+    for (int i = 0; i < CAP_SEEN; i++) {
+        if (g_cap_seen[i].used && g_cap_seen[i].id == id) { s = &g_cap_seen[i]; break; }
+        if (free < 0 && !g_cap_seen[i].used) free = i;
+    }
+    bool changed = true;
+    if (s) changed = memcmp(s->data, rx.data, n) != 0;
+    else if (free >= 0) { s = &g_cap_seen[free]; s->used = true; s->id = id; }
+    if (!s) return;                 // seen table full of other IDs; ignore
+    if (!changed) return;
+    memcpy(s->data, rx.data, n);
+    if (g_cap_count >= CAP_MAX) { g_cap_ovf = true; return; }
+    CapFrame& f = g_cap[g_cap_count++];
+    f.id = id; f.dlc = n;
+    memset(f.data, 0, 8); memcpy(f.data, rx.data, n);
+    uint32_t d = now - g_cap_start;
+    f.tRel = d > 65535 ? 65535 : (uint16_t)d;
+}
+
 static LearnSlot* learn_slot(uint16_t id, bool create) {
     for (int i = 0; i < LEARN_MAX_IDS; i++) if (g_learn[i].used && g_learn[i].id == id) return &g_learn[i];
     if (!create) return nullptr;
@@ -700,6 +743,7 @@ static void service_twai(uint32_t now) {
         g_can_rx_log_head = (g_can_rx_log_head + 1) % CAN_RX_LOG_CAPACITY;
         if (g_can_rx_log_count < CAN_RX_LOG_CAPACITY) g_can_rx_log_count++;
         if (g_learn_phase) learn_feed(rx, now);
+        if (g_cap_on) cap_feed(rx, now);
         if (g_btx.active) btx_service(&rx, now);
 
         if (rx.identifier == g_uds_rx_id) {
@@ -3214,7 +3258,7 @@ static const char* FABBR_SVC = "fab10001-5a3e-4c1b-9f0d-6f0a7c2e1b01";
 static const char* FABBR_RXC = "fab10002-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // tablet -> dongle (write)
 static const char* FABBR_TXC = "fab10003-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // dongle -> tablet (notify)
 enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05, FABBR_FOTA = 0x06, FABBR_BATT = 0x07,
-       FABBR_LEARN = 0x08, FABBR_BTNMODE = 0x09, FABBR_TX = 0x0A };
+       FABBR_LEARN = 0x08, FABBR_BTNMODE = 0x09, FABBR_TX = 0x0A, FABBR_CAPTURE = 0x0B };
 
 static uint8_t fabbr_crc8(const uint8_t* d, size_t n) {
     uint8_t c = 0;
@@ -3355,7 +3399,8 @@ static void fabbr_serve() {
         g_fab_kind = (len >= 1 && (pl[0] == 2 || pl[0] == 3)) ? pl[0] : 1;
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 3;            // firmware 1.03
+        g_cap_on = false;        // and never inherits a running capture
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 4;            // firmware 1.04
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3515,6 +3560,47 @@ static void fabbr_serve() {
         g_btx.active = true;
         p[0] = 0;
         fabbr_notify(out, fabbr_build(FABBR_TX | 0x80, seq, p, 1, out));
+        return;
+    }
+    if (type == FABBR_CAPTURE) {
+        // {1,msLo,msHi} start change-capture; {2,startLo,startHi} fetch page; {3} stop
+        const uint8_t cmd = len ? pl[0] : 2;
+        const uint32_t now = millis();
+        if (cmd == 1) {
+            uint16_t ms = len >= 3 ? (uint16_t)(pl[1] | (pl[2] << 8)) : 8000;
+            if (ms < 500) ms = 500;
+            if (ms > 30000) ms = 30000;
+            cap_reset();
+            g_cap_start = now; g_cap_until = now + ms; g_cap_on = true;
+            p[0] = 0;
+            fabbr_notify(out, fabbr_build(FABBR_CAPTURE | 0x80, seq, p, 1, out));
+            return;
+        }
+        if (cmd == 3) {
+            g_cap_on = false;
+            p[0] = 0;
+            fabbr_notify(out, fabbr_build(FABBR_CAPTURE | 0x80, seq, p, 1, out));
+            return;
+        }
+        // fetch: {running, ovf, totalLo, totalHi, n, n x [idLo,idHi,dlc,data8,tLo,tHi]}
+        if (g_cap_until && (int32_t)(now - g_cap_until) >= 0) g_cap_on = false;
+        uint16_t start = len >= 3 ? (uint16_t)(pl[1] | (pl[2] << 8)) : 0;
+        uint16_t total = g_cap_count;
+        p[0] = g_cap_on ? 1 : 0;
+        p[1] = g_cap_ovf ? 1 : 0;
+        p[2] = (uint8_t)total; p[3] = (uint8_t)(total >> 8);
+        const int maxN = (FABBR_MAXPL - 5) / 13;
+        int n = 0;
+        size_t o = 5;
+        for (uint16_t i = start; i < total && n < maxN; i++, n++) {
+            const CapFrame& f = g_cap[i];
+            p[o++] = (uint8_t)f.id; p[o++] = (uint8_t)(f.id >> 8);
+            p[o++] = f.dlc;
+            memcpy(p + o, f.data, 8); o += 8;
+            p[o++] = (uint8_t)f.tRel; p[o++] = (uint8_t)(f.tRel >> 8);
+        }
+        p[4] = (uint8_t)n;
+        fabbr_notify(out, fabbr_build(FABBR_CAPTURE | 0x80, seq, p, o, out));
         return;
     }
     if (type == FABBR_UDS) {
