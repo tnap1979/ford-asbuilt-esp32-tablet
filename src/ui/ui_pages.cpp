@@ -1,6 +1,7 @@
 #include "ford_part.h"
 #include "fab_platform.h"
 #include "../app/reports.h"
+#include "../app/ab_explain.h"
 #include "ui_internal.h"
 #include "../app/fab_log.h"
 #include "vin.h"
@@ -373,6 +374,83 @@ static void field_hex_open(int featIdx) {
   ui_hex_modal(title, cur, f.nNib, nullptr, field_hex_done, (void*)(intptr_t)featIdx);
 }
 
+// --- digit-by-digit editor: tap a digit to see what it means, tap 0-F to set it ---
+static int s_dBlk = 0, s_dLine = 1, s_dNib = 0;   // block index, line, digit (0-based)
+static void digits_open();
+static void digit_pick_cb(lv_event_t* e) { s_dNib = (int)(intptr_t)lv_event_get_user_data(e); ui_modal_close(); digits_open(); }
+static void digit_val_cb(lv_event_t* e) {
+  if (s_dBlk < g_app.ab.count) ab_digit_set(g_app.ab.blocks[s_dBlk], s_dLine, s_dNib, (uint8_t)(intptr_t)lv_event_get_user_data(e));
+  ui_modal_close();
+  asbuilt_soft_refresh();
+  digits_open();
+}
+static void digit_undo_cb(lv_event_t*) {
+  if (s_dBlk < g_app.ab.count) {
+    AbBlock& b = g_app.ab.blocks[s_dBlk];
+    for (int n = 0; n < ab_digit_count(b, s_dLine); n++) ab_digit_set(b, s_dLine, n, ab_digit_get(b, s_dLine, n, true));
+  }
+  ui_modal_close();
+  asbuilt_soft_refresh();
+  digits_open();
+}
+static void digits_done_cb(lv_event_t*) { ui_modal_close(); asbuilt_soft_refresh(); }
+static void digits_open() {
+  const Pal& p = pal();
+  if (!g_app.ab.loaded || s_dBlk >= g_app.ab.count) return;
+  const AbBlock& b = g_app.ab.blocks[s_dBlk];
+  const int nd = ab_digit_count(b, s_dLine);
+  if (s_dNib >= nd) s_dNib = 0;
+  char a[16], t[48];
+  ab_format_addr(g_app.ab.addr, b.block, (uint8_t)s_dLine, a, sizeof(a));
+  snprintf(t, sizeof(t), "Edit digits  %s", a);
+  lv_obj_t* body = ui_modal_open(t, false);
+  lv_obj_t* digs = ui_row(body, 6);
+  bool anyChg = false;
+  for (int n = 0; n < nd; n++) {
+    const uint8_t v = ab_digit_get(b, s_dLine, n);
+    const bool chg = v != ab_digit_get(b, s_dLine, n, true);
+    anyChg |= chg;
+    char d[16];
+    snprintf(d, sizeof(d), "%X\n%d", v, n + 1);
+    lv_obj_t* btn = ui_button(digs, d, n == s_dNib ? BTN_GOLD : BTN_OUTLINE, digit_pick_cb, (void*)(intptr_t)n);
+    if (chg && n != s_dNib) lv_obj_set_style_text_color(lv_obj_get_child(btn, 0), p.red, 0);
+  }
+  ui_wrap_label(body, ab_digit_explain(g_db, b, g_app.ab.addr, s_dLine, s_dNib).c_str(), F16, p.text);
+  snprintf(t, sizeof(t), "Set digit %d to:", s_dNib + 1);
+  ui_label(body, t, F14, p.gold);
+  lv_obj_t* vals = ui_row(body, 6);
+  const uint8_t cur = ab_digit_get(b, s_dLine, s_dNib);
+  for (int v = 0; v < 16; v++) {
+    char h[4];
+    snprintf(h, sizeof(h), "%X", v);
+    ui_button(vals, h, v == cur ? BTN_GOLD : BTN_OUTLINE, digit_val_cb, (void*)(intptr_t)v);
+  }
+  ui_wrap_label(body, "Changes stay here until you press Write. Red digits differ from what the car had.", F14, p.text2);
+  lv_obj_t* btns = ui_row(body);
+  lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  if (anyChg) ui_button(btns, "Undo this line", BTN_GHOST, digit_undo_cb);
+  ui_button(btns, "Done", BTN_GOLD, digits_done_cb);
+}
+static void edit_digits_cb(lv_event_t*) {
+  if (!g_app.ab.loaded || s_selBlock >= g_app.ab.count) return;
+  s_dBlk = s_selBlock; s_dLine = s_selLine; s_dNib = 0;
+  digits_open();
+}
+static void feat_digits_cb(lv_event_t* e) {
+  const AbFeature& f = g_db.features()[(size_t)(intptr_t)lv_event_get_user_data(e)];
+  for (int i = 0; i < g_app.ab.count; i++) if (g_app.ab.blocks[i].block == f.block) s_dBlk = i;
+  s_dLine = f.line; s_dNib = f.startNib;
+  ui_modal_close();
+  digits_open();
+}
+static void feat_revert_cb(lv_event_t* e) {
+  const AbFeature& f = g_db.features()[(size_t)(intptr_t)lv_event_get_user_data(e)];
+  AbBlock* b = g_app.ab.find(f.block);
+  if (b) for (int n = f.startNib; n < f.startNib + f.nNib; n++) ab_digit_set(*b, f.line, n, ab_digit_get(*b, f.line, n, true));
+  ui_modal_close();
+  asbuilt_soft_refresh();
+}
+
 static void value_pick_cb(lv_event_t* e) {
   intptr_t ud = (intptr_t)lv_event_get_user_data(e);
   int featIdx = (int)(ud >> 16), valIdx = (int)(ud & 0xFFFF);
@@ -390,10 +468,10 @@ static void feature_cb(lv_event_t* e) {
   const AbFeature& f = g_db.features()[featIdx];
   AbBlock* b = g_app.ab.find(f.block);
   if (!b) return;
-  if (f.valCount == 0 && !f.notes[0]) return field_hex_open(featIdx);
   char cur[12];
   ab_field_hex(*b, f, cur, sizeof(cur));
-  lv_obj_t* body = ui_modal_open(f.title, false);
+  const std::string plain = ab_plain_title(f.title);
+  lv_obj_t* body = ui_modal_open(plain.c_str(), false);
   lv_obj_t* list = ui_box(body);
   lv_obj_set_width(list, lv_pct(100));
   lv_obj_set_flex_grow(list, 1);
@@ -401,7 +479,8 @@ static void feature_cb(lv_event_t* e) {
   lv_obj_set_style_pad_row(list, 6, 0);
   lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scroll_dir(list, LV_DIR_VER);
-  if (f.notes[0]) ui_wrap_label(list, f.notes, F14, p.text2);
+  ui_wrap_label(list, ab_explain(g_db, f, *b, g_app.ab.addr).c_str(), F14, p.text);
+  if (f.valCount) ui_label(list, "Choose:", F14, p.gold);
   for (int i = 0; i < f.valCount; i++) {
     const AbValue& v = g_db.value(f, i);
     bool isCur = !strcasecmp(v.key, cur);
@@ -425,7 +504,13 @@ static void feature_cb(lv_event_t* e) {
   }
   lv_obj_t* btns = ui_row(body);
   lv_obj_set_flex_align(btns, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-  ui_button(btns, "Enter hex value", BTN_OUTLINE, value_pick_cb, (void*)(((intptr_t)featIdx << 16) | 0xFFFF));
+  {
+    bool chg = false;
+    for (int n = f.startNib; n < f.startNib + f.nNib; n++) chg |= ab_digit_get(*b, f.line, n) != ab_digit_get(*b, f.line, n, true);
+    if (chg) ui_button(btns, "Put back as it was", BTN_GHOST, feat_revert_cb, (void*)(intptr_t)featIdx);
+  }
+  ui_button(btns, "Set digits by hand", BTN_OUTLINE, feat_digits_cb, (void*)(intptr_t)featIdx);
+  ui_button(btns, "Type hex value", BTN_GHOST, value_pick_cb, (void*)(((intptr_t)featIdx << 16) | 0xFFFF));
   ui_button(btns, "Close", BTN_GHOST, modal_close_cb);
 }
 
@@ -465,7 +550,7 @@ static void build_features() {
       lv_obj_set_flex_flow(o, LV_FLEX_FLOW_COLUMN);
       lv_obj_add_flag(o, LV_OBJ_FLAG_CLICKABLE);
       lv_obj_add_event_cb(o, feature_cb, LV_EVENT_CLICKED, (void*)(intptr_t)i);
-      ui_wrap_label(o, f.title, F14, p.text);
+      ui_wrap_label(o, ab_plain_title(f.title).c_str(), F14, p.text);
       char cur[12], val[200];
       ab_field_hex(b, f, cur, sizeof(cur));
       const char* lab = g_db.currentLabel(f, b);
@@ -478,8 +563,8 @@ static void build_features() {
     }
   }
   if (!shown)
-    ui_wrap_label(s_featPane, g_db.loaded() ? "The selected database has no entries for this line. Use Edit hex to change it directly."
-                                            : "No feature database loaded for this module. Use Edit hex to change this line directly.",
+    ui_wrap_label(s_featPane, g_db.loaded() ? "The selected database has no entries for this line. Use Edit digits to change it digit by digit."
+                                            : "No feature database loaded for this module. Use Edit digits to change this line digit by digit.",
                   F14, p.text2);
 }
 
@@ -662,7 +747,8 @@ void page_asbuilt(lv_obj_t* parent) {
   ui_button(acts, LV_SYMBOL_DOWNLOAD "  Read", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::ReadAb);
   ui_button(acts, LV_SYMBOL_SAVE "  Backup", BTN_OUTLINE, req_cb, (void*)(intptr_t)JobKind::SaveBackup);
   ui_button(acts, "Restore", BTN_OUTLINE, restore_cb);
-  ui_button(acts, "Edit hex", BTN_OUTLINE, edit_hex_cb);
+  ui_button(acts, "Edit digits", BTN_OUTLINE, edit_digits_cb);
+  ui_button(acts, "Type line", BTN_GHOST, edit_hex_cb);
   ui_button(acts, "Revert", BTN_GHOST, revert_cb);
   s_writeBtn = ui_button(acts, "", BTN_RED, write_cb);
   s_writeLabel = lv_obj_get_child(s_writeBtn, 0);

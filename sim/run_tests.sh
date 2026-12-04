@@ -14,3 +14,8 @@ g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Ilib/fab_core/
 g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Ilib/fab_core/src \
   lib/fab_core/src/tpms_decode.cpp sim/tests/test_tpms.cpp -o .build/test_tpms
 .build/test_tpms
+
+# Plain-English as-built explanations (shared by tablet, portable and phone).
+g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Isrc/app -Ilib/fab_core/src \
+  lib/fab_core/src/*.cpp sim/host_platform.cpp src/app/ab_explain.cpp sim/tests/test_explain.cpp -o .build/test_explain
+.build/test_explain

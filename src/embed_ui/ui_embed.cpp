@@ -4,6 +4,7 @@
 // Same app layer as the tablet: every job, report and fix is shared code.
 #include "../app/app.h"
 #include "../app/autofix.h"
+#include "../app/ab_explain.h"
 #include "../app/fab_log.h"
 #include "../app/reports.h"
 #include "../embed/embed.h"
@@ -53,6 +54,7 @@ enum class Scr : uint8_t {
   Home, Vehicle, Modules, Module, Dtcs, DtcMod, Tools, AutoFix, Recipe, Tpms,
   TpmsRf, TpmsLearn, TpmsHeard, TpmsSensor, TpmsDiag,
   Gauges, BattTest, Factory, Odometer, OdoEdit,
+  AbCats, AbFeats, AbFeat, AbLines, AbDigits, AbDigitVal,
   Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest, Wifi,
   Firmware, About, Confirm,
 };
@@ -297,8 +299,280 @@ static void scr_modules() {
     char t[48], a[8];
     snprintf(t, sizeof(t), "%s  %s", m.tag, m.name);
     snprintf(a, sizeof(a), "%03X", m.addr);
-    row(nullptr, t, [i]() { push(Scr::Module, i); }, a);
+    row(nullptr, t, [i]() { g_app.pendingModule = i; push(Scr::Module, i); }, a);
   }
+}
+
+// ------------------------------------------------------------------ as-built editor
+// Plain-words editor for the knob: settings by name (from the CyanLabs databases, explained by
+// ab_explain), or digit-by-digit along a line with the meaning of each digit shown live.
+static std::string s_abCat;             // category being browsed ("" = changed settings)
+static int s_abFeat = -1;               // feature index (AbFeat)
+static int s_abBlk = 0, s_abLn = 1;     // block index + line (AbDigits)
+static int s_abNib = 0;                 // digit being edited (0-based)
+static int s_abVal = 0;                 // AbDigitVal value
+static lv_obj_t* s_abLineLbl = nullptr;
+static lv_obj_t* s_abExplLbl = nullptr;
+
+static bool ab_ready_for(int modIdx) {
+  return g_app.selModule == modIdx && g_app.ab.loaded && g_app.ab.addr == g_app.modules[modIdx].addr;
+}
+static bool feat_changed(const AbFeature& f) {
+  AbBlock* b = g_app.ab.find(f.block);
+  if (!b) return false;
+  for (int n = f.startNib; n < f.startNib + f.nNib; n++)
+    if (n < ab_digit_count(*b, f.line) && ab_digit_get(*b, f.line, n) != ab_digit_get(*b, f.line, n, true)) return true;
+  return false;
+}
+static bool feat_usable(const AbFeature& f) {
+  AbBlock* b = g_app.ab.find(f.block);
+  return b && f.line >= 1 && f.line <= ab_line_count(*b) && f.startNib + f.nNib <= ab_digit_count(*b, f.line);
+}
+static std::string short_text(const std::string& t, size_t n = 14) {
+  return t.size() <= n ? t : t.substr(0, n - 2) + "..";
+}
+
+static void ab_module_rows(int i) {
+  if (g_app.selModule != i) return;
+  if (!ab_ready_for(i)) {
+    row(LV_SYMBOL_DOWNLOAD, "Read as-built", []() { if (need_link()) app_request(JobKind::ReadAb); }, "editor", C_GOLD);
+    return;
+  }
+  char v[24];
+  const int dirty = g_app.ab.dirtyCount();
+  if (g_db.loaded()) {
+    int n = 0;
+    for (const AbFeature& f : g_db.features()) n += feat_usable(f);
+    snprintf(v, sizeof(v), "%d", n);
+    row(LV_SYMBOL_LIST, "Settings by name", []() { push(Scr::AbCats); }, v, C_GOLD);
+  } else {
+    note("No feature database for this module - use Edit digits.", C_GOLD);
+  }
+  row(LV_SYMBOL_EDIT, "Edit digits by line", []() { push(Scr::AbLines); });
+  if (dirty) {
+    snprintf(v, sizeof(v), "%d block%s", dirty, dirty == 1 ? "" : "s");
+    row(LV_SYMBOL_UPLOAD, "Write changes", []() {
+      const char* why = app_write_blocker();
+      if (why) { ui_toast(why, true); return; }
+      confirm("Write your changes to this module?\nThe original is backed up first and every block is read back.",
+              []() { app_request(JobKind::WriteAb); });
+    }, v, C_RED);
+    row(LV_SYMBOL_CLOSE, "Undo my edits", []() { g_app.ab.revert(); ui_toast("Edits undone"); ui_refresh(); });
+    const char* why = app_write_blocker();
+    if (why) note(why, C_GOLD);
+  }
+  row(LV_SYMBOL_SAVE, "Save backup", []() { app_request(JobKind::SaveBackup); });
+  row(LV_SYMBOL_REFRESH, "Read again", []() { if (need_link()) app_request(JobKind::ReadAb); });
+}
+
+static void scr_ab_cats() {
+  back_row();
+  if (!g_app.ab.loaded || !g_db.loaded()) { note("Read the module first."); return; }
+  int changed = 0;
+  std::vector<std::pair<std::string, int>> cats;
+  for (const AbFeature& f : g_db.features()) {
+    if (!feat_usable(f)) continue;
+    changed += feat_changed(f);
+    bool found = false;
+    for (auto& c : cats) if (c.first == f.category) { c.second++; found = true; break; }
+    if (!found) cats.push_back({f.category, 1});
+  }
+  char v[16];
+  if (changed) {
+    snprintf(v, sizeof(v), "%d", changed);
+    row(LV_SYMBOL_WARNING, "Changed (not written)", []() { s_abCat = ""; push(Scr::AbFeats); }, v, C_GOLD);
+  }
+  for (auto& c : cats) {
+    snprintf(v, sizeof(v), "%d", c.second);
+    std::string cat = c.first;
+    row(nullptr, ab_plain_category(cat.c_str()).c_str(), [cat]() { s_abCat = cat; push(Scr::AbFeats); }, v);
+  }
+}
+
+static void scr_ab_feats() {
+  back_row();
+  const int page = top().arg, per = 40;
+  int idx = 0, shown = 0;
+  const FeatVec& fs = g_db.features();
+  for (size_t fi = 0; fi < fs.size(); fi++) {
+    const AbFeature& f = fs[fi];
+    if (!feat_usable(f)) continue;
+    const bool chg = feat_changed(f);
+    if (s_abCat.empty() ? !chg : s_abCat != f.category) continue;
+    if (idx++ < page * per) continue;
+    if (shown == per) {
+      row(LV_SYMBOL_RIGHT, "More...", [page]() { push(Scr::AbFeats, page + 1); });
+      break;
+    }
+    AbBlock* b = g_app.ab.find(f.block);
+    std::string val = ab_value_text(g_db, f, *b);
+    if (val.empty()) { char h[12]; ab_field_hex(*b, f, h, sizeof(h)); val = h; }
+    const int fidx = (int)fi;
+    row(nullptr, ab_plain_title(f.title).c_str(), [fidx]() { s_abFeat = fidx; push(Scr::AbFeat); },
+        short_text(val).c_str(), chg ? C_GOLD : C_DIM);
+    shown++;
+  }
+  if (!shown && page == 0) note(s_abCat.empty() ? "Nothing changed yet." : "No settings here.");
+}
+
+static void scr_ab_feat() {
+  back_row();
+  if (s_abFeat < 0 || s_abFeat >= (int)g_db.features().size()) return;
+  const AbFeature& f = g_db.features()[s_abFeat];
+  AbBlock* b = g_app.ab.find(f.block);
+  if (!b) return;
+  const std::string title = ab_plain_title(f.title);
+  std::string now = ab_value_text(g_db, f, *b);
+  char h[12];
+  ab_field_hex(*b, f, h, sizeof(h));
+  std::string head = title + "\nNow: " + (now.empty() ? std::string("value ") + h : now) + "   (" + ab_where(g_app.ab.addr, f) + ")";
+  note(head.c_str(), feat_changed(f) ? C_GOLD : C_TEXT);
+  const int fidx = s_abFeat;
+  row(LV_SYMBOL_EYE_OPEN, "Explain this setting", [fidx]() {
+    const AbFeature& ff = g_db.features()[fidx];
+    AbBlock* bb = g_app.ab.find(ff.block);
+    if (bb) open_text(ab_plain_title(ff.title).c_str(), ab_explain(g_db, ff, *bb, g_app.ab.addr));
+  });
+  for (int vi = 0; vi < f.valCount; vi++) {
+    const AbValue& v = g_db.value(f, vi);
+    const bool cur = !strcasecmp(v.key, h);
+    row(cur ? LV_SYMBOL_OK : nullptr, v.label, [fidx, vi]() {
+      const AbFeature& ff = g_db.features()[fidx];
+      AbBlock* bb = g_app.ab.find(ff.block);
+      if (bb && ab_field_set_hex(*bb, ff, g_db.value(ff, vi).key)) ui_toast("Changed - not written until you Write");
+      back();
+    }, cur ? "now" : nullptr, C_GOLD);
+  }
+  if (feat_changed(f))
+    row(LV_SYMBOL_LOOP, "Put back as it was", [fidx]() {
+      const AbFeature& ff = g_db.features()[fidx];
+      AbBlock* bb = g_app.ab.find(ff.block);
+      if (bb) for (int n = ff.startNib; n < ff.startNib + ff.nNib; n++) ab_digit_set(*bb, ff.line, n, ab_digit_get(*bb, ff.line, n, true));
+      ui_refresh();
+    });
+  row(LV_SYMBOL_EDIT, "Set digits by hand", [fidx]() {
+    const AbFeature& ff = g_db.features()[fidx];
+    for (int bi = 0; bi < g_app.ab.count; bi++)
+      if (g_app.ab.blocks[bi].block == ff.block) { s_abBlk = bi; break; }
+    s_abLn = ff.line;
+    s_abNib = ff.startNib;
+    push(Scr::AbDigits);
+  });
+}
+
+static void scr_ab_lines() {
+  back_row();
+  if (!g_app.ab.loaded) { note("Read the module first."); return; }
+  note("Pick a line, then walk its digits with the knob.");
+  for (int bi = 0; bi < g_app.ab.count; bi++) {
+    const AbBlock& b = g_app.ab.blocks[bi];
+    for (int ln = 1; ln <= ab_line_count(b); ln++) {
+      char t[48];
+      int o = snprintf(t, sizeof(t), "%02d-%02d  ", b.block, ln);
+      const int nd = ab_digit_count(b, ln);
+      bool chg = false;
+      for (int n = 0; n < nd; n++) {
+        o += snprintf(t + o, sizeof(t) - o, "%X%s", ab_digit_get(b, ln, n), (n % 4 == 3) ? " " : "");
+        chg |= ab_digit_get(b, ln, n) != ab_digit_get(b, ln, n, true);
+      }
+      row(nullptr, t, [bi, ln]() { s_abBlk = bi; s_abLn = ln; s_abNib = 0; push(Scr::AbDigits); }, chg ? "changed" : nullptr, C_GOLD);
+    }
+  }
+}
+
+static void ab_digits_show() {
+  if (!s_abLineLbl || s_abBlk >= g_app.ab.count) return;
+  const AbBlock& b = g_app.ab.blocks[s_abBlk];
+  const int nd = ab_digit_count(b, s_abLn);
+  char t[200], a[16];
+  ab_format_addr(g_app.ab.addr, b.block, (uint8_t)s_abLn, a, sizeof(a));
+  int o = snprintf(t, sizeof(t), "%s  ", a + 4);
+  for (int n = 0; n < nd; n++) {
+    const uint8_t v = ab_digit_get(b, s_abLn, n);
+    const bool chg = v != ab_digit_get(b, s_abLn, n, true);
+    if (n == s_abNib) o += snprintf(t + o, sizeof(t) - o, "#d4af37 [%X]#", v);
+    else if (chg) o += snprintf(t + o, sizeof(t) - o, "#e5484d %X#", v);
+    else o += snprintf(t + o, sizeof(t) - o, "%X", v);
+    if (n % 4 == 3 && n + 1 < nd) o += snprintf(t + o, sizeof(t) - o, " ");
+  }
+  lv_label_set_text(s_abLineLbl, t);
+  lv_label_set_text(s_abExplLbl, ab_digit_explain(g_db, b, g_app.ab.addr, s_abLn, s_abNib).c_str());
+}
+static void ab_digits_key(lv_event_t* e) {
+  const uint32_t k = lv_event_get_key(e);
+  const int d = (k == LV_KEY_RIGHT || k == LV_KEY_UP) ? 1 : (k == LV_KEY_LEFT || k == LV_KEY_DOWN) ? -1 : 0;
+  if (!d || s_abBlk >= g_app.ab.count) return;
+  const int nd = ab_digit_count(g_app.ab.blocks[s_abBlk], s_abLn);
+  s_abNib = (s_abNib + d + nd) % nd;
+  ab_digits_show();
+  beep(3000, 4);
+}
+static void ab_digits_click(lv_event_t*) {
+  if (s_abBlk >= g_app.ab.count) return;
+  s_abVal = ab_digit_get(g_app.ab.blocks[s_abBlk], s_abLn, s_abNib);
+  push(Scr::AbDigitVal);
+}
+static lv_obj_t* knob_box(int h, lv_event_cb_t key, lv_event_cb_t click) {
+  lv_obj_t* box = lv_obj_create(s_body);
+  lv_obj_remove_style_all(box);
+  lv_obj_set_size(box, LV_PCT(100), h);
+  lv_obj_add_event_cb(box, key, LV_EVENT_KEY, nullptr);
+  lv_obj_add_event_cb(box, click, LV_EVENT_CLICKED, nullptr);
+  lv_obj_add_flag(box, LV_OBJ_FLAG_CLICKABLE);
+  lv_group_add_obj(s_group, box);
+  lv_group_focus_obj(box);
+  lv_group_set_editing(s_group, true);
+  return box;
+}
+static void scr_ab_digits() {
+  lv_obj_t* box = knob_box(34, ab_digits_key, ab_digits_click);
+  s_abLineLbl = label(box, "", &lv_font_montserrat_20, C_TEXT);
+  lv_label_set_recolor(s_abLineLbl, true);
+  lv_obj_align(s_abLineLbl, LV_ALIGN_LEFT_MID, 0, 0);
+  s_abExplLbl = note("", C_TEXT, &lv_font_montserrat_14);
+  note("Turn = move along the digits, press = change this digit, side key = done.", C_DIM, &lv_font_montserrat_12);
+  ab_digits_show();
+}
+
+static void ab_val_show() {
+  if (!s_valueLbl || s_abBlk >= g_app.ab.count) return;
+  const AbBlock& b = g_app.ab.blocks[s_abBlk];
+  const uint8_t was = ab_digit_get(b, s_abLn, s_abNib, true);
+  char t[64];
+  snprintf(t, sizeof(t), "Digit %d = %X%s", s_abNib + 1, s_abVal, s_abVal == was ? "" : "  (changed)");
+  lv_label_set_text(s_valueLbl, t);
+  std::string m = ab_digit_try(g_db, b, s_abLn, s_abNib, (uint8_t)s_abVal);
+  if (m.empty()) m = "No setting is described for this digit.";
+  else m = "Setting would be: " + m;
+  char w[24];
+  snprintf(w, sizeof(w), "\n(as read: %X)", was);
+  lv_label_set_text(s_abExplLbl, (m + w).c_str());
+}
+static void ab_val_key(lv_event_t* e) {
+  const uint32_t k = lv_event_get_key(e);
+  const int d = (k == LV_KEY_RIGHT || k == LV_KEY_UP) ? 1 : (k == LV_KEY_LEFT || k == LV_KEY_DOWN) ? -1 : 0;
+  if (!d) return;
+  s_abVal = (s_abVal + d + 16) % 16;
+  ab_val_show();
+  beep(3000, 4);
+}
+static void ab_val_click(lv_event_t*) {
+  if (s_abBlk < g_app.ab.count) {
+    AbBlock& b = g_app.ab.blocks[s_abBlk];
+    if (ab_digit_get(b, s_abLn, s_abNib) != s_abVal) {
+      ab_digit_set(b, s_abLn, s_abNib, (uint8_t)s_abVal);
+      ui_toast("Changed - not written until you Write");
+    }
+  }
+  back();
+}
+static void scr_ab_digit_val() {
+  lv_obj_t* box = knob_box(40, ab_val_key, ab_val_click);
+  s_valueLbl = label(box, "", &lv_font_montserrat_28, C_GOLD);
+  lv_obj_center(s_valueLbl);
+  s_abExplLbl = note("", C_TEXT, &lv_font_montserrat_14);
+  note("Turn = 0-9, A-F. Press = keep it. Side key = cancel.", C_DIM, &lv_font_montserrat_12);
+  ab_val_show();
 }
 
 static void scr_module() {
@@ -312,6 +586,7 @@ static void scr_module() {
   snprintf(t, sizeof(t), "%s (%03X)\n%s\nSoftware: %s\n  %s\nHardware: %s\n  %s", m.tag, m.addr, m.name,
            m.part[0] ? m.part : "-", d1, m.hw[0] ? m.hw : "-", d2);
   note(t, C_TEXT);
+  ab_module_rows(i);
   if (g_app.dtcScanned)
     for (int k = 0; k < g_app.dtcModCount; k++)
       if (g_app.dtc[k].addr == m.addr) {
@@ -1244,6 +1519,12 @@ static const char* title_of(Scr s) {
     case Scr::TpmsDiag: return "CC1101 RF";
     case Scr::Gauges: return "Live";
     case Scr::Odometer: return "Odometer";
+    case Scr::AbCats: return "Settings";
+    case Scr::AbFeats: return s_abCat.empty() ? "Changed" : "Settings";
+    case Scr::AbFeat: return "Setting";
+    case Scr::AbLines: return "Lines";
+    case Scr::AbDigits: return "Digits";
+    case Scr::AbDigitVal: return "Set digit";
     case Scr::OdoEdit: return "Program km";
     case Scr::BattTest: return "Car battery";
     case Scr::Factory: return "Factory restore";
@@ -1271,6 +1552,8 @@ static void rebuild() {
   s_scroll = nullptr;
   s_valueLbl = nullptr;
   s_odoLbl = nullptr;
+  s_abLineLbl = nullptr;
+  s_abExplLbl = nullptr;
   s_knobLbl = nullptr;
   for (auto& g : s_gauge) g = nullptr;
   for (int i = 0; i < 4; i++) s_tpmsTop[i] = s_tpmsSub[i] = s_tpmsVal[i] = s_tpmsTag[i] = s_tpmsTile[i] = nullptr;
@@ -1296,6 +1579,12 @@ static void rebuild() {
     case Scr::TpmsDiag: scr_tpms_diag(); break;
     case Scr::Gauges: scr_gauges(); break;
     case Scr::Odometer: scr_odometer(); break;
+    case Scr::AbCats: scr_ab_cats(); break;
+    case Scr::AbFeats: scr_ab_feats(); break;
+    case Scr::AbFeat: scr_ab_feat(); break;
+    case Scr::AbLines: scr_ab_lines(); break;
+    case Scr::AbDigits: scr_ab_digits(); break;
+    case Scr::AbDigitVal: scr_ab_digit_val(); break;
     case Scr::OdoEdit: scr_odo_edit(); break;
     case Scr::BattTest: scr_batt(); break;
     case Scr::Factory: scr_factory(); break;

@@ -6,6 +6,10 @@ import android.provider.Settings as AndroidSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -170,6 +174,7 @@ fun ModuleScreen(st: JSONObject, nav: Nav) {
     var view by rememberSaveable { mutableStateOf(0) }
     var editFeature by remember { mutableStateOf<JSONObject?>(null) }
     var editLine by remember { mutableStateOf<String?>(null) }
+    var digitEdit by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }   // block, line, digit
     var filter by rememberSaveable { mutableStateOf("") }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) {
@@ -179,7 +184,8 @@ fun ModuleScreen(st: JSONObject, nav: Nav) {
     }
     val connected = st.o("link").s("status") == "connected"
     val feats = ab.a("features").objs().filter {
-        filter.isBlank() || it.s("title").contains(filter, true) || it.s("cat").contains(filter, true) || it.s("curLabel").contains(filter, true)
+        filter.isBlank() || it.s("title").contains(filter, true) || it.s("raw").contains(filter, true) ||
+            it.s("cat").contains(filter, true) || it.s("curLabel").contains(filter, true)
     }
 
     LazyColumn(Modifier.fillMaxSize()) {
@@ -244,64 +250,137 @@ fun ModuleScreen(st: JSONObject, nav: Nav) {
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp))
                 }
                 if (ab.a("features").length() == 0) item { Section { Note("No feature database for this module - use Raw lines.") } }
-                items(feats, key = { it.i("i") }) { f ->
-                    Row(Modifier.fillMaxWidth().clickable { editFeature = f }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            Text(f.s("title"), color = Text1, fontSize = 15.sp)
-                            Note("${f.s("cat")}  ·  ${hex3(ab.i("addr"))}-%02d-%02d".format(f.i("b"), f.i("l")))
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(f.s("curLabel").ifEmpty { "(unlisted)" }, color = Gold, fontSize = 14.sp)
-                            Text(f.s("cur"), color = Text2, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-                        }
+                val changedCount = ab.a("features").objs().count { it.b("changed") }
+                if (changedCount > 0 && filter.isBlank()) item {
+                    Section { Text("$changedCount setting(s) changed and not written yet - they're marked in gold.", color = Gold, fontSize = 14.sp) }
+                }
+                feats.groupBy { it.s("cat") }.forEach { (cat, list) ->
+                    item(key = "cat:$cat") {
+                        Text(cat.uppercase(), color = Gold, fontSize = 12.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp))
                     }
-                    HorizontalDivider(color = Surf2, modifier = Modifier.padding(horizontal = 16.dp))
+                    items(list, key = { it.i("i") }) { f ->
+                        Row(Modifier.fillMaxWidth().clickable { editFeature = f }.padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(f.s("title"), color = if (f.b("changed")) Gold else Text1, fontSize = 15.sp)
+                                Note(f.s("where"))
+                            }
+                            Text(f.s("curLabel").ifEmpty { "value " + f.s("cur") }, color = if (f.b("changed")) Gold else Text2,
+                                fontSize = 14.sp, modifier = Modifier.padding(start = 8.dp))
+                        }
+                        HorizontalDivider(color = Surf2, modifier = Modifier.padding(horizontal = 16.dp))
+                    }
                 }
             } else {
                 ab.a("blocks").objs().forEach { b ->
                     items(b.a("lines").objs(), key = { "b${b.i("block")}l${it.i("n")}" }) { l ->
-                        Row(Modifier.fillMaxWidth().clickable { editLine = l.s("text") }.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        Row(Modifier.fillMaxWidth().clickable { digitEdit = Triple(l.i("block"), l.i("n"), 0) }.padding(horizontal = 16.dp, vertical = 6.dp)) {
                             Text(l.s("text"), fontFamily = FontFamily.Monospace, fontSize = 14.sp, color = if (l.b("dirty")) Gold else Text1)
                         }
                     }
                 }
-                item { Note("   Tap a line to edit it. Gold lines are changed and not yet written.") }
+                item {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        Note("Tap a line to change it digit by digit - each digit shows which setting it belongs to. Gold lines are changed and not yet written.")
+                        TextButton(onClick = { editLine = "" }) { Text("Type a whole line (from a guide)", color = Gold) }
+                    }
+                }
             }
         }
     }
     ConfirmDialog(confirm)
-    editFeature?.let { f -> FeatureDialog(f) { editFeature = null } }
+    editFeature?.let { f -> FeatureDialog(f, onDigits = { digitEdit = Triple(f.i("b"), f.i("l"), f.i("sn")); editFeature = null }) { editFeature = null } }
+    digitEdit?.let { (blk, ln, nib) -> DigitDialog(ab, blk, ln, nib) { digitEdit = null } }
     editLine?.let { t ->
-        InputDialog("Edit line", t, "Whole line, e.g. 726-01-01 0101 0000 00 (checksum optional)",
+        InputDialog("Type a whole line", t, "Exactly as the guide shows it, e.g. 726-08-01 0101 0000 38 (checksum optional)",
             onDone = { act("setLine", it); editLine = null }, onCancel = { editLine = null })
     }
 }
 
 @Composable
-private fun FeatureDialog(f: JSONObject, onClose: () -> Unit) {
+private fun FeatureDialog(f: JSONObject, onDigits: () -> Unit, onClose: () -> Unit) {
     var hex by remember { mutableStateOf(f.s("cur")) }
+    var showHex by remember { mutableStateOf(false) }
     val vals = f.a("vals").objs()
+    val explain = remember(f.i("i"), FabNative.version.intValue) { FabNative.action("explain", f.i("i").toString()) }
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(f.s("title"), fontSize = 17.sp) },
+        title = { Text(f.s("title"), fontSize = 18.sp) },
         text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                Note("${f.s("cat")} - currently ${f.s("cur")} (${f.s("curLabel").ifEmpty { "unlisted" }})")
-                if (f.s("notes").isNotEmpty()) Note(f.s("notes"), Gold)
+            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(explain, color = Text1, fontSize = 14.sp)
+                if (vals.isNotEmpty()) Text("Choose:", color = Gold, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
                 vals.forEachIndexed { idx, v ->
                     Row(Modifier.fillMaxWidth().clickable { act("setFieldVal", "${f.i("i")}|$idx"); onClose() }, verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = v.s("k").equals(f.s("cur"), true), onClick = { act("setFieldVal", "${f.i("i")}|$idx"); onClose() },
                             colors = RadioButtonDefaults.colors(selectedColor = Gold))
-                        Text("${v.s("l")}  ", color = Text1, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                        Text(v.s("k"), color = Text2, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                        Text(v.s("l"), color = Text1, fontSize = 15.sp, modifier = Modifier.weight(1f))
                     }
                 }
-                OutlinedTextField(value = hex, onValueChange = { hex = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(f.i("nn")) },
-                    singleLine = true, label = { Text("Or type ${f.i("nn")} hex digit(s)") })
+                if (f.b("changed")) TextButton(onClick = { act("featRevert", f.i("i").toString()); onClose() }) { Text("Put back as it was", color = Gold) }
+                TextButton(onClick = onDigits) { Text("Set the digits by hand", color = Gold) }
+                if (showHex) OutlinedTextField(value = hex, onValueChange = { hex = it.uppercase().filter { c -> c.isLetterOrDigit() }.take(f.i("nn")) },
+                    singleLine = true, label = { Text("${f.i("nn")} hex digit(s)") })
+                else TextButton(onClick = { showHex = true }) { Text("Type the value (hex)", color = Text2) }
             }
         },
-        confirmButton = { TextButton(onClick = { act("setField", "${f.i("i")}|$hex"); onClose() }) { Text("Set") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = { if (showHex) TextButton(onClick = { act("setField", "${f.i("i")}|$hex"); onClose() }) { Text("Set") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Close") } },
+    )
+}
+
+/** One line, digit by digit: tap a digit to see what it means, then tap 0-F to change it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DigitDialog(ab: JSONObject, block: Int, line: Int, startNib: Int, onClose: () -> Unit) {
+    var nib by remember { mutableStateOf(startNib) }
+    val ver = FabNative.version.intValue
+    val ln = remember(ver, block, line) {
+        JSONObject(FabNative.nativeAbJson()).a("blocks").objs().firstOrNull { it.i("block") == block }
+            ?.a("lines")?.objs()?.firstOrNull { it.i("n") == line } ?: JSONObject()
+    }
+    val digits = ln.s("digits")
+    val orig = ln.s("orig")
+    val explain = remember(ver, nib, block, line) { FabNative.action("digitExplain", "$block|$line|$nib") }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("%s-%02d-%02d".format(hex3(ab.i("addr")), block, line), fontFamily = FontFamily.Monospace) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    digits.forEachIndexed { k, c ->
+                        val changed = orig.getOrNull(k) != c
+                        Column(horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.clickable { nib = k }
+                                .background(if (k == nib) GoldSoft else Surf2, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                                .padding(horizontal = 7.dp, vertical = 4.dp)) {
+                            Text(c.toString(), fontFamily = FontFamily.Monospace, fontSize = 20.sp,
+                                color = if (k == nib) Gold else if (changed) Red else Text1, fontWeight = FontWeight.Bold)
+                            Text("${k + 1}", fontSize = 10.sp, color = Text2)
+                        }
+                    }
+                }
+                Text(explain, color = Text1, fontSize = 14.sp)
+                Text("Set digit ${nib + 1} to:", color = Gold, fontSize = 13.sp)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    "0123456789ABCDEF".forEach { h ->
+                        val cur = digits.getOrNull(nib) == h
+                        Text(h.toString(), fontFamily = FontFamily.Monospace, fontSize = 18.sp, color = if (cur) Color.Black else Text1,
+                            modifier = Modifier.clickable { act("digitSet", "$block|$line|$nib|$h") }
+                                .background(if (cur) Gold else Surf2, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))
+                                .padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                }
+                Note("Changes stay on the phone until you press Write. Red digits differ from what the car had.")
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Done") } },
+        dismissButton = {
+            if (digits != orig) TextButton(onClick = {
+                orig.forEachIndexed { k, c -> if (digits.getOrNull(k) != c) act("digitSet", "$block|$line|$k|$c") }
+            }) { Text("Undo this line", color = Text2) }
+        },
     )
 }
 

@@ -33,6 +33,7 @@
 #include <vector>
 
 #include "app.h"
+#include "ab_explain.h"
 #include "autofix.h"
 #include "bridge.h"
 #include "fab_log.h"
@@ -715,7 +716,14 @@ static std::string ab_json() {
       ab_format_line(m.addr, b, ln, t, sizeof(t));
       int off = (ln - 1) * AB_LINE_BYTES, n = ab_line_len(b, ln);
       bool d = memcmp(b.data + off, b.orig + off, n) != 0;
-      j.obj(); j.kint("n", ln); j.kstr("text", t); j.kbool("dirty", d); j.end();
+      std::string dg, og;
+      for (int k = 0; k < ab_digit_count(b, ln); k++) {
+        char c[2];
+        snprintf(c, 2, "%X", ab_digit_get(b, ln, k)); dg += c;
+        snprintf(c, 2, "%X", ab_digit_get(b, ln, k, true)); og += c;
+      }
+      j.obj(); j.kint("n", ln); j.kint("block", b.block); j.kstr("text", t); j.kbool("dirty", d);
+      j.kstr("digits", dg.c_str()); j.kstr("orig", og.c_str()); j.end();
     }
     j.aend();
     j.end();
@@ -743,7 +751,15 @@ static std::string ab_json() {
       const char* lab = g_db.currentLabel(f, *b);
       j.obj();
       j.kint("i", (long)fi); j.kint("b", f.block); j.kint("l", f.line); j.kint("sn", f.startNib); j.kint("nn", f.nNib);
-      j.kstr("cat", f.category); j.kstr("title", f.title); j.kstr("notes", f.notes ? f.notes : "");
+      j.kstr("cat", ab_plain_category(f.category).c_str()); j.kstr("title", ab_plain_title(f.title).c_str());
+      j.kstr("raw", f.title); j.kstr("notes", f.notes ? f.notes : "");
+      j.kstr("where", ab_where(m.addr, f).c_str()); j.kint("kind", (int)ab_feature_kind(g_db, f));
+      {
+        bool chg = false;
+        for (int n = f.startNib; n < f.startNib + f.nNib && n < ab_digit_count(*b, f.line); n++)
+          chg |= ab_digit_get(*b, f.line, n) != ab_digit_get(*b, f.line, n, true);
+        j.kbool("changed", chg);
+      }
       j.kstr("cur", cur); j.kstr("curLabel", lab ? lab : "");
       j.arr("vals");
       for (int vi = 0; vi < f.valCount && vi < 64; vi++) {
@@ -812,6 +828,35 @@ static std::string do_action(const std::string& cmd, const std::string& arg) {
     AbBlock* b = g_app.ab.find(bl);
     if (!b || ln < 1 || ln > ab_line_count(*b) || n != ab_line_len(*b, ln)) { ui_toast("That line doesn't exist on this module", true); return "error"; }
     memcpy(b->data + (ln - 1) * AB_LINE_BYTES, d, n);
+    ui_refresh();
+    return "";
+  }
+  if (cmd == "explain") {   // plain-English explanation of feature fi
+    size_t fi = (size_t)atoi(arg.c_str());
+    if (!g_db.loaded() || fi >= g_db.features().size()) return "";
+    const AbFeature& f = g_db.features()[fi];
+    AbBlock* b = g_app.ab.find(f.block);
+    return b ? ab_explain(g_db, f, *b, g_app.ab.addr) : "";
+  }
+  if (cmd == "featRevert") {   // put feature fi back to the value read from the car
+    size_t fi = (size_t)atoi(arg.c_str());
+    if (!g_db.loaded() || fi >= g_db.features().size()) return "error";
+    const AbFeature& f = g_db.features()[fi];
+    AbBlock* b = g_app.ab.find(f.block);
+    if (b) for (int n = f.startNib; n < f.startNib + f.nNib; n++) ab_digit_set(*b, f.line, n, ab_digit_get(*b, f.line, n, true));
+    ui_refresh();
+    return "";
+  }
+  if (cmd == "digitExplain" || cmd == "digitSet" || cmd == "digitTry") {   // "block|line|nib[|value]"
+    auto p = split(arg, '|');
+    if (p.size() < 3) return "";
+    AbBlock* b = g_app.ab.find((uint8_t)atoi(p[0].c_str()));
+    int ln = atoi(p[1].c_str()), nib = atoi(p[2].c_str());
+    if (!b || ln < 1 || ln > ab_line_count(*b) || nib < 0 || nib >= ab_digit_count(*b, ln)) return "";
+    if (cmd == "digitExplain") return ab_digit_explain(g_db, *b, g_app.ab.addr, ln, nib);
+    uint8_t v = (uint8_t)strtoul(p.size() > 3 ? p[3].c_str() : "0", nullptr, 16);
+    if (cmd == "digitTry") return ab_digit_try(g_db, *b, ln, nib, v);
+    ab_digit_set(*b, ln, nib, v);
     ui_refresh();
     return "";
   }

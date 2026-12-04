@@ -7,6 +7,12 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1064 (Android app 1.0.1064)
+- Plain-words as-built editing on all three devices, from one shared explainer (src/app/ab_explain): Ford shorthand in setting names is spelled out, every setting gets a short explanation (on/off switch, "is this fitted", number, or a choice; where it lives as line + digit numbers; what it is now and what it was when read), and every digit of every line can be changed on its own with the setting it belongs to shown.
+- Portable: new as-built editor for the knob - Settings by name (categories -> settings -> choices in words, Explain, Put back, Set digits by hand), Edit digits by line (walk digits with the knob, meaning shown live), Write / Undo / Save backup / Read again.
+- Phone: settings grouped by category with plain names, explanation in each setting, "Put back as it was", tap-a-digit editor on every line (typing a whole line from a guide still works).
+- Tablet: plain names and explanations in the settings pane and popup, "Put back as it was", new Edit digits popup (Type line still available).
+
 ## 1063 (Android app 1.0.1063)
 - Phone app signed with the permanent TinkerHaus release key (fingerprint B3:D1:14:31:...:63:85:40). Uninstall the earlier test builds once; every update after this installs over the top.
 

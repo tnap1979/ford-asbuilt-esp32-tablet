@@ -2,6 +2,7 @@
 // and writes screenshots (PPM) of a scripted walk-through.
 //   sim/run_sim.sh <outdir> [real .abt files to load into the simulated car]
 #include "../src/app/app.h"
+#include "../src/app/ab_explain.h"
 #include "../src/ui/ui.h"
 #include "../src/ui/ui_internal.h"
 #include "bridge.h"
@@ -275,6 +276,22 @@ static int embed_script() {
   click("0A3F91C1"); shot("e24_tpms_sensor_detail");
   ui_side_key(); pump(100); ui_side_key(); pump(100);
   scroll_to("RF status"); click("RF status"); shot("e25_tpms_diag");
+  // As-built editor (knob): BCM from the demo car
+  for (int k = 0; k < 6; k++) { ui_side_key(); pump(100); }
+  scroll_to("Modules"); click("Modules");
+  { int bcm = -1; for (int k = 0; k < g_app.moduleCount; k++) if (g_app.modules[k].addr == 0x726) bcm = k;
+    app_select_module(bcm); }
+  scroll_to("BCM"); click("BCM"); app_request(JobKind::ReadAb); ui_refresh(); shot("e30_module_editor");
+  click("Settings by name"); shot("e31_ab_categories");
+  click("Alarms"); shot("e32_ab_settings");
+  click("Crash Enable"); shot("e33_ab_setting");
+  click("Explain this setting"); shot("e34_ab_explain");
+  ui_side_key(); pump(100);
+  click("Disabled"); pump(200); shot("e35_ab_after_change");
+  ui_side_key(); pump(100); ui_side_key(); pump(100); shot("e36_module_dirty");
+  click("Edit digits by line"); shot("e37_ab_lines");
+  click("01-01"); shot("e38_ab_digits");
+  { lv_obj_t* f = lv_group_get_focused(lv_group_get_default()); (void)f; }
   return 0;
 }
 #endif
@@ -329,13 +346,20 @@ int main(int argc, char** argv) {
   app_request(JobKind::Scan);
   shot("06_modules");
   click("Body Control Module");
+  if (g_app.pendingModule >= 0) {   // the firmware's loop() does this step
+    app_select_module(g_app.pendingModule);
+    g_app.pendingModule = -1;
+    g_app.page = Page::AsBuilt;
+    app_request(JobKind::ReadAb);
+    ui_rebuild();
+  }
   shot("07_asbuilt_bcm");
 
   // change the first feature of the selected line through the real value dialog
   if (g_db.loaded() && !g_db.features().empty()) {
     const AbFeature& f = g_db.features()[0];
     printf("  first feature: %s @ block %d line %d\n", f.title, f.block, f.line);
-    click(f.title);
+    click(ab_plain_title(f.title).c_str());
     shot("08_value_picker");
     if (f.valCount > 1) {
       AbBlock* b = g_app.ab.find(f.block);
@@ -345,9 +369,9 @@ int main(int argc, char** argv) {
     }
   }
   shot("09_asbuilt_changed");
-  click("Edit hex");
-  shot("10_hex_edit");
-  click("Cancel");
+  click("Edit digits");
+  shot("10_digit_edit");
+  click("Done");
   click("Write 1 block");
   shot("11_write_confirm");
   click("Write to module");
