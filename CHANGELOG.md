@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1063 (Android app 1.0.1063)
+- Phone app signed with the permanent TinkerHaus release key (fingerprint B3:D1:14:31:...:63:85:40). Uninstall the earlier test builds once; every update after this installs over the top.
+
 ## 1062 (Android app 1.0.1062)
 - Phone app: the as-built editor is now its own "As-Built" tab (was "Modules"), with an "As-Built editor" quick action on the Car tab, "Edit" on every module, and a how-it-works guide before a module is read.
 
