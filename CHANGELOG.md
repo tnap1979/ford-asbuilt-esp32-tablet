@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1069 (Android app 1.0.1069)
+- New Tools option "Privacy / Ford tracking" (tablet): reads the telematics module (TCU 754) and lets you turn Ford's data upload and vehicle tracking off (or back on) in plain words - Data & tracking (online telematics, data-usage, health monitoring, stolen-vehicle tracking) separated from 911 Assist / eCALL so you can leave emergency calling on. Uses the normal as-built path: backup first, read-back verify, restore / read-again to undo. Demo car now includes a TCU so it can be tried offline. (Phone and portable versions to follow.)
+
 ## 1068 + dongle 1.05 (Android app 1.0.1068)
 - Dongle v1.05: bench-sim SAFETY GUARD. The dongle refuses to start bench-simulation broadcast if it sees a live vehicle on the bus, and auto-stops if a real vehicle appears mid-session. It keys off vehicle-proof powertrain/chassis source IDs (engine, tach, boost, ABS, EPAS, shifter, brakes) that an infotainment bench never produces - so a noisy multi-module bench is NOT mistaken for a car. Per-frame it also never transmits an ID another node is already sending (no dual-transmit CAN errors). Enforced on the dongle itself, not just the app.
 - App (tablet + phone): enabling bench sim now needs an explicit "it's NOT in a vehicle" confirmation, shows the dongle's block reason in red if it refuses, and shows a persistent "SIM MODE ACTIVE" warning while it's on.

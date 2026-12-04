@@ -184,7 +184,8 @@ void fake_car_build_demo(FakeCar& car, const char* vin) {
   struct Spec { uint16_t addr; const char* part; int blocks; };
   const Spec specs[] = {{0x7E0, "HS7A-12A650-AJB", 0}, {0x726, "HU5T-15604-FAB", 12}, {0x720, "JS7T-10849-BJA", 6},
                         {0x7D0, "JL7T-14G371-FDA", 8}, {0x727, "HS7T-19C107-EB", 3}, {0x760, "HG9C-2C219-AB", 2},
-                        {0x737, "HS73-14B321-AB", 3}, {0x7A7, "HS7T-18K811-AA", 2}, {0x716, "HG9T-14F642-AB", 1}};
+                        {0x737, "HS73-14B321-AB", 3}, {0x7A7, "HS7T-18K811-AA", 2}, {0x716, "HG9T-14F642-AB", 1},
+                        {0x754, "JL3T-14G229-AAB", 20}};
   uint32_t seed = 0x1234567;
   for (const Spec& s : specs) {
     FakeEcu e;

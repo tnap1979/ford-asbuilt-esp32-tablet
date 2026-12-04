@@ -1943,6 +1943,7 @@ static void tool_autofix(lv_obj_t* parent);
 static void tool_factory_restore(lv_obj_t* parent);
 static void tool_tpms_toggle(lv_obj_t* parent);
 static void tool_controls(lv_obj_t* parent);
+static void tool_privacy(lv_obj_t* parent);
 
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
@@ -1967,6 +1968,7 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 16) { tool_factory_restore(parent); return; }
   if (g_app.toolSel == 17) { tool_tpms_toggle(parent); return; }
   if (g_app.toolSel == 18) { tool_controls(parent); return; }
+  if (g_app.toolSel == 19) { tool_privacy(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1977,6 +1979,7 @@ void page_tools(lv_obj_t* parent) {
   lv_obj_set_flex_grow(list, 1);
   lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  tool_card(list, 19, LV_SYMBOL_EYE_CLOSE, "Privacy / Ford tracking", "Turn Ford's telematics data upload and vehicle tracking off (or back on) in the TCU - 911 Assist kept separate.", true);
   tool_card(list, 18, LV_SYMBOL_AUDIO, "Car Controls", "Steering-wheel, volume and climate buttons on screen - learned from your own car (needs the FAB dongle).", true);
   tool_card(list, 17, LV_SYMBOL_POWER, "TPMS On / Off", "Winter wheels without sensors? Turn tire pressure monitoring off (and back on) in one tap.", true);
   tool_card(list, 15, LV_SYMBOL_CHARGE, "Auto-Fix", "One tap: finds the settings that broke a feature (parking sensors...) and fixes them.", true);
@@ -2948,4 +2951,98 @@ static void tool_controls(lv_obj_t* parent) {
         ui_toast("Forgotten");
       }, LV_EVENT_LONG_PRESSED, (void*)(intptr_t)i);
   }
+}
+
+// ---- Tool: Privacy / Ford tracking (curated TCU telematics settings) ----
+static bool ci_has(const char* hay, const char* needle) {
+  if (!hay) return false;
+  size_t nl = strlen(needle);
+  for (const char* p = hay; *p; p++) if (!strncasecmp(p, needle, nl)) return true;
+  return false;
+}
+// Reuses the standard as-built value picker (feature_cb) and the Read/Write path,
+// so backup, read-back verify and restore all behave exactly like the editor.
+static bool privacy_is_911(const char* title) {
+  return ci_has(title, "ECALL") || ci_has(title, "eCall") || ci_has(title, "Emergency");
+}
+static bool privacy_is_tracking(const char* title) {
+  return ci_has(title, "Telematics") || ci_has(title, "Connectivity") ||
+         ci_has(title, "Data Usage") || ci_has(title, "Health Monitor") ||
+         ci_has(title, "Data Monitoring") || ci_has(title, "Tracking and Blocking") ||
+         ci_has(title, "Fleet Telematics");
+}
+static void privacy_rows(lv_obj_t* parent, bool group911) {
+  const Pal& p = pal();
+  const FeatVec& fs = g_db.features();
+  int shown = 0;
+  for (size_t i = 0; i < fs.size(); i++) {
+    const AbFeature& f = fs[i];
+    if (!f.title || !f.block) continue;
+    bool is911 = privacy_is_911(f.title), isTrack = privacy_is_tracking(f.title);
+    if (group911 ? !is911 : (is911 || !isTrack)) continue;   // 911 group: eCALL fields; data group: tracking but not eCALL
+    AbBlock* b = g_app.ab.find(f.block);
+    if (!b) continue;
+    const char* cur = g_db.currentLabel(f, *b);
+    lv_obj_t* r = ui_box(parent);
+    lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_bg_color(r, p.surf, 0);
+    lv_obj_set_style_bg_opa(r, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(r, p.goldSoft, LV_STATE_PRESSED);
+    lv_obj_set_style_radius(r, 10, 0);
+    lv_obj_set_style_pad_all(r, 12, 0);
+    lv_obj_set_flex_flow(r, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_row(r, 3, 0);
+    lv_obj_add_flag(r, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(r, feature_cb, LV_EVENT_CLICKED, (void*)(intptr_t)i);
+    ui_label(r, ab_plain_title(f.title).c_str(), F16, p.text);
+    char sub[96];
+    snprintf(sub, sizeof(sub), "Now: %s", cur ? cur : "(custom value)");
+    ui_wrap_label(r, sub, F12, p.text2);
+    shown++;
+  }
+  if (!shown) ui_wrap_label(parent, "Nothing matched in this TCU's database.", F14, p.text2);
+}
+static void tool_privacy(lv_obj_t* parent) {
+  const Pal& p = pal();
+  tool_header(parent, LV_SYMBOL_EYE_CLOSE, "Privacy / Ford tracking");
+  lv_obj_t* body = tool_body(parent);
+
+  int tcu = -1;
+  for (int i = 0; i < g_app.moduleCount; i++) if (g_app.modules[i].addr == 0x754) tcu = i;
+  if (tcu < 0) {
+    lv_obj_t* c = ui_card(body);
+    ui_wrap_label(c, "No telematics module (TCU, 754) found. Scan the vehicle's modules first - if your car has no TCU, there's nothing uploading data to Ford.", F16, p.text);
+    ui_button(c, LV_SYMBOL_REFRESH "  Scan modules", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::Scan);
+    return;
+  }
+  const bool ready = g_app.ab.loaded && g_app.ab.addr == 0x754 && g_db.loaded() && g_db.addr() == 0x754;
+  if (!ready) {
+    if (g_app.selModule != tcu) app_select_module(tcu);
+    lv_obj_t* c = ui_card(body);
+    ui_wrap_label(c, "Read the telematics module (TCU) to see what's on. Nothing is changed until you choose a new value and write it back - and a backup is saved first.", F16, p.text);
+    ui_button(c, LV_SYMBOL_DOWNLOAD "  Read the TCU", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::ReadAb);
+    return;
+  }
+
+  lv_obj_t* intro = ui_card(body);
+  ui_wrap_label(intro, "These are the TCU settings that control what your car reports to Ford. Tap one to see its options in plain words and pick a value. A backup is saved before any write, and you can restore it or read again to undo.", F14, p.text2);
+
+  lv_obj_t* g1 = ui_card(body);
+  ui_label(g1, "DATA & TRACKING", F14, p.gold);
+  ui_wrap_label(g1, "Online telematics, data-usage uploads, health monitoring and stolen-vehicle tracking.", F12, p.text2);
+  privacy_rows(g1, false);
+
+  lv_obj_t* g2 = ui_card(body);
+  ui_label(g2, "911 ASSIST / EMERGENCY (eCALL)", F14, p.gold);
+  ui_wrap_label(g2, "Automatic crash emergency calling. Kept separate so you can leave it ON. Note: on this module eCALL can share a field with tracking/blocking - the value list shows each combination, so pick the one that keeps 911 on if you want it.", F12, lv_palette_main(LV_PALETTE_RED));
+  privacy_rows(g2, true);
+
+  lv_obj_t* act = ui_card(body);
+  int dirty = g_app.ab.dirtyCount();
+  char st[64];
+  snprintf(st, sizeof(st), dirty ? "%d change(s) ready to write" : "No changes yet", dirty);
+  ui_label(act, st, F14, dirty ? p.gold : p.text2);
+  lv_obj_t* row = ui_row(act, 12);
+  if (dirty) ui_button(row, LV_SYMBOL_UPLOAD "  Back up & write to TCU", BTN_GOLD, req_cb, (void*)(intptr_t)JobKind::WriteAb);
+  ui_button(row, LV_SYMBOL_DOWNLOAD "  Read again (undo)", BTN_OUTLINE, req_cb, (void*)(intptr_t)JobKind::ReadAb);
 }

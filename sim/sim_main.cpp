@@ -452,6 +452,12 @@ int main(int argc, char** argv) {
   app_ctrl_learn(ctrl_slot_index("vol_up")); app_ctrl_learn(ctrl_slot_index("temp_up")); app_ctrl_learn(ctrl_slot_index("menu_ok"));
   ui_rebuild(); shot("32_controls_learned");
   click("Done learning"); click("Turn emulation on"); app_ctrl_press(ctrl_slot_index("vol_up")); ui_rebuild(); shot("33_controls_on");
+  // Privacy / Ford tracking tool
+  g_app.toolSel = -1; ui_rebuild();
+  g_app.toolSel = 19; ui_rebuild(); shot("34_privacy_intro");
+  { int tcu=-1; for (int i=0;i<g_app.moduleCount;i++) if (g_app.modules[i].addr==0x754) tcu=i;
+    if (tcu>=0){ app_select_module(tcu); app_request(JobKind::ReadAb); } }
+  ui_rebuild(); shot("35_privacy_list");
 
   return 0;
 }
