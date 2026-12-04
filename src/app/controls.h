@@ -17,6 +17,10 @@ struct CtrlSlot {
 extern const CtrlSlot kCtrlSlots[];
 extern const int kCtrlSlotCount;
 
+// Fixed capacity for the per-car button store. Must be >= kCtrlSlotCount
+// (a static_assert in controls.cpp enforces it). Bump if more slots are added.
+#define FAB_CTRL_MAX 96
+
 struct CtrlButton {
   bool learned = false;
   uint16_t id = 0;

@@ -497,12 +497,12 @@ void app_ctrl_load() {
   if (!strcmp(g_app.ctrlVin, g_app.vin) && g_app.ctrlVin[0]) return;
   std::string p = "/sd" + ctrl_path(g_app.vin);
   char* t = plat_read_file(p.c_str());
-  ctrl_parse(t, g_app.ctrl, 32);
+  ctrl_parse(t, g_app.ctrl, FAB_CTRL_MAX);
   free(t);
   snprintf(g_app.ctrlVin, sizeof(g_app.ctrlVin), "%s", g_app.vin);
 }
 static void ctrl_save() {
-  std::string t = ctrl_serialize(g_app.ctrl, 32);
+  std::string t = ctrl_serialize(g_app.ctrl, FAB_CTRL_MAX);
   plat_write_sd(ctrl_path(g_app.vin).c_str(), t.data(), t.size());
 }
 static bool ctrl_link_ok(bool learning) {

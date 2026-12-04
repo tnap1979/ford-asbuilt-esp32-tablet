@@ -4,22 +4,59 @@
 #include <string.h>
 
 const CtrlSlot kCtrlSlots[] = {
+    // Steering-wheel audio / phone / voice (SCCM 724 -> ACM/APIM)
     {"vol_up", "Volume +", "Audio"},        {"vol_dn", "Volume -", "Audio"},
     {"mute", "Mute", "Audio"},              {"seek_up", "Next / seek +", "Audio"},
     {"seek_dn", "Previous / seek -", "Audio"}, {"source", "Source / mode", "Audio"},
     {"phone_ans", "Phone answer", "Phone"}, {"phone_end", "Phone hang up", "Phone"},
     {"voice", "Voice command", "Phone"},
+    // Front-panel / FCIM (7A7) + APIM (7D0) hard keys
+    {"sync_home", "Home", "SYNC / FCIM"},   {"sync_back", "Back", "SYNC / FCIM"},
+    {"sync_audio", "Audio screen", "SYNC / FCIM"}, {"sync_phone", "Phone screen", "SYNC / FCIM"},
+    {"sync_nav", "Nav screen", "SYNC / FCIM"}, {"sync_apps", "Apps / settings", "SYNC / FCIM"},
+    {"sync_eject", "Eject", "SYNC / FCIM"},  {"sync_tune_up", "Tune / preset +", "SYNC / FCIM"},
+    {"sync_tune_dn", "Tune / preset -", "SYNC / FCIM"},
+    // Steering-wheel left menu / cluster (SCCM 724 -> IPC 720)
     {"menu_up", "Menu up", "Cluster menu"}, {"menu_dn", "Menu down", "Cluster menu"},
     {"menu_left", "Menu left", "Cluster menu"}, {"menu_right", "Menu right", "Cluster menu"},
-    {"menu_ok", "Menu OK", "Cluster menu"},
+    {"menu_ok", "Menu OK", "Cluster menu"}, {"menu_back", "Menu back", "Cluster menu"},
+    {"trip_reset", "Trip reset", "Cluster menu"},
+    // Climate (HVAC 733 / FCIM 7A7)
     {"temp_up", "Temperature +", "Climate"}, {"temp_dn", "Temperature -", "Climate"},
+    {"temp_up_r", "Temperature + (pass)", "Climate"}, {"temp_dn_r", "Temperature - (pass)", "Climate"},
     {"fan_up", "Fan +", "Climate"},         {"fan_dn", "Fan -", "Climate"},
     {"ac", "A/C on/off", "Climate"},        {"recirc", "Recirculate", "Climate"},
-    {"auto", "Climate AUTO", "Climate"},    {"defrost_f", "Front defrost", "Climate"},
-    {"defrost_r", "Rear defrost", "Climate"}, {"seat_l", "Heated seat left", "Climate"},
-    {"seat_r", "Heated seat right", "Climate"},
+    {"auto", "Climate AUTO", "Climate"},    {"climate_off", "Climate off", "Climate"},
+    {"dual", "Dual zone", "Climate"},       {"mode_cycle", "Air direction", "Climate"},
+    {"defrost_f", "Front defrost", "Climate"}, {"defrost_r", "Rear defrost / heated glass", "Climate"},
+    {"heat_seat_l", "Heated seat left", "Climate"}, {"heat_seat_r", "Heated seat right", "Climate"},
+    {"cool_seat_l", "Cooled seat left", "Climate"}, {"cool_seat_r", "Cooled seat right", "Climate"},
+    {"heat_wheel", "Heated steering wheel", "Climate"},
+    // Seats incl. memory (DSM 744)
+    {"seat_fwd", "Seat forward", "Seats"},  {"seat_back", "Seat back", "Seats"},
+    {"seat_up", "Seat up", "Seats"},        {"seat_down", "Seat down", "Seats"},
+    {"seat_recline_f", "Recline forward", "Seats"}, {"seat_recline_b", "Recline back", "Seats"},
+    {"lumbar_in", "Lumbar in", "Seats"},    {"lumbar_out", "Lumbar out", "Seats"},
+    {"mem_set", "Memory SET", "Seats"},     {"mem_1", "Memory 1", "Seats"},
+    {"mem_2", "Memory 2", "Seats"},         {"mem_3", "Memory 3", "Seats"},
+    // Windows (DDM 740 / PDM 741) - factory anti-pinch stays in the door module
+    {"win_dl_dn", "Driver window down", "Windows"}, {"win_dl_up", "Driver window up", "Windows"},
+    {"win_pf_dn", "Passenger down", "Windows"}, {"win_pf_up", "Passenger up", "Windows"},
+    {"win_rl_dn", "Rear-left down", "Windows"}, {"win_rl_up", "Rear-left up", "Windows"},
+    {"win_rr_dn", "Rear-right down", "Windows"}, {"win_rr_up", "Rear-right up", "Windows"},
+    {"win_all_dn", "All windows down", "Windows"}, {"win_all_up", "All windows up", "Windows"},
+    // Locks / mirrors (BCM 726 / door modules)
+    {"lock", "Lock", "Locks & mirrors"},    {"unlock", "Unlock", "Locks & mirrors"},
+    {"trunk", "Trunk / decklid", "Locks & mirrors"}, {"mirror_fold", "Fold mirrors", "Locks & mirrors"},
+    {"mirror_heat", "Mirror / glass heat", "Locks & mirrors"},
+    // Body outputs - mostly for bench-testing the BCM
+    {"dome", "Interior / dome light", "Body (bench)"}, {"hazard", "Hazards", "Body (bench)"},
+    {"horn_chirp", "Horn chirp", "Body (bench)"}, {"headlamp", "Headlamps on/off", "Body (bench)"},
+    {"wiper", "Wipers", "Body (bench)"},
 };
 const int kCtrlSlotCount = (int)(sizeof(kCtrlSlots) / sizeof(kCtrlSlots[0]));
+static_assert(sizeof(kCtrlSlots) / sizeof(kCtrlSlots[0]) <= FAB_CTRL_MAX,
+              "kCtrlSlots exceeds FAB_CTRL_MAX - bump FAB_CTRL_MAX in controls.h");
 
 int ctrl_slot_index(const char* key) {
   for (int i = 0; i < kCtrlSlotCount; i++) if (!strcmp(kCtrlSlots[i].key, key)) return i;

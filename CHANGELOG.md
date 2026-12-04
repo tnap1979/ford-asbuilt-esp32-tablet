@@ -7,6 +7,10 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1066 (Android app 1.0.1066)
+- Car controls: full HMI / body control set for bench testing and in-car use - 76 learnable buttons across Audio, Phone, SYNC/FCIM hard keys, Cluster menu, Climate (dual zone, cooled seats, heated wheel, air direction), Seats incl. 1/2/3 memory and SET (DSM), Windows per-door + all-up/all-down (factory anti-pinch stays in the door module), Locks/mirrors, and BCM body outputs (dome, hazards, horn chirp, headlamps, wipers). Comfort/body/HMI only - nothing propulsion, steering, braking or ADAS. Capacity raised to 96 buttons per car.
+- (Remote start is handled separately via a bus capture + the factory sequence, not the learn-a-button flow - coming in the next build with a dongle raw-logger.)
+
 ## 1065 + dongle 1.03 (Android app 1.0.1065)
 - Generic OBD adapters on all three devices alongside the FAB dongle: ELM327-compatible adapters (clones, OBDLink/STN, vLinker) over Bluetooth LE and WiFi on the tablet and portable, plus classic Bluetooth on the phone. Long as-built writes work on plain ELM327 chips (raw ISO-TP with flow control); STN chips use their native multi-frame mode. The adapter's address is remembered.
 - New Car controls page (tablet Tools, portable Tools, phone Tools): steering-wheel audio, phone, cluster-menu and climate buttons learned from your own car, then pressed from the screen through the dongle. Comfort controls only. Saved per VIN on the SD card / phone.

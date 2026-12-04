@@ -36,7 +36,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1065
+#define FW_BUILD 1066
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -249,7 +249,7 @@ struct AppState {
   std::shared_ptr<std::string> fixReport;   // last check/fix result (plain text)
   char fixSummary[128] = "";
   // Car controls (learned steering-wheel / audio / climate buttons), per VIN
-  CtrlButton ctrl[32];
+  CtrlButton ctrl[FAB_CTRL_MAX];
   char ctrlVin[18] = "";           // VIN the loaded set belongs to
   bool ctrlEnabled = false;        // button emulation switched on (dongle side too); off at connect
   char ctrlMsg[128] = "";
