@@ -471,7 +471,9 @@ static void fill_bt_popup() {
   int rssi = 0, mtu = 0;
   const bool ble = plat_bt_info(own, sizeof(own), peer, sizeof(peer), &rssi, &mtu);
   const bool linked = g_app.linkStatus == LinkStatus::Connected;
-  const char* kind = g_app.linkKind == LinkKind::BleDongle ? "Bluetooth LE dongle"
+  const char* kind = g_app.linkKind == LinkKind::ElmBle ? "Generic adapter (Bluetooth LE)"
+                   : g_app.linkKind == LinkKind::ElmWifi ? "Generic adapter (WiFi)"
+                   : g_app.linkKind == LinkKind::BleDongle ? "Bluetooth LE dongle"
                    : g_app.linkKind == LinkKind::WifiDongle ? "WiFi dongle"
                    : g_app.linkKind == LinkKind::DirectCan ? "Direct CAN cable"
                    : g_app.linkKind == LinkKind::None ? "None" : "Demo vehicle";

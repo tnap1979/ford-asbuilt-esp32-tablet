@@ -53,7 +53,7 @@ static const int BAR_H = 20;
 enum class Scr : uint8_t {
   Home, Vehicle, Modules, Module, Dtcs, DtcMod, Tools, AutoFix, Recipe, Tpms,
   TpmsRf, TpmsLearn, TpmsHeard, TpmsSensor, TpmsDiag,
-  Gauges, BattTest, Factory, Odometer, OdoEdit,
+  Gauges, BattTest, Factory, Odometer, OdoEdit, Controls, CtrlSlot,
   AbCats, AbFeats, AbFeat, AbLines, AbDigits, AbDigitVal,
   Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest, Wifi,
   Firmware, About, Confirm,
@@ -240,6 +240,11 @@ static void scr_home() {
   row(LV_SYMBOL_BLUETOOTH, up ? "Disconnect" : "Connect to dongle",
       [up]() { app_request(up ? JobKind::Disconnect : JobKind::Connect, up ? LinkKind::None : LinkKind::BleDongle); },
       link_text(), up ? C_GREEN : C_DIM);
+  if (!up) {
+    row(LV_SYMBOL_BLUETOOTH, "Generic OBD (BLE)", []() { app_request(JobKind::Connect, LinkKind::ElmBle); }, "ELM327");
+    row(LV_SYMBOL_WIFI, "Generic OBD (WiFi)", []() { app_request(JobKind::Connect, LinkKind::ElmWifi); }, "ELM327");
+    row(LV_SYMBOL_PLAY, "Demo car", []() { app_request(JobKind::Connect, LinkKind::Demo); });
+  }
   char v[40];
   snprintf(v, sizeof(v), "%s", g_app.vin[0] ? g_app.vin + 9 : "-");
   row(LV_SYMBOL_HOME, "Vehicle", []() { push(Scr::Vehicle); }, v);
@@ -652,6 +657,7 @@ static void scr_tools() {
       push(Scr::TpmsRf);
     }, tv, hc > 0 ? C_GREEN : C_GOLD);
   }
+  row(LV_SYMBOL_AUDIO, "Car controls", []() { push(Scr::Controls); });
   row(LV_SYMBOL_POWER, "TPMS On / Off & BCM", []() { push(Scr::Tpms); });
   row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
   row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
@@ -661,6 +667,47 @@ static void scr_tools() {
   row(LV_SYMBOL_SHUFFLE, "Factory comparison", []() { if (need_link()) app_factory_diff(); });
   row(LV_SYMBOL_OK, "Health report", []() { if (need_link()) app_health_report(); });
   row(LV_SYMBOL_FILE, "Reports", []() { push(Scr::Reports); });
+}
+
+// ---- Car controls (same as the tablet): press learned steering-wheel / audio / climate buttons.
+static bool s_ctrlLearn = false;
+static void scr_controls() {
+  back_row();
+  app_ctrl_load();
+  row(LV_SYMBOL_POWER, "Emulation", []() { app_ctrl_enable(!g_app.ctrlEnabled); },
+      g_app.ctrlEnabled ? "ON" : "OFF", g_app.ctrlEnabled ? C_GREEN : C_DIM);
+  row(LV_SYMBOL_EDIT, "Learn mode", []() { s_ctrlLearn = !s_ctrlLearn; ui_refresh(); },
+      s_ctrlLearn ? "ON" : "OFF", s_ctrlLearn ? C_GOLD : C_DIM);
+  if (g_app.ctrlMsg[0]) note(g_app.ctrlMsg, C_GOLD);
+  if (s_ctrlLearn) note("Pick a button, hands off for 2 s, then press it on the car 3 times. Needs the FAB dongle.");
+  const char* last = "";
+  for (int i = 0; i < kCtrlSlotCount; i++) {
+    if (strcmp(kCtrlSlots[i].group, last)) { last = kCtrlSlots[i].group; note(last, C_GOLD); }
+    const bool l = g_app.ctrl[i].learned;
+    row(l ? LV_SYMBOL_PLAY : LV_SYMBOL_MINUS, kCtrlSlots[i].label, [i]() {
+      if (s_ctrlLearn) push(Scr::CtrlSlot, i);
+      else if (g_app.ctrl[i].learned) app_ctrl_press(i);
+      else ui_toast("Not learned - turn Learn mode on");
+    }, l ? "" : "--", l ? C_GREEN : C_DIM);
+  }
+  note("Comfort controls only - nothing here steers, brakes or drives.");
+}
+static void scr_ctrl_slot() {
+  back_row();
+  const int i = top().arg;
+  if (i < 0 || i >= kCtrlSlotCount) return;
+  note(kCtrlSlots[i].label, C_GOLD, &lv_font_montserrat_20);
+  const CtrlButton& b = g_app.ctrl[i];
+  if (b.learned) {
+    char t[64];
+    snprintf(t, sizeof(t), "Learned: message %03X, %u bit%s", b.id, b.bits, b.bits == 1 ? "" : "s");
+    note(t);
+  }
+  row(LV_SYMBOL_REFRESH, b.learned ? "Learn again" : "Learn now", [i]() { app_ctrl_learn(i); });
+  if (b.learned) {
+    row(LV_SYMBOL_PLAY, "Test press", [i]() { app_ctrl_press(i); });
+    row(LV_SYMBOL_TRASH, "Forget", [i]() { app_ctrl_forget(i); back(); });
+  }
 }
 
 // ---- Odometer (same tool as the tablet): read the cluster mileage, or program it for a swap.
@@ -1519,6 +1566,8 @@ static const char* title_of(Scr s) {
     case Scr::TpmsDiag: return "CC1101 RF";
     case Scr::Gauges: return "Live";
     case Scr::Odometer: return "Odometer";
+    case Scr::Controls: return "Car Controls";
+    case Scr::CtrlSlot: return "Button";
     case Scr::AbCats: return "Settings";
     case Scr::AbFeats: return s_abCat.empty() ? "Changed" : "Settings";
     case Scr::AbFeat: return "Setting";
@@ -1579,6 +1628,8 @@ static void rebuild() {
     case Scr::TpmsDiag: scr_tpms_diag(); break;
     case Scr::Gauges: scr_gauges(); break;
     case Scr::Odometer: scr_odometer(); break;
+    case Scr::Controls: scr_controls(); break;
+    case Scr::CtrlSlot: scr_ctrl_slot(); break;
     case Scr::AbCats: scr_ab_cats(); break;
     case Scr::AbFeats: scr_ab_feats(); break;
     case Scr::AbFeat: scr_ab_feat(); break;

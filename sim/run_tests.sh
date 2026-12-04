@@ -19,3 +19,14 @@ g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Ilib/fab_core/
 g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Isrc/app -Ilib/fab_core/src \
   lib/fab_core/src/*.cpp sim/host_platform.cpp src/app/ab_explain.cpp sim/tests/test_explain.cpp -o .build/test_explain
 .build/test_explain
+
+# Generic ELM327-type adapters (ELM327, clone, OBDLink/STN) through the emulator on the demo car.
+g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Isrc/app -Ilib/fab_core/src -Ilib/fab_sim/src \
+  lib/fab_core/src/*.cpp lib/fab_sim/src/fake_ecu.cpp lib/fab_sim/src/fake_elm.cpp sim/host_platform.cpp \
+  sim/tests/test_elm.cpp -o .build/test_elm
+.build/test_elm
+
+# Car controls: learn pick logic, persistence, dongle wire format.
+g++ -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -Isrc/app -Ilib/fab_core/src \
+  lib/fab_core/src/*.cpp sim/host_platform.cpp src/app/controls.cpp sim/tests/test_controls.cpp -o .build/test_controls
+.build/test_controls

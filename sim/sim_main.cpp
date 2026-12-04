@@ -90,10 +90,13 @@ int plat_list_sd(const char*, const char*, char* out, size_t cap) { if (cap) out
 bool plat_time_str(char* out, size_t cap) { snprintf(out, cap, "2026-12-02 18:30"); return true; }
 bool plat_flag_get(const char*, bool def) { return def; }
 void plat_flag_set(const char*, bool) {}
+bool plat_kv_get(const char*, char*, size_t) { return false; }
+void plat_kv_set(const char*, const char*) {}
 bool plat_fw_check(FwManifest*, char* err, size_t cap) { snprintf(err, cap, "simulator"); return false; }
 bool plat_fw_download_tablet(const FwManifest&, void (*)(int, const char*), char* err, size_t cap) { snprintf(err, cap, "simulator"); return false; }
 void plat_fw_install_tablet() {}
 int plat_dongle_fota(uint8_t, char*, size_t) { return -1; }
+BridgeClient* plat_dongle_bridge() { return nullptr; }
 const char* plat_dongle_fw() { return ""; }
 void plat_wifi_info(WifiInfo* w) { snprintf(w->mode, sizeof(w->mode), "Station"); w->connected = true; snprintf(w->ssid, sizeof(w->ssid), "WestleaHouseW6");
   snprintf(w->ip, sizeof(w->ip), "10.10.107.246"); snprintf(w->mask, sizeof(w->mask), "255.255.255.0"); snprintf(w->gateway, sizeof(w->gateway), "10.10.107.1");
@@ -292,6 +295,11 @@ static int embed_script() {
   click("Edit digits by line"); shot("e37_ab_lines");
   click("01-01"); shot("e38_ab_digits");
   { lv_obj_t* f = lv_group_get_focused(lv_group_get_default()); (void)f; }
+  for (int k = 0; k < 8; k++) { ui_side_key(); pump(100); }
+  scroll_to("Tools"); click("Tools"); click("Car controls"); shot("e40_controls");
+  click("Learn mode"); scroll_to("Volume +"); click("Volume +"); shot("e41_ctrl_slot");
+  click("Learn now"); pump(100); shot("e42_ctrl_learned");
+  ui_side_key(); pump(100); click("Learn mode"); click("Emulation"); scroll_to("Volume +"); shot("e43_controls_on");
   return 0;
 }
 #endif
@@ -438,6 +446,12 @@ int main(int argc, char** argv) {
   g_app.fixSel = autofix_find("TPMS OFF"); g_app.fixLastApply = false; g_app.fixPending = 4;
   g_app.fixReport = std::make_shared<std::string>("AUTO-FIX: TPMS OFF\nMode: CHECK ONLY\n\n== BCM (726) ==\nFIX  BCM: tire pressure monitoring OFF\n       digit 2: 1 -> 0\n");
   ui_rebuild(); shot("29_tpms_toggle");
+  // Car controls: empty, learn two buttons on the demo car, emulation on.
+  g_app.toolSel = 18; ui_rebuild(); shot("30_controls_empty");
+  click("Learn buttons"); shot("31_controls_learn_mode");
+  app_ctrl_learn(ctrl_slot_index("vol_up")); app_ctrl_learn(ctrl_slot_index("temp_up")); app_ctrl_learn(ctrl_slot_index("menu_ok"));
+  ui_rebuild(); shot("32_controls_learned");
+  click("Done learning"); click("Turn emulation on"); app_ctrl_press(ctrl_slot_index("vol_up")); ui_rebuild(); shot("33_controls_on");
 
   return 0;
 }

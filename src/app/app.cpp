@@ -15,7 +15,26 @@ AbDb g_db;
 // shows exactly what the module answered (worker thread only).
 static std::string* s_traceCapture = nullptr;
 
+static void elm_load() {
+  char v[72];
+  if (plat_kv_get("elm_ssid", v, sizeof(v))) snprintf(g_app.elm.ssid, sizeof(g_app.elm.ssid), "%s", v);
+  if (plat_kv_get("elm_pass", v, sizeof(v))) snprintf(g_app.elm.pass, sizeof(g_app.elm.pass), "%s", v);
+  if (plat_kv_get("elm_host", v, sizeof(v)) && v[0]) snprintf(g_app.elm.host, sizeof(g_app.elm.host), "%s", v);
+  if (plat_kv_get("elm_port", v, sizeof(v)) && atoi(v) > 0) g_app.elm.port = (uint16_t)atoi(v);
+  if (plat_kv_get("elm_ble", v, sizeof(v))) snprintf(g_app.elm.bleAddr, sizeof(g_app.elm.bleAddr), "%s", v);
+}
+void app_elm_save() {
+  char p[8];
+  snprintf(p, sizeof(p), "%u", (unsigned)g_app.elm.port);
+  plat_kv_set("elm_ssid", g_app.elm.ssid);
+  plat_kv_set("elm_pass", g_app.elm.pass);
+  plat_kv_set("elm_host", g_app.elm.host);
+  plat_kv_set("elm_port", p);
+  plat_kv_set("elm_ble", g_app.elm.bleAddr);
+}
+
 void app_init() {
+  elm_load();
   // Route every UDS transaction into the diagnostic log (no-op until fab_log_init()).
   uds_set_trace([](const char* line) {
     fab_log(LogLvl::Info, "UDS", "%s", line);
@@ -471,6 +490,74 @@ void app_tpms_probe() {
   fw_start(JobKind::TpmsProbe, "Reading tire pressures from the body module...");
 }
 
+// ------------------------------------------------------------------ car controls
+static std::string ctrl_path(const char* vin) { return std::string("/config/controls_") + (vin[0] ? vin : "NOVIN") + ".txt"; }
+
+void app_ctrl_load() {
+  if (!strcmp(g_app.ctrlVin, g_app.vin) && g_app.ctrlVin[0]) return;
+  std::string p = "/sd" + ctrl_path(g_app.vin);
+  char* t = plat_read_file(p.c_str());
+  ctrl_parse(t, g_app.ctrl, 32);
+  free(t);
+  snprintf(g_app.ctrlVin, sizeof(g_app.ctrlVin), "%s", g_app.vin);
+}
+static void ctrl_save() {
+  std::string t = ctrl_serialize(g_app.ctrl, 32);
+  plat_write_sd(ctrl_path(g_app.vin).c_str(), t.data(), t.size());
+}
+static bool ctrl_link_ok(bool learning) {
+  if (g_app.busy) { ui_toast("Busy, please wait"); return false; }
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the car first", true); return false; }
+  if (g_app.linkKind == LinkKind::Demo) return true;
+  if (!link_is_our_dongle(g_app.linkKind)) {
+    ui_toast(learning ? "Learning buttons needs the FAB dongle (generic adapters can't listen to the bus)"
+                      : "Button emulation needs the FAB dongle", true);
+    return false;
+  }
+  return true;
+}
+void app_ctrl_learn(int slot) {
+  if (slot < 0 || slot >= kCtrlSlotCount || !ctrl_link_ok(true)) return;
+  app_ctrl_load();
+  Job job;
+  job.kind = JobKind::CtrlLearn;
+  job.ctrlSlot = slot;
+  g_app.busy = true;
+  g_app.busyPct = 0;
+  snprintf(g_app.busyText, sizeof(g_app.busyText), "Learning %s...", kCtrlSlots[slot].label);
+  plat_inhibit_sleep(true);
+  ui_busy_changed();
+  plat_enqueue(job);
+}
+void app_ctrl_press(int slot) {
+  if (slot < 0 || slot >= kCtrlSlotCount) return;
+  app_ctrl_load();
+  if (!g_app.ctrl[slot].learned) { ui_toast("Not learned yet - long-press / Learn it first", true); return; }
+  if (!g_app.ctrlEnabled) { ui_toast("Turn on button emulation first", true); return; }
+  if (g_app.busy) return;   // presses are quick; just skip while another job runs
+  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the car first", true); return; }
+  Job job;
+  job.kind = JobKind::CtrlPress;
+  job.ctrlSlot = slot;
+  job.ctrlBtn = g_app.ctrl[slot];
+  plat_enqueue(job);
+}
+void app_ctrl_enable(bool on) {
+  if (on && !ctrl_link_ok(false)) return;
+  if (!on && g_app.linkStatus != LinkStatus::Connected) { g_app.ctrlEnabled = false; ui_refresh(); return; }
+  Job job;
+  job.kind = JobKind::CtrlMode;
+  job.ctrlOn = on;
+  plat_enqueue(job);
+}
+void app_ctrl_forget(int slot) {
+  if (slot < 0 || slot >= kCtrlSlotCount) return;
+  app_ctrl_load();
+  g_app.ctrl[slot] = CtrlButton();
+  ctrl_save();
+  ui_refresh();
+}
+
 void app_autofix(int idx, bool apply) {
   if (idx < 0 || idx >= kFixRecipeCount) return;
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
@@ -752,7 +839,7 @@ void app_run_job(const Job& job) {
   LOGI("JOB", "run kind=%d addr=%03X link=%d", (int)job.kind, job.addr, (int)job.link);
   switch (job.kind) {
     case JobKind::Connect: {
-      char detail[64] = "";
+      char detail[96] = "";
       const bool quiet = job.modeOn;
       if (!quiet) post_progress(10, "Connecting...", nullptr);
       bool ok = plat_link_connect(job.link, job.kbps, detail, sizeof(detail));
@@ -795,8 +882,9 @@ void app_run_job(const Job& job) {
       finish([d, kind, autoScan, haveVin, v, found, benchKnown, benchOn]() {
         g_app.linkKind = kind;
         g_app.linkStatus = LinkStatus::Connected;
+        g_app.ctrlEnabled = false;   // the dongle resets button emulation on every new session
         snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "%s", d.c_str());
-        g_app.set.lastLink = kind;
+        if (!link_is_generic(kind)) g_app.set.lastLink = kind;
         g_app.dongleBenchKnown = benchKnown;
         g_app.dongleBench = benchOn;
         if (autoScan) {
@@ -1413,6 +1501,92 @@ void app_run_job(const Job& job) {
         snprintf(g_app.frMsg, sizeof(g_app.frMsg), "%s", msg.c_str());
         if (!ps.empty()) snprintf(g_app.lastReportPath, sizeof(g_app.lastReportPath), "%s", ps.c_str());
         ui_toast(msg.c_str(), bad);
+      });
+      break;
+    }
+    case JobKind::CtrlMode: {
+      BridgeClient* b = plat_dongle_bridge();
+      bool res = false, ok = g_app.linkKind == LinkKind::Demo ? (res = job.ctrlOn, true) : (b && b->buttonMode(job.ctrlOn, true, &res));
+      finish([ok, res]() {
+        g_app.ctrlEnabled = ok && res;
+        if (!ok) ui_toast("The dongle didn't answer - update it to v1.03 or newer", true);
+        else ui_toast(res ? "Button emulation ON - the dongle may now send learned buttons" : "Button emulation off");
+      });
+      break;
+    }
+    case JobKind::CtrlPress: {
+      const CtrlButton& c = job.ctrlBtn;
+      int r = 0;
+      if (g_app.linkKind != LinkKind::Demo) {
+        BridgeClient* b = plat_dongle_bridge();
+        uint32_t reps = 250 / (c.intervalMs ? c.intervalMs : 100);   // hold ~250 ms like a real press
+        if (reps < 3) reps = 3;
+        if (reps > 20) reps = 20;
+        r = b ? b->sendButton(c.id, c.mask, c.value, (uint8_t)reps, c.intervalMs) : -1;
+      }
+      fab_log(LogLvl::Info, "CTRL", "press %s -> id %03X result %d", kCtrlSlots[job.ctrlSlot].key, c.id, r);
+      if (r != 0) {
+        plat_post_ui([r]() {
+          if (r == 1) { g_app.ctrlEnabled = false; ui_toast("Button emulation is off on the dongle - turn it on again", true); }
+          else ui_toast("The dongle couldn't send that button", true);
+          ui_refresh();
+        });
+      }
+      break;
+    }
+    case JobKind::CtrlLearn: {
+      const int slot = job.ctrlSlot;
+      const char* label = kCtrlSlots[slot].label;
+      BridgeClient* b = plat_dongle_bridge();
+      const bool demo = g_app.linkKind == LinkKind::Demo;
+      char msg[128] = "";
+      CtrlButton got;
+      bool ok = false;
+      if (!demo && !b) { snprintf(msg, sizeof(msg), "Not connected to the FAB dongle"); }
+      else {
+        post_progress(10, "Hands off every control for 2 seconds...", nullptr);
+        if (!demo && !b->learnStart(1, 2000)) snprintf(msg, sizeof(msg), "The dongle didn't answer - update it to v1.03 or newer");
+        else {
+          fab_delay_ms(2200);
+          if (!demo && !b->learnStart(2, 5000)) snprintf(msg, sizeof(msg), "The dongle stopped answering");
+          else {
+            for (int sec = 5; sec > 0; sec--) {
+              char t[96];
+              snprintf(t, sizeof(t), "NOW press %s 3 times (%d s)", label, sec);
+              post_progress(20 + (5 - sec) * 15, t, nullptr);
+              fab_delay_ms(1000);
+            }
+            fab_delay_ms(250);
+            LearnHit hits[24];
+            int n = 0;
+            if (demo) {   // simulated car: pretend the press flipped one bit of a made-up message
+              n = 1;
+              hits[0] = LearnHit();
+              hits[0].id = (uint16_t)(0x2A0 + slot);
+              hits[0].count = 50;
+              hits[0].mask[1] = (uint8_t)(1 << (slot % 8));
+              hits[0].alt[1] = hits[0].mask[1];
+            } else {
+              uint8_t ph = 0;
+              n = b->learnFetch(hits, 24, &ph);
+            }
+            if (n < 0) snprintf(msg, sizeof(msg), "Couldn't read the capture from the dongle");
+            else {
+              ok = ctrl_pick(hits, n, 5000, got, msg, sizeof(msg));
+              for (int i = 0; i < n && i < 6; i++)
+                fab_log(LogLvl::Info, "CTRL", "learn %s hit %03X count %u", kCtrlSlots[slot].key, hits[i].id, hits[i].count);
+            }
+          }
+        }
+      }
+      std::string m = msg;
+      finish([ok, got, slot, m, demo]() {
+        if (ok) {
+          g_app.ctrl[slot] = got;
+          ctrl_save();
+        }
+        snprintf(g_app.ctrlMsg, sizeof(g_app.ctrlMsg), "%s: %s%s", kCtrlSlots[slot].label, m.c_str(), demo && ok ? " (demo car)" : "");
+        ui_toast(g_app.ctrlMsg, !ok);
       });
       break;
     }

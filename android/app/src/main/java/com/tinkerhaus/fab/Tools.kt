@@ -48,7 +48,7 @@ import java.net.URL
 private fun act(cmd: String, arg: String = "") { FabNative.action(cmd, arg) }
 
 private val toolList = listOf(
-    "autofix" to "Auto-Fix", "tpms" to "TPMS on / off", "tires" to "Tire pressures (BCM)",
+    "controls" to "Car controls", "autofix" to "Auto-Fix", "tpms" to "TPMS on / off", "tires" to "Tire pressures (BCM)",
     "factory" to "Factory restore", "compare" to "Factory comparison", "health" to "Health report",
     "odo" to "Odometer", "live" to "Live gauges", "perf" to "Performance timer", "batt" to "Battery tests",
     "swap" to "Module swap assistant", "pats" to "Keys / PATS info", "files" to "Reports & files",
@@ -57,6 +57,7 @@ private val toolList = listOf(
 fun toolTitle(id: String) = toolList.firstOrNull { it.first == id }?.second ?: id
 
 private val toolSubs = mapOf(
+    "controls" to "Steering-wheel, volume and climate buttons, learned from your car",
     "autofix" to "One-button fixes (parking sensors, ...)", "tpms" to "Turn tire monitoring off for wheels without sensors",
     "tires" to "Read the 4 pressures the car last received", "factory" to "Put every module back to factory (VIN-checked)",
     "compare" to "Every setting that differs from factory, explained", "health" to "Modules, codes, backups, odometer in one report",
@@ -83,6 +84,7 @@ fun ToolScreen(id: String, st: JSONObject, nav: Nav) {
     val connected = st.o("link").s("status") == "connected"
     val idle = !st.b("busy")
     when (id) {
+        "controls" -> ControlsTool(st, connected, idle)
         "autofix" -> AutoFixTool(st, connected && idle)
         "tpms" -> TpmsTool(st, connected && idle)
         "tires" -> TiresTool(st, connected && idle)
@@ -255,6 +257,58 @@ private fun HealthTool(st: JSONObject, ok: Boolean, nav: Nav) = Scroll {
             if (st.s("lastReport").isNotEmpty()) GhostButton("Open last report") { nav.go("file:" + st.s("lastReport")) }
         }
         if (st.s("healthSummary").isNotEmpty()) Text(st.s("healthSummary"), color = Gold)
+    }
+}
+
+// ---------------------------------------------------------------- Car controls
+@Composable
+private fun ControlsTool(st: JSONObject, connected: Boolean, idle: Boolean) {
+    LaunchedEffect(Unit) { act("ctrlLoad") }
+    val c = st.o("ctrl")
+    val on = c.b("on")
+    var learn by remember { mutableStateOf(false) }
+    var pick by remember { mutableStateOf(-1) }
+    val slots = c.optJSONArray("slots")
+    val list = (0 until (slots?.length() ?: 0)).map { slots!!.getJSONObject(it) }
+    Scroll {
+        NeedLink(connected)
+        Section("Car controls") {
+            Note(if (learn) "LEARN MODE: tap a button, keep hands off everything for 2 seconds, then press that button on the car 3 times when asked. Needs the FAB dongle, ignition ON."
+                 else "${list.count { it.b("learned") }} of ${list.size} learned. Turn emulation on, then tap a gold button to press it. Comfort controls only - nothing here steers, brakes or drives.")
+            if (c.s("msg").isNotEmpty()) Text(c.s("msg"), color = Gold)
+            Buttons {
+                if (on) GoldButton("Emulation ON", enabled = connected) { act("ctrlEnable", "0") }
+                else GhostButton("Turn emulation on", enabled = connected && idle) { act("ctrlEnable", "1") }
+                if (learn) GoldButton("Done learning") { learn = false } else GhostButton("Learn buttons") { learn = true }
+            }
+        }
+        list.groupBy { it.s("group") }.forEach { (g, items) ->
+            Section(g) {
+                Buttons {
+                    items.forEach { b ->
+                        val i = b.i("i")
+                        val l = b.b("learned")
+                        if (learn) GhostButton(b.s("label") + if (l) "  ✓" else "", enabled = connected && idle) { pick = i }
+                        else if (l) GoldButton(b.s("label"), enabled = connected && on) { act("ctrlPress", i.toString()) }
+                        else GhostButton(b.s("label"), enabled = false) {}
+                    }
+                }
+            }
+        }
+    }
+    if (pick >= 0) {
+        val b = list.getOrNull(pick)
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pick = -1 },
+            title = { Text(b?.s("label") ?: "") },
+            text = { Text(if (b?.b("learned") == true) "Learned: message ${b.s("id")}, ${b.i("bits")} bit(s)." else "Not learned yet.") },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { act("ctrlLearn", pick.toString()); pick = -1 }) { Text(if (b?.b("learned") == true) "Learn again" else "Learn now") } },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { if (b?.b("learned") == true) act("ctrlForget", pick.toString()); pick = -1 }) {
+                    Text(if (b?.b("learned") == true) "Forget" else "Cancel")
+                }
+            },
+        )
     }
 }
 

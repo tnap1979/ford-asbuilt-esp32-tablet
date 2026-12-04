@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v1.02 [SAFE + DUAL CAN + OLED + FOTA + POWER]"
+#define FIRMWARE_VERSION     "v1.03 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -618,8 +618,73 @@ static void send_c2_media_frames(bool send_text = true) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Button learning + playback (v1.03). For the apps' "Car controls" page: learn which CAN
+// message + bits a steering-wheel / audio / climate button changes, then replay it.
+//   LEARN phase 1 (baseline): note every bit that changes with nobody touching anything
+//     (counters, checksums, sensor values) = noise, per message ID.
+//   LEARN phase 2 (press): the user presses the real button; record bits that change beyond
+//     the noise, and the frame as it looked while pressed.
+//   TX: only when button emulation is ON (off at every boot, separate from bench mode).
+//     Takes the latest live frame for the ID (keeps counters right), sets only the
+//     button's bits, sends it `repeat` times at the message's own interval.
+#define LEARN_MAX_IDS 128
+struct LearnSlot { uint16_t id; uint8_t dlc; uint8_t first[8]; uint8_t noise[8]; uint8_t mask[8]; uint8_t alt[8]; uint16_t count; bool used; };
+static LearnSlot g_learn[LEARN_MAX_IDS];
+static volatile uint8_t g_learn_phase = 0;      // 0 idle, 1 baseline, 2 press
+static uint32_t g_learn_until = 0, g_learn_start = 0, g_learn_len = 0;
+static volatile bool g_btn_enabled = false;     // button emulation: OFF at boot
+struct LiveSnap { uint16_t id; uint8_t data[8]; uint8_t dlc; uint32_t ms; };
+static LiveSnap g_btx_live = {};
+static struct { bool active; uint16_t id; uint8_t mask[8], value[8]; uint8_t left; uint16_t interval; uint32_t next, start; } g_btx = {};
+
+static LearnSlot* learn_slot(uint16_t id, bool create) {
+    for (int i = 0; i < LEARN_MAX_IDS; i++) if (g_learn[i].used && g_learn[i].id == id) return &g_learn[i];
+    if (!create) return nullptr;
+    for (int i = 0; i < LEARN_MAX_IDS; i++) if (!g_learn[i].used) { memset(&g_learn[i], 0, sizeof(LearnSlot)); g_learn[i].used = true; g_learn[i].id = id; return &g_learn[i]; }
+    return nullptr;
+}
+static void learn_feed(const twai_message_t& rx, uint32_t now) {
+    if (rx.extd || rx.identifier > 0x7FF || rx.identifier >= 0x700) return;   // skip diagnostics
+    if (g_learn_phase && (int32_t)(now - g_learn_until) >= 0) { g_learn_phase = 0; return; }
+    LearnSlot* s = learn_slot((uint16_t)rx.identifier, g_learn_phase == 1);
+    if (!s) return;
+    const uint8_t n = rx.data_length_code > 8 ? 8 : rx.data_length_code;
+    if (!s->count) { memcpy(s->first, rx.data, n); s->dlc = n; }
+    s->count++;
+    for (int b = 0; b < n; b++) {
+        uint8_t d = (uint8_t)(rx.data[b] ^ s->first[b]);
+        if (g_learn_phase == 1) s->noise[b] |= d;
+        else {
+            d &= (uint8_t)~s->noise[b];
+            if (d) { s->mask[b] |= d; memcpy(s->alt, rx.data, n); }
+        }
+    }
+}
+static void btx_service(const twai_message_t* rx, uint32_t now) {
+    if (rx && g_btx.active && rx->identifier == g_btx.id) {
+        g_btx_live.id = (uint16_t)rx->identifier;
+        memcpy(g_btx_live.data, rx->data, 8);
+        g_btx_live.dlc = rx->data_length_code;
+        g_btx_live.ms = now;
+    }
+    if (!g_btx.active || !g_btn_enabled || !g_twai_ok || g_ota_active) { if (!g_btn_enabled) g_btx.active = false; return; }
+    if ((int32_t)(now - g_btx.next) < 0) return;
+    twai_message_t m = {};
+    m.identifier = g_btx.id;
+    m.data_length_code = (g_btx_live.id == g_btx.id && g_btx_live.dlc) ? g_btx_live.dlc : 8;
+    for (int b = 0; b < 8; b++) {
+        uint8_t base = (g_btx_live.id == g_btx.id) ? g_btx_live.data[b] : 0;
+        m.data[b] = (uint8_t)((base & ~g_btx.mask[b]) | (g_btx.value[b] & g_btx.mask[b]));
+    }
+    if (twai_transmit(&m, 0) == ESP_OK) g_can_tx_count++; else g_can_tx_drop++;
+    if (--g_btx.left == 0) g_btx.active = false;
+    g_btx.next = now + g_btx.interval;
+}
+
 static void service_twai(uint32_t now) {
     if (!g_twai_ok) return;
+    if (g_btx.active) btx_service(nullptr, now);   // timed button frames
 
     // Drain RX FIFO: Catch genuine cluster responses (Odo 0x430, Fuel 0x434, Chime 0x225, NM 0x591, UDS 0x728)
     twai_message_t rx;
@@ -634,6 +699,8 @@ static void service_twai(uint32_t now) {
         entry.timestamp_ms = now;
         g_can_rx_log_head = (g_can_rx_log_head + 1) % CAN_RX_LOG_CAPACITY;
         if (g_can_rx_log_count < CAN_RX_LOG_CAPACITY) g_can_rx_log_count++;
+        if (g_learn_phase) learn_feed(rx, now);
+        if (g_btx.active) btx_service(&rx, now);
 
         if (rx.identifier == g_uds_rx_id) {
             g_can_rx_count++;
@@ -3146,7 +3213,8 @@ static void handle_api_odometer() {
 static const char* FABBR_SVC = "fab10001-5a3e-4c1b-9f0d-6f0a7c2e1b01";
 static const char* FABBR_RXC = "fab10002-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // tablet -> dongle (write)
 static const char* FABBR_TXC = "fab10003-5a3e-4c1b-9f0d-6f0a7c2e1b01"; // dongle -> tablet (notify)
-enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05, FABBR_FOTA = 0x06, FABBR_BATT = 0x07 };
+enum { FABBR_HELLO = 0x01, FABBR_CANCFG = 0x02, FABBR_UDS = 0x03, FABBR_MODE = 0x04, FABBR_STATUS = 0x05, FABBR_FOTA = 0x06, FABBR_BATT = 0x07,
+       FABBR_LEARN = 0x08, FABBR_BTNMODE = 0x09, FABBR_TX = 0x0A };
 
 static uint8_t fabbr_crc8(const uint8_t* d, size_t n) {
     uint8_t c = 0;
@@ -3285,7 +3353,9 @@ static void fabbr_serve() {
     if (type == FABBR_HELLO) {
         g_ble_is_fab = true;
         g_fab_kind = (len >= 1 && (pl[0] == 2 || pl[0] == 3)) ? pl[0] : 1;
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 2;            // firmware 1.02
+        g_btn_enabled = false;   // a new session never inherits button emulation
+        g_btx.active = false;
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 3;            // firmware 1.03
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3365,6 +3435,86 @@ static void fabbr_serve() {
         p[9] = g_fota_state;
         p[10] = g_fota_pct;
         fabbr_notify(out, fabbr_build(FABBR_STATUS | 0x80, seq, p, 11, out));
+        return;
+    }
+    if (type == FABBR_LEARN) {
+        // {1, msLo, msHi} start baseline capture; {2, msLo, msHi} start press capture;
+        // {3} fetch -> {phaseNow, n, n x [idLo,idHi, count(2), dlc, first[8], alt[8], mask[8]]}
+        //   (press results only: IDs whose bits changed beyond the baseline noise, fewest changed bits first)
+        const uint8_t cmd = len ? pl[0] : 3;
+        const uint32_t now = millis();
+        if (cmd == 1 || cmd == 2) {
+            uint16_t ms = len >= 3 ? (uint16_t)(pl[1] | (pl[2] << 8)) : 2000;
+            if (ms < 300) ms = 300;
+            if (ms > 15000) ms = 15000;
+            if (cmd == 1) memset(g_learn, 0, sizeof(g_learn));
+            else for (int i = 0; i < LEARN_MAX_IDS; i++) if (g_learn[i].used) {   // keep noise, reset the rest
+                g_learn[i].count = 0; memset(g_learn[i].mask, 0, 8); memset(g_learn[i].alt, 0, 8);
+            }
+            g_learn_start = now; g_learn_len = ms; g_learn_until = now + ms;
+            g_learn_phase = cmd;
+            p[0] = 0;
+            fabbr_notify(out, fabbr_build(FABBR_LEARN | 0x80, seq, p, 1, out));
+            return;
+        }
+        if ((int32_t)(now - g_learn_until) >= 0) g_learn_phase = 0;
+        p[0] = g_learn_phase;
+        // collect IDs with changed bits, fewest bits first (buttons flip 1-4 bits; noise flips many)
+        int order[LEARN_MAX_IDS], bits[LEARN_MAX_IDS], n = 0;
+        for (int i = 0; i < LEARN_MAX_IDS; i++) {
+            if (!g_learn[i].used) continue;
+            int c = 0;
+            for (int b = 0; b < 8; b++) c += __builtin_popcount(g_learn[i].mask[b]);
+            if (c) { order[n] = i; bits[n] = c; n++; }
+        }
+        for (int a = 1; a < n; a++) for (int b = a; b > 0 && bits[b] < bits[b - 1]; b--) {
+            int t = bits[b]; bits[b] = bits[b - 1]; bits[b - 1] = t; t = order[b]; order[b] = order[b - 1]; order[b - 1] = t;
+        }
+        const int maxN = (FABBR_MAXPL - 2) / 29;
+        if (n > maxN) n = maxN;
+        p[1] = (uint8_t)n;
+        size_t o = 2;
+        for (int k = 0; k < n; k++) {
+            const LearnSlot& L = g_learn[order[k]];
+            p[o++] = (uint8_t)L.id; p[o++] = (uint8_t)(L.id >> 8);
+            p[o++] = (uint8_t)L.count; p[o++] = (uint8_t)(L.count >> 8);
+            p[o++] = L.dlc;
+            memcpy(p + o, L.first, 8); o += 8;
+            memcpy(p + o, L.alt, 8); o += 8;
+            memcpy(p + o, L.mask, 8); o += 8;
+        }
+        fabbr_notify(out, fabbr_build(FABBR_LEARN | 0x80, seq, p, o, out));
+        return;
+    }
+    if (type == FABBR_BTNMODE) {
+        // {on} set, {} query -> {enabled}. Off at every boot; separate from bench simulation.
+        if (len >= 1) {
+            g_btn_enabled = pl[0] != 0;
+            if (!g_btn_enabled) g_btx.active = false;
+            Serial.printf("[SAFETY] Button emulation %s\n", g_btn_enabled ? "ENABLED by the app" : "disabled");
+        }
+        p[0] = g_btn_enabled ? 1 : 0;
+        fabbr_notify(out, fabbr_build(FABBR_BTNMODE | 0x80, seq, p, 1, out));
+        return;
+    }
+    if (type == FABBR_TX) {
+        // {idLo,idHi, mask[8], value[8], repeat, intLo, intHi} -> {0 ok | 1 emulation off | 2 bad request}
+        if (len < 21) { p[0] = 2; fabbr_notify(out, fabbr_build(FABBR_TX | 0x80, seq, p, 1, out)); return; }
+        uint16_t id = (uint16_t)(pl[0] | (pl[1] << 8));
+        if (!g_btn_enabled) { p[0] = 1; fabbr_notify(out, fabbr_build(FABBR_TX | 0x80, seq, p, 1, out)); return; }
+        if (id >= 0x700 || id == 0) { p[0] = 2; fabbr_notify(out, fabbr_build(FABBR_TX | 0x80, seq, p, 1, out)); return; }
+        g_btx.id = id;
+        memcpy(g_btx.mask, pl + 2, 8);
+        memcpy(g_btx.value, pl + 10, 8);
+        g_btx.left = pl[18] ? (pl[18] > 40 ? 40 : pl[18]) : 1;
+        uint16_t iv = (uint16_t)(pl[19] | (pl[20] << 8));
+        g_btx.interval = iv < 10 ? 10 : (iv > 1000 ? 1000 : iv);
+        // wait up to one interval for a live copy of the message so counters stay right
+        g_btx.start = millis();
+        g_btx.next = g_btx.start + (g_btx_live.id == id && millis() - g_btx_live.ms < 2000 ? 0 : g_btx.interval);
+        g_btx.active = true;
+        p[0] = 0;
+        fabbr_notify(out, fabbr_build(FABBR_TX | 0x80, seq, p, 1, out));
         return;
     }
     if (type == FABBR_UDS) {

@@ -130,6 +130,60 @@ bool BridgeClient::batt(uint8_t cmd, BridgeBatt& b) {
   return true;
 }
 
+int bridge_parse_learn(const uint8_t* p, size_t n, LearnHit* out, int cap, uint8_t* phaseNow) {
+  if (n < 2) return -1;
+  if (phaseNow) *phaseNow = p[0];
+  int cnt = p[1];
+  size_t o = 2;
+  int k = 0;
+  for (int i = 0; i < cnt; i++) {
+    if (o + 29 > n) return -1;
+    if (k < cap) {
+      LearnHit& h = out[k++];
+      h.id = (uint16_t)(p[o] | (p[o + 1] << 8));
+      h.count = (uint16_t)(p[o + 2] | (p[o + 3] << 8));
+      h.dlc = p[o + 4];
+      memcpy(h.first, p + o + 5, 8);
+      memcpy(h.alt, p + o + 13, 8);
+      memcpy(h.mask, p + o + 21, 8);
+    }
+    o += 29;
+  }
+  return k;
+}
+
+bool BridgeClient::learnStart(uint8_t phase, uint16_t ms) {
+  uint8_t p[3] = {phase, (uint8_t)ms, (uint8_t)(ms >> 8)};
+  int n = exchange(BR_LEARN, p, 3, 2000);
+  return n >= 1 && parser_.payload[0] == 0;
+}
+
+int BridgeClient::learnFetch(LearnHit* out, int cap, uint8_t* phaseNow) {
+  uint8_t p[1] = {3};
+  int n = exchange(BR_LEARN, p, 1, 3000);
+  if (n < 2) return -1;
+  return bridge_parse_learn(parser_.payload, (size_t)n, out, cap, phaseNow);
+}
+
+bool BridgeClient::buttonMode(bool on, bool set, bool* result) {
+  uint8_t p[1] = {(uint8_t)(on ? 1 : 0)};
+  int n = exchange(BR_BTNMODE, p, set ? 1 : 0, 1500);
+  if (n < 1) return false;
+  if (result) *result = parser_.payload[0] != 0;
+  return true;
+}
+
+int BridgeClient::sendButton(uint16_t id, const uint8_t mask[8], const uint8_t value[8], uint8_t repeat, uint16_t intervalMs) {
+  uint8_t p[21];
+  p[0] = (uint8_t)id; p[1] = (uint8_t)(id >> 8);
+  memcpy(p + 2, mask, 8);
+  memcpy(p + 10, value, 8);
+  p[18] = repeat;
+  p[19] = (uint8_t)intervalMs; p[20] = (uint8_t)(intervalMs >> 8);
+  int n = exchange(BR_TX, p, sizeof(p), 1500);
+  return n >= 1 ? parser_.payload[0] : -1;
+}
+
 int BridgeClient::fota(uint8_t cmd, char* text, size_t cap) {
   uint8_t p[1] = {cmd};
   int n = exchange(BR_FOTA, p, 1, cmd == 2 ? 20000 : 15000);   // dongle does an HTTPS fetch first

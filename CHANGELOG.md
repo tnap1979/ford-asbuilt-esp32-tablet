@@ -7,6 +7,11 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1065 + dongle 1.03 (Android app 1.0.1065)
+- Generic OBD adapters on all three devices alongside the FAB dongle: ELM327-compatible adapters (clones, OBDLink/STN, vLinker) over Bluetooth LE and WiFi on the tablet and portable, plus classic Bluetooth on the phone. Long as-built writes work on plain ELM327 chips (raw ISO-TP with flow control); STN chips use their native multi-frame mode. The adapter's address is remembered.
+- New Car controls page (tablet Tools, portable Tools, phone Tools): steering-wheel audio, phone, cluster-menu and climate buttons learned from your own car, then pressed from the screen through the dongle. Comfort controls only. Saved per VIN on the SD card / phone.
+- Dongle v1.03: listen-and-learn capture (baseline noise vs press), button emulation mode (off at every power-up and reconnect), and button send that copies the car's live message and changes only the learned bits.
+
 ## 1064 (Android app 1.0.1064)
 - Plain-words as-built editing on all three devices, from one shared explainer (src/app/ab_explain): Ford shorthand in setting names is spelled out, every setting gets a short explanation (on/off switch, "is this fitted", number, or a choice; where it lives as line + digit numbers; what it is now and what it was when read), and every digit of every line can be changed on its own with the setting it belongs to shown.
 - Portable: new as-built editor for the knob - Settings by name (categories -> settings -> choices in words, Explain, Put back, Set digits by hand), Edit digits by line (walk digits with the knob, meaning shown live), Write / Undo / Save backup / Read again.

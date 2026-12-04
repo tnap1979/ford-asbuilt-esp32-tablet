@@ -53,6 +53,7 @@ private fun act(cmd: String, arg: String = "") { FabNative.action(cmd, arg) }
 @Composable
 fun CarScreen(st: JSONObject, nav: Nav, permsOk: Boolean, askPerms: () -> Unit, onAsBuilt: () -> Unit = {}) {
     var typeVin by remember { mutableStateOf(false) }
+    var editElm by remember { mutableStateOf(false) }
     val link = st.o("link")
     val connected = link.s("status") == "connected"
     LazyColumn(Modifier.fillMaxSize()) {
@@ -65,7 +66,7 @@ fun CarScreen(st: JSONObject, nav: Nav, permsOk: Boolean, askPerms: () -> Unit, 
         item {
             Section("Dongle link") {
                 Kv("Status", when (link.s("status")) {
-                    "connected" -> if (link.i("kind") == 4) "Demo car (simulated)" else "Connected"
+                    "connected" -> when (link.i("kind")) { 4 -> "Demo car (simulated)"; 5, 6, 7 -> "Connected - generic adapter"; else -> "Connected" }
                     "connecting" -> "Connecting..."
                     "error" -> "Failed"
                     else -> if (link.b("auto")) "Searching for the dongle..." else "Not connected"
@@ -77,6 +78,18 @@ fun CarScreen(st: JSONObject, nav: Nav, permsOk: Boolean, askPerms: () -> Unit, 
                     if (!connected) GhostButton("Try the demo car", enabled = !st.b("busy")) { act("demo") }
                 }
                 if (!connected) Note("The dongle shows FAB PHONE on its screen when this app is connected.")
+            }
+        }
+        if (!connected) item {
+            Section("Other OBD adapters") {
+                Note("No FAB dongle with you? Most ELM327-type adapters work too (OBDLink, Vgate, Veepeak, the cheap blue ones): reading, scanning, codes, as-built, Auto-Fix and reports on the main CAN bus. Battery tests and button learning need the FAB dongle.")
+                Buttons {
+                    GhostButton("Bluetooth LE adapter", enabled = permsOk && !st.b("busy")) { act("connectGeneric", "ble") }
+                    GhostButton("Classic Bluetooth (paired)", enabled = permsOk && !st.b("busy")) { act("connectGeneric", "bt") }
+                    GhostButton("WiFi adapter", enabled = !st.b("busy")) { act("connectGeneric", "wifi") }
+                }
+                Note("WiFi adapters: join the adapter's network in Android Settings first (often \"WiFi_OBDII\" or \"V-LINK\"), keep it when Android says there's no internet. Address ${FabNative.elmHost()}:${FabNative.elmPort()}.")
+                TextButton(onClick = { editElm = true }) { Text("Change WiFi adapter address", color = Gold) }
             }
         }
         item {
@@ -115,6 +128,13 @@ fun CarScreen(st: JSONObject, nav: Nav, permsOk: Boolean, askPerms: () -> Unit, 
             }
         }
     }
+    if (editElm) InputDialog("WiFi adapter address", "${FabNative.elmHost()}:${FabNative.elmPort()}", "IP:port, usually 192.168.0.10:35000",
+        onDone = { v ->
+            val h = v.substringBefore(':').trim()
+            val pt = v.substringAfter(':', "35000").trim().toIntOrNull() ?: 35000
+            if (h.isNotEmpty()) FabNative.elmSetAddress(h, pt)
+            editElm = false
+        }, onCancel = { editElm = false })
     if (typeVin) InputDialog("Type the VIN", st.s("vin"), "17 characters, on the dash or door sticker",
         onDone = { act("vinTyped", it.uppercase()); typeVin = false }, onCancel = { typeVin = false })
 }

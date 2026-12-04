@@ -121,7 +121,7 @@ fun FabApp(permsOk: Boolean, askPerms: () -> Unit) {
 private fun LinkBadge(st: org.json.JSONObject) {
     val l = st.o("link")
     val (t, c) = when (l.s("status")) {
-        "connected" -> (if (l.i("kind") == 4) "DEMO" else "LINKED") to Green
+        "connected" -> (when (l.i("kind")) { 4 -> "DEMO"; 5, 6, 7 -> "ADAPTER"; else -> "LINKED" }) to Green
         "connecting" -> "…" to Gold
         else -> (if (l.b("auto")) "SEARCHING" else "OFFLINE") to Text2
     }

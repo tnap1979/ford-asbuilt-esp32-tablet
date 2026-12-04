@@ -66,6 +66,7 @@ bool plat_dongle_bench_mode(bool on, bool set, bool* result) { return link_bench
 bool plat_dongle_status(BridgeStatus* st) { return link_dongle_status(st); }
 const char* plat_dongle_fw() { return link_dongle_fw(); }
 bool plat_dongle_batt(uint8_t cmd, BridgeBatt* b) { return link_dongle_batt(cmd, b); }
+BridgeClient* plat_dongle_bridge() { return link_bridge(); }
 
 void plat_wifi_info(WifiInfo* w) {
   wifi_mode_t m = WiFi.getMode();
@@ -265,6 +266,20 @@ void plat_flag_set(const char* key, bool on) {
   p.putBool(key, on);
   p.end();
 }
+bool plat_kv_get(const char* key, char* out, size_t cap) {
+  Preferences p;
+  if (!p.begin("fabkv", true)) return false;
+  bool have = p.isKey(key);
+  if (have) p.getString(key, out, cap);
+  p.end();
+  return have;
+}
+void plat_kv_set(const char* key, const char* val) {
+  Preferences p;
+  p.begin("fabkv", false);
+  p.putString(key, val ? val : "");
+  p.end();
+}
 const char* plat_ota_ip() { return ota_ip(); }
 const char* plat_wifi_status() { return ota_status(); }
 
@@ -318,7 +333,7 @@ static bool sanitize_settings(Settings& s) {
   bool fixed = false;
   if (s.canKbps != 125 && s.canKbps != 250 && s.canKbps != 500) { s.canKbps = 500; fixed = true; }
   if (s.rotation > 3) { s.rotation = 0; fixed = true; }
-  if ((uint8_t)s.lastLink > (uint8_t)LinkKind::Demo) { s.lastLink = LinkKind::BleDongle; fixed = true; }
+  if ((uint8_t)s.lastLink > (uint8_t)LinkKind::ElmBt || link_is_generic(s.lastLink)) { s.lastLink = LinkKind::BleDongle; fixed = true; }
   if (s.sleepSec != 0 && s.sleepSec != 120 && s.sleepSec != 150 && s.sleepSec != 180 && s.sleepSec != 300) {
     s.sleepSec = 150; fixed = true;
   }

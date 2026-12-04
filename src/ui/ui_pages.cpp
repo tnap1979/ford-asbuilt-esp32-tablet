@@ -1942,6 +1942,7 @@ static void tool_swap(lv_obj_t* parent);
 static void tool_autofix(lv_obj_t* parent);
 static void tool_factory_restore(lv_obj_t* parent);
 static void tool_tpms_toggle(lv_obj_t* parent);
+static void tool_controls(lv_obj_t* parent);
 
 void page_tools(lv_obj_t* parent) {
   lv_obj_clear_flag(parent, LV_OBJ_FLAG_SCROLLABLE);  // fixed header; the tool body scrolls itself
@@ -1965,6 +1966,7 @@ void page_tools(lv_obj_t* parent) {
   if (g_app.toolSel == 15) { tool_autofix(parent); return; }
   if (g_app.toolSel == 16) { tool_factory_restore(parent); return; }
   if (g_app.toolSel == 17) { tool_tpms_toggle(parent); return; }
+  if (g_app.toolSel == 18) { tool_controls(parent); return; }
   g_app.toolSel = -1;
 
   const Pal& p = pal();
@@ -1975,6 +1977,7 @@ void page_tools(lv_obj_t* parent) {
   lv_obj_set_flex_grow(list, 1);
   lv_obj_add_flag(list, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_scroll_dir(list, LV_DIR_VER);
+  tool_card(list, 18, LV_SYMBOL_AUDIO, "Car Controls", "Steering-wheel, volume and climate buttons on screen - learned from your own car (needs the FAB dongle).", true);
   tool_card(list, 17, LV_SYMBOL_POWER, "TPMS On / Off", "Winter wheels without sensors? Turn tire pressure monitoring off (and back on) in one tap.", true);
   tool_card(list, 15, LV_SYMBOL_CHARGE, "Auto-Fix", "One tap: finds the settings that broke a feature (parking sensors...) and fixes them.", true);
   tool_card(list, 16, LV_SYMBOL_UPLOAD, "Factory Restore (all modules)", "Checks the car's VIN against its factory file, then puts every module back to factory in one go.", true);
@@ -2003,6 +2006,8 @@ void page_link(lv_obj_t* parent) {
       {LinkKind::DirectCan, LV_SYMBOL_USB, "Direct CAN", "Built-in transceiver, cable to the OBD-II port"},
       {LinkKind::BleDongle, LV_SYMBOL_BLUETOOTH, "Bluetooth dongle", "ESP32 OBD-II dongle over Bluetooth LE"},
       {LinkKind::Demo, LV_SYMBOL_PLAY, "Demo vehicle", "Simulated car for trying the tool, no hardware"},
+      {LinkKind::ElmBle, LV_SYMBOL_BLUETOOTH, "Generic OBD adapter - Bluetooth LE", "ELM327 / OBDLink CX / Vgate iCar Pro BLE / Veepeak BLE..."},
+      {LinkKind::ElmWifi, LV_SYMBOL_WIFI, "Generic OBD adapter - WiFi", "ELM327 WiFi / V-LINK / OBDLink MX WiFi - joins the adapter's network"},
   };
   bool up = g_app.linkStatus == LinkStatus::Connected;
   lv_obj_t* grid = ui_row(parent, 10);
@@ -2046,6 +2051,42 @@ void page_link(lv_obj_t* parent) {
   ui_button(row, up ? "Reconnect" : "Connect", BTN_GOLD, link_connect_cb);
   if (g_app.linkDetail[0]) ui_wrap_label(c, g_app.linkDetail, F14, g_app.linkStatus == LinkStatus::Error ? p.red : p.text);
   ui_wrap_label(c, arch_note(g_app.veh.arch), F12, p.text2);
+  if (link_is_generic(s_linkSel)) {
+    lv_obj_t* g = ui_card(parent);
+    ui_label(g, "Generic adapter", F16, p.gold);
+    ui_wrap_label(g, "Works for reading, scanning, codes, as-built read/write, Auto-Fix and reports on the main CAN bus "
+                     "(OBD pins 6 + 14). Battery tests, power readings and button learning need the FAB dongle. "
+                     "Cheap clones can be slow; every write is still backed up first and read back.", F12, p.text2);
+    if (s_linkSel == LinkKind::ElmWifi) {
+      char t[120];
+      snprintf(t, sizeof(t), "Adapter WiFi: %s   Address: %s:%u", g_app.elm.ssid[0] ? g_app.elm.ssid : "(find automatically)",
+               g_app.elm.host, (unsigned)g_app.elm.port);
+      ui_wrap_label(g, t, F14, p.text);
+      lv_obj_t* r = ui_row(g, 8);
+      ui_button(r, "Adapter WiFi name", BTN_OUTLINE, [](lv_event_t*) {
+        ui_text_modal("Adapter WiFi name (blank = automatic)", g_app.elm.ssid, 32, nullptr, false, false, nullptr,
+                      [](const char* t, void*) { snprintf(g_app.elm.ssid, sizeof(g_app.elm.ssid), "%s", t); app_elm_save(); ui_refresh(); }, nullptr);
+      });
+      ui_button(r, "Password", BTN_GHOST, [](lv_event_t*) {
+        ui_text_modal("Adapter WiFi password (most have none)", g_app.elm.pass, 64, nullptr, false, true, nullptr,
+                      [](const char* t, void*) { snprintf(g_app.elm.pass, sizeof(g_app.elm.pass), "%s", t); app_elm_save(); }, nullptr);
+      });
+      ui_button(r, "IP address", BTN_GHOST, [](lv_event_t*) {
+        ui_text_modal("Adapter IP address", g_app.elm.host, 39, "0123456789.", false, false, nullptr,
+                      [](const char* t, void*) { if (t[0]) snprintf(g_app.elm.host, sizeof(g_app.elm.host), "%s", t); app_elm_save(); ui_refresh(); }, nullptr);
+      });
+      ui_button(r, "Port", BTN_GHOST, [](lv_event_t*) {
+        char v[8];
+        snprintf(v, sizeof(v), "%u", (unsigned)g_app.elm.port);
+        ui_text_modal("Adapter port", v, 5, "0123456789", false, false, nullptr,
+                      [](const char* t, void*) { if (atoi(t) > 0) g_app.elm.port = (uint16_t)atoi(t); app_elm_save(); ui_refresh(); }, nullptr);
+      });
+    } else {
+      ui_wrap_label(g, g_app.elm.bleAddr[0] ? "Remembers the last adapter used; finds any other OBD-named adapter nearby."
+                                            : "Finds an adapter named like OBDII / Vgate / OBDLink / V-LINK nearby. "
+                                              "If it's paired to a phone, unpair it there first.", F12, p.text2);
+    }
+  }
 }
 
 // ============================================================ Theme picker ==
@@ -2829,4 +2870,62 @@ static void tool_swap(lv_obj_t* parent) {
   c = ui_card(body);
   ui_label(c, "6. FINISHING UP", F12, p.gold);
   ui_wrap_label(c, swap_notes(g_app.swapAddr), F14, p.text);
+}
+
+// ---- Tool: Car Controls (learned steering-wheel / audio / climate buttons) ----
+static bool s_ctrlLearnMode = false;
+static void tool_controls(lv_obj_t* parent) {
+  const Pal& p = pal();
+  app_ctrl_load();
+  lv_obj_t* head = tool_header(parent, LV_SYMBOL_AUDIO, "Car Controls");
+  lv_obj_t* on = ui_button(head, g_app.ctrlEnabled ? LV_SYMBOL_OK "  Emulation ON" : LV_SYMBOL_POWER "  Turn emulation on",
+                           g_app.ctrlEnabled ? BTN_GOLD : BTN_OUTLINE, [](lv_event_t*) { app_ctrl_enable(!g_app.ctrlEnabled); });
+  (void)on;
+  ui_button(head, s_ctrlLearnMode ? LV_SYMBOL_OK "  Done learning" : LV_SYMBOL_EDIT "  Learn buttons",
+            s_ctrlLearnMode ? BTN_GOLD : BTN_GHOST, [](lv_event_t*) { s_ctrlLearnMode = !s_ctrlLearnMode; ui_refresh(); });
+  lv_obj_t* body = tool_body(parent);
+  int learned = 0;
+  for (int i = 0; i < kCtrlSlotCount; i++) learned += g_app.ctrl[i].learned;
+  {
+    lv_obj_t* c = ui_card(body);
+    char t[400];
+    if (s_ctrlLearnMode)
+      snprintf(t, sizeof(t), "LEARN MODE: tap a button below, keep hands off everything for 2 seconds, then press that same "
+                             "button on the car 3 times when asked. Hold a learned button here to forget it. Ignition ON, "
+                             "FAB dongle connected.");
+    else
+      snprintf(t, sizeof(t), "%d of %d buttons learned for this car. Turn emulation on, then tap a gold button to press it. "
+                             "Grey buttons aren't learned yet - use Learn buttons. Comfort controls only: nothing here "
+                             "steers, brakes or drives. Emulation switches itself off whenever the dongle reconnects.",
+               learned, kCtrlSlotCount);
+    ui_wrap_label(c, t, F14, s_ctrlLearnMode ? p.gold : p.text2);
+    if (g_app.ctrlMsg[0]) ui_wrap_label(c, g_app.ctrlMsg, F12, p.text);
+  }
+  const char* lastGroup = "";
+  lv_obj_t* row = nullptr;
+  for (int i = 0; i < kCtrlSlotCount; i++) {
+    const CtrlSlot& s = kCtrlSlots[i];
+    if (strcmp(s.group, lastGroup)) {
+      lastGroup = s.group;
+      lv_obj_t* c = ui_card(body);
+      ui_label(c, s.group, F16, p.gold);
+      row = ui_row(c, 10);
+    }
+    const bool l = g_app.ctrl[i].learned;
+    char t[48];
+    snprintf(t, sizeof(t), "%s%s", s.label, s_ctrlLearnMode && l ? "  " LV_SYMBOL_OK : "");
+    lv_obj_t* b = ui_button(row, t, s_ctrlLearnMode ? BTN_OUTLINE : (l ? BTN_GOLD : BTN_GHOST), nullptr);
+    lv_obj_add_event_cb(b, [](lv_event_t* e) {   // SHORT_CLICKED so a long-press (forget) doesn't also learn
+                              int i = (int)(intptr_t)lv_event_get_user_data(e);
+                              if (s_ctrlLearnMode) app_ctrl_learn(i);
+                              else if (g_app.ctrl[i].learned) app_ctrl_press(i);
+                              else ui_toast("Not learned yet - tap Learn buttons first");
+                            }, LV_EVENT_SHORT_CLICKED, (void*)(intptr_t)i);
+    lv_obj_set_style_min_width(b, 150, 0);
+    if (s_ctrlLearnMode && l)
+      lv_obj_add_event_cb(b, [](lv_event_t* e) {
+        app_ctrl_forget((int)(intptr_t)lv_event_get_user_data(e));
+        ui_toast("Forgotten");
+      }, LV_EVENT_LONG_PRESSED, (void*)(intptr_t)i);
+  }
 }

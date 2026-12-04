@@ -6,6 +6,7 @@
 #include "uds.h"
 #include "vehicle_db.h"
 #include "autofix.h"
+#include "controls.h"
 #include <functional>
 #include <memory>
 #include <string>
@@ -35,7 +36,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1064
+#define FW_BUILD 1065
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -52,7 +53,12 @@ struct WifiProfile {
   char pass[65] = "";
 };
 
-enum class LinkKind : uint8_t { None, DirectCan, WifiDongle, BleDongle, Demo };
+// ElmBle / ElmWifi / ElmBt: generic ELM327-type adapters (ELM327, clones, OBDLink/STN, Vgate,
+// Veepeak ...). ElmBt (classic Bluetooth serial) exists on the phone only: the ESP32-S3 has no
+// classic Bluetooth. Appended after Demo so stored settings keep their meaning.
+enum class LinkKind : uint8_t { None, DirectCan, WifiDongle, BleDongle, Demo, ElmBle, ElmWifi, ElmBt };
+inline bool link_is_generic(LinkKind k) { return k == LinkKind::ElmBle || k == LinkKind::ElmWifi || k == LinkKind::ElmBt; }
+inline bool link_is_our_dongle(LinkKind k) { return k == LinkKind::BleDongle || k == LinkKind::WifiDongle; }
 enum class LinkStatus : uint8_t { Disconnected, Connecting, Connected, Error };
 enum class Page : uint8_t { Vehicle, Modules, AsBuilt, Dtc, Tools, Link, Settings, Setup };
 enum class VehSource : uint8_t { None, VinRead, VinTyped, Manual };
@@ -154,7 +160,16 @@ struct AppState {
   Page page = Page::Vehicle;
   LinkKind linkKind = LinkKind::None;
   LinkStatus linkStatus = LinkStatus::Disconnected;
-  char linkDetail[64] = "";
+  char linkDetail[96] = "";
+  // Generic ELM327-type adapter settings (persisted with plat_kv_*).
+  struct {
+    char ssid[33] = "";            // adapter's WiFi network ("" = find one named like an OBD adapter)
+    char pass[65] = "";
+    char host[40] = "192.168.0.10";
+    uint16_t port = 35000;
+    char bleAddr[24] = "";         // last generic BLE adapter used (preferred next time)
+    char ident[48] = "";           // "OBDLink CX (STN2255 v5.6)" / "ELM327 v1.5" of the connected adapter
+  } elm;
   char vin[18] = "";
   VehSource vehSource = VehSource::None;
   VehicleId veh;
@@ -233,6 +248,11 @@ struct AppState {
   int fixSel = 0;
   std::shared_ptr<std::string> fixReport;   // last check/fix result (plain text)
   char fixSummary[128] = "";
+  // Car controls (learned steering-wheel / audio / climate buttons), per VIN
+  CtrlButton ctrl[32];
+  char ctrlVin[18] = "";           // VIN the loaded set belongs to
+  bool ctrlEnabled = false;        // button emulation switched on (dongle side too); off at connect
+  char ctrlMsg[128] = "";
   int fixPending = -1;       // changes found by the last check (-1 = not checked)
   bool fixLastApply = false; // last run wrote (true) or only checked (false)
   // Factory restore (all modules)
@@ -251,7 +271,8 @@ enum class JobKind : uint8_t { Connect, Disconnect, ReadVin, Scan, ReadAb, Write
                                ApplyAbPreset, ApplyAbBits, PatsRead, SetDongleMode, NetworkProbe,
                                DongleStatus, FwCheck, FwUpdateTablet, FwUpdateDongle,
                                FactoryDiff, HealthReport, BattTest, PerfTimer, TpmsProbe,
-                               SwapRead, AutoFix, FactoryPlan, FactoryRestore, };
+                               SwapRead, AutoFix, FactoryPlan, FactoryRestore,
+                               CtrlLearn, CtrlPress, CtrlMode, };
 struct Job {
   JobKind kind;
   LinkKind link = LinkKind::None;
@@ -272,6 +293,9 @@ struct Job {
   bool swapOld = false;
   int fixRecipe = 0;               // AutoFix: index into kFixRecipes
   bool fixApply = false;           // AutoFix: false = check only, true = check + write
+  int ctrlSlot = -1;               // CtrlLearn / CtrlPress: index into kCtrlSlots
+  bool ctrlOn = false;             // CtrlMode
+  CtrlButton ctrlBtn;              // CtrlPress: the learned button
   std::shared_ptr<std::vector<uint16_t>> present;  // modules that answered the last scan
   std::shared_ptr<std::vector<uint16_t>> restoreAddrs;  // FactoryRestore: modules the user approved
   bool expert = false;
@@ -342,6 +366,13 @@ void app_factory_diff();
 void app_health_report();
 void app_revert_to_factory(uint16_t addr, int lineIndex);   // lineIndex = index in diff->lines, -1 = whole module
 void app_set_shop_mode(bool on);
+void app_elm_save();   // persist g_app.elm
+// Car controls
+void app_ctrl_load();                 // load the learned buttons for the current VIN
+void app_ctrl_learn(int slot);        // listen for the real button (needs the FAB dongle)
+void app_ctrl_press(int slot);        // replay a learned button (needs emulation on)
+void app_ctrl_enable(bool on);        // switch button emulation on/off on the dongle
+void app_ctrl_forget(int slot);
 void app_battery_test(uint8_t kind);       // 1 crank, 2 charging, 3 = just refresh results
 void app_live_record(bool on);
 void app_perf_start();
@@ -366,6 +397,8 @@ bool plat_fw_check(FwManifest* m, char* err, size_t cap);
 bool plat_fw_download_tablet(const FwManifest& m, void (*progress)(int pct, const char* text), char* err, size_t cap);
 void plat_fw_install_tablet();             // UI thread: write the verified image + reboot
 int plat_dongle_fota(uint8_t cmd, char* text, size_t cap);
+class BridgeClient;
+BridgeClient* plat_dongle_bridge();   // the FAB dongle's bridge when connected to it, else nullptr
 const char* plat_dongle_fw();              // dongle firmware "0.45" (empty if unknown)
 void plat_wifi_info(WifiInfo* w);
 // Bluetooth details: tablet's own BT MAC, and the link to the dongle if connected.
@@ -402,6 +435,9 @@ bool plat_time_str(char* out, size_t cap);
 // Small persistent flags kept apart from Settings (changing Settings' layout resets it).
 bool plat_flag_get(const char* key, bool def);
 void plat_flag_set(const char* key, bool on);
+// Small string settings (generic adapter address etc.); key <= 15 chars.
+bool plat_kv_get(const char* key, char* out, size_t cap);
+void plat_kv_set(const char* key, const char* val);
 
 // --- implemented by the UI ----------------------------------------------------
 void ui_refresh();                           // state changed: rebuild the current page

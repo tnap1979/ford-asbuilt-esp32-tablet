@@ -24,7 +24,20 @@ enum BridgeType : uint8_t {
   BR_STATUS = 0x05,   // {} -> {flags, supply_mV(2), batt_mV(2), bus2Kbps(2), bus2Mods, canBus, [fotaState, fotaPct]}
   BR_BATT = 0x07,     // {1}=crank test, {2}=charging test, {3}=result -> see BridgeBatt (v0.48+)
   BR_FOTA = 0x06,     // {1}=check -> {0, latestVersion} | {2}=start -> {0,"started"} ; {1, error} on failure (v0.45+)
+  BR_LEARN = 0x08,    // button learning (v1.03): {1,msLo,msHi} baseline, {2,msLo,msHi} press, {3} fetch
+  BR_BTNMODE = 0x09,  // {on} set / {} query -> {enabled}; button emulation, off at every boot (v1.03)
+  BR_TX = 0x0A,       // {idLo,idHi, mask[8], value[8], repeat, intLo, intHi} -> {0 ok | 1 emulation off | 2 bad}
 };
+
+// One message ID whose bits changed during a learn "press" capture (BR_LEARN fetch).
+struct LearnHit {
+  uint16_t id = 0;
+  uint16_t count = 0;   // frames seen during the capture
+  uint8_t dlc = 8;
+  uint8_t first[8] = {0}, alt[8] = {0}, mask[8] = {0};   // released frame, pressed frame, changed bits
+};
+// Parse a BR_LEARN fetch payload. Returns the number of hits (or -1 if malformed).
+int bridge_parse_learn(const uint8_t* p, size_t n, LearnHit* out, int cap, uint8_t* phaseNow);
 
 // Battery test state + overnight drain (BR_BATT reply).
 struct BridgeBatt {
@@ -89,6 +102,11 @@ class BridgeClient : public IUdsTransport {
   // 1 = dongle refused (text = reason), <0 = no answer.
   int fota(uint8_t cmd, char* text, size_t cap);
   bool batt(uint8_t cmd, BridgeBatt& out);
+  // Button learning / emulation (dongle v1.03+)
+  bool learnStart(uint8_t phase, uint16_t ms);                 // 1 baseline, 2 press
+  int learnFetch(LearnHit* out, int cap, uint8_t* phaseNow);   // -1 = not supported / failed
+  bool buttonMode(bool on, bool set, bool* result);
+  int sendButton(uint16_t id, const uint8_t mask[8], const uint8_t value[8], uint8_t repeat, uint16_t intervalMs);
   int request(uint16_t txId, uint16_t rxId, const uint8_t* req, size_t reqLen,
               uint8_t* resp, size_t respCap, uint32_t timeoutMs) override;
  private:

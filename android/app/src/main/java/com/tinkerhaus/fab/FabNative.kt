@@ -27,7 +27,7 @@ object FabNative {
     @JvmStatic external fun nativeBleLost()
 
     lateinit var appContext: Context
-    lateinit var ble: BleLink
+    lateinit var links: LinkManager
     private val main = Handler(Looper.getMainLooper())
 
     /** Bumped whenever engine state changes; screens re-read [nativeState] when it moves. */
@@ -46,11 +46,22 @@ object FabNative {
         main.post { Toast.makeText(appContext, text, if (error) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show() }
     }
 
-    // Bluetooth link (called on the engine's worker thread; these block)
-    @JvmStatic fun bleConnect(timeoutMs: Int): String = ble.connectBlocking(timeoutMs.toLong())
-    @JvmStatic fun bleWrite(data: ByteArray): Boolean = ble.write(data)
-    @JvmStatic fun bleDisconnect() = ble.disconnect()
-    @JvmStatic fun bleInfo(): String = ble.info()
+    // The link to the car (called on the engine's worker thread; these block). `kind` is the
+    // engine's LinkKind: 3 = our dongle, 5/6/7 = generic adapter over BLE / WiFi / classic BT.
+    @JvmStatic fun bleConnect(kind: Int, timeoutMs: Int): String = links.connect(kind, timeoutMs.toLong())
+    @JvmStatic fun bleWrite(data: ByteArray): Boolean = links.write(data)
+    @JvmStatic fun bleDisconnect() = links.disconnect()
+    @JvmStatic fun bleInfo(): String = links.info()
+
+    // Generic adapter settings (app preferences; also used from the link threads).
+    private fun prefs() = appContext.getSharedPreferences("elm", Context.MODE_PRIVATE)
+    fun elmHost(): String = prefs().getString("host", "192.168.0.10") ?: "192.168.0.10"
+    fun elmPort(): Int = prefs().getInt("port", 35000)
+    fun elmSetAddress(host: String, port: Int) { prefs().edit().putString("host", host).putInt("port", port).apply(); action("elmSet", "$host|$port") }
+    fun elmBleAddr(): String = prefs().getString("ble", "") ?: ""
+    fun elmBtAddr(): String = prefs().getString("bt", "") ?: ""
+    fun elmRememberBle(a: String) { prefs().edit().putString("ble", a).apply() }
+    fun elmRememberBt(a: String) { prefs().edit().putString("bt", a).apply() }
 
     // Plain HTTPS GET for the VIN lookup and the dongle firmware manifest (worker thread).
     @JvmStatic fun httpGet(url: String, timeoutMs: Int): String? = try {

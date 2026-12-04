@@ -36,6 +36,7 @@
 #include "ab_explain.h"
 #include "autofix.h"
 #include "bridge.h"
+#include "elm327.h"
 #include "fab_log.h"
 #include "fab_platform.h"
 #include "fake_ecu.h"
@@ -226,6 +227,13 @@ static void kv_load() {
   free(t);
 }
 bool plat_flag_get(const char* key, bool def) { return kv_get(key, def ? "1" : "0") == "1"; }
+bool plat_kv_get(const char* key, char* out, size_t cap) {
+  std::string v = kv_get(key, "\x01");
+  if (v == "\x01") return false;
+  snprintf(out, cap, "%s", v.c_str());
+  return true;
+}
+void plat_kv_set(const char* key, const char* val) { kv_set(key, val ? val : ""); }
 void plat_flag_set(const char* key, bool on) { kv_set(key, on ? "1" : "0"); }
 void plat_settings_changed() {
   Settings& s = g_app.set;
@@ -371,8 +379,9 @@ class PhoneBleStream : public IByteStream {
   void lost() { up = false; cv.notify_all(); }
   void reset() { std::lock_guard<std::mutex> g(mu); inbox.clear(); }
 };
-static PhoneBleStream s_ble;
+static PhoneBleStream s_ble;          // the active byte link (dongle BLE, or a generic adapter)
 static BridgeClient s_bridge(s_ble);
+static ElmTransport s_elm(s_ble);
 static FakeCar* s_car = nullptr;
 static IsoTpUds* s_demoUds = nullptr;
 static LinkKind s_kind = LinkKind::None;
@@ -386,6 +395,7 @@ bool plat_dongle_bench_mode(bool on, bool set, bool* result) { BridgeClient* b =
 bool plat_dongle_status(BridgeStatus* st) { BridgeClient* b = bridge(); return b && st && b->status(*st); }
 bool plat_dongle_batt(uint8_t cmd, BridgeBatt* bt) { BridgeClient* b = bridge(); return b && bt && b->batt(cmd, *bt); }
 int plat_dongle_fota(uint8_t cmd, char* text, size_t cap) { BridgeClient* b = bridge(); return b ? b->fota(cmd, text, cap) : -1; }
+BridgeClient* plat_dongle_bridge() { return bridge(); }
 bool plat_bt_info(char* ownMac, size_t ocap, char* peer, size_t pcap, int* rssi, int* mtu) {
   if (s_kind != LinkKind::BleDongle) return false;
   Env env;
@@ -403,7 +413,7 @@ bool plat_bt_info(char* ownMac, size_t ocap, char* peer, size_t pcap, int* rssi,
   return true;
 }
 void plat_link_disconnect() {
-  if (s_kind == LinkKind::BleDongle) { s_ble.lost(); call_void(m_bleDisconnect); }
+  if (s_kind == LinkKind::BleDongle || link_is_generic(s_kind)) { s_ble.lost(); call_void(m_bleDisconnect); }
   s_kind = LinkKind::None;
   s_transport = nullptr;
 }
@@ -417,18 +427,30 @@ bool plat_link_connect(LinkKind kind, uint16_t kbps, char* detail, size_t cap) {
     s_kind = kind;
     return true;
   }
-  if (kind != LinkKind::BleDongle) { snprintf(detail, cap, "The phone connects to the dongle over Bluetooth"); return false; }
+  if (kind != LinkKind::BleDongle && !link_is_generic(kind)) { snprintf(detail, cap, "Not available on the phone"); return false; }
   std::string err;
   {
     Env env;
     if (!env.e) { snprintf(detail, cap, "Internal error (no JVM)"); return false; }
     s_ble.reset();
-    jstring r = (jstring)env.e->CallStaticObjectMethod(s_cls, m_bleConnect, (jint)12000);
+    jstring r = (jstring)env.e->CallStaticObjectMethod(s_cls, m_bleConnect, (jint)kind, (jint)12000);
     err = jstr(env.e, r);
     if (r) env.e->DeleteLocalRef(r);
   }
   if (!err.empty()) { snprintf(detail, cap, "%s", err.c_str()); return false; }
   s_ble.up = true;
+  if (link_is_generic(kind)) {   // ELM327-type adapter: AT-command setup, then UDS through it
+    char d[96];
+    s_kind = kind;
+    s_elm.setTrace([](const char* l) { fab_log(LogLvl::Info, "ELM", "%s", l); });
+    if (!s_elm.init(d, sizeof(d))) { snprintf(detail, cap, "%s", d); plat_link_disconnect(); return false; }
+    snprintf(g_app.elm.ident, sizeof(g_app.elm.ident), "%s", s_elm.identity().c_str());
+    const char* via = kind == LinkKind::ElmBle ? "Bluetooth LE" : kind == LinkKind::ElmWifi ? "WiFi" : "Bluetooth";
+    snprintf(detail, cap, "%s over %s", d, via);
+    s_transport = &s_elm;
+    s_dongleFw[0] = 0;
+    return true;
+  }
   s_kind = LinkKind::BleDongle;
   s_transport = &s_bridge;
   uint8_t info[5];
@@ -535,6 +557,11 @@ static std::string state_json() {
   j.kstr("detail", g_app.linkDetail);
   j.kstr("dongleFw", s_dongleFw);
   j.kbool("auto", g_app.autoLinking);
+  j.kbool("generic", link_is_generic(g_app.linkKind));
+  j.end();
+  j.kobj("elm");
+  j.kstr("host", g_app.elm.host); j.kint("port", g_app.elm.port); j.kstr("ident", g_app.elm.ident);
+  j.kstr("bleAddr", g_app.elm.bleAddr);
   j.end();
   j.kbool("busy", g_app.busy);
   j.kstr("busyText", g_app.busyText);
@@ -585,6 +612,19 @@ static std::string state_json() {
       j.end();
     }
     j.aend();
+    j.end();
+  }
+  j.aend();
+  j.end();
+  // Car controls
+  j.kobj("ctrl");
+  j.kbool("on", g_app.ctrlEnabled); j.kstr("msg", g_app.ctrlMsg);
+  j.arr("slots");
+  for (int i = 0; i < kCtrlSlotCount; i++) {
+    j.obj();
+    j.kint("i", i); j.kstr("label", kCtrlSlots[i].label); j.kstr("group", kCtrlSlots[i].group);
+    j.kbool("learned", g_app.ctrl[i].learned);
+    if (g_app.ctrl[i].learned) { char t[8]; snprintf(t, sizeof(t), "%03X", g_app.ctrl[i].id); j.kstr("id", t); j.kint("bits", g_app.ctrl[i].bits); }
     j.end();
   }
   j.aend();
@@ -793,6 +833,19 @@ static std::string do_action(const std::string& cmd, const std::string& arg) {
   auto I = [&](int def = 0) { return arg.empty() ? def : atoi(arg.c_str()); };
   if (cmd == "connect") { app_request(JobKind::Connect, LinkKind::BleDongle); return ""; }
   if (cmd == "demo") { app_request(JobKind::Connect, LinkKind::Demo); return ""; }
+  if (cmd == "connectGeneric") {   // "ble" | "wifi" | "bt"
+    LinkKind k = arg == "wifi" ? LinkKind::ElmWifi : arg == "bt" ? LinkKind::ElmBt : LinkKind::ElmBle;
+    app_request(JobKind::Connect, k);
+    return "";
+  }
+  if (cmd == "elmSet") {   // "host|port|ssid"
+    auto p = split(arg, '|');
+    if (p.size() > 0 && !p[0].empty()) snprintf(g_app.elm.host, sizeof(g_app.elm.host), "%s", p[0].c_str());
+    if (p.size() > 1 && atoi(p[1].c_str()) > 0) g_app.elm.port = (uint16_t)atoi(p[1].c_str());
+    app_elm_save();
+    ui_refresh();
+    return "";
+  }
   if (cmd == "autoConnect") { if (g_app.linkStatus != LinkStatus::Connected && !g_app.busy) app_auto_connect(); return ""; }
   if (cmd == "disconnect") { app_request(JobKind::Disconnect); return ""; }
   if (cmd == "readVin") { app_request(JobKind::ReadVin); return ""; }
@@ -870,6 +923,11 @@ static std::string do_action(const std::string& cmd, const std::string& arg) {
   if (cmd == "scanDtcs") { app_request(JobKind::ScanDtcs); return ""; }
   if (cmd == "dtcSel") { g_app.dtcSelMod = I(-1); ui_refresh(); return ""; }
   if (cmd == "clearDtcs") { g_app.dtcSelMod = I(-1); app_request(JobKind::ClearDtcs); return ""; }
+  if (cmd == "ctrlLoad") { app_ctrl_load(); return ""; }
+  if (cmd == "ctrlPress") { app_ctrl_press(atoi(arg.c_str())); return ""; }
+  if (cmd == "ctrlLearn") { app_ctrl_learn(atoi(arg.c_str())); return ""; }
+  if (cmd == "ctrlForget") { app_ctrl_forget(atoi(arg.c_str())); return ""; }
+  if (cmd == "ctrlEnable") { app_ctrl_enable(arg == "1"); return ""; }
   if (cmd == "readOdo") { app_request(JobKind::ReadOdo); return ""; }
   if (cmd == "writeOdo") { app_write_odometer((uint32_t)strtoul(arg.c_str(), nullptr, 10)); return ""; }
   if (cmd == "liveStart") { app_start_live(); return ""; }
@@ -955,7 +1013,7 @@ extern "C" JNIEXPORT void JNICALL JFN(nativeInit)(JNIEnv* e, jclass cls, jstring
   m_onBusy = e->GetStaticMethodID(cls, "onBusy", "()V");
   m_onLive = e->GetStaticMethodID(cls, "onLive", "()V");
   m_onToast = e->GetStaticMethodID(cls, "onToast", "(Ljava/lang/String;Z)V");
-  m_bleConnect = e->GetStaticMethodID(cls, "bleConnect", "(I)Ljava/lang/String;");
+  m_bleConnect = e->GetStaticMethodID(cls, "bleConnect", "(II)Ljava/lang/String;");
   m_bleWrite = e->GetStaticMethodID(cls, "bleWrite", "([B)Z");
   m_bleDisconnect = e->GetStaticMethodID(cls, "bleDisconnect", "()V");
   m_bleInfo = e->GetStaticMethodID(cls, "bleInfo", "()Ljava/lang/String;");
@@ -989,13 +1047,13 @@ extern "C" JNIEXPORT void JNICALL JFN(nativeBleRx)(JNIEnv* e, jclass, jbyteArray
 }
 extern "C" JNIEXPORT void JNICALL JFN(nativeBleLost)(JNIEnv*, jclass) {
   s_ble.lost();
-  if (g_app.linkKind == LinkKind::BleDongle && g_app.linkStatus == LinkStatus::Connected) {
+  if ((g_app.linkKind == LinkKind::BleDongle || link_is_generic(g_app.linkKind)) && g_app.linkStatus == LinkStatus::Connected) {
     plat_post_ui([]() {
       g_app.linkStatus = LinkStatus::Disconnected;
-      snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "Bluetooth link to the dongle dropped");
+      snprintf(g_app.linkDetail, sizeof(g_app.linkDetail), "%s", link_is_generic(g_app.linkKind) ? "Link to the OBD adapter dropped" : "Bluetooth link to the dongle dropped");
       s_kind = LinkKind::None;
       s_transport = nullptr;
-      ui_toast("Dongle disconnected", true);
+      ui_toast(link_is_generic(g_app.linkKind) ? "Adapter disconnected" : "Dongle disconnected", true);
       ui_refresh();
     });
   }

@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val root = getExternalFilesDir(null) ?: filesDir
         FabNative.appContext = applicationContext
-        if (!bleReady) { FabNative.ble = BleLink(applicationContext); bleReady = true }
+        if (!bleReady) { FabNative.links = LinkManager(applicationContext); bleReady = true }
         installDatabases(root)
         FabNative.nativeInit(root.absolutePath)
         permsOk = hasBlePerms()

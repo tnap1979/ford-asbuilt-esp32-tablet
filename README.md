@@ -46,10 +46,11 @@ Wrong as-built values can disable real safety systems; see [Safety](#safety).
 | | Tablet | Portable | Phone |
 | --- | :---: | :---: | :---: |
 | Connect to the dongle over Bluetooth (auto-connect) | ✓ | ✓ | ✓ |
+| **Generic OBD adapters** (ELM327 / OBDLink / vLinker style): Bluetooth LE and WiFi on all three, classic Bluetooth on the phone | ✓ | ✓ | ✓ |
 | Read VIN and decode it offline | ✓ | ✓ | ✓ |
 | Online VIN lookup (NHTSA) | ✓ | | ✓ |
 | Module scan with software/hardware part numbers | ✓ | ✓ | ✓ |
-| **As-built editor**: read every block, change settings by name (CyanLabs databases, 55 modules / 5,157 definitions), edit raw lines, checksums handled | ✓ | | ✓ |
+| **As-built editor**: read every block, change settings by name (CyanLabs databases, 55 modules / 5,157 definitions), edit raw lines, checksums handled | ✓ | ✓ | ✓ |
 | Automatic backup before every write, read-back verify, FORScan-compatible `.abt` files | ✓ | ✓ | ✓ |
 | Load `.abt` backups or Ford `.ab` (Motorcraft XML) files as pending edits | ✓ | | ✓ |
 | Fault codes: scan all modules, decode, clear (all or one module), history log | ✓ | ✓ | ✓ |
@@ -73,6 +74,7 @@ Wrong as-built values can disable real safety systems; see [Safety](#safety).
 | Self-updating from GitHub | ✓ | ✓ | ✓ |
 | Diagnostic log + crash records with backtrace | ✓ | ✓ | ✓ |
 | Built-in demo car (try everything with no vehicle) | ✓ | ✓ | ✓ |
+| **Car controls**: steering-wheel, volume, phone, cluster-menu and climate buttons on screen, learned from your own car (needs the FAB dongle v1.03+) | ✓ | ✓ | ✓ |
 
 The portable doesn't have the as-built editor yet: the knob UI shows each module's part
 numbers and fault codes, and it makes its automatic backups through Auto-Fix, factory
@@ -87,7 +89,14 @@ restore and the health report. For editing individual settings, use the tablet o
 **Releases**: [github.com/tnap1979/ford-asbuilt-esp32-tablet/releases](https://github.com/tnap1979/ford-asbuilt-esp32-tablet/releases).
 Every release carries the APK and every device's images:
 
-| File | Device | How to use it |
+## Generic adapters
+
+Don't have the FAB dongle with you? Pick **Generic OBD adapter** on the Link page (tablet), the home screen (portable) or the Car tab (phone). Cheap ELM327 clones, OBDLink and vLinker style adapters work for reading, as-built edits with backup and verify, fault codes and the other tools. WiFi adapters default to 192.168.0.10 port 35000 (changeable). Things that need the dongle itself (battery tests, bench mode, Car controls) say so. J2534 pass-thru boxes like the Autel MaxiVCI V200 speak a different protocol and aren't supported yet.
+
+## Car controls
+
+Tools → Car controls puts the car's comfort buttons on screen. Each car's button messages are different (your Explorer/MKZ-style cluster doesn't use the Escape C2 frames), so the app learns them from your car: tap Learn, keep hands off for 2 seconds, then press the real button 3 times. The FAB dongle records which bits changed and the app saves them per VIN. Turn emulation on and tap a button to send it. Only comfort controls are offered; nothing that steers, brakes or drives. Emulation switches off every time the dongle reconnects.
+
 | --- | --- | --- |
 | `fab_phone.apk` | Phone | Install on Android 12+ |
 | `fab_tablet_app_0x10000.bin` | Tablet | Wireless update (tablet web page) or USB at `0x10000` |
