@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v1.05 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD]"
+#define FIRMWARE_VERSION     "v1.06 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -718,7 +718,7 @@ static struct { bool active; uint16_t id; uint8_t mask[8], value[8]; uint8_t lef
 
 // ---- Change-triggered bus capture (v1.04): record frames whose payload changed,
 // for grabbing a fob / button sequence out of live bus traffic.
-#define CAP_MAX 256
+#define CAP_MAX 512
 #define CAP_SEEN 160
 struct CapFrame { uint16_t id; uint8_t dlc; uint8_t data[8]; uint16_t tRel; };
 struct CapSeen  { uint16_t id; uint8_t data[8]; bool used; };
@@ -3487,7 +3487,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 5;            // firmware 1.05
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 6;            // firmware 1.06
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3677,7 +3677,7 @@ static void fabbr_serve() {
         if (cmd == 1) {
             uint16_t ms = len >= 3 ? (uint16_t)(pl[1] | (pl[2] << 8)) : 8000;
             if (ms < 500) ms = 500;
-            if (ms > 30000) ms = 30000;
+            if (ms > 60000) ms = 60000;
             cap_reset();
             g_cap_start = now; g_cap_until = now + ms; g_cap_on = true;
             p[0] = 0;

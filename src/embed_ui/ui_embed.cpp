@@ -737,7 +737,7 @@ static void scr_controls() {
       g_app.ctrlEnabled ? "ON" : "OFF", g_app.ctrlEnabled ? C_GREEN : C_DIM);
   row(LV_SYMBOL_EDIT, "Learn mode", []() { s_ctrlLearn = !s_ctrlLearn; ui_refresh(); },
       s_ctrlLearn ? "ON" : "OFF", s_ctrlLearn ? C_GOLD : C_DIM);
-  row(LV_SYMBOL_DOWNLOAD, "Capture a press (fob etc.)", []() { if (need_link()) app_ctrl_capture(8000); });
+  row(g_app.capturing ? LV_SYMBOL_STOP : LV_SYMBOL_DOWNLOAD, g_app.capturing ? "Stop & save capture" : "Capture (fob/button)", []() { if (g_app.capturing || need_link()) app_ctrl_capture_toggle(); }, g_app.capturing ? "REC" : "", g_app.capturing ? C_RED : C_DIM);
   if (g_app.ctrlMsg[0]) note(g_app.ctrlMsg, C_GOLD);
   if (s_ctrlLearn) note("Pick a button, hands off for 2 s, then press it on the car 3 times. Needs the FAB dongle.");
   const char* last = "";

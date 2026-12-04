@@ -36,7 +36,7 @@
 // Incremental build number. BUMP THIS BY 1 ON EVERY FIRMWARE FLASH. It is shown on the boot
 // splash, on the Settings/About line, and in the /stat endpoint, so the running build can be
 // confirmed at a glance -- if the number on screen isn't the one just flashed, the flash didn't take.
-#define FW_BUILD 1070
+#define FW_BUILD 1071
 #define FAB_VERSION_FULL FAB_VERSION "  (build " FW_BUILD_STR ")"
 #define FW_BUILD_STR2(x) #x
 #define FW_BUILD_STR1(x) FW_BUILD_STR2(x)
@@ -252,6 +252,7 @@ struct AppState {
   CtrlButton ctrl[FAB_CTRL_MAX];
   char ctrlVin[18] = "";           // VIN the loaded set belongs to
   bool ctrlEnabled = false;        // button emulation switched on (dongle side too); off at connect
+  bool capturing = false;          // a manual bus capture is running on the dongle
   char ctrlMsg[128] = "";
   int fixPending = -1;       // changes found by the last check (-1 = not checked)
   bool fixLastApply = false; // last run wrote (true) or only checked (false)
@@ -373,7 +374,7 @@ void app_ctrl_learn(int slot);        // listen for the real button (needs the F
 void app_ctrl_press(int slot);        // replay a learned button (needs emulation on)
 void app_ctrl_enable(bool on);        // switch button emulation on/off on the dongle
 void app_ctrl_forget(int slot);
-void app_ctrl_capture(int ms);   // record a fob / button sequence off the bus (saves a log)
+void app_ctrl_capture_toggle();   // start/stop a manual bus capture (car may be off+locked)
 void app_battery_test(uint8_t kind);       // 1 crank, 2 charging, 3 = just refresh results
 void app_live_record(bool on);
 void app_perf_start();

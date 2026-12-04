@@ -618,7 +618,7 @@ static std::string state_json() {
   j.end();
   // Car controls
   j.kobj("ctrl");
-  j.kbool("on", g_app.ctrlEnabled); j.kstr("msg", g_app.ctrlMsg);
+  j.kbool("on", g_app.ctrlEnabled); j.kbool("capturing", g_app.capturing); j.kstr("msg", g_app.ctrlMsg);
   j.arr("slots");
   for (int i = 0; i < kCtrlSlotCount; i++) {
     j.obj();
@@ -928,7 +928,7 @@ static std::string do_action(const std::string& cmd, const std::string& arg) {
   if (cmd == "ctrlLearn") { app_ctrl_learn(atoi(arg.c_str())); return ""; }
   if (cmd == "ctrlForget") { app_ctrl_forget(atoi(arg.c_str())); return ""; }
   if (cmd == "ctrlEnable") { app_ctrl_enable(arg == "1"); return ""; }
-  if (cmd == "ctrlCapture") { app_ctrl_capture(atoi(arg.c_str())); return ""; }
+  if (cmd == "ctrlCapture") { app_ctrl_capture_toggle(); return ""; }
   if (cmd == "readOdo") { app_request(JobKind::ReadOdo); return ""; }
   if (cmd == "writeOdo") { app_write_odometer((uint32_t)strtoul(arg.c_str(), nullptr, 10)); return ""; }
   if (cmd == "liveStart") { app_start_live(); return ""; }

@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1071 + dongle 1.06 (Android app 1.0.1071)
+- Capture is now manual start/stop instead of a fixed window - the car can be OFF and LOCKED (the dongle stays powered from the OBD port). Tap Capture, do the fob/button sequence, then tap Stop & save. Needed because factory remote start only works with the car off and locked. Dongle v1.06 raises the capture buffer to 512 change-frames and the window cap to 60 s.
+
 ## 1070 (Android app 1.0.1070)
 - Privacy / Ford tracking tool is now on all three devices - the phone and portable get the same curated TCU view (Data & tracking vs 911 Assist/eCALL) with the plain-words value picker, backup, verify and read-again-to-undo.
 

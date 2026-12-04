@@ -349,7 +349,7 @@ private fun ControlsTool(st: JSONObject, connected: Boolean, idle: Boolean) {
                 if (on) GoldButton("Emulation ON", enabled = connected) { act("ctrlEnable", "0") }
                 else GhostButton("Turn emulation on", enabled = connected && idle) { act("ctrlEnable", "1") }
                 if (learn) GoldButton("Done learning") { learn = false } else GhostButton("Learn buttons") { learn = true }
-                GhostButton("Capture a press", enabled = connected && idle) { act("ctrlCapture", "8000") }
+                if (c.b("capturing")) GoldButton("Stop & save capture") { act("ctrlCapture", "") } else GhostButton("Capture (fob/button)", enabled = connected && idle) { act("ctrlCapture", "") }
             }
         }
         list.groupBy { it.s("group") }.forEach { (g, items) ->

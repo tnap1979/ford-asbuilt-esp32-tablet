@@ -558,19 +558,24 @@ void app_ctrl_forget(int slot) {
   ui_refresh();
 }
 
-void app_ctrl_capture(int ms) {
+// Manual bus capture: start recording, do the fob / button sequence (the car can be
+// off and locked - the dongle stays powered from the OBD port), then stop to save.
+void app_ctrl_capture_toggle() {
   if (g_app.busy) { ui_toast("Busy, please wait"); return; }
-  if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the car first", true); return; }
-  if (g_app.linkKind != LinkKind::Demo && !link_is_our_dongle(g_app.linkKind)) {
-    ui_toast("Capture needs the FAB dongle (generic adapters can't log the whole bus)", true);
-    return;
+  if (!g_app.capturing) {
+    if (g_app.linkStatus != LinkStatus::Connected) { ui_toast("Connect to the car first", true); return; }
+    if (g_app.linkKind != LinkKind::Demo && !link_is_our_dongle(g_app.linkKind)) {
+      ui_toast("Capture needs the FAB dongle (generic adapters can't log the whole bus)", true);
+      return;
+    }
   }
   Job job;
   job.kind = JobKind::CtrlCapture;
-  job.ctrlSlot = ms;             // reuse: capture window in ms
+  job.ctrlOn = !g_app.capturing;   // true = start, false = stop & save
+  job.ctrlSlot = 60000;            // safety cap; the user normally stops sooner
   g_app.busy = true;
   g_app.busyPct = 0;
-  snprintf(g_app.busyText, sizeof(g_app.busyText), "Starting capture...");
+  snprintf(g_app.busyText, sizeof(g_app.busyText), job.ctrlOn ? "Starting capture..." : "Saving capture...");
   plat_inhibit_sleep(true);
   ui_busy_changed();
   plat_enqueue(job);
@@ -1553,54 +1558,58 @@ void app_run_job(const Job& job) {
       break;
     }
     case JobKind::CtrlCapture: {
-      int ms = job.ctrlSlot < 500 ? 8000 : job.ctrlSlot;
       const bool demo = g_app.linkKind == LinkKind::Demo;
       BridgeClient* b = plat_dongle_bridge();
+      // START: begin recording and return (non-blocking). The car can be off/locked.
+      if (job.ctrlOn) {
+        bool started = demo || (b && b->captureStart((uint16_t)job.ctrlSlot));
+        finish([started, b]() {
+          (void)b;
+          g_app.capturing = started;
+          if (!started) ui_toast(plat_dongle_bridge() ? "The dongle didn't answer - update it to v1.05 or newer" : "Not connected to the FAB dongle", true);
+          else { snprintf(g_app.ctrlMsg, sizeof(g_app.ctrlMsg), "Recording - do the fob / button sequence, then tap Stop"); ui_toast(g_app.ctrlMsg); }
+          if (started) plat_inhibit_sleep(true);
+          ui_refresh();
+        });
+        break;
+      }
+      // STOP: fetch what was captured and save a log.
       std::vector<CaptureFrame> frames;
       char msg[128] = "";
       bool ok = false;
-      if (!demo && !b) { snprintf(msg, sizeof(msg), "Not connected to the FAB dongle"); }
-      else if (!demo && !b->captureStart((uint16_t)ms)) { snprintf(msg, sizeof(msg), "The dongle didn't answer - update it to v1.04 or newer"); }
-      else {
-        int secs = (ms + 999) / 1000;
-        for (int s = secs; s > 0; s--) {
-          char t[96];
-          snprintf(t, sizeof(t), "Recording - press the fob / button NOW (%d s)", s);
-          post_progress(10 + (secs - s) * 80 / (secs ? secs : 1), t, nullptr);
-          fab_delay_ms(1000);
+      if (demo) {
+        auto mk = [&](uint16_t id, uint16_t t, std::initializer_list<uint8_t> d) {
+          CaptureFrame f; f.id = id; f.dlc = 8; f.tRelMs = t; int i = 0; for (uint8_t v : d) f.data[i++] = v; frames.push_back(f); };
+        mk(0x3B3, 40, {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00});
+        mk(0x3B3, 1180, {0x40,0x00,0x00,0x00,0x00,0x00,0x00,0x00});   // remote-start request bit
+        mk(0x3C4, 1240, {0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00});   // BCM ack
+        mk(0x171, 1300, {0x00,0x00,0x20,0x00,0x00,0x00,0x00,0x00});   // ignition/accessory state
+        mk(0x3B3, 1800, {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00});
+        ok = true;
+      } else if (b) {
+        b->captureStop();
+        int start = 0, total = 0;
+        bool running = false, ovf = false;
+        for (int guard = 0; guard < 64; guard++) {
+          CaptureFrame page[48];
+          int n = b->captureFetch(page, 48, start, &running, &ovf, &total);
+          if (n < 0) break;
+          for (int i = 0; i < n; i++) frames.push_back(page[i]);
+          start += n;
+          if (n == 0 || start >= total) { ok = true; break; }
         }
-        post_progress(92, "Reading the capture...", nullptr);
-        if (demo) {
-          // Simulated remote-start-ish sequence: an RFR request, then BCM/ignition state bits flip.
-          auto mk = [&](uint16_t id, uint16_t t, std::initializer_list<uint8_t> d) {
-            CaptureFrame f; f.id = id; f.dlc = 8; f.tRelMs = t; int i = 0; for (uint8_t v : d) f.data[i++] = v; frames.push_back(f); };
-          mk(0x3B3, 40, {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00});
-          mk(0x3B3, 1180, {0x40,0x00,0x00,0x00,0x00,0x00,0x00,0x00});   // remote-start request bit
-          mk(0x3C4, 1240, {0x01,0x00,0x00,0x00,0x00,0x00,0x00,0x00});   // BCM ack
-          mk(0x171, 1300, {0x00,0x00,0x20,0x00,0x00,0x00,0x00,0x00});   // ignition/accessory state
-          mk(0x3B3, 1800, {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00});
-          ok = true;
-        } else {
-          int start = 0, total = 0;
-          bool running = false, ovf = false;
-          for (int guard = 0; guard < 64; guard++) {
-            CaptureFrame page[48];
-            int n = b->captureFetch(page, 48, start, &running, &ovf, &total);
-            if (n < 0) break;
-            for (int i = 0; i < n; i++) frames.push_back(page[i]);
-            start += n;
-            if (n == 0 || start >= total) { ok = true; break; }
-          }
-          if (ok && ovf) snprintf(msg, sizeof(msg), "(buffer was full - some later frames dropped) ");
-        }
+        if (ok && ovf) snprintf(msg, sizeof(msg), "(buffer was full - some later frames dropped) ");
+      } else {
+        snprintf(msg, sizeof(msg), "Not connected to the FAB dongle");
       }
+      g_app.capturing = false;
       if (ok) {
         // Build a decodable text log and save it.
         std::string log = "FAB bus capture (change-triggered)\nVIN: ";
         log += g_app.vin[0] ? g_app.vin : "unknown";
         log += demo ? "\nSource: demo car\n" : "\nSource: FAB dongle, HS-CAN 500k\n";
         char head[96];
-        snprintf(head, sizeof(head), "Frames: %d (press the fob/button during the window)\n\n", (int)frames.size());
+        snprintf(head, sizeof(head), "Frames: %d (change-triggered)\n\n", (int)frames.size());
         log += head;
         log += "t(ms)   ID     DLC  data\n";
         for (const auto& f : frames) {
