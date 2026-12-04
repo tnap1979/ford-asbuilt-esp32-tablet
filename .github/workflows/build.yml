@@ -53,8 +53,28 @@ jobs:
             keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
               -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
+      # Permanent release key from repo secrets (FAB_KEYSTORE_B64 + FAB_KEYSTORE_PASS). When set,
+      # every build is signed with it, so each APK installs over the previous one.
+      - name: Release signing key (from secrets, when set)
+        env:
+          KS_B64: ${{ secrets.FAB_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/fab-release.jks"
+            echo "FAB_KEYSTORE_FILE=$RUNNER_TEMP/fab-release.jks" >> "$GITHUB_ENV"
+            echo "using the release key from secrets"
+          else
+            echo "::warning::FAB_KEYSTORE_B64 secret not set - APK signed with the cached CI key (updates may need a reinstall)"
+          fi
       - name: Build APK
+        env:
+          FAB_KEYSTORE_PASS: ${{ secrets.FAB_KEYSTORE_PASS }}
+          FAB_KEY_ALIAS: fab
         run: gradle -p android assembleRelease --stacktrace
+      - name: Show APK signing certificate
+        run: |
+          AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          "$AS" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -i 'SHA-256' || true
       - name: Collect APK
         run: |
           mkdir -p dist
