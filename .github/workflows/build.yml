@@ -123,6 +123,12 @@ jobs:
         run: |
           if grep -q '^\[env:embed\]' platformio.ini; then pio run -e embed; else echo "no embed env in this tree"; fi
 
+      # ---- Feature-database images (LittleFS at 0x530000) ----------------------
+      - name: Build database images
+        run: |
+          pio run -e tablet -t buildfs
+          if grep -q '^\[env:embed\]' platformio.ini; then pio run -e embed -t buildfs; fi
+
       - name: Fetch the Android APK (if it built)
         uses: actions/download-artifact@v4
         continue-on-error: true
@@ -194,8 +200,17 @@ jobs:
                 0x8000 .pio/build/embed/partitions.bin \
                 0xe000 "$BOOTAPP0" \
                 0x10000 .pio/build/embed/firmware.bin || echo "embed full merge failed"
+              python -m esptool --chip esp32s3 merge_bin -o /tmp/fab_embed_from0.bin \
+                --flash_mode dio --flash_freq 80m --flash_size 16MB \
+                0xe000 "$BOOTAPP0" 0x10000 .pio/build/embed/firmware.bin \
+                && dd if=/tmp/fab_embed_from0.bin of=dist/fab_embed_update_0xe000.bin bs=4096 skip=14 status=none \
+                || echo "embed 0xe000 merge failed"
             fi
           fi
+
+          # Feature databases (LittleFS) for the tablet and the portable, flash at 0x530000.
+          [ -f .pio/build/tablet/littlefs.bin ] && cp .pio/build/tablet/littlefs.bin dist/fab_tablet_databases_0x530000.bin
+          [ -f .pio/build/embed/littlefs.bin ] && cp .pio/build/embed/littlefs.bin dist/fab_portable_databases_0x530000.bin
 
           ls -l dist
 
@@ -276,23 +291,26 @@ jobs:
           generate_release_notes: true
           append_body: true
           body: |
-            Firmware images for ${{ env.REL_TAG }}.
+            Builds for ${{ env.REL_TAG }}: the phone app and every device's images, all from the same commit.
+
+            ## Phone app (Android 12+)
+            - **fab_phone.apk**: tap to install (allow "install unknown apps"; on Samsung also turn off Auto Blocker while installing). It connects to the dongle over Bluetooth, and the dongle shows FAB PHONE. Updates install over the top (same signing key).
 
             ## Tablet (Waveshare ESP32-S3-Touch-LCD-7)
-            - **fab_tablet_app_0x10000.bin** — wireless update: open the tablet's IP in a browser and upload this.
-            - **fab_tablet_update_0xe000.bin** — USB flash at offset `0xe000` (esptool, `--chip esp32s3`). Updates the app and keeps saved Wi-Fi/settings.
-            - **fab_tablet_full_0x0.bin** — full USB recovery at offset `0x0` (`--chip esp32s3 --flash_size 8MB`). Wipes settings.
+            - **fab_tablet_app_0x10000.bin**: wireless update (upload on the tablet's web page), or USB app-only at `0x10000`.
+            - **fab_tablet_update_0xe000.bin**: USB at `0xe000` (`--chip esp32s3`). Updates the app and keeps WiFi/settings.
+            - **fab_tablet_full_0x0.bin**: full USB recovery at `0x0` (`--flash_size 8MB`). Wipes settings.
+            - **fab_tablet_databases_0x530000.bin**: feature databases, USB at `0x530000`.
+
+            ## Portable (LilyGO T-Embed CC1101)
+            - **fab_embed_app_0x10000.bin**: wireless update, or USB app-only at `0x10000`.
+            - **fab_embed_update_0xe000.bin**: USB at `0xe000` (`--chip esp32s3`). Updates the app and keeps WiFi/settings.
+            - **fab_embed_full_0x0.bin**: full USB flash at `0x0` (`--flash_size 16MB`).
+            - **fab_portable_databases_0x530000.bin**: feature databases, USB at `0x530000`. This fixes "No feature databases found".
 
             ## Dongle (Forza C2 gateway, classic ESP32)
-            - **forza_dongle_app_0x10000.bin** — wireless update via the dongle's web page (FOTA), or USB app-only at `0x10000`.
-            - **forza_dongle_update_0xe000.bin** — USB flash at offset `0xe000` (`--chip esp32`). Updates the app and keeps saved Wi-Fi.
-            - **forza_dongle_full_0x0.bin** — full USB recovery at offset `0x0` (`--chip esp32 --flash_size 4MB`). Wipes Wi-Fi (boots to AP mode).
-
-            ## Pocket (LilyGO T-Embed CC1101), when included
-            - **fab_embed_app_0x10000.bin** — wireless update / app-only USB at `0x10000`.
-            - **fab_embed_full_0x0.bin** — full USB flash at `0x0` (`--chip esp32s3 --flash_size 16MB`).
-
-            ## Android phone app
-            - **fab_phone.apk** — install on Android 12+ (allow "install unknown apps"). Connects to the dongle over Bluetooth; the dongle shows FAB PHONE.
+            - **forza_dongle_app_0x10000.bin**: wireless update (dongle web page / the apps), or USB app-only at `0x10000`.
+            - **forza_dongle_update_0xe000.bin**: USB at `0xe000` (`--chip esp32`). Updates the app and keeps WiFi.
+            - **forza_dongle_full_0x0.bin**: full USB recovery at `0x0` (`--flash_size 4MB`). Boots to its own AP.
 
             The dongle always boots **vehicle-safe (passive)**; it never transmits onto the bus until bench simulation is explicitly enabled.
