@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1070 (Android app 1.0.1070)
+- Privacy / Ford tracking tool is now on all three devices - the phone and portable get the same curated TCU view (Data & tracking vs 911 Assist/eCALL) with the plain-words value picker, backup, verify and read-again-to-undo.
+
 ## 1069 (Android app 1.0.1069)
 - New Tools option "Privacy / Ford tracking" (tablet): reads the telematics module (TCU 754) and lets you turn Ford's data upload and vehicle tracking off (or back on) in plain words - Data & tracking (online telematics, data-usage, health monitoring, stolen-vehicle tracking) separated from 911 Assist / eCALL so you can leave emergency calling on. Uses the normal as-built path: backup first, read-back verify, restore / read-again to undo. Demo car now includes a TCU so it can be tried offline. (Phone and portable versions to follow.)
 

@@ -48,7 +48,7 @@ import java.net.URL
 private fun act(cmd: String, arg: String = "") { FabNative.action(cmd, arg) }
 
 private val toolList = listOf(
-    "controls" to "Car controls", "autofix" to "Auto-Fix", "tpms" to "TPMS on / off", "tires" to "Tire pressures (BCM)",
+    "privacy" to "Privacy / Ford tracking", "controls" to "Car controls", "autofix" to "Auto-Fix", "tpms" to "TPMS on / off", "tires" to "Tire pressures (BCM)",
     "factory" to "Factory restore", "compare" to "Factory comparison", "health" to "Health report",
     "odo" to "Odometer", "live" to "Live gauges", "perf" to "Performance timer", "batt" to "Battery tests",
     "swap" to "Module swap assistant", "pats" to "Keys / PATS info", "files" to "Reports & files",
@@ -57,6 +57,7 @@ private val toolList = listOf(
 fun toolTitle(id: String) = toolList.firstOrNull { it.first == id }?.second ?: id
 
 private val toolSubs = mapOf(
+    "privacy" to "Turn Ford telematics data upload and tracking off (or on) - 911 kept separate",
     "controls" to "Steering-wheel, volume and climate buttons, learned from your car",
     "autofix" to "One-button fixes (parking sensors, ...)", "tpms" to "Turn tire monitoring off for wheels without sensors",
     "tires" to "Read the 4 pressures the car last received", "factory" to "Put every module back to factory (VIN-checked)",
@@ -84,6 +85,7 @@ fun ToolScreen(id: String, st: JSONObject, nav: Nav) {
     val connected = st.o("link").s("status") == "connected"
     val idle = !st.b("busy")
     when (id) {
+        "privacy" -> PrivacyTool(st, connected, idle)
         "controls" -> ControlsTool(st, connected, idle)
         "autofix" -> AutoFixTool(st, connected && idle)
         "tpms" -> TpmsTool(st, connected && idle)
@@ -257,6 +259,73 @@ private fun HealthTool(st: JSONObject, ok: Boolean, nav: Nav) = Scroll {
             if (st.s("lastReport").isNotEmpty()) GhostButton("Open last report") { nav.go("file:" + st.s("lastReport")) }
         }
         if (st.s("healthSummary").isNotEmpty()) Text(st.s("healthSummary"), color = Gold)
+    }
+}
+
+// ---------------------------------------------------------------- Privacy / Ford tracking
+private fun privIs911(raw: String) = raw.contains("ECALL", true) || raw.contains("eCall", true) || raw.contains("Emergency", true)
+private fun privIsTracking(raw: String): Boolean {
+    val k = listOf("Telematics", "Connectivity", "Data Usage", "Health Monitor", "Data Monitoring", "Tracking and Blocking", "Fleet Telematics")
+    return k.any { raw.contains(it, true) }
+}
+@Composable
+private fun PrivacyTool(st: JSONObject, connected: Boolean, idle: Boolean) {
+    val ab = remember(FabNative.version.intValue) { JSONObject(FabNative.nativeAbJson()) }
+    val sum = st.o("ab")
+    val mods = st.a("modules").objs()
+    val tcuIdx = mods.indexOfFirst { it.i("addr") == 0x754 }
+    var editFeature by remember { mutableStateOf<JSONObject?>(null) }
+    var digitEdit by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
+    val ready = ab.b("loaded") && ab.i("addr") == 0x754
+    LaunchedEffect(tcuIdx, ready) { if (tcuIdx >= 0 && st.i("selModule", -1) != tcuIdx && !ready) act("selectModule", tcuIdx.toString()) }
+    Scroll {
+        if (tcuIdx < 0) {
+            Section("Privacy / Ford tracking") {
+                Note("No telematics module (TCU, 754) found. Scan the vehicle's modules first - if your car has no TCU, nothing is uploading data to Ford.")
+                GoldButton("Scan modules", enabled = connected && idle) { act("scan") }
+            }
+            return@Scroll
+        }
+        if (!ready) {
+            Section("Privacy / Ford tracking") {
+                Note("Read the telematics module (TCU) to see what's on. Nothing changes until you pick a value and write it back - a backup is saved first.")
+                GoldButton("Read the TCU", enabled = connected && idle) { act("readAb") }
+            }
+            return@Scroll
+        }
+        val feats = ab.a("features").objs()
+        val tracking = feats.filter { !privIs911(it.s("raw")) && privIsTracking(it.s("raw")) }
+        val emergency = feats.filter { privIs911(it.s("raw")) }
+        Section {
+            Note("These TCU settings control what your car reports to Ford. Tap one to see its options in plain words and pick a value. A backup is saved before any write; Read again undoes pending changes.")
+        }
+        Section("Data & tracking") {
+            Note("Online telematics, data-usage uploads, health monitoring and stolen-vehicle tracking.")
+            if (tracking.isEmpty()) Note("None found in this TCU's database.")
+            tracking.forEach { f -> PrivacyRow(f) { editFeature = f } }
+        }
+        Section("911 Assist / Emergency (eCALL)") {
+            Text("Automatic crash emergency calling - kept separate so you can leave it ON. On this module eCALL can share a field with tracking/blocking; the value list spells out each combination, so pick the one that keeps 911 on if you want it.", color = Red, fontSize = 13.sp)
+            if (emergency.isEmpty()) Note("None found in this TCU's database.")
+            emergency.forEach { f -> PrivacyRow(f) { editFeature = f } }
+        }
+        Section {
+            val dirty = sum.i("dirty")
+            Text(if (dirty > 0) "$dirty change(s) ready to write" else "No changes yet", color = if (dirty > 0) Gold else Text2)
+            Buttons {
+                if (dirty > 0) GoldButton("Back up & write to TCU", enabled = connected && idle) { act("writeAb") }
+                GhostButton("Read again (undo)", enabled = connected && idle) { act("readAb") }
+            }
+        }
+    }
+    editFeature?.let { f -> FeatureDialog(f, onDigits = { digitEdit = Triple(f.i("b"), f.i("l"), f.i("sn")); editFeature = null }) { editFeature = null } }
+    digitEdit?.let { (b, l, sn) -> DigitDialog(ab, b, l, sn) { digitEdit = null } }
+}
+@Composable
+private fun PrivacyRow(f: JSONObject, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 8.dp)) {
+        Text(f.s("title"), color = Text1, fontSize = 15.sp)
+        Text("Now: " + (f.s("curLabel").ifEmpty { "(custom value)" }), color = if (f.b("changed")) Gold else Text2, fontSize = 13.sp)
     }
 }
 

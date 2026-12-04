@@ -300,6 +300,10 @@ static int embed_script() {
   click("Learn mode"); scroll_to("Volume +"); click("Volume +"); shot("e41_ctrl_slot");
   click("Learn now"); pump(100); shot("e42_ctrl_learned");
   ui_side_key(); pump(100); click("Learn mode"); click("Emulation"); scroll_to("Volume +"); shot("e43_controls_on");
+  for (int k=0;k<8;k++){ ui_side_key(); pump(80);} scroll_to("Tools"); click("Tools");
+  scroll_to("Privacy"); click("Privacy / Ford tracking"); shot("e44_privacy_read");
+  { int tcu=-1; for (int i=0;i<g_app.moduleCount;i++) if (g_app.modules[i].addr==0x754) tcu=i;
+    if (tcu>=0){ app_select_module(tcu); app_request(JobKind::ReadAb);} } ui_refresh(); shot("e45_privacy_list");
   return 0;
 }
 #endif

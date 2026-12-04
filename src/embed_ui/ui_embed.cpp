@@ -53,7 +53,7 @@ static const int BAR_H = 20;
 enum class Scr : uint8_t {
   Home, Vehicle, Modules, Module, Dtcs, DtcMod, Tools, AutoFix, Recipe, Tpms,
   TpmsRf, TpmsLearn, TpmsHeard, TpmsSensor, TpmsDiag,
-  Gauges, BattTest, Factory, Odometer, OdoEdit, Controls, CtrlSlot,
+  Gauges, BattTest, Factory, Odometer, OdoEdit, Controls, CtrlSlot, Privacy,
   AbCats, AbFeats, AbFeat, AbLines, AbDigits, AbDigitVal,
   Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest, Wifi,
   Firmware, About, Confirm,
@@ -657,6 +657,7 @@ static void scr_tools() {
       push(Scr::TpmsRf);
     }, tv, hc > 0 ? C_GREEN : C_GOLD);
   }
+  row(LV_SYMBOL_EYE_CLOSE, "Privacy / Ford tracking", []() { push(Scr::Privacy); });
   row(LV_SYMBOL_AUDIO, "Car controls", []() { push(Scr::Controls); });
   row(LV_SYMBOL_POWER, "TPMS On / Off & BCM", []() { push(Scr::Tpms); });
   row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
@@ -667,6 +668,64 @@ static void scr_tools() {
   row(LV_SYMBOL_SHUFFLE, "Factory comparison", []() { if (need_link()) app_factory_diff(); });
   row(LV_SYMBOL_OK, "Health report", []() { if (need_link()) app_health_report(); });
   row(LV_SYMBOL_FILE, "Reports", []() { push(Scr::Reports); });
+}
+
+// ---- Privacy / Ford tracking: curated TCU telematics settings (reuses AbFeat picker) ----
+static bool emb_ci_has(const char* hay, const char* n) {
+  if (!hay) return false; size_t nl = strlen(n);
+  for (const char* p = hay; *p; p++) if (!strncasecmp(p, n, nl)) return true;
+  return false;
+}
+static bool emb_priv_911(const char* t) { return emb_ci_has(t, "ECALL") || emb_ci_has(t, "eCall") || emb_ci_has(t, "Emergency"); }
+static bool emb_priv_track(const char* t) {
+  return emb_ci_has(t,"Telematics")||emb_ci_has(t,"Connectivity")||emb_ci_has(t,"Data Usage")||
+         emb_ci_has(t,"Health Monitor")||emb_ci_has(t,"Data Monitoring")||emb_ci_has(t,"Tracking and Blocking")||emb_ci_has(t,"Fleet Telematics");
+}
+static void scr_privacy() {
+  back_row();
+  int tcu = -1;
+  for (int i = 0; i < g_app.moduleCount; i++) if (g_app.modules[i].addr == 0x754) tcu = i;
+  if (tcu < 0) {
+    note("No telematics module (TCU 754) found. Scan modules first - no TCU means nothing is uploading to Ford.");
+    row(LV_SYMBOL_REFRESH, "Scan modules", []() { if (need_link()) app_request(JobKind::Scan); });
+    return;
+  }
+  const bool ready = g_app.ab.loaded && g_app.ab.addr == 0x754 && g_db.loaded() && g_db.addr() == 0x754;
+  if (!ready) {
+    if (g_app.selModule != tcu) app_select_module(tcu);
+    note("Read the TCU to see what Ford tracking is on. Nothing changes until you pick a value and write - backup saved first.");
+    row(LV_SYMBOL_DOWNLOAD, "Read the TCU", []() { if (need_link()) app_request(JobKind::ReadAb); }, "", C_GOLD);
+    return;
+  }
+  const FeatVec& fs = g_db.features();
+  note("Data & tracking", C_GOLD);
+  for (size_t i = 0; i < fs.size(); i++) {
+    const AbFeature& f = fs[i]; if (!f.title || !f.block) continue;
+    if (emb_priv_911(f.title) || !emb_priv_track(f.title)) continue;
+    AbBlock* b = g_app.ab.find(f.block); if (!b) continue;
+    const char* cur = g_db.currentLabel(f, *b);
+    int fidx = (int)i;
+    row(nullptr, ab_plain_title(f.title).c_str(), [fidx]() { s_abFeat = fidx; push(Scr::AbFeat); }, cur && strlen(cur) < 10 ? cur : "", C_GOLD);
+  }
+  note("911 Assist / eCALL - kept separate. On this module eCALL may share a field with tracking; pick the value that keeps 911 on.", C_RED);
+  for (size_t i = 0; i < fs.size(); i++) {
+    const AbFeature& f = fs[i]; if (!f.title || !f.block) continue;
+    if (!emb_priv_911(f.title)) continue;
+    AbBlock* b = g_app.ab.find(f.block); if (!b) continue;
+    const char* cur = g_db.currentLabel(f, *b);
+    int fidx = (int)i;
+    row(nullptr, ab_plain_title(f.title).c_str(), [fidx]() { s_abFeat = fidx; push(Scr::AbFeat); }, cur && strlen(cur) < 10 ? cur : "", C_GOLD);
+  }
+  const int dirty = g_app.ab.dirtyCount();
+  if (dirty) {
+    row(LV_SYMBOL_UPLOAD, "Back up & write to TCU", []() {
+      const char* why = app_write_blocker();
+      if (why) { ui_toast(why, true); return; }
+      confirm("Write your privacy changes to the TCU?\nThe original is backed up first and read back.", []() { app_request(JobKind::WriteAb); });
+    }, nullptr, C_RED);
+    row(LV_SYMBOL_CLOSE, "Undo my edits", []() { g_app.ab.revert(); ui_toast("Edits undone"); ui_refresh(); });
+  }
+  row(LV_SYMBOL_REFRESH, "Read again (undo)", []() { if (need_link()) app_request(JobKind::ReadAb); });
 }
 
 // ---- Car controls (same as the tablet): press learned steering-wheel / audio / climate buttons.
@@ -1568,6 +1627,7 @@ static const char* title_of(Scr s) {
     case Scr::Gauges: return "Live";
     case Scr::Odometer: return "Odometer";
     case Scr::Controls: return "Car Controls";
+    case Scr::Privacy: return "Privacy";
     case Scr::CtrlSlot: return "Button";
     case Scr::AbCats: return "Settings";
     case Scr::AbFeats: return s_abCat.empty() ? "Changed" : "Settings";
@@ -1630,6 +1690,7 @@ static void rebuild() {
     case Scr::Gauges: scr_gauges(); break;
     case Scr::Odometer: scr_odometer(); break;
     case Scr::Controls: scr_controls(); break;
+    case Scr::Privacy: scr_privacy(); break;
     case Scr::CtrlSlot: scr_ctrl_slot(); break;
     case Scr::AbCats: scr_ab_cats(); break;
     case Scr::AbFeats: scr_ab_feats(); break;

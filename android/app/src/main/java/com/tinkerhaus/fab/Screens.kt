@@ -319,7 +319,7 @@ fun ModuleScreen(st: JSONObject, nav: Nav) {
 }
 
 @Composable
-private fun FeatureDialog(f: JSONObject, onDigits: () -> Unit, onClose: () -> Unit) {
+internal fun FeatureDialog(f: JSONObject, onDigits: () -> Unit, onClose: () -> Unit) {
     var hex by remember { mutableStateOf(f.s("cur")) }
     var showHex by remember { mutableStateOf(false) }
     val vals = f.a("vals").objs()
@@ -353,7 +353,7 @@ private fun FeatureDialog(f: JSONObject, onDigits: () -> Unit, onClose: () -> Un
 /** One line, digit by digit: tap a digit to see what it means, then tap 0-F to change it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DigitDialog(ab: JSONObject, block: Int, line: Int, startNib: Int, onClose: () -> Unit) {
+internal fun DigitDialog(ab: JSONObject, block: Int, line: Int, startNib: Int, onClose: () -> Unit) {
     var nib by remember { mutableStateOf(startNib) }
     val ver = FabNative.version.intValue
     val ln = remember(ver, block, line) {
