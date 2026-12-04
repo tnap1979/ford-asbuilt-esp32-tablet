@@ -47,7 +47,7 @@ private fun act(cmd: String, arg: String = "") { FabNative.action(cmd, arg) }
 
 // =====================================================================  Car
 @Composable
-fun CarScreen(st: JSONObject, nav: Nav, permsOk: Boolean, askPerms: () -> Unit) {
+fun CarScreen(st: JSONObject, nav: Nav, permsOk: Boolean, askPerms: () -> Unit, onAsBuilt: () -> Unit = {}) {
     var typeVin by remember { mutableStateOf(false) }
     val link = st.o("link")
     val connected = link.s("status") == "connected"
@@ -103,6 +103,7 @@ fun CarScreen(st: JSONObject, nav: Nav, permsOk: Boolean, askPerms: () -> Unit) 
         }
         item {
             Section("Quick actions") {
+                MenuRow("As-Built editor", "Read, edit, back up and write any module") { onAsBuilt() }
                 MenuRow("Auto-Fix", "One-button fixes, like the parking sensors") { nav.go("tool:autofix") }
                 MenuRow("TPMS on / off", "For wheels without sensors") { nav.go("tool:tpms") }
                 MenuRow("Health report", "Every module, codes, backups, odometer") { nav.go("tool:health") }
@@ -125,8 +126,9 @@ fun ModulesScreen(st: JSONObject, nav: Nav) {
             Section {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (st.b("scanned")) "${mods.count { it.b("present") }} modules answered" else "Not scanned yet", color = Text1)
-                        Note("Tap a module to read, edit and back up its as-built.")
+                        Text("As-Built editor", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                        Text(if (st.b("scanned")) "${mods.count { it.b("present") }} modules answered" else "Not scanned yet - showing every module", color = Text1)
+                        Note("Pick a module: read it, change settings by name or edit raw lines, back up, write.")
                     }
                     GhostButton("Scan", enabled = st.o("link").s("status") == "connected") { act("scan") }
                 }
@@ -149,7 +151,7 @@ fun ModulesScreen(st: JSONObject, nav: Nav) {
                         Text(m.s("name"), color = Text1, fontSize = 14.sp)
                         if (m.s("part").isNotEmpty()) Note("SW ${m.s("part")}   HW ${m.s("hw")}")
                     }
-                    Text("›", color = Text2, fontSize = 22.sp)
+                    Text("Edit ›", color = Gold, fontSize = 15.sp)
                 }
             }
         }
@@ -203,6 +205,15 @@ fun ModuleScreen(st: JSONObject, nav: Nav) {
                     }
                     if (sum.s("writeBlocker").isNotEmpty() && dirty > 0) Note(sum.s("writeBlocker"), Gold)
                 }
+            }
+        }
+        if (!sum.b("loaded")) item {
+            Section("How the editor works") {
+                Note("1. Tap Read as-built - the module's whole configuration is loaded (needs the car, or the demo car from the Car tab).")
+                Note("2. Settings tab: every known setting by name (from the CyanLabs databases) - tap one and pick a new value. Raw lines tab: edit any line in FORScan format.")
+                Note("3. Changed lines turn gold. Write sends only the changed blocks - the original is backed up first and every block is read back to verify.")
+                Note("You can also load a saved .abt backup or a Ford .ab file onto the module as pending changes.")
+                if (!connected) Note("Not connected - connect to the dongle, or use Try the demo car on the Car tab.", Gold)
             }
         }
         if (sum.b("loaded")) {

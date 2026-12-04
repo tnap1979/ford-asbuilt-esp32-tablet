@@ -53,7 +53,7 @@ class Nav {
 
 private data class Tab(val title: String, val icon: ImageVector)
 private val tabs = listOf(
-    Tab("Car", Icons.Filled.DirectionsCar), Tab("Modules", Icons.Filled.Memory), Tab("Codes", Icons.Filled.Warning),
+    Tab("Car", Icons.Filled.DirectionsCar), Tab("As-Built", Icons.Filled.Memory), Tab("Codes", Icons.Filled.Warning),
     Tab("Tools", Icons.Filled.Build), Tab("Settings", Icons.Filled.Settings),
 )
 
@@ -67,7 +67,7 @@ fun FabApp(permsOk: Boolean, askPerms: () -> Unit) {
 
     val title = when (val r = nav.top) {
         null -> if (tab == 0) "Ford As-Built" else tabs[tab].title
-        "module" -> st.o("ab").let { a -> "Module " + hex3(a.i("addr")) }
+        "module" -> st.o("ab").let { a -> "As-Built  " + hex3(a.i("addr")) }
         else -> if (r.startsWith("file:")) r.substringAfterLast('/') else toolTitle(r.removePrefix("tool:"))
     }
 
@@ -107,7 +107,7 @@ fun FabApp(permsOk: Boolean, askPerms: () -> Unit) {
                 r == "module" -> ModuleScreen(st, nav)
                 r != null && r.startsWith("tool:") -> ToolScreen(r.removePrefix("tool:"), st, nav)
                 r != null && r.startsWith("file:") -> FileScreen(r.removePrefix("file:"), st)
-                tab == 0 -> CarScreen(st, nav, permsOk, askPerms)
+                tab == 0 -> CarScreen(st, nav, permsOk, askPerms) { tab = 1; nav.stack.clear() }
                 tab == 1 -> ModulesScreen(st, nav)
                 tab == 2 -> CodesScreen(st)
                 tab == 3 -> ToolsMenu(st, nav)

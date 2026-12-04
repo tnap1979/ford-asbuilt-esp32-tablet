@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1062 (Android app 1.0.1062)
+- Phone app: the as-built editor is now its own "As-Built" tab (was "Modules"), with an "As-Built editor" quick action on the Car tab, "Edit" on every module, and a how-it-works guide before a module is read.
+
 ## 1061 + dongle 1.02 + Android app 1.0.1061
 - New: Android phone app (Android 12+). Runs the same engine as the tablet and portable (as-built read/edit/write with backup + verify, feature databases, fault codes, Auto-Fix, TPMS on/off, factory restore/comparison, health report, odometer, live gauges, performance timer, battery tests, module swap, PATS info, reports, dongle firmware). Connects to the dongle over Bluetooth; demo car built in. Built by CI and published to fw-latest (fab_phone.apk) with in-app updates.
 - Dongle v1.02: shows FAB PHONE when the phone app connects.
