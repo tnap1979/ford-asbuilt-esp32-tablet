@@ -124,6 +124,7 @@ static bool s_sniff=false;
 void tpms_sniffer_enable(bool on){s_sniff=on;}
 bool tpms_sniffer_on(){return s_sniff;}
 uint32_t tpms_sniffer_count(){return 0;}
+bool tpms_sniffer_clear(){return true;}
 int tpms_copy_raw_burst(uint16_t*,int,int* r,uint16_t* h,bool* f){if(r)*r=-99;if(h)*h=52;if(f)*f=true;return 0;}
 void tpms_inject_demo_tires() {
   static const struct { uint32_t id; float psi; int tempC; int rssi; uint8_t flags; bool inv; } kDemo[4] = {

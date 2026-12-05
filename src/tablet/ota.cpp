@@ -374,7 +374,7 @@ static void start_server() {
   // log; no args returns /tpms/sniff.csv so unknown sensors can be reverse-engineered.
   s_srv->on("/api/tpms_sniff", [] {
     if (s_srv->hasArg("on")) tpms_sniffer_enable(s_srv->arg("on").toInt() != 0);
-    if (s_srv->hasArg("clear")) sd_write("/tpms/sniff.csv", "", 0);
+    if (s_srv->hasArg("clear")) tpms_sniffer_clear();
     char* data = sd_read("/tpms/sniff.csv");
     String o;
     char hdr[64];

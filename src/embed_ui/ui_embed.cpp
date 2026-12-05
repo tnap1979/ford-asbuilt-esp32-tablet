@@ -1139,6 +1139,12 @@ static void scr_tpms_sniff() {
     note(t, on ? C_GOLD : C_DIM); }
   row(LV_SYMBOL_POWER, "Raw sniffer logging", []() { tpms_sniffer_enable(!tpms_sniffer_on()); ui_refresh(); },
       on ? "ON" : "OFF", on ? C_GREEN : C_DIM);
+  {
+    const uint32_t saved = tpms_sniffer_count();
+    char cv[16]; snprintf(cv, sizeof(cv), "%lu saved", (unsigned long)saved);
+    row(LV_SYMBOL_TRASH, "Clear sniff log", []() { tpms_sniffer_clear(); ui_refresh(); },
+        saved ? cv : "empty", saved ? C_GOLD : C_DIM);
+  }
   if (!tpms_radio_status().scanning)
     note("Turn TPMS scanning on (TPMS Radio screen) so the sniffer has bursts to catch.", C_DIM);
   {

@@ -104,3 +104,4 @@ int tpms_copy_raw_burst(uint16_t* out, int cap, int* rssi, uint16_t* halfUs, boo
 void tpms_sniffer_enable(bool on);   // auto-log strong unrecognized bursts to SD
 bool tpms_sniffer_on();
 uint32_t tpms_sniffer_count();
+bool tpms_sniffer_clear();  // erase /tpms/sniff.csv and reset the session counter

@@ -884,3 +884,11 @@ int tpms_copy_raw_burst(uint16_t* out, int cap, int* rssi, uint16_t* halfUs, boo
 void tpms_sniffer_enable(bool on) { s_sniffOn = on; }
 bool tpms_sniffer_on() { return s_sniffOn; }
 uint32_t tpms_sniffer_count() { return s_sniffCount; }
+
+// Erase the on-card sniff log and reset the session burst counter. Returns true
+// if the file was truncated (or was already absent). Does not change ON/OFF state.
+bool tpms_sniffer_clear() {
+  s_sniffCount = 0;
+  if (!sd_exists("/tpms/sniff.csv")) return true;
+  return sd_write("/tpms/sniff.csv", "", 0);
+}

@@ -279,6 +279,9 @@ static int embed_script() {
   click("0A3F91C1"); shot("e24_tpms_sensor_detail");
   ui_side_key(); pump(100); ui_side_key(); pump(100);
   scroll_to("RF status"); click("RF status"); shot("e25_tpms_diag");
+  ui_side_key(); pump(100);
+  scroll_to("RF sniffer"); click("RF sniffer"); shot("e26_tpms_sniff");
+  ui_side_key(); pump(100);
   // As-built editor (knob): BCM from the demo car
   for (int k = 0; k < 6; k++) { ui_side_key(); pump(100); }
   scroll_to("Modules"); click("Modules");
