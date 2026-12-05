@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1073 (portable TPMS) (Android app 1.0.1073)
+- Portable: integrated the updated CC1101 TPMS receiver/decoder handoff (continuous async RX + hardware carrier-sense, multi-baud pulse decoder: Ford FSK normal/inverted, Schrader CRC-8 OOK/FSK, Schrader 9-byte FSK, EG53MA4/SMD3MA4 OOK, Pacific/Toyota PMV-C210). New default Auto-315 mode and an antenna-path override for the external SMA mod. Aims to fix TPMS reads across more sensor types. Host decoder test: 148 checks.
+
 ## 1072 + dongle 1.07 (Android app 1.0.1072)
 - Fixed button learning: it was locking onto the bus's constant sim/engine counter traffic instead of the real button. The dongle now counts how many times each bit actually TOGGLES during the press phase - a real button flips a few times (one per press), a counter flips on nearly every frame - and keeps only button-like bits (2-20 edges, and not already moving at rest). Noise frames are dropped entirely. The learn result now reports how many presses it saw. Baseline window lengthened to 3 s.
 

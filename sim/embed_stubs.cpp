@@ -61,10 +61,10 @@ static int s_tpmsHeardN = 0;
 
 const char* tpms_mode_name(TpmsRfMode m) {
   switch (m) {
-    case TpmsRfMode::Ford315Fsk: return "Ford 315 FSK";
-    case TpmsRfMode::Ford433Fsk: return "Ford 433 FSK";
-    case TpmsRfMode::Schrader315Ook: return "Schrader 315 OOK";
-    case TpmsRfMode::AutoScan: return "Auto 315/433";
+    case TpmsRfMode::Auto315: return "Auto 315";
+    case TpmsRfMode::Ford315Fsk: return "315 FSK";
+    case TpmsRfMode::Schrader315Ook: return "315 OOK";
+    case TpmsRfMode::Auto315_433: return "315+433";
   }
   return "?";
 }
@@ -76,13 +76,15 @@ const char* tpms_corner_long(int c) {
   static const char* k[4] = {"Front Left", "Front Right", "Rear Right", "Rear Left"};
   return (c >= 0 && c < 4) ? k[c] : "?";
 }
+const char* tpms_ant_name(uint8_t a) { static const char* k[4]={"Auto","315 (1/0)","433 (1/1)","915 (0/1)"}; return k[a&3]; }
+void tpms_radio_set_ant_override(uint8_t a) { s_tpmsSt.antOverride = a & 3u; }
 const char* tpms_set_name(uint8_t s) { return (s & 1) ? "Winter" : "Summer"; }
 bool tpms_radio_begin() { return true; }
 void tpms_radio_set_scanning(bool on) { s_tpmsSt.scanning = on; }
 void tpms_radio_set_bg_scan(bool on) { s_tpmsSt.bgScan = on; }
 void tpms_radio_set_mode(TpmsRfMode m) {
   s_tpmsSt.mode = m;
-  s_tpmsSt.activeFreqKhz = (m == TpmsRfMode::Ford433Fsk) ? 433920 : 315000;
+  s_tpmsSt.activeFreqKhz = 315000;
   s_tpmsSt.activeFsk = (m != TpmsRfMode::Schrader315Ook);
 }
 void tpms_radio_sleep() { s_tpmsSt.scanning = false; }

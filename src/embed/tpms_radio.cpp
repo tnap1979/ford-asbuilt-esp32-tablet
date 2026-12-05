@@ -10,14 +10,13 @@
 #include <string.h>
 #include "driver/spi_master.h"
 #include "esp_attr.h"
+#include "esp_timer.h"
+#include "soc/gpio_reg.h"
+#include "soc/soc.h"
 
-// ---- CC1101 registers & strobes (TI SWRS061I) ----------------------------------------
 #define CC_IOCFG2   0x00
 #define CC_IOCFG0   0x02
 #define CC_FIFOTHR  0x03
-#define CC_SYNC1    0x04
-#define CC_SYNC0    0x05
-#define CC_PKTLEN   0x06
 #define CC_PKTCTRL1 0x07
 #define CC_PKTCTRL0 0x08
 #define CC_FSCTRL1  0x0B
@@ -48,28 +47,150 @@
 #define CC_TEST1    0x2D
 #define CC_TEST0    0x2E
 #define CC_PATABLE  0x3E
-#define CC_FIFO     0x3F
 
-// Command strobes
 #define CC_SRES     0x30
 #define CC_SRX      0x34
 #define CC_SIDLE    0x36
 #define CC_SPWD     0x39
 #define CC_SFRX     0x3A
 
-// Status registers (read with burst bit 0xC0)
 #define CC_PARTNUM   0x30
 #define CC_VERSION   0x31
 #define CC_RSSI      0x34
 #define CC_MARCSTATE 0x35
-#define CC_PKTSTATUS 0x38
-#define CC_RXBYTES   0x3B
 
-static constexpr uint8_t CAPTURE_LEN = 28;   // 224 raw half-bits per capture (> 160 needed for longest frame)
+static constexpr int BURST_RING = 6;
+static constexpr int MAX_BURST_PULSES = 448;
+static constexpr int MIN_BURST_PULSES = 38;
+
+struct RfBurst {
+  volatile uint8_t ready;
+  uint16_t count;
+  uint32_t freqKhz;
+  bool isFsk;
+  int16_t rssiDbm;
+  uint16_t pulses[MAX_BURST_PULSES];
+};
+
+static DRAM_ATTR RfBurst s_ring[BURST_RING];
+static DRAM_ATTR uint16_t s_workPulses[MAX_BURST_PULSES];
+static volatile DRAM_ATTR uint16_t s_workCount = 0;
+static volatile DRAM_ATTR bool s_csActive = false;
+static volatile DRAM_ATTR uint32_t s_lastEdgeUs = 0;
+static volatile DRAM_ATTR uint8_t s_lastLvl = 0;
+static volatile DRAM_ATTR uint8_t s_ringWr = 0;
+static volatile DRAM_ATTR uint32_t s_curFreqKhz = 315000;
+static volatile DRAM_ATTR bool s_curFsk = true;
+static volatile DRAM_ATTR int16_t s_curRssiDbm = -100;
+static bool s_isrAttached = false;
+
+static inline uint8_t IRAM_ATTR fast_read_gdo0() {
+  return (uint8_t)((REG_READ(GPIO_IN_REG) >> CC1101_GDO0) & 1u);
+}
+
+static inline uint8_t IRAM_ATTR fast_read_gdo2() {
+  return (uint8_t)((REG_READ(GPIO_IN1_REG) >> (CC1101_GDO2 - 32)) & 1u);
+}
+
+static void IRAM_ATTR commit_work_burst() {
+  const uint16_t n = s_workCount;
+  s_workCount = 0;
+  if (n < MIN_BURST_PULSES) return;
+  const uint8_t base = s_ringWr;
+  for (int tries = 0; tries < BURST_RING; tries++) {
+    uint8_t idx = (uint8_t)((base + tries) % BURST_RING);
+    if (s_ring[idx].ready == 0) {
+      s_ring[idx].count = n;
+      s_ring[idx].freqKhz = s_curFreqKhz;
+      s_ring[idx].isFsk = s_curFsk;
+      s_ring[idx].rssiDbm = s_curRssiDbm;
+      for (uint16_t i = 0; i < n; i++) s_ring[idx].pulses[i] = s_workPulses[i];
+      s_ring[idx].ready = 1;
+      s_ringWr = (uint8_t)((idx + 1) % BURST_RING);
+      return;
+    }
+  }
+}
+
+static void IRAM_ATTR on_cs_edge() {
+  const uint32_t nowUs = (uint32_t)esp_timer_get_time();
+  const uint8_t cs = fast_read_gdo2();
+  if (cs) {
+    if (!s_csActive) {
+      s_csActive = true;
+      s_workCount = 0;
+      s_lastEdgeUs = nowUs;
+      s_lastLvl = fast_read_gdo0();
+    }
+  } else {
+    if (s_csActive) {
+      uint32_t dt = nowUs - s_lastEdgeUs;
+      uint16_t wc = s_workCount;
+      if (dt >= 18 && dt <= 1200 && wc < MAX_BURST_PULSES) {
+        s_workPulses[wc] = (uint16_t)((s_lastLvl ? TPMS_PULSE_HIGH : 0u) | (uint16_t)dt);
+        s_workCount = (uint16_t)(wc + 1);
+      }
+      commit_work_burst();
+      s_csActive = false;
+    }
+  }
+}
+
+static void IRAM_ATTR on_gdo0_edge() {
+  if (!s_csActive) {
+    if (!fast_read_gdo2()) return;
+    s_csActive = true;
+    s_workCount = 0;
+    s_lastEdgeUs = (uint32_t)esp_timer_get_time();
+    s_lastLvl = fast_read_gdo0();
+    return;
+  }
+  const uint32_t nowUs = (uint32_t)esp_timer_get_time();
+  const uint8_t curLvl = fast_read_gdo0();
+  if (curLvl == s_lastLvl) return;
+  const uint32_t dt = nowUs - s_lastEdgeUs;
+  if (dt < 16) return;
+  s_lastEdgeUs = nowUs;
+  const uint8_t prevLvl = s_lastLvl;
+  s_lastLvl = curLvl;
+
+  if (dt > 1200) {
+    commit_work_burst();
+    return;
+  }
+
+  uint16_t idx = s_workCount;
+  if (idx < MAX_BURST_PULSES) {
+    s_workPulses[idx] = (uint16_t)((prevLvl ? TPMS_PULSE_HIGH : 0u) | (uint16_t)dt);
+    idx = (uint16_t)(idx + 1);
+    s_workCount = idx;
+    if (idx >= MAX_BURST_PULSES) commit_work_burst();
+  }
+}
+
+static void attach_rx_isrs(bool on) {
+  if (on && !s_isrAttached) {
+    noInterrupts();
+    s_csActive = fast_read_gdo2() != 0;
+    s_workCount = 0;
+    s_lastEdgeUs = (uint32_t)esp_timer_get_time();
+    s_lastLvl = fast_read_gdo0();
+    interrupts();
+    attachInterrupt(digitalPinToInterrupt(CC1101_GDO2), on_cs_edge, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(CC1101_GDO0), on_gdo0_edge, CHANGE);
+    s_isrAttached = true;
+  } else if (!on && s_isrAttached) {
+    detachInterrupt(digitalPinToInterrupt(CC1101_GDO0));
+    detachInterrupt(digitalPinToInterrupt(CC1101_GDO2));
+    s_csActive = false;
+    s_workCount = 0;
+    s_isrAttached = false;
+  }
+}
 
 static spi_device_handle_t s_spi = nullptr;
-static WORD_ALIGNED_ATTR DRAM_ATTR uint8_t s_txBuf[68];
-static WORD_ALIGNED_ATTR DRAM_ATTR uint8_t s_rxBuf[68];
+static WORD_ALIGNED_ATTR DRAM_ATTR uint8_t s_txBuf[16];
+static WORD_ALIGNED_ATTR DRAM_ATTR uint8_t s_rxBuf[16];
 
 static TpmsRadioStatus s_st;
 static TpmsSensorEntry s_heard[TPMS_MAX_HEARD];
@@ -81,12 +202,22 @@ static bool s_prefsLoaded = false;
 
 const char* tpms_mode_name(TpmsRfMode m) {
   switch (m) {
-    case TpmsRfMode::Ford315Fsk: return "Ford 315 FSK";
-    case TpmsRfMode::Ford433Fsk: return "Ford 433 FSK";
-    case TpmsRfMode::Schrader315Ook: return "Schrader 315 OOK";
-    case TpmsRfMode::AutoScan: return "Auto 315/433";
+    case TpmsRfMode::Auto315: return "Auto 315";
+    case TpmsRfMode::Ford315Fsk: return "315 FSK";
+    case TpmsRfMode::Schrader315Ook: return "315 OOK";
+    case TpmsRfMode::Auto315_433: return "315+433";
   }
   return "?";
+}
+
+const char* tpms_ant_name(uint8_t a) {
+  switch (a & 3u) {
+    case 0: return "Auto";
+    case 1: return "315 (1/0)";
+    case 2: return "433 (1/1)";
+    case 3: return "915 (0/1)";
+  }
+  return "Auto";
 }
 
 const char* tpms_corner_short(int c) {
@@ -101,7 +232,6 @@ const char* tpms_corner_long(int c) {
 
 const char* tpms_set_name(uint8_t s) { return (s & 1) ? "Winter" : "Summer"; }
 
-// ---- Low-level SPI2 helpers (ESP-IDF spi_master, queued safely alongside ST7789 & SD) ----
 static uint8_t cc_strobe(uint8_t cmd) {
   if (!s_spi) return 0xFF;
   spi_transaction_t t = {};
@@ -122,6 +252,17 @@ static void cc_write_reg(uint8_t reg, uint8_t val) {
   spi_device_transmit(s_spi, &t);
 }
 
+static void cc_write_burst(uint8_t reg, const uint8_t* data, size_t n) {
+  if (!s_spi || n == 0 || n > 12) return;
+  s_txBuf[0] = (uint8_t)((reg & 0x3Fu) | 0x40u);
+  memcpy(s_txBuf + 1, data, n);
+  spi_transaction_t t = {};
+  t.length = (n + 1) * 8;
+  t.tx_buffer = s_txBuf;
+  t.rx_buffer = s_rxBuf;
+  spi_device_transmit(s_spi, &t);
+}
+
 static uint8_t cc_read_status(uint8_t reg) {
   if (!s_spi) return 0;
   spi_transaction_t t = {};
@@ -133,30 +274,18 @@ static uint8_t cc_read_status(uint8_t reg) {
   return t.rx_data[1];
 }
 
-static bool cc_read_burst(uint8_t reg, uint8_t* out, size_t n) {
-  if (!s_spi || n == 0 || n > 64) return false;
-  memset(s_txBuf, 0, n + 1);
-  s_txBuf[0] = (uint8_t)(reg | 0xC0u);
-  spi_transaction_t t = {};
-  t.length = (n + 1) * 8;
-  t.tx_buffer = s_txBuf;
-  t.rx_buffer = s_rxBuf;
-  if (spi_device_transmit(s_spi, &t) != ESP_OK) return false;
-  memcpy(out, s_rxBuf + 1, n);
-  return true;
-}
-
 static int rssi_raw_to_dbm(uint8_t raw) {
-  int d = (raw >= 128) ? ((int)raw - 256) / 2 - 74 : (int)raw / 2 - 74;
-  return d;
+  return (raw >= 128) ? ((int)raw - 256) / 2 - 74 : (int)raw / 2 - 74;
 }
 
-// ---- LilyGO T-Embed CC1101 RF antenna matching network switch ------------------------
-// Per LilyGO T-Embed-CC1101 schematic & utilities.h:
-//   315 MHz:     SW1 (GPIO 47) = 1, SW0 (GPIO 48) = 0
-//   433.92 MHz:  SW1 (GPIO 47) = 1, SW0 (GPIO 48) = 1
-//   868/915 MHz: SW1 (GPIO 47) = 0, SW0 (GPIO 48) = 1
 static void set_rf_switch(uint32_t freqKhz) {
+  if (s_st.antOverride == 1) {
+    digitalWrite(CC1101_SW1, HIGH); digitalWrite(CC1101_SW0, LOW);  return;
+  } else if (s_st.antOverride == 2) {
+    digitalWrite(CC1101_SW1, HIGH); digitalWrite(CC1101_SW0, HIGH); return;
+  } else if (s_st.antOverride == 3) {
+    digitalWrite(CC1101_SW1, LOW);  digitalWrite(CC1101_SW0, HIGH); return;
+  }
   if (freqKhz < 380000) {
     digitalWrite(CC1101_SW1, HIGH);
     digitalWrite(CC1101_SW0, LOW);
@@ -171,22 +300,22 @@ static void set_rf_switch(uint32_t freqKhz) {
 
 static void apply_rf_profile(uint32_t freqKhz, bool isFsk) {
   if (!s_st.hwPresent) return;
+  noInterrupts();
+  if (s_csActive && s_workCount >= MIN_BURST_PULSES) commit_work_burst();
+  s_csActive = false;
+  s_workCount = 0;
+  interrupts();
+
   cc_strobe(CC_SIDLE);
   cc_strobe(CC_SFRX);
   set_rf_switch(freqKhz);
 
-  // GDO2 (GPIO 38): 0x01 = asserts HIGH when RX FIFO >= FIFOTHR (28 bytes ready!).
-  // GDO0 (GPIO 3):  0x0E = Carrier Sense (instant GPIO check during auto-hop).
-  cc_write_reg(CC_IOCFG2, 0x01);
-  cc_write_reg(CC_IOCFG0, 0x0E);
-  cc_write_reg(CC_FIFOTHR, 0x46);    // ADC_RETENTION=1, RX FIFO threshold = 28 bytes
-  cc_write_reg(CC_SYNC1, 0x55);      // Alternating preamble sync (matches both 55..56 and 1-bit-shifted AA..A9!)
-  cc_write_reg(CC_SYNC0, 0x55);
-  cc_write_reg(CC_PKTLEN, CAPTURE_LEN);
-  cc_write_reg(CC_PKTCTRL1, 0x04);   // Append RSSI + LQI status bytes
-  cc_write_reg(CC_PKTCTRL0, 0x00);   // Fixed packet length, CRC off, whitening off
+  cc_write_reg(CC_IOCFG2, 0x0E);     // GDO2 = Carrier Sense
+  cc_write_reg(CC_IOCFG0, 0x0D);     // GDO0 = Async Serial Data Output
+  cc_write_reg(CC_FIFOTHR, 0x47);
+  cc_write_reg(CC_PKTCTRL1, 0x00);
+  cc_write_reg(CC_PKTCTRL0, 0x32);   // Async serial mode, CRC off
 
-  // Frequency word (26.000 MHz crystal)
   if (freqKhz == 315000) {
     cc_write_reg(CC_FREQ2, 0x0C);
     cc_write_reg(CC_FREQ1, 0x1D);
@@ -197,41 +326,43 @@ static void apply_rf_profile(uint32_t freqKhz, bool isFsk) {
     cc_write_reg(CC_FREQ0, 0x76);    // 433.920 MHz
   }
 
-  cc_write_reg(CC_FSCTRL1, 0x06);    // IF = 152.3 kHz
+  cc_write_reg(CC_FSCTRL1, 0x08);    // IF = 203.1 kHz
   cc_write_reg(CC_FSCTRL0, 0x00);
 
   if (isFsk) {
-    // 2-FSK, 19.24 kBaud (51.97 us half-bit), RX BW = 135.4 kHz, Dev = +-25.4 kHz
-    cc_write_reg(CC_MDMCFG4, 0xA9);  // CHANBW_E=2, CHANBW_M=2 (135 kHz), DRATE_E=9
-    cc_write_reg(CC_MDMCFG3, 0x84);  // DRATE_M=132 -> 19.241 kBaud
-    cc_write_reg(CC_MDMCFG2, 0x02);  // 2-FSK, MANCHESTER_EN=0 (software), 16/16 sync word bits
-    cc_write_reg(CC_DEVIATN, 0x40);  // +-25.39 kHz deviation
-    cc_write_reg(CC_FOCCFG, 0x16);   // FOC +-BW/4 pre-sync, +-BW/8 post-sync (handles cold tire drift)
+    cc_write_reg(CC_MDMCFG4, 0x79);  // RX BW = 232.1 kHz, DRATE_E=9
+    cc_write_reg(CC_MDMCFG3, 0x84);  // 19.24 kBaud filter reference
+    cc_write_reg(CC_MDMCFG2, 0x00);  // 2-FSK continuous async
+    cc_write_reg(CC_DEVIATN, 0x44);  // +-38.08 kHz deviation
+    cc_write_reg(CC_FOCCFG, 0x17);   // +-58 kHz carrier offset tracking
     cc_write_reg(CC_BSCFG, 0x6C);
     cc_write_reg(CC_AGCCTRL2, 0x43);
-    cc_write_reg(CC_AGCCTRL1, 0x40);
+    cc_write_reg(CC_AGCCTRL1, 0x58); // Relative Carrier Sense = +6 dB jump above floor
     cc_write_reg(CC_AGCCTRL0, 0x91);
-    cc_write_reg(CC_FREND1, 0x56);
+    cc_write_reg(CC_FREND1, 0xB6);
     cc_write_reg(CC_FREND0, 0x10);
+    static const uint8_t kPaFsk[2] = {0xC0, 0x00};
+    cc_write_burst(CC_PATABLE, kPaFsk, 2);
   } else {
-    // ASK/OOK, 8.18 kBaud (122.2 us half-bit), RX BW = 162.5 kHz (TI DN022 OOK settings)
-    cc_write_reg(CC_MDMCFG4, 0x98);  // CHANBW_E=2, CHANBW_M=1 (162.5 kHz), DRATE_E=8
-    cc_write_reg(CC_MDMCFG3, 0x4A);  // DRATE_M=74 -> 8.182 kBaud
-    cc_write_reg(CC_MDMCFG2, 0x32);  // ASK/OOK, MANCHESTER_EN=0, 16/16 sync word bits
+    cc_write_reg(CC_MDMCFG4, 0x78);  // RX BW = 232.1 kHz, DRATE_E=8
+    cc_write_reg(CC_MDMCFG3, 0x4A);  // 8.18 kBaud OOK filter reference
+    cc_write_reg(CC_MDMCFG2, 0x30);  // ASK/OOK continuous async
     cc_write_reg(CC_DEVIATN, 0x00);
     cc_write_reg(CC_FOCCFG, 0x14);
     cc_write_reg(CC_BSCFG, 0x6C);
-    cc_write_reg(CC_AGCCTRL2, 0x07); // MAGN_TARGET 42 dB for OOK
-    cc_write_reg(CC_AGCCTRL1, 0x00);
-    cc_write_reg(CC_AGCCTRL0, 0x91); // OOK decision boundary 8 dB
-    cc_write_reg(CC_FREND1, 0x56);
+    cc_write_reg(CC_AGCCTRL2, 0x07);
+    cc_write_reg(CC_AGCCTRL1, 0x58); // Relative Carrier Sense = +6 dB jump above floor
+    cc_write_reg(CC_AGCCTRL0, 0x91);
+    cc_write_reg(CC_FREND1, 0xB6);
     cc_write_reg(CC_FREND0, 0x11);
+    static const uint8_t kPaOok[2] = {0x00, 0xC0};
+    cc_write_burst(CC_PATABLE, kPaOok, 2);
   }
 
   cc_write_reg(CC_MDMCFG1, 0x22);
   cc_write_reg(CC_MDMCFG0, 0xF8);
-  cc_write_reg(CC_MCSM1, 0x00);      // Return to IDLE after 28-byte packet so FIFO never Corrupts
-  cc_write_reg(CC_MCSM0, 0x18);      // Auto-calibrate synthesizer when going IDLE -> RX
+  cc_write_reg(CC_MCSM1, 0x0C);      // STAY IN RX FOREVER (0 ms blind time!)
+  cc_write_reg(CC_MCSM0, 0x18);
   cc_write_reg(CC_FSCAL3, 0xE9);
   cc_write_reg(CC_FSCAL2, 0x2A);
   cc_write_reg(CC_FSCAL1, 0x00);
@@ -242,29 +373,38 @@ static void apply_rf_profile(uint32_t freqKhz, bool isFsk) {
 
   s_st.activeFreqKhz = freqKhz;
   s_st.activeFsk = isFsk;
+  s_curFreqKhz = freqKhz;
+  s_curFsk = isFsk;
   cc_strobe(CC_SRX);
 }
 
 static void apply_current_mode() {
   switch (s_st.mode) {
-    case TpmsRfMode::Ford315Fsk: apply_rf_profile(315000, true); break;
-    case TpmsRfMode::Ford433Fsk: apply_rf_profile(433920, true); break;
-    case TpmsRfMode::Schrader315Ook: apply_rf_profile(315000, false); break;
-    case TpmsRfMode::AutoScan: {
+    case TpmsRfMode::Auto315:
+      apply_rf_profile(315000, (s_hopIdx & 1u) == 0);
+      s_lastHopMs = millis();
+      break;
+    case TpmsRfMode::Ford315Fsk:
+      apply_rf_profile(315000, true);
+      break;
+    case TpmsRfMode::Schrader315Ook:
+      apply_rf_profile(315000, false);
+      break;
+    case TpmsRfMode::Auto315_433: {
       static const uint32_t kFreq[4] = {315000, 315000, 433920, 433920};
       static const bool kFsk[4] = {true, false, true, false};
-      apply_rf_profile(kFreq[s_hopIdx & 3], kFsk[s_hopIdx & 3]);
+      apply_rf_profile(kFreq[s_hopIdx & 3u], kFsk[s_hopIdx & 3u]);
       s_lastHopMs = millis();
       break;
     }
   }
 }
 
-// ---- Persistence (NVS + SD mirror) ---------------------------------------------------
 static void save_prefs() {
   Preferences p;
   if (p.begin("tpmsrf", false)) {
-    p.putUChar("mode", (uint8_t)s_st.mode);
+    p.putUChar("mode2", (uint8_t)s_st.mode);
+    p.putUChar("ant", s_st.antOverride);
     p.putUChar("set", s_st.activeSet);
     p.putBool("bg", s_st.bgScan);
     p.putBool("kpa", s_st.unitKpa);
@@ -290,8 +430,9 @@ static void load_prefs() {
   s_prefsLoaded = true;
   Preferences p;
   if (p.begin("tpmsrf", true)) {
-    uint8_t m = p.getUChar("mode", 0);
-    s_st.mode = (m <= 3) ? (TpmsRfMode)m : TpmsRfMode::Ford315Fsk;
+    uint8_t m = p.getUChar("mode2", 0);
+    s_st.mode = (m <= 3) ? (TpmsRfMode)m : TpmsRfMode::Auto315;
+    s_st.antOverride = p.getUChar("ant", 0) & 3u;
     s_st.activeSet = p.getUChar("set", 0) & 1u;
     s_st.bgScan = p.getBool("bg", false);
     s_st.unitKpa = p.getBool("kpa", false);
@@ -319,7 +460,7 @@ bool tpms_radio_begin() {
   }
 
   spi_device_interface_config_t dc = {};
-  dc.clock_speed_hz = 4 * 1000 * 1000;   // 4 MHz (well within CC1101's 6.5 MHz burst max)
+  dc.clock_speed_hz = 4 * 1000 * 1000;
   dc.mode = 0;
   dc.spics_io_num = CC1101_CS;
   dc.queue_size = 2;
@@ -331,7 +472,6 @@ bool tpms_radio_begin() {
     return false;
   }
 
-  // Wake & reset CC1101
   cc_strobe(CC_SIDLE);
   delay(1);
   cc_strobe(CC_SRES);
@@ -341,7 +481,6 @@ bool tpms_radio_begin() {
 
   s_st.partnum = cc_read_status(CC_PARTNUM);
   s_st.version = cc_read_status(CC_VERSION);
-  // Genuine TI CC1101 reports PARTNUM=0x00 and VERSION=0x14 (or 0x04 / 0x03 on older silicon).
   s_st.hwPresent = (s_st.version == 0x14 || s_st.version == 0x04 || s_st.version == 0x03) && s_st.version != 0xFF;
   LOGI("TPMS", "CC1101 %s (part=0x%02X ver=0x%02X)", s_st.hwPresent ? "READY" : "NOT FOUND",
        s_st.partnum, s_st.version);
@@ -350,7 +489,7 @@ bool tpms_radio_begin() {
     snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "CC1101 not detected (ver 0x%02X)", s_st.version);
     return false;
   }
-  snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "CC1101 ready (v0x%02X) - waiting for tires", s_st.version);
+  snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "Ready (v0x%02X) - waiting for RF bursts", s_st.version);
   if (s_st.bgScan) tpms_radio_set_scanning(true);
   else cc_strobe(CC_SPWD);
   return true;
@@ -363,13 +502,16 @@ void tpms_radio_set_scanning(bool on) {
   s_st.scanning = on;
   if (on) {
     s_st.peakRssiDbm = -120;
+    for (int i = 0; i < BURST_RING; i++) s_ring[i].ready = 0;
     apply_current_mode();
-    LOGI("TPMS", "RX started (%s, %lu kHz)", tpms_mode_name(s_st.mode), (unsigned long)s_st.activeFreqKhz);
+    attach_rx_isrs(true);
+    LOGI("TPMS", "Async RX started (%s, ant=%s)", tpms_mode_name(s_st.mode), tpms_ant_name(s_st.antOverride));
   } else {
+    attach_rx_isrs(false);
     cc_strobe(CC_SIDLE);
     cc_strobe(CC_SFRX);
     cc_strobe(CC_SPWD);
-    LOGI("TPMS", "RX stopped (CC1101 sleep)");
+    LOGI("TPMS", "Async RX stopped (CC1101 sleep)");
   }
 }
 
@@ -385,7 +527,14 @@ void tpms_radio_set_mode(TpmsRfMode m) {
   if (s_st.scanning) apply_current_mode();
 }
 
+void tpms_radio_set_ant_override(uint8_t ant) {
+  s_st.antOverride = ant & 3u;
+  save_prefs();
+  if (s_st.scanning) set_rf_switch(s_st.activeFreqKhz);
+}
+
 void tpms_radio_sleep() {
+  attach_rx_isrs(false);
   if (s_st.hwPresent && s_spi) {
     s_st.scanning = false;
     cc_strobe(CC_SIDLE);
@@ -394,7 +543,6 @@ void tpms_radio_sleep() {
 }
 
 static void record_packet(const TpmsPacket& pkt, bool simulated) {
-  // Upsert into s_heard[]
   int slot = -1;
   for (int i = 0; i < s_heardCount; i++) {
     if (s_heard[i].used && s_heard[i].id == pkt.id) { slot = i; break; }
@@ -403,7 +551,6 @@ static void record_packet(const TpmsPacket& pkt, bool simulated) {
     if (s_heardCount < TPMS_MAX_HEARD) {
       slot = s_heardCount++;
     } else {
-      // Evict oldest unassigned entry
       uint32_t oldestAge = 0;
       slot = TPMS_MAX_HEARD - 1;
       const uint32_t now = millis();
@@ -438,21 +585,19 @@ static void record_packet(const TpmsPacket& pkt, bool simulated) {
 
   if (!simulated) s_st.validPackets++;
 
-  snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "%0*lX  %.1f psi  %.0fC  %ddBm (%s)",
+  snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "%0*lX %.1fpsi %.0fC %ddB (%s)",
            (int)e.idHexDigits, (unsigned long)e.id, e.psi, e.tempC, e.rssiDbm, tpms_proto_name(e.proto));
-  LOGI("TPMS", "RX %s id=%0*lX %.2f psi (%.1f kPa) %.1f C rssi=%d dBm flags=0x%02X%s%s",
+  LOGI("TPMS", "RX %s id=%0*lX %.2f psi (%.1f kPa) %.1f C rssi=%d dBm T=%uus flags=0x%02X%s%s",
        tpms_proto_name(e.proto), (int)e.idHexDigits, (unsigned long)e.id, e.psi, e.kpa, e.tempC,
-       e.rssiDbm, e.flags, e.learn ? " LEARN" : "", simulated ? " [SIM]" : "");
+       e.rssiDbm, (unsigned)pkt.halfBitUs, e.flags, e.learn ? " LEARN" : "", simulated ? " [SIM]" : "");
 
   motion_note_activity();
 
-  // Walk-around 4-corner learn wizard!
   if (s_st.learnStep >= 0 && s_st.learnStep < 4 && !simulated) {
     bool dupEarlier = false;
     for (int c = 0; c < s_st.learnStep; c++)
       if (s_st.slotIds[s_st.activeSet][c] == e.id) dupEarlier = true;
-    // Accept when close/strong (rssi >= -82 dBm) or learn-triggered, and not a duplicate of an earlier wheel
-    if (!dupEarlier && (e.learn || e.rssiDbm >= -85)) {
+    if (!dupEarlier && (e.learn || e.rssiDbm >= -90)) {
       const int c = s_st.learnStep;
       s_st.slotIds[s_st.activeSet][c] = e.id;
       s_st.learnStep++;
@@ -476,78 +621,80 @@ void tpms_radio_poll() {
   if (!s_st.scanning || !s_st.hwPresent || !s_spi) return;
   const uint32_t now = millis();
 
-  // 1. Check if a 28-byte raw preamble-synced capture is waiting in CC1101 RX FIFO.
-  // Fast check: GDO2 (GPIO 38) goes HIGH when RX FIFO >= 28 bytes, or check every 80 ms via SPI.
-  const bool gdoReady = digitalRead(CC1101_GDO2) == HIGH;
-  if (gdoReady || (now - s_lastRssiMs >= 80)) {
-    s_lastRssiMs = now;
-    uint8_t rxBytes = cc_read_status(CC_RXBYTES);
-
-    if (rxBytes & 0x80u) {
-      // RX FIFO overflow -> flush & restart RX
-      cc_strobe(CC_SIDLE);
-      cc_strobe(CC_SFRX);
-      cc_strobe(CC_SRX);
-      return;
+  if (s_csActive) {
+    const uint32_t nowUs = (uint32_t)esp_timer_get_time();
+    if ((uint32_t)(nowUs - s_lastEdgeUs) > 2000 && s_workCount >= MIN_BURST_PULSES) {
+      noInterrupts();
+      commit_work_burst();
+      interrupts();
     }
+  }
 
-    const uint8_t avail = rxBytes & 0x7Fu;
-    if (avail >= CAPTURE_LEN) {
-      const uint8_t toRead = avail > 60 ? 60 : avail;
-      uint8_t fifo[62];
-      if (cc_read_burst(CC_FIFO, fifo, toRead)) {
-        // When PKTCTRL1.APPEND_STATUS=1 and PKTLEN=28, CC1101 appends [RSSI, LQI] at bytes 28..29.
-        int pktRssi = s_st.liveRssiDbm;
-        uint8_t dataBytes = toRead;
-        if (toRead >= CAPTURE_LEN + 2) {
-          pktRssi = rssi_raw_to_dbm(fifo[CAPTURE_LEN]);
-          dataBytes = CAPTURE_LEN;
-        }
-        // Immediately re-arm RX so back-to-back tire bursts (sensors repeat 3-6 frames per wake!) are caught
-        cc_strobe(CC_SIDLE);
-        cc_strobe(CC_SFRX);
-        cc_strobe(CC_SRX);
+  static uint16_t s_localPulses[MAX_BURST_PULSES];
+  for (int i = 0; i < BURST_RING; i++) {
+    if (!s_ring[i].ready) continue;
+    const uint16_t cnt = s_ring[i].count;
+    const uint32_t fKhz = s_ring[i].freqKhz;
+    const bool isFsk = s_ring[i].isFsk;
+    int rssi = s_ring[i].rssiDbm;
+    memcpy(s_localPulses, (const void*)s_ring[i].pulses, cnt * sizeof(uint16_t));
+    s_ring[i].ready = 0;
 
-        s_st.fifoCaptures++;
-        // Prepend the matched 0x55, 0x55 sync word so both normal (55 56) and 1-bit-shifted
-        // inverted (AA A9) sync headers are 100% intact for tpms_decode_bitstream!
-        uint8_t raw[64];
-        raw[0] = 0x55;
-        raw[1] = 0x55;
-        memcpy(raw + 2, fifo, dataBytes);
+    s_st.fifoCaptures++;
+    s_st.lastPulseCount = cnt;
 
-        TpmsPacket pkt;
-        if (tpms_decode_bitstream(raw, (size_t)dataBytes + 2, s_st.activeFsk, pkt)) {
-          pkt.rssiDbm = pktRssi;
-          pkt.freqKhz = s_st.activeFreqKhz;
-          record_packet(pkt, false);
-        }
-      } else {
-        cc_strobe(CC_SIDLE);
-        cc_strobe(CC_SFRX);
-        cc_strobe(CC_SRX);
+    uint16_t halfUs = 0;
+    uint8_t preview[8] = {0};
+    size_t previewLen = 0;
+    TpmsPacket pkt;
+    if (tpms_decode_pulses(s_localPulses, cnt, isFsk, pkt, &halfUs, preview, &previewLen)) {
+      s_st.lastHalfBitUs = pkt.halfBitUs ? pkt.halfBitUs : halfUs;
+      pkt.rssiDbm = (rssi > -115) ? rssi : s_st.peakRssiDbm;
+      pkt.freqKhz = fKhz;
+      record_packet(pkt, false);
+    } else {
+      if (halfUs) s_st.lastHalfBitUs = halfUs;
+      if (previewLen >= 4) {
+        char hx[32] = "";
+        int ho = 0;
+        for (size_t k = 0; k < previewLen && ho + 3 < (int)sizeof(hx); k++)
+          ho += snprintf(hx + ho, sizeof(hx) - ho, "%02X", preview[k]);
+        snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "Raw %s %uus %ddB: %s",
+                 isFsk ? "FSK" : "OOK", (unsigned)halfUs, rssi, hx);
+        LOGI("TPMS", "Unrecognized Manchester burst (%s %lu kHz, %u pulses, T=%u us, %d dBm): %s",
+             isFsk ? "FSK" : "OOK", (unsigned long)fKhz, (unsigned)cnt, (unsigned)halfUs, rssi, hx);
+      } else if (halfUs >= 35 && cnt >= 55) {
+        snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "Burst %u pulses (%uus, %s, %ddB)",
+                 (unsigned)cnt, (unsigned)halfUs, isFsk ? "FSK" : "OOK", rssi);
       }
-      return;
     }
+  }
 
-    // Update live RSSI & verify CC1101 is still in RX state
+  const uint32_t rssiPeriod = (s_csActive || fast_read_gdo2()) ? 8 : 75;
+  if (now - s_lastRssiMs >= rssiPeriod) {
+    s_lastRssiMs = now;
     s_st.marcstate = cc_read_status(CC_MARCSTATE) & 0x1Fu;
-    if (s_st.marcstate == 0x0D) {   // 0x0D = RX
+    if (s_st.marcstate == 0x0D) {
       int r = rssi_raw_to_dbm(cc_read_status(CC_RSSI));
       s_st.liveRssiDbm = r;
+      s_curRssiDbm = (int16_t)r;
       if (r > s_st.peakRssiDbm) s_st.peakRssiDbm = r;
-    } else if (s_st.marcstate == 0x01 || s_st.marcstate == 0x11) {   // IDLE or RXFIFO_OVERFLOW
+    } else if (s_st.marcstate == 0x01 || s_st.marcstate == 0x11) {
       cc_strobe(CC_SIDLE);
       cc_strobe(CC_SFRX);
       cc_strobe(CC_SRX);
     }
   }
 
-  // 2. AutoScan channel/modulation hopper (350 ms dwell; holds longer if Carrier Sense GDO0 is active)
-  if (s_st.mode == TpmsRfMode::AutoScan && (now - s_lastHopMs >= 350)) {
-    const bool carrierActive = digitalRead(CC1101_GDO0) == HIGH;
-    if (!carrierActive || (now - s_lastHopMs >= 800)) {
-      s_hopIdx = (uint8_t)((s_hopIdx + 1) & 3u);
+  if (s_st.mode == TpmsRfMode::Auto315) {
+    const uint32_t dwell = s_st.activeFsk ? 260u : 180u;
+    if (now - s_lastHopMs >= dwell && (!fast_read_gdo2() || now - s_lastHopMs >= 700u)) {
+      s_hopIdx = (uint8_t)((s_hopIdx + 1u) & 1u);
+      apply_current_mode();
+    }
+  } else if (s_st.mode == TpmsRfMode::Auto315_433) {
+    if (now - s_lastHopMs >= 260u && (!fast_read_gdo2() || now - s_lastHopMs >= 700u)) {
+      s_hopIdx = (uint8_t)((s_hopIdx + 1u) & 3u);
       apply_current_mode();
     }
   }
@@ -577,7 +724,6 @@ const TpmsSensorEntry* tpms_corner_sensor(int corner) {
   if (corner < 0 || corner >= TPMS_CORNERS) return nullptr;
   uint32_t id = s_st.slotIds[s_st.activeSet][corner];
   if (id) return tpms_find_by_id(id);
-  // If no sensor IDs have been assigned to any corner in this set yet, auto-preview the first 4 heard sensors!
   bool anyAssigned = false;
   for (int c = 0; c < TPMS_CORNERS; c++)
     if (s_st.slotIds[s_st.activeSet][c] != 0) anyAssigned = true;
@@ -592,7 +738,6 @@ void tpms_set_active_set(uint8_t setIdx) {
 
 void tpms_assign_corner(int corner, uint32_t id) {
   if (corner < 0 || corner >= TPMS_CORNERS) return;
-  // Remove duplicate if this ID was on another corner in the same set
   for (int c = 0; c < TPMS_CORNERS; c++)
     if (s_st.slotIds[s_st.activeSet][c] == id) s_st.slotIds[s_st.activeSet][c] = 0;
   s_st.slotIds[s_st.activeSet][corner] = id;
@@ -639,11 +784,11 @@ bool tpms_save_report(char* pathOut, size_t cap) {
                    "FORD AS-BUILT PORTABLE — CC1101 TPMS RF REPORT\n"
                    "Time: %s\n"
                    "Vehicle: %d %s %s  VIN: %s\n"
-                   "Active wheel set: %s  |  Radio mode: %s (CC1101 v0x%02X)\n\n"
+                   "Active wheel set: %s  |  Radio mode: %s (CC1101 v0x%02X, ant=%s)\n\n"
                    "== 4-CORNER SUMMARY ==\n",
                    ts, g_app.veh.year, g_app.veh.make, g_app.veh.model,
                    g_app.vin[0] ? g_app.vin : "-", tpms_set_name(s_st.activeSet),
-                   tpms_mode_name(s_st.mode), s_st.version);
+                   tpms_mode_name(s_st.mode), s_st.version, tpms_ant_name(s_st.antOverride));
   const uint32_t now = millis();
   for (int c = 0; c < TPMS_CORNERS; c++) {
     uint32_t sid = s_st.slotIds[s_st.activeSet][c];
@@ -682,18 +827,20 @@ bool tpms_save_report(char* pathOut, size_t cap) {
 }
 
 void tpms_inject_demo_tires() {
-  static const struct { uint32_t id; float psi; int tempC; int rssi; uint8_t flags; bool inv; } kDemo[4] = {
-      {0x0A3F91C1u, 35.0f, 18, -54, 0x02, false},
-      {0x0A3F92D8u, 34.75f, 19, -58, 0x02, true},
-      {0x0A3F9412u, 32.5f, 17, -63, 0x02, false},
-      {0x0A3F98E7u, 24.5f, 16, -61, 0x08, true},   // low tire + learn flag so alert coloring shows!
+  static const struct { uint32_t id; float psi; int tempC; int rssi; uint8_t flags; bool inv; uint16_t halfUs; } kDemo[4] = {
+      {0x0A3F91C1u, 35.0f, 18, -54, 0x02, false, 52},
+      {0x0A3F92D8u, 34.75f, 19, -58, 0x02, true, 52},
+      {0x0A3F9412u, 32.5f, 17, -63, 0x02, false, 100},
+      {0x0A3F98E7u, 24.5f, 16, -61, 0x08, true, 52},
   };
   uint8_t raw[32];
+  uint16_t pulses[384];
   for (int i = 0; i < 4; i++) {
-    size_t n = tpms_encode_ford_test_frame(kDemo[i].id, kDemo[i].psi, kDemo[i].tempC, kDemo[i].flags,
-                                           kDemo[i].inv, (uint8_t)(i & 3), raw, sizeof(raw));
+    size_t nb = tpms_encode_ford_test_frame(kDemo[i].id, kDemo[i].psi, kDemo[i].tempC, kDemo[i].flags,
+                                            kDemo[i].inv, 0, raw, sizeof(raw));
+    size_t np = tpms_bitstream_to_pulses(raw, nb, kDemo[i].halfUs, pulses, 384);
     TpmsPacket pkt;
-    if (tpms_decode_bitstream(raw, n, true, pkt)) {
+    if (tpms_decode_pulses(pulses, np, true, pkt)) {
       pkt.rssiDbm = kDemo[i].rssi;
       pkt.freqKhz = 315000;
       record_packet(pkt, true);
