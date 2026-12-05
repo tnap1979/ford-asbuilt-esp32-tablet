@@ -351,6 +351,25 @@ static void start_server() {
     o += "]}";
     s_srv->send(200, "application/json", o);
   });
+  // Diagnostic: raw pulse train of the last strong unrecognized burst, for off-device
+  // protocol reverse-engineering. CSV: "# n=.. rssi=.. half=.. fsk=.." then one signed
+  // int per pulse (+microseconds = HIGH level, -microseconds = LOW level).
+  s_srv->on("/api/tpms_raw", [] {
+    static uint16_t pr[512];
+    int rssi = 0; uint16_t half = 0; bool fsk = false;
+    int n = tpms_copy_raw_burst(pr, 512, &rssi, &half, &fsk);
+    String o; o.reserve((unsigned)(n * 6 + 64));
+    char hdr[80];
+    snprintf(hdr, sizeof(hdr), "# n=%d rssi=%d half=%u fsk=%d\n", n, rssi, (unsigned)half, fsk ? 1 : 0);
+    o += hdr;
+    for (int i = 0; i < n; i++) {
+      int w = (int)tpms_pulse_us(pr[i]);
+      if (!tpms_pulse_high(pr[i])) w = -w;
+      char c[10]; snprintf(c, sizeof(c), "%d%s", w, i + 1 < n ? "," : "\n");
+      o += c;
+    }
+    s_srv->send(200, "text/plain", o);
+  });
 #endif
   s_srv->on("/api/reports", [] {
     std::unique_ptr<char[]> buf(new char[6144]);

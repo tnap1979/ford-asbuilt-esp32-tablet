@@ -99,3 +99,5 @@ void tpms_learn_stop();
 
 bool tpms_save_report(char* pathOut, size_t cap);
 void tpms_inject_demo_tires();
+// Diagnostic raw-burst readout (last strong unrecognized burst) for protocol RE.
+int tpms_copy_raw_burst(uint16_t* out, int cap, int* rssi, uint16_t* halfUs, bool* isFsk);

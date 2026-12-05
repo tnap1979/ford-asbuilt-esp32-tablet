@@ -74,6 +74,10 @@ struct RfBurst {
 
 static DRAM_ATTR RfBurst s_ring[BURST_RING];
 static DRAM_ATTR uint16_t s_workPulses[MAX_BURST_PULSES];
+// Diagnostic: keep the most recent STRONG unrecognized burst so it can be read
+// out raw (pulse timings) over /api/tpms_raw for off-device protocol RE.
+static uint16_t s_rawBurst[MAX_BURST_PULSES]; static uint16_t s_rawBurstN = 0;
+static int s_rawBurstRssi = -127; static uint16_t s_rawBurstHalf = 0; static bool s_rawBurstFsk = false;
 static volatile DRAM_ATTR uint16_t s_workCount = 0;
 static volatile DRAM_ATTR bool s_csActive = false;
 static volatile DRAM_ATTR uint32_t s_lastEdgeUs = 0;
@@ -663,6 +667,10 @@ void tpms_radio_poll() {
                  isFsk ? "FSK" : "OOK", (unsigned)halfUs, rssi, hx);
         LOGI("TPMS", "Unrecognized Manchester burst (%s %lu kHz, %u pulses, T=%u us, %d dBm): %s",
              isFsk ? "FSK" : "OOK", (unsigned long)fKhz, (unsigned)cnt, (unsigned)halfUs, rssi, hx);
+        if (rssi >= -68 && cnt <= MAX_BURST_PULSES) {   // keep the latest strong burst for raw readout
+          memcpy(s_rawBurst, s_localPulses, cnt * sizeof(uint16_t));
+          s_rawBurstN = cnt; s_rawBurstRssi = rssi; s_rawBurstHalf = halfUs; s_rawBurstFsk = isFsk;
+        }
       } else if (halfUs >= 35 && cnt >= 55) {
         snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "Burst %u pulses (%uus, %s, %ddB)",
                  (unsigned)cnt, (unsigned)halfUs, isFsk ? "FSK" : "OOK", rssi);
@@ -846,4 +854,14 @@ void tpms_inject_demo_tires() {
       record_packet(pkt, true);
     }
   }
+}
+
+// Diagnostic: copy out the last strong unrecognized burst (raw pulse train) for RE.
+int tpms_copy_raw_burst(uint16_t* out, int cap, int* rssi, uint16_t* halfUs, bool* isFsk) {
+  int n = s_rawBurstN < cap ? s_rawBurstN : cap;
+  if (out && n > 0) memcpy(out, s_rawBurst, n * sizeof(uint16_t));
+  if (rssi) *rssi = s_rawBurstRssi;
+  if (halfUs) *halfUs = s_rawBurstHalf;
+  if (isFsk) *isFsk = s_rawBurstFsk;
+  return n;
 }
