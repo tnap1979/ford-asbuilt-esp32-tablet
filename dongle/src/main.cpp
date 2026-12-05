@@ -27,7 +27,7 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 
-#define FIRMWARE_VERSION     "v1.06 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD]"
+#define FIRMWARE_VERSION     "v1.07 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -707,7 +707,9 @@ static void send_c2_media_frames(bool send_text = true) {
 //     Takes the latest live frame for the ID (keeps counters right), sets only the
 //     button's bits, sends it `repeat` times at the message's own interval.
 #define LEARN_MAX_IDS 128
-struct LearnSlot { uint16_t id; uint8_t dlc; uint8_t first[8]; uint8_t noise[8]; uint8_t mask[8]; uint8_t alt[8]; uint16_t count; bool used; };
+struct LearnSlot { uint16_t id; uint8_t dlc; uint8_t first[8]; uint8_t last[8]; uint8_t noise[8]; uint8_t mask[8]; uint8_t alt[8]; uint8_t edge[8][8]; uint16_t count; bool used; };
+#define LEARN_EDGE_MIN 2    // a real press flips a bit this many times (press it ~3x)
+#define LEARN_EDGE_MAX 20   // a counter / live-data bit flips far more - reject it
 static LearnSlot g_learn[LEARN_MAX_IDS];
 static volatile uint8_t g_learn_phase = 0;      // 0 idle, 1 baseline, 2 press
 static uint32_t g_learn_until = 0, g_learn_start = 0, g_learn_len = 0;
@@ -771,16 +773,24 @@ static void learn_feed(const twai_message_t& rx, uint32_t now) {
     LearnSlot* s = learn_slot((uint16_t)rx.identifier, g_learn_phase == 1);
     if (!s) return;
     const uint8_t n = rx.data_length_code > 8 ? 8 : rx.data_length_code;
-    if (!s->count) { memcpy(s->first, rx.data, n); s->dlc = n; }
+    if (!s->count) { memcpy(s->first, rx.data, n); memcpy(s->last, rx.data, n); s->dlc = n; }
     s->count++;
-    for (int b = 0; b < n; b++) {
-        uint8_t d = (uint8_t)(rx.data[b] ^ s->first[b]);
-        if (g_learn_phase == 1) s->noise[b] |= d;
-        else {
-            d &= (uint8_t)~s->noise[b];
-            if (d) { s->mask[b] |= d; memcpy(s->alt, rx.data, n); }
+    if (g_learn_phase == 1) {
+        // baseline (hands off): any bit that moves on its own is noise, masked out below
+        for (int b = 0; b < n; b++) s->noise[b] |= (uint8_t)(rx.data[b] ^ s->first[b]);
+    } else {
+        // press: count RISING EDGES per non-noise bit. A real button bit leaves its
+        // resting value only when pressed (a few edges); a counter / live-data bit
+        // changes on nearly every frame (hundreds). That is what separates them.
+        for (int b = 0; b < n; b++) {
+            uint8_t offRest  = (uint8_t)((rx.data[b] ^ s->first[b]) & ~s->noise[b]);  // != rest now
+            uint8_t wasRest  = (uint8_t)((s->last[b] ^ s->first[b]) & ~s->noise[b]);  // != rest last frame
+            uint8_t rose     = (uint8_t)(offRest & ~wasRest);                         // newly off-rest = one press
+            for (int bit = 0; bit < 8; bit++) if (rose & (1 << bit)) if (s->edge[b][bit] < 255) s->edge[b][bit]++;
+            if (offRest) { s->mask[b] |= offRest; s->alt[b] = (uint8_t)((s->alt[b] & ~offRest) | (rx.data[b] & offRest)); }
         }
     }
+    memcpy(s->last, rx.data, n);
 }
 static void btx_service(const twai_message_t* rx, uint32_t now) {
     if (rx && g_btx.active && rx->identifier == g_btx.id) {
@@ -3487,7 +3497,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 6;            // firmware 1.06
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 7;            // firmware 1.07
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3603,6 +3613,8 @@ static void fabbr_serve() {
             if (cmd == 1) memset(g_learn, 0, sizeof(g_learn));
             else for (int i = 0; i < LEARN_MAX_IDS; i++) if (g_learn[i].used) {   // keep noise, reset the rest
                 g_learn[i].count = 0; memset(g_learn[i].mask, 0, 8); memset(g_learn[i].alt, 0, 8);
+                memset(g_learn[i].edge, 0, sizeof(g_learn[i].edge));
+                memcpy(g_learn[i].last, g_learn[i].first, 8);   // compare presses against the resting value
             }
             g_learn_start = now; g_learn_len = ms; g_learn_until = now + ms;
             g_learn_phase = cmd;
@@ -3612,29 +3624,50 @@ static void fabbr_serve() {
         }
         if ((int32_t)(now - g_learn_until) >= 0) g_learn_phase = 0;
         p[0] = g_learn_phase;
-        // collect IDs with changed bits, fewest bits first (buttons flip 1-4 bits; noise flips many)
+        // Keep only bits that look like a deliberate press: changed in the press
+        // phase, NOT noise, and toggled a button-like number of times (edge count in
+        // [MIN,MAX]). Counters/live data flip every frame -> above MAX -> dropped.
+        // Emit fewest-bit candidates first; a clean button is usually 1 bit.
+        static uint8_t cleanMask[LEARN_MAX_IDS][8];
+        static uint8_t cleanEdge[LEARN_MAX_IDS];
         int order[LEARN_MAX_IDS], bits[LEARN_MAX_IDS], n = 0;
         for (int i = 0; i < LEARN_MAX_IDS; i++) {
             if (!g_learn[i].used) continue;
-            int c = 0;
-            for (int b = 0; b < 8; b++) c += __builtin_popcount(g_learn[i].mask[b]);
-            if (c) { order[n] = i; bits[n] = c; n++; }
+            LearnSlot& L = g_learn[i];
+            uint8_t cm[8] = {0}; int c = 0, maxEdge = 0;
+            for (int b = 0; b < 8; b++)
+                for (int bit = 0; bit < 8; bit++) {
+                    if (!(L.mask[b] & (1 << bit))) continue;
+                    uint8_t e = L.edge[b][bit];
+                    if (e >= LEARN_EDGE_MIN && e <= LEARN_EDGE_MAX) { cm[b] |= (1 << bit); c++; if (e > maxEdge) maxEdge = e; }
+                }
+            if (c >= 1 && c <= 8) {
+                memcpy(cleanMask[n], cm, 8);
+                cleanEdge[n] = (uint8_t)maxEdge;
+                order[n] = i; bits[n] = c; n++;
+            }
         }
         for (int a = 1; a < n; a++) for (int b = a; b > 0 && bits[b] < bits[b - 1]; b--) {
-            int t = bits[b]; bits[b] = bits[b - 1]; bits[b - 1] = t; t = order[b]; order[b] = order[b - 1]; order[b - 1] = t;
+            int t = bits[b]; bits[b] = bits[b - 1]; bits[b - 1] = t;
+            t = order[b]; order[b] = order[b - 1]; order[b - 1] = t;
+            t = cleanEdge[b]; cleanEdge[b] = cleanEdge[b - 1]; cleanEdge[b - 1] = (uint8_t)t;
+            uint8_t tmp[8]; memcpy(tmp, cleanMask[b], 8); memcpy(cleanMask[b], cleanMask[b - 1], 8); memcpy(cleanMask[b - 1], tmp, 8);
         }
-        const int maxN = (FABBR_MAXPL - 2) / 29;
+        const int maxN = (FABBR_MAXPL - 2) / 30;   // hit is now 30 bytes (adds press-edge count)
         if (n > maxN) n = maxN;
         p[1] = (uint8_t)n;
         size_t o = 2;
         for (int k = 0; k < n; k++) {
             const LearnSlot& L = g_learn[order[k]];
+            uint8_t av[8];
+            for (int b = 0; b < 8; b++) av[b] = (uint8_t)(L.alt[b] & cleanMask[k][b]);
             p[o++] = (uint8_t)L.id; p[o++] = (uint8_t)(L.id >> 8);
             p[o++] = (uint8_t)L.count; p[o++] = (uint8_t)(L.count >> 8);
             p[o++] = L.dlc;
             memcpy(p + o, L.first, 8); o += 8;
-            memcpy(p + o, L.alt, 8); o += 8;
-            memcpy(p + o, L.mask, 8); o += 8;
+            memcpy(p + o, av, 8); o += 8;
+            memcpy(p + o, cleanMask[k], 8); o += 8;
+            p[o++] = cleanEdge[k];      // presses detected on this button
         }
         fabbr_notify(out, fabbr_build(FABBR_LEARN | 0x80, seq, p, o, out));
         return;

@@ -32,16 +32,17 @@ int main() {
   CHECK(back[0].learned && back[0].id == 0x2A4 && back[0].mask[5] == 0x0F && back[0].value[5] == 0x03);
   CHECK(back[ctrl_slot_index("temp_up")].learned && !back[1].learned);
   // wire format of a BR_LEARN fetch reply
-  uint8_t p[2 + 29];
+  uint8_t p[2 + 30];
   memset(p, 0, sizeof(p));
   p[0] = 0; p[1] = 1;
   p[2] = 0xB2; p[3] = 0x03; p[4] = 50; p[5] = 0; p[6] = 8;
   p[2 + 5 + 8 + 2] = 0x08;      // alt[2]
   p[2 + 5 + 16 + 2] = 0x08;     // mask[2]
+  p[2 + 29] = 3;                // edges (presses)
   LearnHit got[4];
   uint8_t ph = 9;
   CHECK(bridge_parse_learn(p, sizeof(p), got, 4, &ph) == 1 && ph == 0);
-  CHECK(got[0].id == 0x3B2 && got[0].count == 50 && got[0].mask[2] == 0x08 && got[0].alt[2] == 0x08);
+  CHECK(got[0].id == 0x3B2 && got[0].count == 50 && got[0].mask[2] == 0x08 && got[0].alt[2] == 0x08 && got[0].edges == 3);
   CHECK(bridge_parse_learn(p, 10, got, 4, &ph) == -1);   // truncated
   // safety: no driving controls among the slots
   for (int i = 0; i < kCtrlSlotCount; i++) {

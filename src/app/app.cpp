@@ -1645,9 +1645,9 @@ void app_run_job(const Job& job) {
       if (!demo && !b) { snprintf(msg, sizeof(msg), "Not connected to the FAB dongle"); }
       else {
         post_progress(10, "Hands off every control for 2 seconds...", nullptr);
-        if (!demo && !b->learnStart(1, 2000)) snprintf(msg, sizeof(msg), "The dongle didn't answer - update it to v1.03 or newer");
+        if (!demo && !b->learnStart(1, 3000)) snprintf(msg, sizeof(msg), "The dongle didn't answer - update it to v1.03 or newer");
         else {
-          fab_delay_ms(2200);
+          fab_delay_ms(3200);
           if (!demo && !b->learnStart(2, 5000)) snprintf(msg, sizeof(msg), "The dongle stopped answering");
           else {
             for (int sec = 5; sec > 0; sec--) {

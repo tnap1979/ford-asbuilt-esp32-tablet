@@ -49,6 +49,7 @@ struct LearnHit {
   uint16_t count = 0;   // frames seen during the capture
   uint8_t dlc = 8;
   uint8_t first[8] = {0}, alt[8] = {0}, mask[8] = {0};   // released frame, pressed frame, changed bits
+  uint8_t edges = 0;    // rising edges on the button bits during the press phase (~= presses)
 };
 // Parse a BR_LEARN fetch payload. Returns the number of hits (or -1 if malformed).
 int bridge_parse_learn(const uint8_t* p, size_t n, LearnHit* out, int cap, uint8_t* phaseNow);

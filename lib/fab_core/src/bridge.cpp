@@ -139,7 +139,7 @@ int bridge_parse_learn(const uint8_t* p, size_t n, LearnHit* out, int cap, uint8
   size_t o = 2;
   int k = 0;
   for (int i = 0; i < cnt; i++) {
-    if (o + 29 > n) return -1;
+    if (o + 30 > n) return -1;
     if (k < cap) {
       LearnHit& h = out[k++];
       h.id = (uint16_t)(p[o] | (p[o + 1] << 8));
@@ -148,8 +148,9 @@ int bridge_parse_learn(const uint8_t* p, size_t n, LearnHit* out, int cap, uint8
       memcpy(h.first, p + o + 5, 8);
       memcpy(h.alt, p + o + 13, 8);
       memcpy(h.mask, p + o + 21, 8);
+      h.edges = p[o + 29];
     }
-    o += 29;
+    o += 30;
   }
   return k;
 }

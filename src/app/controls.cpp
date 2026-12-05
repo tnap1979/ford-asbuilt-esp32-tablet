@@ -68,30 +68,33 @@ static int popc(uint8_t v) { int c = 0; while (v) { c += v & 1; v >>= 1; } retur
 bool ctrl_pick(const LearnHit* hits, int n, uint32_t captureMs, CtrlButton& out, char* why, size_t cap) {
   // Buttons flip a few bits in one message; anything that flips dozens is still noise
   // (e.g. a sensor that happened to move). Take the message with the fewest changed bits.
+  // The dongle has already dropped counter / live-data bits: it keeps only bits that
+  // toggled a button-like number of times during the press phase, and sends hits
+  // fewest-bits first with the press-edge count. So take the first clean one.
   for (int i = 0; i < n; i++) {
     const LearnHit& h = hits[i];
     int bits = 0;
     for (int b = 0; b < 8; b++) bits += popc(h.mask[b]);
-    if (bits == 0 || bits > 16 || h.count < 2) continue;
+    if (bits == 0 || bits > 16) continue;
     out = CtrlButton();
     out.learned = true;
     out.id = h.id;
     out.bits = (uint8_t)bits;
     for (int b = 0; b < 8; b++) { out.mask[b] = h.mask[b]; out.value[b] = h.alt[b] & h.mask[b]; }
-    uint32_t iv = h.count ? captureMs / h.count : 100;
+    uint32_t iv = h.count ? captureMs / h.count : 100;   // natural broadcast period, for the TX repeat rate
     out.intervalMs = (uint16_t)(iv < 20 ? 20 : iv > 500 ? 500 : iv);
     if (why && cap) {
       int others = 0;
-      for (int k = 0; k < n; k++) if (k != i && hits[k].count >= 2) others++;
-      snprintf(why, cap, "Learned: message %03X, %d bit%s%s", h.id, bits, bits == 1 ? "" : "s",
-               others ? " (other changes were ignored as noise)" : "");
+      for (int k = 0; k < n; k++) if (k != i) others++;
+      snprintf(why, cap, "Learned: message %03X, %d bit%s, %d press%s seen%s", h.id, bits, bits == 1 ? "" : "s",
+               h.edges, h.edges == 1 ? "" : "es", others ? " (noise filtered out)" : "");
     }
     return true;
   }
   if (why && cap)
-    snprintf(why, cap, n ? "Too many things changed at once - try again and press only that button"
-                         : "Nothing changed - press the button firmly a few times while it's listening "
-                           "(ignition on; some buttons only send with the radio/climate on)");
+    snprintf(why, cap, n ? "Only noise got through the filter - press that ONE button firmly ~3 times while it listens"
+                         : "Nothing changed - press the button firmly ~3 times while it's listening "
+                           "(the module/bus must be powered; some buttons only send with the radio/climate on)");
   return false;
 }
 

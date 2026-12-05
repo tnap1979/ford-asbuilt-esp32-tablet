@@ -7,6 +7,9 @@ shown on the boot splash (top-right), on Settings → About, and in the `/stat`
 endpoint. Bump `FW_BUILD` by 1 on every flash so the running image is always
 identifiable. Git tags (`vMAJOR.MINOR.PATCH`) mark released milestones.
 
+## 1072 + dongle 1.07 (Android app 1.0.1072)
+- Fixed button learning: it was locking onto the bus's constant sim/engine counter traffic instead of the real button. The dongle now counts how many times each bit actually TOGGLES during the press phase - a real button flips a few times (one per press), a counter flips on nearly every frame - and keeps only button-like bits (2-20 edges, and not already moving at rest). Noise frames are dropped entirely. The learn result now reports how many presses it saw. Baseline window lengthened to 3 s.
+
 ## 1071 + dongle 1.06 (Android app 1.0.1071)
 - Capture is now manual start/stop instead of a fixed window - the car can be OFF and LOCKED (the dongle stays powered from the OBD port). Tap Capture, do the fob/button sequence, then tap Stop & save. Needed because factory remote start only works with the car off and locked. Dongle v1.06 raises the capture buffer to 512 change-frames and the window cap to 60 s.
 
