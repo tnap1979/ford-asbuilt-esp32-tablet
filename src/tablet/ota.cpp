@@ -370,6 +370,20 @@ static void start_server() {
     }
     s_srv->send(200, "text/plain", o);
   });
+  // RF sniffer: ?on=1/0 toggles auto-logging unknown bursts to SD; ?clear=1 wipes the
+  // log; no args returns /tpms/sniff.csv so unknown sensors can be reverse-engineered.
+  s_srv->on("/api/tpms_sniff", [] {
+    if (s_srv->hasArg("on")) tpms_sniffer_enable(s_srv->arg("on").toInt() != 0);
+    if (s_srv->hasArg("clear")) sd_write("/tpms/sniff.csv", "", 0);
+    char* data = sd_read("/tpms/sniff.csv");
+    String o;
+    char hdr[64];
+    snprintf(hdr, sizeof(hdr), "# sniffer %s, %lu saved\n", tpms_sniffer_on() ? "ON" : "OFF",
+             (unsigned long)tpms_sniffer_count());
+    o += hdr;
+    if (data) { o += data; free(data); }
+    s_srv->send(200, "text/plain", o);
+  });
 #endif
   s_srv->on("/api/reports", [] {
     std::unique_ptr<char[]> buf(new char[6144]);

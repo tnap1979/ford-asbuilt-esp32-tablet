@@ -52,7 +52,7 @@ static const int BAR_H = 20;
 
 enum class Scr : uint8_t {
   Home, Vehicle, Modules, Module, Dtcs, DtcMod, Tools, AutoFix, Recipe, Tpms,
-  TpmsRf, TpmsLearn, TpmsHeard, TpmsSensor, TpmsDiag,
+  TpmsRf, TpmsLearn, TpmsHeard, TpmsSensor, TpmsDiag, TpmsSniff,
   Gauges, BattTest, Factory, Odometer, OdoEdit, Controls, CtrlSlot, Privacy,
   AbCats, AbFeats, AbFeat, AbLines, AbDigits, AbDigitVal,
   Reports, Text, Settings, Brightness, Sleep, LedLevel, Capacity, Knob, KnobTest, KnobCal, Theme, ColorTest, Wifi,
@@ -94,7 +94,7 @@ static lv_obj_t* s_knobLbl = nullptr;
 
 static bool is_tpms_rf_scr(Scr sc) {
   return sc == Scr::TpmsRf || sc == Scr::TpmsLearn || sc == Scr::TpmsHeard ||
-         sc == Scr::TpmsSensor || sc == Scr::TpmsDiag;
+         sc == Scr::TpmsSensor || sc == Scr::TpmsDiag || sc == Scr::TpmsSniff;
 }
 static int s_editVal = 0;
 static char s_reportList[2048];
@@ -255,9 +255,8 @@ static void scr_home() {
   snprintf(v, sizeof(v), "%d", g_app.dtcTotal);
   row(LV_SYMBOL_WARNING, "Trouble codes", []() { push(Scr::Dtcs); }, g_app.dtcScanned ? v : nullptr,
       g_app.dtcTotal ? C_RED : C_GREEN);
-  row(LV_SYMBOL_SETTINGS, "Tools", []() { push(Scr::Tools); }, "TPMS+", C_GOLD);
-  row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
   {
+    // TPMS sensor reader stays on home - it's the headline feature.
     char tv[16];
     const TpmsRadioStatus& ts = tpms_radio_status();
     const int hc = tpms_heard_count();
@@ -269,10 +268,7 @@ static void scr_home() {
       push(Scr::TpmsRf);
     }, tv, hc > 0 ? C_GREEN : (ts.scanning ? C_BLUE : C_GOLD));
   }
-  row(LV_SYMBOL_POWER, "TPMS on / off", []() { push(Scr::Tpms); });
-  row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
-  row(LV_SYMBOL_BATTERY_FULL, "Car battery test", []() { push(Scr::BattTest); });
-  row(LV_SYMBOL_UPLOAD, "Factory restore", []() { push(Scr::Factory); });
+  row(LV_SYMBOL_SETTINGS, "Tools", []() { push(Scr::Tools); }, "all tools", C_GOLD);
   row(LV_SYMBOL_FILE, "Reports", []() { push(Scr::Reports); });
   row(LV_SYMBOL_SETTINGS, "Settings", []() { push(Scr::Settings); });
   row(LV_SYMBOL_DUMMY "i", "About", []() { push(Scr::About); });
@@ -657,12 +653,12 @@ static void scr_tools() {
       push(Scr::TpmsRf);
     }, tv, hc > 0 ? C_GREEN : C_GOLD);
   }
-  row(LV_SYMBOL_EYE_CLOSE, "Privacy / Ford tracking", []() { push(Scr::Privacy); });
-  row(LV_SYMBOL_AUDIO, "Car controls", []() { push(Scr::Controls); });
   row(LV_SYMBOL_POWER, "TPMS On / Off & BCM", []() { push(Scr::Tpms); });
+  row(LV_SYMBOL_AUDIO, "Car controls", []() { push(Scr::Controls); });
   row(LV_SYMBOL_CHARGE, "Auto-Fix", []() { push(Scr::AutoFix); });
-  row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
   row(LV_SYMBOL_GPS, "Odometer", []() { push(Scr::Odometer); });
+  row(LV_SYMBOL_EYE_CLOSE, "Privacy / Ford tracking", []() { push(Scr::Privacy); });
+  row(LV_SYMBOL_EYE_OPEN, "Live gauges", []() { push(Scr::Gauges); });
   row(LV_SYMBOL_BATTERY_FULL, "Car battery test", []() { push(Scr::BattTest); });
   row(LV_SYMBOL_UPLOAD, "Factory restore", []() { push(Scr::Factory); });
   row(LV_SYMBOL_SHUFFLE, "Factory comparison", []() { if (need_link()) app_factory_diff(); });
@@ -1010,6 +1006,8 @@ static void scr_tpms_rf() {
   }, st.bgScan ? "on" : "off", st.bgScan ? C_GREEN : C_DIM);
 
   row(LV_SYMBOL_CHARGE, "RF status & self-test", []() { push(Scr::TpmsDiag); });
+  row(LV_SYMBOL_DOWNLOAD, "RF sniffer (raw log)", []() { push(Scr::TpmsSniff); },
+      tpms_sniffer_on() ? "REC" : "", tpms_sniffer_on() ? C_RED : C_DIM);
   row(LV_SYMBOL_POWER, "TPMS ON/OFF & BCM", []() { push(Scr::Tpms); });
   back_row();
 }
@@ -1129,6 +1127,30 @@ static void tpms_diag_refresh() {
   lv_label_set_text(s_tpmsDiagLbl, t);
 }
 
+static void scr_tpms_sniff() {
+  back_row();
+  const bool on = tpms_sniffer_on();
+  { char t[200];
+    snprintf(t, sizeof(t),
+             "Logs the raw pulses of every strong sensor burst the decoder does NOT recognize, "
+             "to /tpms/sniff.csv on the SD card. Use it to capture an unknown sensor so its "
+             "protocol can be added later. %lu burst(s) saved this session.",
+             (unsigned long)tpms_sniffer_count());
+    note(t, on ? C_GOLD : C_DIM); }
+  row(LV_SYMBOL_POWER, "Raw sniffer logging", []() { tpms_sniffer_enable(!tpms_sniffer_on()); ui_refresh(); },
+      on ? "ON" : "OFF", on ? C_GREEN : C_DIM);
+  if (!tpms_radio_status().scanning)
+    note("Turn TPMS scanning on (TPMS Radio screen) so the sniffer has bursts to catch.", C_DIM);
+  {
+    uint16_t pr[8]; int rssi = 0; uint16_t half = 0; bool fsk = false;
+    int n = tpms_copy_raw_burst(pr, 8, &rssi, &half, &fsk);
+    char t[96];
+    if (n > 0) snprintf(t, sizeof(t), "Last strong burst: %d dBm, %u us half-bit, %s", rssi, (unsigned)half, fsk ? "FSK" : "OOK");
+    else snprintf(t, sizeof(t), "No strong unknown burst captured yet.");
+    note(t);
+  }
+  note("Pull the log from http://<device-ip>/api/tpms_sniff on the same WiFi.", C_DIM);
+}
 static void scr_tpms_diag() {
   back_row();
   s_tpmsDiagLbl = label(s_body, "", &lv_font_montserrat_12, C_TEXT);
@@ -1620,6 +1642,7 @@ static const char* title_of(Scr s) {
     case Scr::AutoFix: case Scr::Recipe: return "Auto-Fix";
     case Scr::Tpms: return "TPMS";
     case Scr::TpmsRf: return "TPMS Radio";
+    case Scr::TpmsSniff: return "RF Sniffer";
     case Scr::TpmsLearn: return "Learn Tires";
     case Scr::TpmsHeard: return "Heard Sensors";
     case Scr::TpmsSensor: return "TPMS Sensor";
@@ -1687,6 +1710,7 @@ static void rebuild() {
     case Scr::TpmsHeard: scr_tpms_heard(); break;
     case Scr::TpmsSensor: scr_tpms_sensor(); break;
     case Scr::TpmsDiag: scr_tpms_diag(); break;
+    case Scr::TpmsSniff: scr_tpms_sniff(); break;
     case Scr::Gauges: scr_gauges(); break;
     case Scr::Odometer: scr_odometer(); break;
     case Scr::Controls: scr_controls(); break;

@@ -120,6 +120,11 @@ void tpms_learn_start() { s_tpmsSt.learnStep = 0; s_tpmsSt.scanning = true; }
 void tpms_learn_skip_step() { if (s_tpmsSt.learnStep >= 0 && s_tpmsSt.learnStep < 4) s_tpmsSt.learnStep++; }
 void tpms_learn_stop() { s_tpmsSt.learnStep = -1; }
 bool tpms_save_report(char* p, size_t cap) { if (p && cap) snprintf(p, cap, "/reports/tpms_rf_001.txt"); return true; }
+static bool s_sniff=false;
+void tpms_sniffer_enable(bool on){s_sniff=on;}
+bool tpms_sniffer_on(){return s_sniff;}
+uint32_t tpms_sniffer_count(){return 0;}
+int tpms_copy_raw_burst(uint16_t*,int,int* r,uint16_t* h,bool* f){if(r)*r=-99;if(h)*h=52;if(f)*f=true;return 0;}
 void tpms_inject_demo_tires() {
   static const struct { uint32_t id; float psi; int tempC; int rssi; uint8_t flags; bool inv; } kDemo[4] = {
       {0x0A3F91C1u, 35.0f, 18, -54, 0x02, false},

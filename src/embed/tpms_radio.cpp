@@ -2,6 +2,7 @@
 #include "../app/app.h"
 #include "../app/fab_log.h"
 #include "../tablet/hal.h"
+#include "../tablet/sdcard.h"
 #include "board_tembed.h"
 #include "embed.h"
 #include <Arduino.h>
@@ -78,6 +79,9 @@ static DRAM_ATTR uint16_t s_workPulses[MAX_BURST_PULSES];
 // out raw (pulse timings) over /api/tpms_raw for off-device protocol RE.
 static uint16_t s_rawBurst[MAX_BURST_PULSES]; static uint16_t s_rawBurstN = 0;
 static int s_rawBurstRssi = -127; static uint16_t s_rawBurstHalf = 0; static bool s_rawBurstFsk = false;
+// Sniffer: when on, every strong unrecognized burst is appended to SD as raw
+// pulses, so unknown sensors can always be captured and reverse-engineered later.
+static bool s_sniffOn = false; static uint32_t s_sniffCount = 0;
 static volatile DRAM_ATTR uint16_t s_workCount = 0;
 static volatile DRAM_ATTR bool s_csActive = false;
 static volatile DRAM_ATTR uint32_t s_lastEdgeUs = 0;
@@ -670,6 +674,17 @@ void tpms_radio_poll() {
         if (rssi >= -68 && cnt <= MAX_BURST_PULSES) {   // keep the latest strong burst for raw readout
           memcpy(s_rawBurst, s_localPulses, cnt * sizeof(uint16_t));
           s_rawBurstN = cnt; s_rawBurstRssi = rssi; s_rawBurstHalf = halfUs; s_rawBurstFsk = isFsk;
+          if (s_sniffOn) {   // persist to SD for later decoding
+            static char line[1400];
+            int o = snprintf(line, sizeof(line), "# t=%lu rssi=%d half=%u fsk=%d n=%u prev=%s\n",
+                             (unsigned long)millis(), rssi, (unsigned)halfUs, isFsk ? 1 : 0, (unsigned)cnt, hx);
+            for (uint16_t k = 0; k < cnt && o < (int)sizeof(line) - 10; k++) {
+              int w = (int)tpms_pulse_us(s_localPulses[k]);
+              if (!tpms_pulse_high(s_localPulses[k])) w = -w;
+              o += snprintf(line + o, sizeof(line) - o, "%d%s", w, k + 1 < cnt ? "," : "\n");
+            }
+            if (sd_append("/tpms/sniff.csv", line, strlen(line))) s_sniffCount++;
+          }
         }
       } else if (halfUs >= 35 && cnt >= 55) {
         snprintf(s_st.lastSummary, sizeof(s_st.lastSummary), "Burst %u pulses (%uus, %s, %ddB)",
@@ -865,3 +880,7 @@ int tpms_copy_raw_burst(uint16_t* out, int cap, int* rssi, uint16_t* halfUs, boo
   if (isFsk) *isFsk = s_rawBurstFsk;
   return n;
 }
+
+void tpms_sniffer_enable(bool on) { s_sniffOn = on; }
+bool tpms_sniffer_on() { return s_sniffOn; }
+uint32_t tpms_sniffer_count() { return s_sniffCount; }
