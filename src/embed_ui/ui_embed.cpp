@@ -1629,10 +1629,10 @@ static void scr_about() {
   char t[420];
   const TpmsRadioStatus& tr = tpms_radio_status();
   snprintf(t, sizeof(t),
-           "Ford As-Built Portable  v" FAB_VERSION "  (build %d)\nLilyGO T-Embed CC1101  |  RF: %s (v0x%02X)\n\nBattery: %d%%  %.2f V  %+d mA\n"
+           "Ford As-Built Portable  v" FAB_VERSION "  (build %d)\nLilyGO T-Embed CC1101  |  RF: %s (v0x%02X)\n\nBattery: %d%%%s  %.2f V  %+d mA\n"
            "Capacity %d / %d mAh  %s%s\nWiFi: %s  %s\nDongle: %s",
            FW_BUILD, tr.hwPresent ? "CC1101 OK" : "no CC1101", tr.version,
-           b.pct, b.mv / 1000.0f, b.ma, b.fullMah, b.designMah, b.usb ? "USB " : "",
+           b.pct, b.estimated ? " est" : "", b.mv / 1000.0f, b.ma, b.fullMah, b.designMah, b.usb ? "USB " : "",
            b.charging ? "charging" : b.full ? "full" : "", w.connected ? w.ssid : "off", w.connected ? w.ip : "",
            plat_dongle_fw()[0] ? plat_dongle_fw() : "-");
   note(t, C_TEXT, &lv_font_montserrat_12);
@@ -1840,7 +1840,7 @@ static void status_tick(lv_timer_t*) {
   update_status();
   static int n = 0;
   if (top().s == Scr::TpmsRf) tpms_tile_refresh();
-  if (top().s == Scr::Wifi && ++n % 3 == 0) ui_refresh();   // follow the join progress
+  if ((top().s == Scr::Wifi || top().s == Scr::About) && ++n % 3 == 0) ui_refresh();   // live join progress / battery
   app_poll_dongle_status(false);
   app_auto_update_tick();
   // LED ring: link state when idle.

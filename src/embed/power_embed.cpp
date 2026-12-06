@@ -70,20 +70,23 @@ void power_poll() {
     int soc = rd16(0x2C), mv = rd16(0x08), ma = rd16(0x0C), dc = rd16(0x3C), fc = rd16(0x12), t = rd16(0x06);
     if (soc >= 0 && soc <= 100) s_bi.gaugeSoc = soc;
     if (mv > 0) s_bi.mv = mv;
-    // Trust the gauge's SoC unless it reads ~empty while the cell voltage shows
-    // real charge (the un-learned-gauge case) - then fall back to the V curve.
-    if (soc >= 2 && soc <= 100) {
+    // Trust the gauge's SoC only when it roughly AGREES with the cell voltage.
+    // An un-learned gauge reads nonsense (e.g. 4% on a 4.0 V cell) and only
+    // crawls back toward the truth; believing it the instant it crosses some
+    // threshold makes the % lurch. So while the gauge disagrees with the voltage
+    // curve by a wide margin, keep showing the voltage estimate until it catches
+    // up, then hand back seamlessly once the two converge.
+    const int vp = s_bi.mv > 0 ? vbat_pct(s_bi.mv) : -1;
+    const bool gaugeOk = soc >= 1 && soc <= 100 && vp >= 0 && abs(soc - vp) <= 30;
+    if (gaugeOk) {
       s_bi.pct = soc;
       s_bi.estimated = false;
-    } else if (s_bi.mv > 0) {
-      int vp = vbat_pct(s_bi.mv);
-      if (soc < 2 && vp >= 12) {        // gauge says empty, voltage disagrees
-        s_bi.pct = vp;
-        s_bi.estimated = true;
-      } else if (soc >= 0 && soc <= 100) {
-        s_bi.pct = soc;
-        s_bi.estimated = false;
-      }
+    } else if (vp >= 0) {
+      s_bi.pct = vp;
+      s_bi.estimated = true;
+    } else if (soc >= 0 && soc <= 100) {
+      s_bi.pct = soc;
+      s_bi.estimated = false;
     }
     if (ma >= 0) s_bi.ma = (int16_t)ma;
     if (dc > 0) s_bi.designMah = dc;
