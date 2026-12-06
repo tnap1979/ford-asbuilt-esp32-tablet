@@ -77,7 +77,10 @@ void power_poll() {
     // curve by a wide margin, keep showing the voltage estimate until it catches
     // up, then hand back seamlessly once the two converge.
     const int vp = s_bi.mv > 0 ? vbat_pct(s_bi.mv) : -1;
-    const bool gaugeOk = soc >= 1 && soc <= 100 && vp >= 0 && abs(soc - vp) <= 30;
+    // 15-point window: a working gauge sags only a little from the voltage curve
+    // under normal load, but an un-learned one (e.g. 62% on a 4.08 V ~90% cell)
+    // is far outside it and stays rejected until it genuinely converges.
+    const bool gaugeOk = soc >= 1 && soc <= 100 && vp >= 0 && abs(soc - vp) <= 15;
     if (gaugeOk) {
       s_bi.pct = soc;
       s_bi.estimated = false;
