@@ -27,7 +27,8 @@
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
 #include "periph_adxl.h"                   // ADXL345 motion sensor (I2C 0x53) - sim-safety + g-logging
-#include "periph_sd.h"                     // MicroSD (SPI 18/19/23, CS 25) - record store backend
+#include "periph_sd.h"                     // MicroSD (SPI 18/19/23, CS 13) - record store backend
+#include "periph_button.h"                 // shield button (25) + LED (27): programmable action script
 
 #define FIRMWARE_VERSION     "v1.08 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD + SD + ADXL]"
 #define BASE_LOCKED_VERSION  "0.10"
@@ -2444,6 +2445,84 @@ static bool uds_routed(const uint8_t *req, uint16_t req_len, uint8_t *resp, uint
     return false;
 }
 
+// ============================================================================
+// Programmable shield button (GPIO25) + LED (GPIO27). The button runs an action
+// script from /fab/button.cfg so its job is editable without reflashing. Steps
+// dispatch to the real UDS / capture / sim paths. Privileged (vehicle-writing)
+// steps run only on a long press; the parser already strips them from [short].
+// ============================================================================
+static BtnStep g_btnShort[BTN_MAX_STEPS];
+static BtnStep g_btnLong[BTN_MAX_STEPS];
+static int     g_nShort = 0, g_nLong = 0;
+static bool    g_btn_busy = false;
+
+static void btn_mark(const char* text) {
+    char line[96];
+    if (g_time_set) {
+        time_t tt = time(nullptr); struct tm* lt = localtime(&tt);
+        snprintf(line, sizeof(line), "%02d:%02d:%02d MARK %s", lt->tm_hour, lt->tm_min, lt->tm_sec, text ? text : "");
+    } else {
+        snprintf(line, sizeof(line), "t=%lu MARK %s", (unsigned long)millis(), text ? text : "");
+    }
+    sdp_append("/fab/dongle.log", line);
+}
+
+static void run_button_steps(BtnStep* steps, int n) {
+    g_btn_busy = true;
+    uint8_t resp[64];
+    for (int i = 0; i < n; i++) {
+        BtnStep& s = steps[i];
+        switch (s.op) {
+            case OP_LED:  led2_set((LedPat)s.a); break;
+            case OP_WAIT: { uint32_t ms = s.a > 3000 ? 3000 : s.a; uint32_t t0 = millis();
+                            while (millis() - t0 < ms) { led2_service(); delay(5); } } break;
+            case OP_MARK: btn_mark(s.text); break;
+            case OP_UDS: {
+                uint16_t rl = sizeof(resp);
+                bool ok = uds_routed(s.data, s.dlen, resp, rl, 2000, s.a, s.a + 8);
+                char m[48]; snprintf(m, sizeof(m), "uds %03lX -> %s %02X", (unsigned long)s.a,
+                                     ok ? "resp" : "no-resp", (ok && rl) ? resp[0] : 0);
+                btn_mark(m);
+            } break;
+            case OP_RESET: {
+                uint8_t req[2] = {0x11, 0x01}; uint16_t rl = sizeof(resp);
+                uds_routed(req, 2, resp, rl, 2000, s.a, s.a + 8);
+                char m[32]; snprintf(m, sizeof(m), "reset %03lX", (unsigned long)s.a); btn_mark(m);
+            } break;
+            case OP_SIM:
+                if (s.a) {   // enable requested - obey the same guards as the BLE path
+                    uint16_t first = 0;
+                    if (!adxl_in_motion() && sim_collision_count(&first) < VPROOF_LIMIT) { collide_reset(); g_bench_broadcast = true; }
+                } else g_bench_broadcast = false;
+                break;
+            case OP_CAP: g_cap_on = (s.a != 0); break;
+            default: break;
+        }
+    }
+    g_btn_busy = false;
+}
+
+static void button_load_cfg() {
+    char buf[1536];
+    int n = sdp_ok() ? sdp_read("/fab/button.cfg", buf, sizeof(buf)) : -1;
+    if (n <= 0) {
+        if (sdp_ok()) sdp_append("/fab/button.cfg", btncfg_default());   // seed a template
+        btncfg_parse(btncfg_default(), g_btnShort, &g_nShort, g_btnLong, &g_nLong);
+    } else {
+        btncfg_parse(buf, g_btnShort, &g_nShort, g_btnLong, &g_nLong);
+    }
+    Serial.printf("[BTN] action script loaded: %d short step(s), %d long step(s)\n", g_nShort, g_nLong);
+}
+
+static void button_service() {
+    led2_service();
+    if (!g_btn_busy && led2_get() != LED_DONE)
+        led2_set(adxl_in_motion() ? LED_MOTION : LED_HEARTBEAT);   // idle status
+    BtnEvent e = btn_poll();
+    if (e == BTN_SHORT && g_nShort) run_button_steps(g_btnShort, g_nShort);
+    else if (e == BTN_LONG && g_nLong) run_button_steps(g_btnLong, g_nLong);
+}
+
 static inline uint32_t rotl32(uint32_t x, uint8_t n) {
     return (x << n) | (x >> (32U - n));
 }
@@ -4811,8 +4890,14 @@ void setup() {
         snprintf(boot, sizeof(boot), "# boot fw=%s sd=%lluMB", FIRMWARE_VERSION, sdp_size_mb());
         sdp_append("/fab/dongle.log", boot);
     } else {
-        Serial.println("[SD] No MicroSD card (SPI 18/19/23 CS25) - SD storage disabled");
+        Serial.println("[SD] No MicroSD card (SPI 18/19/23 CS13) - SD storage disabled");
     }
+
+    // Programmable shield button (GPIO25) + LED (GPIO27). Loads its action script
+    // from /fab/button.cfg (seeds a template if the card has none).
+    led2_begin();
+    btn_begin();
+    button_load_cfg();
 
     // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;
     // coexists with the WiFi gateway + sim).
@@ -4843,6 +4928,7 @@ void loop() {
     oled_service();
     power_service();
     adxl_poll();
+    button_service();
     // Motion interlock: if the dongle feels real driving motion while bench sim is
     // broadcasting, it is in a live moving vehicle - kill the broadcast at once.
     if (g_bench_broadcast && adxl_in_motion()) {
