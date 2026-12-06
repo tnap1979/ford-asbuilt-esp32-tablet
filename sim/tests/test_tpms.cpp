@@ -86,6 +86,22 @@ int main() {
     CHECK(fabsf(pkt.tempC - 20.0f) < 0.01f);
   }
 
+  // 5. Aftermarket 9F sensor (reverse-engineered real capture at ~35 psi)
+  {
+    // 9F BD BB D8 77 C0 FA 26 -- verified field capture, checksum 0x26
+    uint8_t b[8] = {0x9F, 0xBD, 0xBB, 0xD8, 0x77, 0xC0, 0xFA, 0x26};
+    TpmsPacket pkt;
+    CHECK(tpms_parse_aftm9f_bytes(b, pkt));
+    CHECK(pkt.proto == TpmsProto::Aftm9F);
+    CHECK(pkt.id == 0xBDBBD8u);
+    CHECK(pkt.idHexDigits == 6);
+    CHECK(fabsf(pkt.psi - (4.1f * 0xC0 - 754.0f)) < 0.01f);  // ~33 psi
+    CHECK(pkt.flags == 0x77);                                 // raw temp proxy
+    // A corrupted checksum must be rejected
+    uint8_t bad[8] = {0x9F, 0xBD, 0xBB, 0xD8, 0x77, 0xC0, 0xFA, 0x27};
+    CHECK(!tpms_parse_aftm9f_bytes(bad, pkt));
+  }
+
   printf("test_tpms: %d checks passed\n", g_checks);
   return 0;
 }

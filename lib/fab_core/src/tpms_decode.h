@@ -17,6 +17,7 @@ enum class TpmsProto : uint8_t {
   SchraderOok = 3,   // Schrader EG53MA4/SMD3MA4 10-byte OOK (flags32, ID24, 2.5kPa, F, sum8)
   Pmv = 4,           // Pacific / Toyota PMV-C210 9-byte Diff-Manchester CRC8(0x07,0x80)
   SchraderFsk9 = 5,  // Schrader Gen-3 / Renault 9-byte FSK CRC8(0x07,0x00)
+  Aftm9F = 6,        // Aftermarket 8-byte FSK Manchester: 9F + ID24 + temp + press(coarse) + 0xFA + sum8+6
 };
 
 // Pulse encoding for tpms_decode_pulses: MSB (0x8000) = level (1=HIGH, 0=LOW), bits 14:0 = width in us.
@@ -57,6 +58,7 @@ bool tpms_parse_schrader_bytes(const uint8_t b[8], TpmsPacket& out);
 bool tpms_parse_schrader_ook_bytes(const uint8_t b[10], TpmsPacket& out);
 bool tpms_parse_pmv_bytes(const uint8_t b[9], TpmsPacket& out);
 bool tpms_parse_schrader_fsk9_bytes(const uint8_t b[9], TpmsPacket& out);
+bool tpms_parse_aftm9f_bytes(const uint8_t b[8], TpmsPacket& out);
 
 // Scan a raw demodulated half-bit stream across all bit alignments and both polarities.
 bool tpms_decode_bitstream(const uint8_t* rawBytes, size_t nBytes, bool isFsk, TpmsPacket& out);

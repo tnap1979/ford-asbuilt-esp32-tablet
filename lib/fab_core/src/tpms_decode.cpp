@@ -8,6 +8,7 @@ const char* tpms_proto_name(TpmsProto p) {
     case TpmsProto::SchraderOok: return "Schrader OOK";
     case TpmsProto::Pmv: return "PMV FSK";
     case TpmsProto::SchraderFsk9: return "Schrader FSK";
+    case TpmsProto::Aftm9F: return "Aftermarket";
     default: return "Unknown";
   }
 }
@@ -201,6 +202,39 @@ bool tpms_parse_schrader_fsk9_bytes(const uint8_t b[9], TpmsPacket& out) {
   return true;
 }
 
+// Aftermarket 8-byte FSK Manchester sensor (reverse-engineered on a 2017 Fusion
+// summer-tire set). Frame: 9F | ID[3] | temp | press | FA | checksum
+//   checksum = (sum(b[0..6]) + 6) & 0xFF
+// Pressure (b[5]) is COARSE on this sensor - it only moves ~1 count per ~4 psi,
+// so the scale below is a best-fit from three field captures (18/30/35 psi) and
+// is only accurate to a few psi. Temperature (b[4]) is a raw, uncalibrated proxy
+// (it swings hard with the gas temperature); the raw byte is kept in out.raw[4].
+bool tpms_parse_aftm9f_bytes(const uint8_t b[8], TpmsPacket& out) {
+  if (b[0] != 0x9F || b[6] != 0xFA) return false;
+  uint8_t sum = 6;
+  for (int i = 0; i < 7; i++) sum = (uint8_t)(sum + b[i]);
+  if (sum != b[7]) return false;
+  const uint32_t id = ((uint32_t)b[1] << 16) | ((uint32_t)b[2] << 8) | b[3];
+  if (id == 0 || id == 0xFFFFFFu) return false;
+
+  // psi ~= 4.1 * b[5] - 754  (coarse, ~4 psi / count)
+  float psi = 4.1f * (float)b[5] - 754.0f;
+  if (psi < 0.0f) psi = 0.0f;
+  if (psi > 120.0f) return false;
+
+  out = TpmsPacket{};
+  out.proto = TpmsProto::Aftm9F;
+  out.id = id;
+  out.idHexDigits = 6;
+  out.psi = psi;
+  out.kpa = psi / 0.1450377f;
+  out.tempC = 0.0f;   // uncalibrated on this sensor; raw temp proxy is out.raw[4]
+  out.flags = b[4];   // raw temperature proxy
+  memcpy(out.raw, b, 8);
+  out.rawLen = 8;
+  return true;
+}
+
 static uint16_t read_u16_bits(const uint8_t* raw, size_t bitPos) {
   uint16_t v = 0;
   for (int i = 0; i < 16; i++) v = (uint16_t)((v << 1) | get_bit(raw, bitPos + i));
@@ -224,6 +258,7 @@ static bool try_fsk_protocols(const uint8_t* raw, size_t totalBits, TpmsPacket& 
       const size_t nBits = manchester_decode(raw, totalBits, pos + 12, inv, dec, 9);
       if (nBits >= 64 && tpms_parse_ford_bytes(dec, out)) return true;
       if (nBits >= 72 && tpms_parse_schrader_fsk9_bytes(dec, out)) return true;
+      if (nBits >= 64 && tpms_parse_aftm9f_bytes(dec, out)) return true;
     }
     if (pos + 16 + 144 <= totalBits) {
       const uint16_t w16 = read_u16_bits(raw, pos);
