@@ -2086,7 +2086,10 @@ void app_run_job(const Job& job) {
       finish([res, reason, hits, job]() {
         g_app.dongleBench = res;
         g_app.dongleBenchKnown = true;
-        if (job.modeOn && !res && reason == 1) {
+        if (job.modeOn && !res && reason == 2) {
+          ui_toast("BLOCKED: the dongle's motion sensor feels the vehicle moving. "
+                   "Bench sim can't run in a moving car - test on the bench, powered externally.", true);
+        } else if (job.modeOn && !res && reason == 1) {
           char m[160];
           snprintf(m, sizeof(m),
                    "BLOCKED: the dongle sees a live vehicle (%d of its sim frames are already on the bus). "

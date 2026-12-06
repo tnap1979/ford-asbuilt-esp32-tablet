@@ -26,8 +26,10 @@
 #include "sim_protocol.h"
 #include "web_gui.h"
 #include "oled.h"                         // optional I2C status display (v0.40)
+#include "periph_adxl.h"                   // ADXL345 motion sensor (I2C 0x53) - sim-safety + g-logging
+#include "periph_sd.h"                     // MicroSD (SPI 18/19/23, CS 25) - record store backend
 
-#define FIRMWARE_VERSION     "v1.07 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD]"
+#define FIRMWARE_VERSION     "v1.08 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD + SD + ADXL]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -446,7 +448,7 @@ static int sim_collision_count(uint16_t* firstId) {
 // because a real source was already sending them.
 static uint8_t  g_collide_seen[256];
 static volatile uint8_t g_collide_count = 0;
-static volatile uint8_t g_mode_block = 0;      // 0 none, 1 blocked/auto-exited: live vehicle
+static volatile uint8_t g_mode_block = 0;      // 0 none, 1 blocked/auto-exited: live vehicle, 2: motion
 static void collide_reset() { memset(g_collide_seen, 0, sizeof(g_collide_seen)); g_collide_count = 0; }
 
 
@@ -3497,7 +3499,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 7;            // firmware 1.07
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 8;            // firmware 1.08
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -3517,7 +3519,12 @@ static void fabbr_serve() {
             if (pl[0] != 0) {
                 uint16_t first = 0;
                 int c = sim_collision_count(&first);
-                if (c >= VPROOF_LIMIT) {
+                if (adxl_in_motion()) {
+                    // The dongle is physically moving -> it is in a live vehicle. Refuse.
+                    g_bench_broadcast = false;
+                    reason = 2;
+                    Serial.printf("[SAFETY] Bench sim REFUSED - motion detected (%.2f g AC): vehicle moving\n", adxl_motion_level());
+                } else if (c >= VPROOF_LIMIT) {
                     // Real powertrain/chassis sources are already on the bus -> refuse.
                     g_bench_broadcast = false;
                     reason = 1; hits = (uint8_t)(c > 255 ? 255 : c);
@@ -3533,7 +3540,7 @@ static void fabbr_serve() {
                 Serial.println("[SAFETY] Bench sim DISABLED (vehicle-safe / passive)");
             }
         } else if (g_mode_block) {
-            reason = 1;   // surface a prior auto-exit on the next query
+            reason = g_mode_block;   // surface a prior auto-exit (1=vehicle IDs, 2=motion)
         }
         p[0] = g_bench_broadcast ? 1 : 0;
         p[1] = reason;
@@ -3589,7 +3596,7 @@ static void fabbr_serve() {
         uint8_t mods = 0;
         for (uint8_t i = 0; i < g_route_n; i++) mods += (g_routes[i].bus == 2);
         p[0] = (supOk ? 1 : 0) | (battOk ? 2 : 0) | (g_bus2_enabled ? 4 : 0) | (g_bench_broadcast ? 8 : 0) |
-               (usbOnly ? 16 : 0);
+               (usbOnly ? 16 : 0) | (sdp_ok() ? 32 : 0) | (adxl_in_motion() ? 64 : 0);
         p[1] = (uint8_t)smv; p[2] = (uint8_t)(smv >> 8);
         p[3] = (uint8_t)bmv; p[4] = (uint8_t)(bmv >> 8);
         p[5] = (uint8_t)g_bus2_kbps; p[6] = (uint8_t)(g_bus2_kbps >> 8);
@@ -4789,6 +4796,24 @@ void setup() {
     else
         Serial.println("[OLED] No display on I2C (GPIO21/22) - status screen disabled");
 
+    // ADXL345 shares the OLED I2C bus (0x53). Wire is up from g_oled.begin(); the
+    // explicit Wire.begin is idempotent and covers the no-OLED case.
+    Wire.begin(21, 22);
+    if (adxl_begin())
+        Serial.println("[ADXL] ADXL345 found on I2C 0x53 - motion interlock + g-logging active");
+    else
+        Serial.println("[ADXL] No ADXL345 on I2C 0x53 - motion interlock disabled");
+
+    // MicroSD on its own SPI bus (SCK18/MISO19/MOSI23/CS25).
+    if (sdp_begin()) {
+        Serial.printf("[SD] MicroSD mounted: %llu MB\n", sdp_size_mb());
+        char boot[96];
+        snprintf(boot, sizeof(boot), "# boot fw=%s sd=%lluMB", FIRMWARE_VERSION, sdp_size_mb());
+        sdp_append("/fab/dongle.log", boot);
+    } else {
+        Serial.println("[SD] No MicroSD card (SPI 18/19/23 CS25) - SD storage disabled");
+    }
+
     // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;
     // coexists with the WiFi gateway + sim).
     ble_bridge_begin();
@@ -4817,6 +4842,14 @@ void setup() {
 void loop() {
     oled_service();
     power_service();
+    adxl_poll();
+    // Motion interlock: if the dongle feels real driving motion while bench sim is
+    // broadcasting, it is in a live moving vehicle - kill the broadcast at once.
+    if (g_bench_broadcast && adxl_in_motion()) {
+        g_bench_broadcast = false;
+        g_mode_block = 2;   // surface reason 2 (motion) on the next MODE query
+        Serial.printf("[SAFETY] Bench sim AUTO-DISABLED - motion detected (%.2f g AC): vehicle moving\n", adxl_motion_level());
+    }
     // Bus 2 AUTO: keep sniffing (listen-only) until the second pair is found, but
     // only while the dongle is idle so it never delays a tablet/web request.
     if (g_bus2_auto && !g_bus2_enabled && !g_bench_broadcast && !g_ota_active &&
