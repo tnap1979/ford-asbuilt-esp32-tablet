@@ -1415,6 +1415,17 @@ static void scr_settings() {
   row(LV_SYMBOL_LOOP, "Flip screen", []() {
     g_app.set.rotation = g_app.set.rotation == 2 ? 0 : 2; plat_settings_changed(); display_set_rotation(g_app.set.rotation); },
       g_app.set.rotation == 2 ? "flipped" : "normal");
+  {
+    const BattInfo& b = power_info();
+    char cv[40];
+    if (b.mv > 0)
+      snprintf(cv, sizeof(cv), "%.2fV  %d%%%s", b.mv / 1000.0f, b.pct < 0 ? 0 : b.pct,
+               b.estimated ? " est" : "");
+    else
+      snprintf(cv, sizeof(cv), "%s", b.charging ? "charging" : "--");
+    row(LV_SYMBOL_BATTERY_FULL, "Cell", nullptr, cv,
+        b.estimated ? C_GOLD : (b.gauge ? C_GREEN : C_DIM));
+  }
   snprintf(v, sizeof(v), "%d mAh", power_info().designMah);
   row(LV_SYMBOL_BATTERY_3, "Battery size", []() { push(Scr::Capacity); }, power_info().gauge ? v : "-");
   row(LV_SYMBOL_DOWNLOAD, "Firmware updates", []() { push(Scr::Firmware); });
@@ -1788,8 +1799,9 @@ static void update_status() {
   char bt[24];
   snprintf(bt, sizeof(bt), "#%06lX " LV_SYMBOL_BLUETOOTH "# ",
            (unsigned long)(g_app.linkStatus == LinkStatus::Connected ? s_pal->green : g_app.autoLinking ? s_pal->blue : s_pal->dim));
-  snprintf(t, sizeof(t), "%s%s%s %s%s%d%%", volts, bt,
-           w.connected ? LV_SYMBOL_WIFI " " : "", b.charging ? LV_SYMBOL_CHARGE : "", batt, b.pct < 0 ? 0 : b.pct);
+  snprintf(t, sizeof(t), "%s%s%s %s%s%d%%%s", volts, bt,
+           w.connected ? LV_SYMBOL_WIFI " " : "", b.charging ? LV_SYMBOL_CHARGE : "", batt, b.pct < 0 ? 0 : b.pct,
+           b.estimated ? "~" : "");
   lv_label_set_text(s_stat, t);
 }
 

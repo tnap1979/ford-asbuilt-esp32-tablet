@@ -49,11 +49,42 @@ void power_begin() {
   power_poll();
 }
 
+// Approximate state of charge of a single Li-ion cell from its resting voltage.
+// Load-dependent and only a rough guide, but it is the honest answer when the
+// coulomb-counting gauge has not learned the pack and latches its SoC to 0/100.
+static int vbat_pct(int mv) {
+  struct { int mv, pct; } c[] = {
+      {3250, 0}, {3350, 5}, {3500, 15}, {3650, 35}, {3750, 50},
+      {3850, 65}, {3950, 78}, {4050, 90}, {4150, 97}, {4200, 100}};
+  if (mv <= c[0].mv) return 0;
+  const int n = sizeof(c) / sizeof(c[0]);
+  if (mv >= c[n - 1].mv) return 100;
+  for (int i = 1; i < n; i++)
+    if (mv < c[i].mv)
+      return c[i - 1].pct + (mv - c[i - 1].mv) * (c[i].pct - c[i - 1].pct) / (c[i].mv - c[i - 1].mv);
+  return 100;
+}
+
 void power_poll() {
   if (s_bi.gauge) {
     int soc = rd16(0x2C), mv = rd16(0x08), ma = rd16(0x0C), dc = rd16(0x3C), fc = rd16(0x12), t = rd16(0x06);
-    if (soc >= 0 && soc <= 100) s_bi.pct = soc;
+    if (soc >= 0 && soc <= 100) s_bi.gaugeSoc = soc;
     if (mv > 0) s_bi.mv = mv;
+    // Trust the gauge's SoC unless it reads ~empty while the cell voltage shows
+    // real charge (the un-learned-gauge case) - then fall back to the V curve.
+    if (soc >= 2 && soc <= 100) {
+      s_bi.pct = soc;
+      s_bi.estimated = false;
+    } else if (s_bi.mv > 0) {
+      int vp = vbat_pct(s_bi.mv);
+      if (soc < 2 && vp >= 12) {        // gauge says empty, voltage disagrees
+        s_bi.pct = vp;
+        s_bi.estimated = true;
+      } else if (soc >= 0 && soc <= 100) {
+        s_bi.pct = soc;
+        s_bi.estimated = false;
+      }
+    }
     if (ma >= 0) s_bi.ma = (int16_t)ma;
     if (dc > 0) s_bi.designMah = dc;
     if (fc > 0) s_bi.fullMah = fc;
@@ -72,7 +103,8 @@ void power_poll() {
     int v = rd8(BQ25896_ADDR, 0x0E);
     if (v >= 0) {
       s_bi.mv = 2304 + (v & 0x7F) * 20;
-      s_bi.pct = constrain((s_bi.mv - 3300) * 100 / 900, 0, 100);
+      s_bi.pct = vbat_pct(s_bi.mv);
+      s_bi.estimated = true;
     }
   }
 }

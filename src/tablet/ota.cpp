@@ -6,6 +6,7 @@
 #include "links.h"
 #if defined(BOARD_TEMBED)
 #include "../embed/tpms_radio.h"
+#include "../embed/embed.h"
 #endif
 #include <Arduino.h>
 #include <WiFi.h>
@@ -383,6 +384,21 @@ static void start_server() {
     o += hdr;
     if (data) { o += data; free(data); }
     s_srv->send(200, "text/plain", o);
+  });
+  // Battery / power debug: live gauge + charger readings, incl. raw gauge SoC
+  // vs. the voltage-curve estimate, so a stuck fuel gauge is easy to spot.
+  s_srv->on("/api/power", [] {
+    const BattInfo& b = power_info();
+    char o[400];
+    snprintf(o, sizeof(o),
+             "{\"gauge\":%s,\"charger\":%s,\"pct\":%d,\"estimated\":%s,\"gaugeSoc\":%d,"
+             "\"mv\":%d,\"ma\":%d,\"designMah\":%d,\"fullMah\":%d,\"tempC\":%.1f,"
+             "\"usb\":%s,\"charging\":%s,\"full\":%s}",
+             b.gauge ? "true" : "false", b.charger ? "true" : "false", b.pct,
+             b.estimated ? "true" : "false", b.gaugeSoc, b.mv, b.ma, b.designMah,
+             b.fullMah, b.tempC, b.usb ? "true" : "false", b.charging ? "true" : "false",
+             b.full ? "true" : "false");
+    s_srv->send(200, "application/json", o);
   });
 #endif
   s_srv->on("/api/reports", [] {

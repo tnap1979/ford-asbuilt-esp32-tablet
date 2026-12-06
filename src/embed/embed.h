@@ -34,6 +34,8 @@ struct BattInfo {
   bool charging = false;
   bool full = false;
   float tempC = 0;
+  bool estimated = false;    // pct came from the voltage curve, not the gauge's SoC
+  int gaugeSoc = -1;         // raw SoC the gauge reported (before any fallback)
 };
 void power_begin();                       // PWR_EN on, charger set up (no watchdog, sane current)
 void power_poll();                        // ~1 Hz
