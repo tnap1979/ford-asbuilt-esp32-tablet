@@ -30,7 +30,7 @@ void   btn_begin();
 BtnEvent btn_poll();         // call every loop; returns an event once per press
 
 // ---- Action script -------------------------------------------------------
-enum BtnOp : uint8_t { OP_NOP, OP_LED, OP_WAIT, OP_MARK, OP_UDS, OP_RESET, OP_SIM, OP_CAP };
+enum BtnOp : uint8_t { OP_NOP, OP_LED, OP_WAIT, OP_MARK, OP_UDS, OP_RESET, OP_SIM, OP_CAP, OP_LIN };
 struct BtnStep {
     uint8_t  op;
     uint32_t a;          // numeric arg: wait ms, UDS/reset tx id, led pattern, sim/cap on/off

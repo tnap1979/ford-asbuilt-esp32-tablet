@@ -59,7 +59,7 @@ BtnEvent btn_poll() {
 
 // ---- Config parser ---------------------------------------------------------
 static bool priv_op(uint8_t op, uint32_t a) {
-    if (op == OP_UDS || op == OP_RESET) return true;
+    if (op == OP_UDS || op == OP_RESET || op == OP_LIN) return true;
     if (op == OP_SIM && a != 0) return true;   // only ENABLING sim is privileged
     return false;
 }
@@ -108,6 +108,13 @@ static bool parse_step(const char* line, BtnStep* st) {
         return st->dlen > 0;
     }
     if (!strcmp(op, "reset")) { st->op = OP_RESET; st->a = (uint32_t)strtol(arg, nullptr, 16); return true; }
+    if (!strcmp(op, "lin")) {
+        st->op = OP_LIN;
+        char* end = nullptr;
+        st->a = (uint32_t)strtol(arg, &end, 16);     // LIN frame id (hex)
+        st->dlen = (uint8_t)parse_hex_bytes(end, st->data, sizeof(st->data));
+        return true;   // a header-only poll (no data) is valid too
+    }
     if (!strcmp(op, "sim")) { st->op = OP_SIM; st->a = (!strncmp(arg, "on", 2)) ? 1 : 0; return true; }
     if (!strcmp(op, "capture") || !strcmp(op, "cap")) { st->op = OP_CAP; st->a = (!strncmp(arg, "on", 2)) ? 1 : 0; return true; }
     return false;

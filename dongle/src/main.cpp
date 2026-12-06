@@ -29,8 +29,9 @@
 #include "periph_adxl.h"                   // ADXL345 motion sensor (I2C 0x53) - sim-safety + g-logging
 #include "periph_sd.h"                     // MicroSD (SPI 18/19/23, CS 13) - record store backend
 #include "periph_button.h"                 // shield button (25) + LED (27): programmable action script
+#include "periph_lin.h"                     // LIN master + sniffer on UART1 (TX15/RX14) via LINTTL3
 
-#define FIRMWARE_VERSION     "v1.08 [SAFE + DUAL CAN + OLED + FOTA + POWER + BUTTONS + CAPTURE + SIMGUARD + SD + ADXL]"
+#define FIRMWARE_VERSION     "v1.09 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -2496,6 +2497,11 @@ static void run_button_steps(BtnStep* steps, int n) {
                 } else g_bench_broadcast = false;
                 break;
             case OP_CAP: g_cap_on = (s.a != 0); break;
+            case OP_LIN: {
+                lin_master_tx((uint8_t)s.a, s.data, s.dlen);
+                char m[32]; snprintf(m, sizeof(m), "lin tx id %02lX x%u", (unsigned long)(s.a & 0x3F), s.dlen);
+                btn_mark(m);
+            } break;
             default: break;
         }
     }
@@ -3578,7 +3584,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 8;            // firmware 1.08
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 9;            // firmware 1.09
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -4899,6 +4905,10 @@ void setup() {
     btn_begin();
     button_load_cfg();
 
+    // LIN bus (UART1, TX15/RX14) via the LINTTL3 transceiver - master + sniffer.
+    lin_begin(19200);
+    Serial.println("[LIN] UART1 LIN up @19200 (TX15/RX14) - sniffer active");
+
     // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;
     // coexists with the WiFi gateway + sim).
     ble_bridge_begin();
@@ -4929,6 +4939,16 @@ void loop() {
     power_service();
     adxl_poll();
     button_service();
+    {   // LIN sniffer: log decoded frames to serial + /fab/lin.csv
+        uint8_t lid = 0, ld[8] = {0}, ln = 0; bool lok = false;
+        if (lin_sniff_poll(&lid, ld, &ln, &lok)) {
+            char line[80]; int o = snprintf(line, sizeof(line), "t=%lu id=%02X cs=%s data=",
+                                            (unsigned long)millis(), lid, lok ? "ok" : "BAD");
+            for (uint8_t i = 0; i < ln && o < (int)sizeof(line) - 3; i++) o += snprintf(line + o, sizeof(line) - o, "%02X ", ld[i]);
+            Serial.printf("[LIN] %s\n", line);
+            sdp_append("/fab/lin.csv", line);
+        }
+    }
     // Motion interlock: if the dongle feels real driving motion while bench sim is
     // broadcasting, it is in a live moving vehicle - kill the broadcast at once.
     if (g_bench_broadcast && adxl_in_motion()) {
