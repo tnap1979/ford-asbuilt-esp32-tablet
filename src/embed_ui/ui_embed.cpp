@@ -1142,8 +1142,10 @@ static void scr_tpms_sniff() {
   {
     const uint32_t saved = tpms_sniffer_count();
     char cv[16]; snprintf(cv, sizeof(cv), "%lu saved", (unsigned long)saved);
-    row(LV_SYMBOL_TRASH, "Clear sniff log", []() { tpms_sniffer_clear(); ui_refresh(); },
-        saved ? cv : "empty", saved ? C_GOLD : C_DIM);
+    row(LV_SYMBOL_TRASH, "Clear sniff log", []() {
+      confirm("Erase the raw sniffer log?\nThis deletes every captured burst on the SD card.",
+              []() { tpms_sniffer_clear(); });
+    }, saved ? cv : "empty", saved ? C_GOLD : C_DIM);
   }
   if (!tpms_radio_status().scanning)
     note("Turn TPMS scanning on (TPMS Radio screen) so the sniffer has bursts to catch.", C_DIM);
