@@ -26,15 +26,13 @@ static inline bool is_diag_id(uint8_t id) { return (id & 0x3F) == 0x3C || (id & 
 // ---- lifecycle ----
 void lin_begin(uint32_t baud) {
     s_baud = baud;
-    pinMode(LIN_SLP_PIN, OUTPUT);
-    digitalWrite(LIN_SLP_PIN, LIN_SLP_AWAKE);   // keep the transceiver awake
+    // SLP is hard-wired to the always-awake level in hardware (no GPIO used),
+    // so firmware leaves GPIO12 (a boot strapping pin) untouched.
     s_lin.begin(baud, SERIAL_8N1, LIN_RX_PIN, LIN_TX_PIN);
     s_ready = true;
 }
 
-void lin_sleep(bool sleep) {
-    digitalWrite(LIN_SLP_PIN, sleep ? !LIN_SLP_AWAKE : LIN_SLP_AWAKE);
-}
+void lin_sleep(bool) { /* SLP hard-wired awake; no software control */ }
 bool lin_ready() { return s_ready; }
 uint32_t lin_baud() { return s_baud; }
 void lin_set_baud(uint32_t baud) { if (s_ready) { s_baud = baud; s_lin.updateBaudRate(baud); } }
