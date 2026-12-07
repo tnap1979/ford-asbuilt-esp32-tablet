@@ -34,7 +34,7 @@
 #include <ctype.h>                          // isxdigit/tolower for the replay parser
 #include <string.h>                         // strtok_r
 
-#define FIRMWARE_VERSION     "v1.16 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + 2TAP-AUTOLOG]"
+#define FIRMWARE_VERSION     "v1.18 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + 2TAP-AUTOLOG]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -885,7 +885,7 @@ static int rp_hexbytes(const char* s, uint8_t* out, int maxn) {
 
 static int replay_load(const char* coll) {
     if (!g_rp) { g_rp = (RpFrame*)malloc(sizeof(RpFrame) * REPLAY_MAX); if (!g_rp) return 0; }
-    const int CAP = 24576;                 // read window, from the heap (not BSS)
+    const int CAP = 8192;                  // read window, from the heap (small-heap safe)
     char* buf = (char*)malloc(CAP);
     if (!buf) return 0;
     int rd = fab_read(coll, buf, CAP);
@@ -927,8 +927,8 @@ static void replay_service(uint32_t now) {
 // frame is streamed to /fab/autolog_can.jsonl (best-effort - buffered in RAM and
 // flushed in bulk) and a once-per-second performance snapshot of every sensor goes
 // to /fab/autolog_perf.jsonl. Double-tap again to stop. Listen-only; never transmits.
-#define AL_CAP 16384
-#define AL_FLUSH_HI 12288
+#define AL_CAP 4096          // small heap: tiny staging buffer, flush to SD often
+#define AL_FLUSH_HI 3072
 static bool      g_autolog = false;
 static char*     g_al_buf = nullptr;
 static int       g_al_len = 0;
@@ -1933,7 +1933,19 @@ static void handle_root() {
     g_server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     g_server.sendHeader("Pragma", "no-cache");
     g_server.sendHeader("Expires", "0");
-    g_server.send_P(200, "text/html; charset=utf-8", PAGE_INDEX_HTML);
+    // Stream the 121KB UI in 1KB pieces straight from PROGMEM instead of one big
+    // send_P. With only ~12KB of free heap once WiFi+BLE are up, a single large send
+    // can't get the pbufs it needs and the connection drops mid-page; small pieces
+    // flush and free as they go, so the page serves with a tiny, steady footprint.
+    const char* p = PAGE_INDEX_HTML;
+    size_t total = strlen_P(p);
+    g_server.setContentLength(total);
+    g_server.send(200, "text/html; charset=utf-8", "");     // status + headers (Content-Length)
+    for (size_t off = 0; off < total; off += 1024) {
+        size_t n = total - off; if (n > 1024) n = 1024;
+        g_server.sendContent_P(p + off, n);                 // size-aware PROGMEM send
+        yield();                                            // let WiFi/TCP drain the piece
+    }
 }
 
 static void handle_favicon() {
@@ -3828,7 +3840,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 16;           // firmware 1.16
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 18;           // firmware 1.18
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
