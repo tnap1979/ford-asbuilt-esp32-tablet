@@ -80,3 +80,59 @@ float adxl_mag_g() { return sqrtf(s_x * s_x + s_y * s_y + s_z * s_z); }
 bool adxl_in_motion() { return s_present && millis() < s_motionUntil; }
 
 float adxl_motion_level() { return s_acLevel; }
+
+// ---- calibration ----
+#define REG_OFSX 0x1E
+#define REG_OFSY 0x1F
+#define REG_OFSZ 0x20
+
+static void read_raw(int16_t* x, int16_t* y, int16_t* z) {
+    Wire.beginTransmission(ADXL_ADDR);
+    Wire.write(REG_DATAX0);
+    if (Wire.endTransmission(false) != 0) { *x = *y = *z = 0; return; }
+    if (Wire.requestFrom(ADXL_ADDR, 6) != 6) { *x = *y = *z = 0; return; }
+    *x = (int16_t)(Wire.read() | (Wire.read() << 8));
+    *y = (int16_t)(Wire.read() | (Wire.read() << 8));
+    *z = (int16_t)(Wire.read() | (Wire.read() << 8));
+}
+
+void adxl_read_raw(int16_t* x, int16_t* y, int16_t* z) { read_raw(x, y, z); }
+
+static int8_t clamp8(int v) { return (int8_t)(v > 127 ? 127 : (v < -128 ? -128 : v)); }
+
+void adxl_set_offsets(int8_t ox, int8_t oy, int8_t oz) {
+    if (!s_present) return;
+    wr(REG_OFSX, (uint8_t)ox);
+    wr(REG_OFSY, (uint8_t)oy);
+    wr(REG_OFSZ, (uint8_t)oz);
+}
+
+void adxl_get_offsets(int8_t* ox, int8_t* oy, int8_t* oz) {
+    if (ox) *ox = (int8_t)rd(REG_OFSX);
+    if (oy) *oy = (int8_t)rd(REG_OFSY);
+    if (oz) *oz = (int8_t)rd(REG_OFSZ);
+}
+
+bool adxl_calibrate(int8_t* ox, int8_t* oy, int8_t* oz) {
+    if (!s_present) return false;
+    adxl_set_offsets(0, 0, 0);          // measure with no offset applied
+    delay(20);
+    long sx = 0, sy = 0, sz = 0;
+    const int N = 64;
+    for (int i = 0; i < N; i++) {
+        int16_t rx, ry, rz; read_raw(&rx, &ry, &rz);
+        sx += rx; sy += ry; sz += rz; delay(5);
+    }
+    int ax = sx / N, ay = sy / N, az = sz / N;         // avg raw counts (256 = 1 g)
+    int axx = abs(ax), ayy = abs(ay), azz = abs(az);
+    int tx = 0, ty = 0, tz = 0;                         // targets: dominant axis = +/-1 g
+    if (azz >= axx && azz >= ayy)      tz = (az > 0 ? 256 : -256);
+    else if (axx >= ayy)               tx = (ax > 0 ? 256 : -256);
+    else                               ty = (ay > 0 ? 256 : -256);
+    // offset register LSB = 15.6 mg = 4 data counts; reg = -(avg - target)/4
+    int8_t cx = clamp8(-(ax - tx) / 4), cy = clamp8(-(ay - ty) / 4), cz = clamp8(-(az - tz) / 4);
+    adxl_set_offsets(cx, cy, cz);
+    s_baseline = 1.0f; s_acLevel = 0; s_motionUntil = 0;   // re-settle motion detector
+    if (ox) *ox = cx; if (oy) *oy = cy; if (oz) *oz = cz;
+    return true;
+}

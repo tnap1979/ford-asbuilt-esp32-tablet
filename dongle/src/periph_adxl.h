@@ -21,3 +21,13 @@ float adxl_mag_g();        // vector magnitude (~1.0 at rest)
 // momentary dip doesn't un-block safety instantly.
 bool adxl_in_motion();
 float adxl_motion_level();  // current AC deviation in g (for diagnostics)
+
+// ---- Calibration (built-in offset registers) ----
+void adxl_read_raw(int16_t* x, int16_t* y, int16_t* z);   // raw counts (256/g)
+// Single-point calibration for the current (resting) orientation: zeroes the two
+// minor axes and sets the dominant axis to exactly 1 g, so |a| reads ~1.00 at
+// rest. Writes the ADXL offset registers and returns the bytes written so the
+// caller can persist them. Keep the sensor still while this runs (~0.4 s).
+bool adxl_calibrate(int8_t* ox, int8_t* oy, int8_t* oz);
+void adxl_set_offsets(int8_t ox, int8_t oy, int8_t oz);   // restore saved offsets
+void adxl_get_offsets(int8_t* ox, int8_t* oy, int8_t* oz);

@@ -31,7 +31,7 @@
 #include "periph_button.h"                 // shield button (25) + LED (27): programmable action script
 #include "periph_lin.h"                     // LIN master + sniffer on UART1 (TX15/RX14) via LINTTL3
 
-#define FIRMWARE_VERSION     "v1.11 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
+#define FIRMWARE_VERSION     "v1.12 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3588,7 +3588,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 11;           // firmware 1.11
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 12;           // firmware 1.12
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -4800,6 +4800,29 @@ void setup() {
     });
     // Supply sensing: /api/vsense?on=1 after bridging the "ADC D32" jumper.
     //   ?recal=1 re-learns the ratio from the PCM; ?ratio=5.7 sets it by hand.
+    g_server.on("/api/adxl", HTTP_ANY, []() {
+        note_web_client();
+        int8_t ox = 0, oy = 0, oz = 0;
+        if (g_server.hasArg("cal")) {
+            if (adxl_calibrate(&ox, &oy, &oz)) {
+                g_prefs.begin("fab_adxl", false);
+                g_prefs.putChar("ox", ox); g_prefs.putChar("oy", oy); g_prefs.putChar("oz", oz);
+                g_prefs.end();
+            }
+        } else {
+            adxl_get_offsets(&ox, &oy, &oz);
+        }
+        int16_t rx = 0, ry = 0, rz = 0; adxl_read_raw(&rx, &ry, &rz);
+        float gx, gy, gz; adxl_read_g(&gx, &gy, &gz);
+        char j[256];
+        snprintf(j, sizeof(j),
+                 "{\"present\":%s,\"calibrated\":%s,\"mag_g\":%.3f,\"motion\":%s,"
+                 "\"gx\":%.3f,\"gy\":%.3f,\"gz\":%.3f,\"raw\":[%d,%d,%d],\"offsets\":[%d,%d,%d]}",
+                 adxl_present() ? "true" : "false", g_server.hasArg("cal") ? "true" : "false",
+                 adxl_mag_g(), adxl_in_motion() ? "true" : "false", gx, gy, gz, rx, ry, rz, ox, oy, oz);
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/json", j);
+    });
     g_server.on("/api/vsense", HTTP_ANY, []() {
         bool save = false;
         if (g_server.hasArg("on")) {
@@ -4888,10 +4911,16 @@ void setup() {
     // ADXL345 shares the OLED I2C bus (0x53). Wire is up from g_oled.begin(); the
     // explicit Wire.begin is idempotent and covers the no-OLED case.
     Wire.begin(21, 22);
-    if (adxl_begin())
-        Serial.println("[ADXL] ADXL345 found on I2C 0x53 - motion interlock + g-logging active");
-    else
+    if (adxl_begin()) {
+        // Restore saved offset calibration from NVS.
+        g_prefs.begin("fab_adxl", true);
+        int8_t ox = (int8_t)g_prefs.getChar("ox", 0), oy = (int8_t)g_prefs.getChar("oy", 0), oz = (int8_t)g_prefs.getChar("oz", 0);
+        g_prefs.end();
+        if (ox || oy || oz) adxl_set_offsets(ox, oy, oz);
+        Serial.printf("[ADXL] ADXL345 found on I2C 0x53 - motion interlock active (offsets %d,%d,%d)\n", ox, oy, oz);
+    } else {
         Serial.println("[ADXL] No ADXL345 on I2C 0x53 - motion interlock disabled");
+    }
 
     // MicroSD on its own SPI bus (SCK18/MISO19/MOSI23/CS25).
     if (sdp_begin()) {
