@@ -34,7 +34,7 @@
 #include <ctype.h>                          // isxdigit/tolower for the replay parser
 #include <string.h>                         // strtok_r
 
-#define FIRMWARE_VERSION     "v1.14 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + 2TAP-AUTOLOG]"
+#define FIRMWARE_VERSION     "v1.16 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + 2TAP-AUTOLOG]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -776,7 +776,10 @@ static void cap_feed(const twai_message_t& rx, uint32_t now) {
 // Recording is listen-only and never transmits.
 #define BB_CAP 256
 struct BbFrame { uint32_t id; uint32_t t; uint8_t dlc; uint8_t bus; uint8_t data[8]; };
-static BbFrame   g_bb[BB_CAP];
+// Heap-allocated on first use, NOT reserved in BSS at boot - a static array here
+// starved the heap NimBLE needs and hung ble_bridge_begin() during setup.
+static BbFrame*  g_bb = nullptr;
+static bool      g_bb_oom = false;
 static uint16_t  g_bb_head = 0;
 static uint16_t  g_bb_count = 0;
 static bool      g_bb_enabled = true;
@@ -786,8 +789,16 @@ static uint32_t  g_bb_postroll_at = 0;   // when to run the post-roll flush (0 =
 static uint32_t  g_bb_trig_t = 0;        // trigger timestamp (ms)
 static float     g_bb_spike_g = 0.90f;   // AC-g deviation that auto-triggers a capture
 
+static bool bb_ensure() {                      // allocate the ring once, after boot
+    if (g_bb) return true;
+    if (g_bb_oom) return false;
+    g_bb = (BbFrame*)malloc(sizeof(BbFrame) * BB_CAP);
+    if (!g_bb) { g_bb_oom = true; return false; }
+    return true;
+}
+
 static inline void bb_feed(uint32_t id, uint8_t dlc, const uint8_t* d, uint8_t bus, uint32_t now) {
-    if (!g_bb_enabled) return;
+    if (!g_bb_enabled || !bb_ensure()) return;
     BbFrame& f = g_bb[g_bb_head];
     f.id = id; f.t = now; f.dlc = dlc <= 8 ? dlc : 8; f.bus = bus;
     memcpy(f.data, d, f.dlc);
@@ -799,7 +810,7 @@ static inline void bb_feed(uint32_t id, uint8_t dlc, const uint8_t* d, uint8_t b
 // as fab_store records into one RAM block, then one bulk SD append. A non-null
 // reason prepends a trigger marker line (used for the pre-roll pass only).
 static uint32_t bb_flush(uint32_t after_t, const char* reason) {
-    if (!fab_store_ready() || !g_bb_count) return 0;
+    if (!fab_store_ready() || !g_bb || !g_bb_count) return 0;
     // Scratch is sized to the live ring and taken from the heap for the flush only,
     // so it never sits in BSS (DRAM is tight once WiFi+BLE are up).
     size_t cap = (size_t)g_bb_count * 112 + 160;
@@ -856,7 +867,7 @@ static void bb_service(uint32_t now) {
 // requires bench broadcast to be explicitly enabled first.
 #define REPLAY_MAX 400
 struct RpFrame { uint32_t id; uint32_t ms; uint8_t dlc; uint8_t data[8]; };
-static RpFrame   g_rp[REPLAY_MAX];
+static RpFrame*  g_rp = nullptr;             // heap-allocated on first replay, not BSS
 static uint16_t  g_rp_n = 0, g_rp_i = 0;
 static bool      g_rp_on = false;
 static uint32_t  g_rp_start_ms = 0, g_rp_base_ms = 0;
@@ -873,6 +884,7 @@ static int rp_hexbytes(const char* s, uint8_t* out, int maxn) {
 }
 
 static int replay_load(const char* coll) {
+    if (!g_rp) { g_rp = (RpFrame*)malloc(sizeof(RpFrame) * REPLAY_MAX); if (!g_rp) return 0; }
     const int CAP = 24576;                 // read window, from the heap (not BSS)
     char* buf = (char*)malloc(CAP);
     if (!buf) return 0;
@@ -896,7 +908,7 @@ static int replay_load(const char* coll) {
 }
 
 static void replay_service(uint32_t now) {
-    if (!g_rp_on) return;
+    if (!g_rp_on || !g_rp) return;
     if (g_rp_i == 0) { g_rp_start_ms = now; g_rp_base_ms = g_rp[0].ms; }
     while (g_rp_i < g_rp_n) {
         int32_t rel = (int32_t)(g_rp[g_rp_i].ms - g_rp_base_ms);
@@ -3816,7 +3828,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 14;           // firmware 1.14
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 16;           // firmware 1.16
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -5242,8 +5254,12 @@ void setup() {
     Serial.println("[LIN] UART1 LIN up @19200 (TX15/RX14) - sniffer active");
 
     // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;
-    // coexists with the WiFi gateway + sim).
+    // coexists with the WiFi gateway + sim). NimBLE init is heap-hungry - log free
+    // heap around it so a future shortfall is obvious instead of a silent hang.
+    Serial.printf("[HEAP] before BLE init: %lu bytes free (largest block %lu)\n",
+                  (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMaxAllocHeap());
     ble_bridge_begin();
+    Serial.printf("[HEAP] after BLE init:  %lu bytes free\n", (unsigned long)ESP.getFreeHeap());
 
     // Initial wake burst (no-op in vehicle-safe mode; only fires if bench broadcast is on)
     send_wake_burst();
