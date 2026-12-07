@@ -34,7 +34,7 @@
 #include <ctype.h>                          // isxdigit/tolower for the replay parser
 #include <string.h>                         // strtok_r
 
-#define FIRMWARE_VERSION     "v1.23 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + AUTOLOG + MODES]"
+#define FIRMWARE_VERSION     "v1.24 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + AUTOLOG + MODES]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -1986,15 +1986,42 @@ static const char *get_twai_state_str() {
 }
 
 static void note_web_client() { g_web_client = g_server.client().remoteIP(); g_web_ms = millis(); }
+// Small page served while Bluetooth is on (CAR mode, ~9KB free heap). The full 121KB
+// sim GUI can't be streamed reliably at that heap, so here we show status + the two
+// toggles and let the user drop into Bench (which frees ~25KB) to get the full UI.
+static const char PAGE_COMPACT_HTML[] PROGMEM = R"HTML(<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>FAB Dongle</title>
+<style>body{font-family:system-ui,Arial;background:#0d1117;color:#e6edf3;margin:0;padding:16px}
+h2{margin:.2rem 0}.m{color:#8b949e;font-size:.85rem}
+button{display:block;width:100%;padding:14px;margin:10px 0;border:1px solid #30363d;border-radius:8px;background:#161b22;color:#e6edf3;font-size:1rem;cursor:pointer}
+button.on{border-color:#ff6b6b;color:#ff6b6b}pre{background:#161b22;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:.8rem}</style></head>
+<body><h2>FAB Dongle <span id="v"></span></h2>
+<p class="m">Compact view - Bluetooth is on so memory is tight. Switch to Bench to free ~25KB and load the full sim controller.</p>
+<button id="mb" onclick="mode()">Switch to BENCH SIM (drops Bluetooth)</button>
+<button id="lb" onclick="lg()">Start Logging</button>
+<pre id="st">loading...</pre>
+<script>
+async function gj(u){return await (await fetch(u)).json()}
+async function rf(){try{var s=await gj('/api/status');v.textContent=(s.version||'').split(' ')[0];
+lb.textContent=s.logging?'Stop Logging':'Start Logging';lb.className=s.logging?'on':'';
+st.textContent='heap '+s.heap+' B | wifi '+s.sta_ip+' | CAN '+s.can_state+' | SD '+(s.sd_ok?'ok':'no')+' | BLE '+(s.ble?'on':'off')+' | logging '+(s.logging?'ON':'off');}catch(e){}}
+async function mode(){if(!confirm('Switch to BENCH SIM? Drops the app Bluetooth link and frees ~25KB so the full GUI loads. The dongle will transmit sim frames - bench only, never in a vehicle. Always boots back Vehicle-Safe.'))return;await fetch('/api/benchmode?on=1');mb.textContent='switching...';setTimeout(function(){location.reload()},1800);}
+async function lg(){var s=await gj('/api/status');await fetch('/api/log?on='+(s.logging?0:1));rf();}
+rf();setInterval(rf,2000);
+</script></body></html>)HTML";
+
 static void handle_root() {
     note_web_client();
     g_server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
     g_server.sendHeader("Pragma", "no-cache");
     g_server.sendHeader("Expires", "0");
-    // Stream the 121KB UI in 1KB pieces straight from PROGMEM instead of one big
-    // send_P. With only ~12KB of free heap once WiFi+BLE are up, a single large send
-    // can't get the pbufs it needs and the connection drops mid-page; small pieces
-    // flush and free as they go, so the page serves with a tiny, steady footprint.
+    // While BLE is up (CAR mode) free heap is ~9KB - too little to stream the 121KB sim
+    // GUI without the connection stalling and hanging the loop. Serve the compact page
+    // instead. The full UI is served only when BLE is off (BENCH or AP mode, ~37KB free).
+    if (g_ble_started) {
+        g_server.send_P(200, "text/html; charset=utf-8", PAGE_COMPACT_HTML);
+        return;
+    }
     const char* p = PAGE_INDEX_HTML;
     size_t total = strlen_P(p);
     g_server.setContentLength(total);
@@ -3900,7 +3927,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 23;           // firmware 1.23
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 24;           // firmware 1.24
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
