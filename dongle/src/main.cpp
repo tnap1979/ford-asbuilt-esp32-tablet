@@ -31,7 +31,7 @@
 #include "periph_button.h"                 // shield button (25) + LED (27): programmable action script
 #include "periph_lin.h"                     // LIN master + sniffer on UART1 (TX15/RX14) via LINTTL3
 
-#define FIRMWARE_VERSION     "v1.09 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
+#define FIRMWARE_VERSION     "v1.10 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -1866,7 +1866,8 @@ static void handle_api_status() {
              "\"wifi_mode\":%u,\"wifi_fallback\":%s,\"sta_ssid\":\"%s\","
              "\"ap_ip\":\"%s\",\"sta_ip\":\"%s\",\"sta_ok\":%s,"
              "\"udp_pkts\":%lu,\"udp_len\":%d,\"udp_fmt\":\"%s\",\"udp_race\":%ld,"
-             "\"bench_broadcast\":%s,\"bus2_auto\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u}",
+             "\"bench_broadcast\":%s,\"bus2_auto\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u,"
+             "\"sd_ok\":%s,\"sd_mb\":%lu,\"adxl\":%s,\"motion\":%s,\"accel_g\":%.2f,\"lin\":%s,\"lin_frames\":%lu}",
              FIRMWARE_VERSION,
              BASE_LOCKED_VERSION,
              g_sim_profile,
@@ -1949,7 +1950,10 @@ static void handle_api_status() {
              g_bench_broadcast ? "true" : "false",
              g_bus2_auto ? "true" : "false",
              g_bus2_enabled ? "true" : "false",
-             (unsigned)g_bus2_kbps, (unsigned)g_can_bus, (unsigned)g_route_n);
+             (unsigned)g_bus2_kbps, (unsigned)g_can_bus, (unsigned)g_route_n,
+             sdp_ok() ? "true" : "false", (unsigned long)sdp_size_mb(),
+             adxl_present() ? "true" : "false", adxl_in_motion() ? "true" : "false", adxl_mag_g(),
+             lin_ready() ? "true" : "false", (unsigned long)lin_sniff_count());
 
     g_server.sendHeader("Cache-Control", "no-store");
     g_server.send(200, "application/json", json);
@@ -3584,7 +3588,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 9;            // firmware 1.09
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 10;           // firmware 1.10
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
