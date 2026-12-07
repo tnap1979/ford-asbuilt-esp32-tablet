@@ -239,6 +239,19 @@ body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; 
     </div>
   </div>
 
+  <!-- Tab bar (groups the cards below; assignment is by card title in JS) -->
+  <div class="tabbar" id="tabbar">
+    <button class="tabbtn active" data-tab="cluster" onclick="showTab('cluster')">Cluster / Sim</button>
+    <button class="tabbtn" data-tab="asbuilt" onclick="showTab('asbuilt')">As-Built</button>
+    <button class="tabbtn" data-tab="diag" onclick="showTab('diag')">Diagnostics</button>
+    <button class="tabbtn" data-tab="system" onclick="showTab('system')">System</button>
+  </div>
+  <style>
+  .tabbar{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 2px}
+  .tabbtn{padding:9px 18px;border:1px solid #30363d;border-radius:8px 8px 0 0;background:#0d1117;color:#8b949e;font-weight:700;font-size:.85rem;cursor:pointer;border-bottom:2px solid transparent}
+  .tabbtn.active{color:#58a6ff;border-bottom:2px solid #58a6ff;background:#161b22}
+  </style>
+
   <!-- Primary Controls Grid -->
   <div class="control-grid">
 
@@ -1163,6 +1176,31 @@ function paintBus2(en, kbps, routes, auto) {
   p.style.background = en ? 'rgba(96,165,250,0.16)' : 'rgba(156,163,175,0.12)';
   p.style.color = c; p.style.borderColor = c;
 }
+
+// --- Tabs: each .card is assigned to a tab by matching keywords in its title ---
+var TAB_MAP = {
+  cluster: ['ignition','drive mode','simulator dynamics','now playing','bench sim','steering wheel','telltale'],
+  asbuilt: ['odometer','asbuilt','eeprom'],
+  diag:    ['phone tools','fault','battery','capture','diagnostic'],
+  system:  ['firmware','wi-fi','fota','ota','network']
+};
+function cardTab(card) {
+  var dt = card.getAttribute('data-tab'); if (dt) return dt;   // explicit override
+  var e = card.querySelector('.card-title');
+  var t = (e ? e.textContent : '').toLowerCase();
+  for (var k in TAB_MAP) { for (var i = 0; i < TAB_MAP[k].length; i++) { if (t.indexOf(TAB_MAP[k][i]) >= 0) return k; } }
+  return 'cluster';
+}
+function showTab(tab) {
+  document.querySelectorAll('.card').forEach(function (c) { c.style.display = (cardTab(c) === tab) ? '' : 'none'; });
+  // Hide the 2-col grid wrapper when none of its cards are on this tab (avoids an empty gap).
+  document.querySelectorAll('.control-grid').forEach(function (g) {
+    var any = Array.prototype.some.call(g.querySelectorAll('.card'), function (c) { return c.style.display !== 'none'; });
+    g.style.display = any ? '' : 'none';
+  });
+  document.querySelectorAll('.tabbtn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === tab); });
+}
+window.addEventListener('load', function () { try { showTab('cluster'); } catch (e) {} });
 
 function updateUI(data) {
   if (typeof data.bus2_enabled !== 'undefined') paintBus2(data.bus2_enabled, data.bus2_kbps, data.bus_routes, data.bus2_auto);

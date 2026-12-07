@@ -34,7 +34,7 @@
 #include <ctype.h>                          // isxdigit/tolower for the replay parser
 #include <string.h>                         // strtok_r
 
-#define FIRMWARE_VERSION     "v1.24 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + AUTOLOG + MODES]"
+#define FIRMWARE_VERSION     "v1.25 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + AUTOLOG + MODES]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3927,7 +3927,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 24;           // firmware 1.24
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 25;           // firmware 1.25
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
