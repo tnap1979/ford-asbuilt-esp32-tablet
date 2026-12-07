@@ -10,13 +10,6 @@
 #define REG_DATA_FMT 0x31
 #define REG_DATAX0  0x32
 #define LSB_PER_G   256.0f  // full-resolution mode: 3.9 mg/LSB on every range
-// Tap engine (used for double-tap-to-autolog).
-#define REG_THRESH_TAP 0x1D   // 62.5 mg/LSB
-#define REG_DUR        0x21   // 625 us/LSB  (max time a spike counts as a tap)
-#define REG_LATENT     0x22   // 1.25 ms/LSB (quiet gap required before the 2nd tap)
-#define REG_WINDOW     0x23   // 1.25 ms/LSB (window the 2nd tap must land in)
-#define REG_TAP_AXES   0x2A
-#define REG_INT_SOURCE 0x30   // bit6 single tap, bit5 double tap; reading clears them
 
 static bool  s_present = false;
 static float s_x = 0, s_y = 0, s_z = 1.0f;
@@ -24,7 +17,6 @@ static float s_baseline = 1.0f;   // slow EMA of |a| (tracks gravity + static ti
 static float s_acLevel = 0.0f;    // EMA of |mag - baseline| (the "motion" level)
 static uint32_t s_lastPoll = 0;
 static uint32_t s_motionUntil = 0;
-static bool     s_dtap = false;   // latched double-tap, cleared when read
 
 static bool wr(uint8_t reg, uint8_t val) {
     Wire.beginTransmission(ADXL_ADDR);
@@ -44,15 +36,8 @@ bool adxl_begin() {
     if (rd(REG_DEVID) != 0xE5) { s_present = false; return false; }
     wr(REG_DATA_FMT, 0x08);   // FULL_RES, +/-2g
     wr(REG_BW_RATE, 0x0A);    // 100 Hz output data rate
-    wr(REG_INT_EN, 0x00);     // polling; no INT pin driven (we read INT_SOURCE)
+    wr(REG_INT_EN, 0x00);     // polling; no interrupts
     wr(REG_PWR_CTL, 0x08);    // MEASURE on
-    // Double-tap engine: a firm tap on any face. Status lands in INT_SOURCE and we
-    // poll it, so no interrupt pin is needed.
-    wr(REG_THRESH_TAP, 40);   // ~2.5 g spike to count as a tap
-    wr(REG_DUR,        48);   // <= ~30 ms: a tap, not a shove
-    wr(REG_LATENT,     64);   // ~80 ms quiet gap after tap 1
-    wr(REG_WINDOW,     0xC0); // ~240 ms window for tap 2
-    wr(REG_TAP_AXES,   0x07); // X + Y + Z all participate
     s_present = true;
     return true;
 }
@@ -84,12 +69,7 @@ void adxl_poll() {
 
     // Sustained AC > 0.12 g = real vehicle motion (bench noise is < 0.03 g).
     if (s_acLevel > 0.12f) s_motionUntil = now + 2000;  // hold 2 s after it settles
-
-    int isrc = rd(REG_INT_SOURCE);                      // clears tap bits on read
-    if (isrc >= 0 && (isrc & 0x20)) s_dtap = true;      // DOUBLE_TAP latched
 }
-
-bool adxl_double_tap() { bool t = s_dtap; s_dtap = false; return t; }
 
 void adxl_read_g(float* x, float* y, float* z) {
     if (x) *x = s_x; if (y) *y = s_y; if (z) *z = s_z;
