@@ -34,7 +34,7 @@
 #include <ctype.h>                          // isxdigit/tolower for the replay parser
 #include <string.h>                         // strtok_r
 
-#define FIRMWARE_VERSION     "v1.18 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + 2TAP-AUTOLOG]"
+#define FIRMWARE_VERSION     "v1.21 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + 2TAP-AUTOLOG]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -272,6 +272,8 @@ static float    g_batt_v        = 0.0f;  // battery volts reported by the PCM (O
 static uint32_t g_batt_ms       = 0;     // when g_batt_v was last refreshed
 static char     g_ble_peer[18]  = "";    // MAC of the connected BLE central
 static bool     g_ble_is_fab    = false; // that central completed the FAB bridge HELLO
+static bool     g_ble_started   = false; // NimBLE actually running this session (on-demand)
+static bool     g_ble_pref_on   = false; // persisted: bring BLE up at boot
 static uint8_t  g_fab_kind      = 1;     // 1 = FAB tablet, 2 = FAB portable, 3 = FAB phone app (HELLO payload byte)
 static const char* fab_kind_name(bool caps) {
     if (g_fab_kind == 3) return caps ? "FAB PHONE" : "phone";
@@ -1864,7 +1866,51 @@ static void process_pcars2_packet(const uint8_t *data, int len) {
 // ============================================================================
 // Telemetry Ingest: Wired USB Serial Frames (Wired Mode)
 // ============================================================================
+// --- Serial WiFi recovery: type these in any serial terminal at 115200. Lets the
+// user restore WiFi over the USB cable when the AP portal can't be reached. The
+// password is typed locally and only travels down the USB wire.
+//   $SSID=YourNetwork
+//   $PASS=YourPassword
+//   $GO            (saves STA mode + creds to NVS and reboots)
+//   $SHOW          (prints current mode / ssid / ip)
+static char g_rec_ssid[33] = "";
+static char g_rec_pass[65] = "";
+static void handle_serial_cmd(const char* c) {
+    if (!strncmp(c, "SSID=", 5)) {
+        strncpy(g_rec_ssid, c + 5, sizeof(g_rec_ssid) - 1); g_rec_ssid[sizeof(g_rec_ssid) - 1] = 0;
+        Serial.printf("[CMD] SSID set (%d chars)\n", (int)strlen(g_rec_ssid));
+    } else if (!strncmp(c, "PASS=", 5)) {
+        strncpy(g_rec_pass, c + 5, sizeof(g_rec_pass) - 1); g_rec_pass[sizeof(g_rec_pass) - 1] = 0;
+        Serial.printf("[CMD] PASS set (%d chars)\n", (int)strlen(g_rec_pass));
+    } else if (!strcmp(c, "GO")) {
+        if (!g_rec_ssid[0]) { Serial.println("[CMD] no SSID yet - send $SSID=yourwifi first"); return; }
+        g_prefs.begin("forzac2_wifi", false);
+        g_prefs.putUChar("mode", 1);
+        g_prefs.putString("ssid", g_rec_ssid);
+        g_prefs.putString("pass", g_rec_pass);
+        g_prefs.end();
+        Serial.printf("[CMD] saved '%s' + STA mode. Rebooting...\n", g_rec_ssid);
+        delay(300); ESP.restart();
+    } else if (!strcmp(c, "SHOW")) {
+        Serial.printf("[CMD] mode=%u ssid='%s' ip=%s\n", g_wifi_mode, g_sta_ssid.c_str(),
+                      WiFi.status() == WL_CONNECTED ? WiFi.localIP().toString().c_str() : "(AP)");
+    } else {
+        Serial.printf("[CMD] unknown '%s' - use $SSID= $PASS= $GO $SHOW\n", c);
+    }
+}
+
 static void process_serial_byte(uint8_t byte) {
+    // ASCII command channel (prefix '$'), kept separate from the binary telemetry
+    // stream below. Once '$' is seen, bytes accumulate until newline regardless of
+    // value, so SSID/password can contain anything.
+    static char s_cmd[160]; static uint8_t s_cmd_len = 0; static bool s_in_cmd = false;
+    if (!s_in_cmd && g_rx_idx == 0 && byte == '$') { s_in_cmd = true; s_cmd_len = 0; return; }
+    if (s_in_cmd) {
+        if (byte == '\n' || byte == '\r') { s_cmd[s_cmd_len] = 0; if (s_cmd_len) handle_serial_cmd(s_cmd); s_in_cmd = false; s_cmd_len = 0; }
+        else if (s_cmd_len < sizeof(s_cmd) - 1) s_cmd[s_cmd_len++] = (char)byte;
+        return;
+    }
+
     if (g_rx_idx == 0) {
         if (byte == SIM_PROTO_MAGIC_0) {
             g_rx_buf[0] = byte;
@@ -1941,8 +1987,8 @@ static void handle_root() {
     size_t total = strlen_P(p);
     g_server.setContentLength(total);
     g_server.send(200, "text/html; charset=utf-8", "");     // status + headers (Content-Length)
-    for (size_t off = 0; off < total; off += 1024) {
-        size_t n = total - off; if (n > 1024) n = 1024;
+    for (size_t off = 0; off < total; off += 4096) {
+        size_t n = total - off; if (n > 4096) n = 4096;
         g_server.sendContent_P(p + off, n);                 // size-aware PROGMEM send
         yield();                                            // let WiFi/TCP drain the piece
     }
@@ -2125,7 +2171,7 @@ static void handle_api_status() {
              "\"udp_pkts\":%lu,\"udp_len\":%d,\"udp_fmt\":\"%s\",\"udp_race\":%ld,"
              "\"bench_broadcast\":%s,\"bus2_auto\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u,"
              "\"sd_ok\":%s,\"sd_mb\":%lu,\"adxl\":%s,\"motion\":%s,\"accel_g\":%.2f,\"lin\":%s,\"lin_frames\":%lu,"
-             "\"store\":%s,\"store_v\":%d}",
+             "\"store\":%s,\"store_v\":%d,\"ble\":%s,\"heap\":%lu}",
              FIRMWARE_VERSION,
              BASE_LOCKED_VERSION,
              g_sim_profile,
@@ -2212,7 +2258,8 @@ static void handle_api_status() {
              sdp_ok() ? "true" : "false", (unsigned long)sdp_size_mb(),
              adxl_present() ? "true" : "false", adxl_in_motion() ? "true" : "false", adxl_mag_g(),
              lin_ready() ? "true" : "false", (unsigned long)lin_sniff_count(),
-             fab_store_ready() ? "true" : "false", FAB_SCHEMA_VER);
+             fab_store_ready() ? "true" : "false", FAB_SCHEMA_VER,
+             g_ble_started ? "true" : "false", (unsigned long)ESP.getFreeHeap());
 
     g_server.sendHeader("Cache-Control", "no-store");
     g_server.send(200, "application/json", json);
@@ -3840,7 +3887,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 18;           // firmware 1.18
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 21;           // firmware 1.21
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -4127,6 +4174,7 @@ class FabBrRxCb : public NimBLECharacteristicCallbacks {
 };
 
 static void ble_bridge_begin() {
+    if (g_ble_started) return;       // idempotent
     // Free the Bluetooth-Classic controller memory (we only use BLE): ~30 KB back to the
     // heap, and it keeps the ESP32 WiFi<->BLE software coexistence from starving WiFi.
     esp_bt_controller_mem_release(ESP_BT_MODE_CLASSIC_BT);
@@ -4145,7 +4193,19 @@ static void ble_bridge_begin() {
     adv->enableScanResponse(true);
     adv->setName("FAB-Dongle");
     adv->start();
+    g_ble_started = true;
     Serial.println("[BLE] FAB UDS bridge advertising as 'FAB-Dongle' (service fab10001...)");
+}
+
+// Tear BLE down and hand its heap back (~25KB). deinit(true) is the same call the
+// sleep path uses, so it's proven; the stream buffer is deleted so fabbr_poll no-ops.
+static void ble_bridge_stop() {
+    if (!g_ble_started) return;
+    NimBLEDevice::deinit(true);
+    if (g_fabbr_in) { vStreamBufferDelete(g_fabbr_in); g_fabbr_in = nullptr; }
+    g_fabbr_tx = nullptr; g_fabbr_connected = false; g_ble_is_fab = false; g_ble_peer[0] = 0;
+    g_ble_started = false;
+    Serial.printf("[BLE] stopped - heap now %lu free\n", (unsigned long)ESP.getFreeHeap());
 }
 
 // Drain queued BLE bytes, parse frames, serve them. Called from loop().
@@ -5117,6 +5177,23 @@ void setup() {
         char j[96]; snprintf(j, sizeof(j), "{\"loaded\":%d,\"playing\":%s}", n, g_rp_on ? "true" : "false");
         g_server.send(200, "application/json", j);
     });
+    // Bluetooth on-demand: ?on=1 bring the tablet bridge up, ?on=0 tear it down and
+    // reclaim ~25KB heap. The choice persists across reboots. GET = state + free heap.
+    g_server.on("/api/ble", HTTP_ANY, []() {
+        note_web_client();
+        if (g_server.hasArg("on")) {
+            bool want = g_server.arg("on") == "1";
+            g_prefs.begin("forzac2_bus", false); g_prefs.putBool("ble_on", want); g_prefs.end();
+            g_ble_pref_on = want;
+            if (want) ble_bridge_begin(); else ble_bridge_stop();
+        }
+        char j[128];
+        snprintf(j, sizeof(j), "{\"ble\":%s,\"boot_on\":%s,\"connected\":%s,\"heap\":%lu}",
+                 g_ble_started ? "true" : "false", g_ble_pref_on ? "true" : "false",
+                 g_fabbr_connected ? "true" : "false", (unsigned long)ESP.getFreeHeap());
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/json", j);
+    });
     // Autolog: ?go=1 start, ?stop=1 stop (same as a physical double-tap). GET = status.
     g_server.on("/api/autolog", HTTP_ANY, []() {
         note_web_client();
@@ -5265,13 +5342,26 @@ void setup() {
     lin_begin(19200);
     Serial.println("[LIN] UART1 LIN up @19200 (TX15/RX14) - sniffer active");
 
-    // Bring up the Bluetooth LE UDS bridge for the Ford As-Built tablet (additive;
-    // coexists with the WiFi gateway + sim). NimBLE init is heap-hungry - log free
-    // heap around it so a future shortfall is obvious instead of a silent hang.
-    Serial.printf("[HEAP] before BLE init: %lu bytes free (largest block %lu)\n",
+    // Bluetooth LE UDS bridge for the tablet/portable. ON by default so the fleet
+    // auto-connects exactly as before. It can be turned off (/api/ble?on=0) to hand
+    // ~25KB of heap back for a heavy web-only / logging session, and the choice sticks
+    // across reboots - but the default is on so nothing breaks out of the box.
+    g_prefs.begin("forzac2_bus", true);
+    g_ble_pref_on = g_prefs.getBool("ble_on", true);
+    g_prefs.end();
+    Serial.printf("[HEAP] free before BLE: %lu (largest block %lu)\n",
                   (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMaxAllocHeap());
-    ble_bridge_begin();
-    Serial.printf("[HEAP] after BLE init:  %lu bytes free\n", (unsigned long)ESP.getFreeHeap());
+    if (!g_wifi_sta_connected) {
+        // In AP / fallback mode the user is almost always here to fix WiFi. Keep BLE
+        // OFF so the SoftAP + DHCP + web portal have the full ~37KB heap - with BLE on,
+        // a phone associating would run the heap out and freeze the dongle.
+        Serial.println("[BLE] held off in AP mode - heap reserved for the WiFi portal");
+    } else if (g_ble_pref_on) {
+        ble_bridge_begin();
+        Serial.printf("[HEAP] after BLE init: %lu free\n", (unsigned long)ESP.getFreeHeap());
+    } else {
+        Serial.println("[BLE] off by saved preference - enable with /api/ble?on=1");
+    }
 
     // Initial wake burst (no-op in vehicle-safe mode; only fires if bench broadcast is on)
     send_wake_burst();
