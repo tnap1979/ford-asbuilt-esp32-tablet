@@ -245,12 +245,17 @@ body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; 
     <button class="tabbtn" data-tab="asbuilt" onclick="showTab('asbuilt')">As-Built</button>
     <button class="tabbtn" data-tab="diag" onclick="showTab('diag')">Diagnostics</button>
     <button class="tabbtn" data-tab="system" onclick="showTab('system')">System</button>
+    <button class="tabbtn carmode" onclick="toCarMode()" title="Reboot into Car mode: Bluetooth on for the apps. ~6s.">&larr; Car Mode</button>
   </div>
   <style>
   .tabbar{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 2px}
   .tabbtn{padding:9px 18px;border:1px solid #30363d;border-radius:8px 8px 0 0;background:#0d1117;color:#8b949e;font-weight:700;font-size:.85rem;cursor:pointer;border-bottom:2px solid transparent}
   .tabbtn.active{color:#58a6ff;border-bottom:2px solid #58a6ff;background:#161b22}
+  .tabbtn.carmode{margin-left:auto;color:#3fb950;border-color:#238636}
   </style>
+  <script>
+  async function toCarMode(){if(!confirm('Reboot into CAR mode? Bluetooth comes back on for the tablet/portable/phone. The dongle reboots (~6s).'))return;try{await fetch('/api/mode?set=car')}catch(e){};document.body.innerHTML='<p style="color:#e6edf3;font-family:system-ui;padding:24px">Rebooting into Car mode... reconnect to the dongle in a few seconds.</p>';}
+  </script>
 
   <!-- Primary Controls Grid -->
   <div class="control-grid">
@@ -1127,7 +1132,7 @@ async function toggleBenchMode() {
   const currentlyBench = modeTxt && modeTxt.textContent.indexOf('BENCH') !== -1;
   const turnOn = currentlyBench ? 0 : 1;
   if (turnOn === 1) {
-    if (!confirm('Switch to BENCH SIM mode?\n\n• The dongle will transmit cluster/telemetry frames onto the CAN bus.\n• The app Bluetooth bridge drops (its ~25KB heap goes to the sim/web GUI).\n\nUse this ONLY on a bench cluster — NEVER plugged into a real vehicle. It still always boots back to Vehicle-Safe.')) return;
+    if (!confirm('Enable BENCH SIM broadcast?\n\nThe dongle will transmit cluster/telemetry frames onto the CAN bus. Use this ONLY on a bench cluster - NEVER while plugged into a real vehicle. Broadcast always boots OFF.')) return;
   }
   try {
     const r = await fetch('/api/benchmode?on=' + turnOn);
