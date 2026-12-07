@@ -34,7 +34,7 @@
 #include <ctype.h>                          // isxdigit/tolower for the replay parser
 #include <string.h>                         // strtok_r
 
-#define FIRMWARE_VERSION     "v1.22 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + AUTOLOG + MODES]"
+#define FIRMWARE_VERSION     "v1.23 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + AUTOLOG + MODES]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -274,8 +274,7 @@ static char     g_ble_peer[18]  = "";    // MAC of the connected BLE central
 static bool     g_ble_is_fab    = false; // that central completed the FAB bridge HELLO
 static bool     g_ble_started   = false; // NimBLE actually running this session (on-demand)
 static bool     g_ble_pref_on   = false; // persisted: bring BLE up at boot
-static uint8_t  g_dmode         = 0;      // dongle mode: 0 = CAR (BLE + logging), 1 = BENCH (web GUI, no BLE/logging)
-static bool     g_logging_on    = true;   // CAN/motion recording active (CAR mode only)
+static bool     g_logging_on    = false;  // manual master switch for recording - OFF by default, never automatic; works in either mode
 static uint8_t  g_fab_kind      = 1;     // 1 = FAB tablet, 2 = FAB portable, 3 = FAB phone app (HELLO payload byte)
 static const char* fab_kind_name(bool caps) {
     if (g_fab_kind == 3) return caps ? "FAB PHONE" : "phone";
@@ -1010,6 +1009,15 @@ static void autolog_service(uint32_t now) {
     if (!g_autolog) return;
     if (g_al_len >= AL_FLUSH_HI || (int32_t)(now - g_al_last_flush) >= 1000) al_flush(now);
     if ((int32_t)(now - g_al_perf_at) >= 0) { autolog_perf(now); g_al_perf_at = now + 1000; }
+}
+
+// Master logging switch (manual). ON: start the CAN+perf stream and let the black-box
+// ring and tamper log run. OFF: stop everything. Works in CAR or BENCH mode.
+static void set_logging(bool on, uint32_t now) {
+    if (on == g_logging_on) return;
+    g_logging_on = on;
+    if (on) autolog_start(now); else autolog_stop(now);
+    Serial.printf("[LOG] recording %s\n", on ? "ON" : "OFF");
 }
 
 static LearnSlot* learn_slot(uint16_t id, bool create) {
@@ -2175,7 +2183,7 @@ static void handle_api_status() {
              "\"udp_pkts\":%lu,\"udp_len\":%d,\"udp_fmt\":\"%s\",\"udp_race\":%ld,"
              "\"bench_broadcast\":%s,\"bus2_auto\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u,"
              "\"sd_ok\":%s,\"sd_mb\":%lu,\"adxl\":%s,\"motion\":%s,\"accel_g\":%.2f,\"lin\":%s,\"lin_frames\":%lu,"
-             "\"store\":%s,\"store_v\":%d,\"ble\":%s,\"heap\":%lu,\"dmode\":\"%s\"}",
+             "\"store\":%s,\"store_v\":%d,\"ble\":%s,\"heap\":%lu,\"logging\":%s}",
              FIRMWARE_VERSION,
              BASE_LOCKED_VERSION,
              g_sim_profile,
@@ -2264,7 +2272,7 @@ static void handle_api_status() {
              lin_ready() ? "true" : "false", (unsigned long)lin_sniff_count(),
              fab_store_ready() ? "true" : "false", FAB_SCHEMA_VER,
              g_ble_started ? "true" : "false", (unsigned long)ESP.getFreeHeap(),
-             g_dmode ? "bench" : "car");
+             g_logging_on ? "true" : "false");
 
     g_server.sendHeader("Cache-Control", "no-store");
     g_server.send(200, "application/json", json);
@@ -3892,7 +3900,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 22;           // firmware 1.22
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 23;           // firmware 1.23
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -5015,10 +5023,20 @@ void setup() {
             Serial.printf("[SAFETY] Bench sim broadcast %s via API\n",
                           g_bench_broadcast ? "ENABLED (bench only - do NOT use in a vehicle!)"
                                             : "DISABLED (vehicle-safe / passive)");
+            // One-button mode: BENCH is web/sim-driven, so drop the app Bluetooth bridge
+            // and hand its ~25KB heap to the web GUI/sim. VEHICLE-SAFE brings it back.
+            // Runtime only - the dongle still always boots Vehicle-Safe with BLE on.
+            if (g_bench_broadcast) {
+                ble_bridge_stop();
+            } else if (g_wifi_sta_connected && g_ble_pref_on) {
+                ble_bridge_begin();
+            }
+            Serial.printf("[HEAP] after mode switch: %lu free\n", (unsigned long)ESP.getFreeHeap());
         }
         g_server.sendHeader("Access-Control-Allow-Origin", "*");
         g_server.send(200, "application/json",
-                      String("{\"bench_broadcast\":") + (g_bench_broadcast ? "true" : "false") + "}");
+                      String("{\"bench_broadcast\":") + (g_bench_broadcast ? "true" : "false") +
+                      String(",\"ble\":") + (g_ble_started ? "true" : "false") + "}");
     });
     // Second CAN bus (v0.38). /api/bus2?en=1&kbps=500  or  /api/bus2?cycle=1 (OFF->500->125->OFF)
     g_server.on("/api/bus2", HTTP_ANY, []() {
@@ -5182,27 +5200,6 @@ void setup() {
         char j[96]; snprintf(j, sizeof(j), "{\"loaded\":%d,\"playing\":%s}", n, g_rp_on ? "true" : "false");
         g_server.send(200, "application/json", j);
     });
-    // Dongle mode: ?set=car | ?set=bench. Switching saves the choice and reboots into
-    // that profile - CAR = BLE bridge + logging; BENCH = web GUI/sim with ~25KB more heap
-    // (no BLE, no logging). A clean reboot per mode avoids any risky live teardown.
-    g_server.on("/api/mode", HTTP_ANY, []() {
-        note_web_client();
-        if (g_server.hasArg("set")) {
-            String s = g_server.arg("set");
-            int8_t want = (s == "bench") ? 1 : (s == "car") ? 0 : -1;
-            if (want < 0) { g_server.send(400, "text/plain", "use ?set=car or ?set=bench"); return; }
-            g_prefs.begin("forzac2_bus", false); g_prefs.putUChar("dmode", (uint8_t)want); g_prefs.end();
-            char j[96]; snprintf(j, sizeof(j), "{\"mode\":\"%s\",\"rebooting\":true}", want ? "bench" : "car");
-            g_server.send(200, "application/json", j);
-            Serial.printf("[MODE] switching to %s, rebooting...\n", want ? "BENCH" : "CAR");
-            delay(300); ESP.restart();
-        }
-        char j[80];
-        snprintf(j, sizeof(j), "{\"mode\":\"%s\",\"logging\":%s,\"ble\":%s}",
-                 g_dmode ? "bench" : "car", g_logging_on ? "true" : "false", g_ble_started ? "true" : "false");
-        g_server.sendHeader("Cache-Control", "no-store");
-        g_server.send(200, "application/json", j);
-    });
     // Bluetooth on-demand: ?on=1 bring the tablet bridge up, ?on=0 tear it down and
     // reclaim ~25KB heap. The choice persists across reboots. GET = state + free heap.
     g_server.on("/api/ble", HTTP_ANY, []() {
@@ -5220,15 +5217,28 @@ void setup() {
         g_server.sendHeader("Cache-Control", "no-store");
         g_server.send(200, "application/json", j);
     });
-    // Autolog: ?go=1 start, ?stop=1 stop (same as a physical double-tap). GET = status.
+    // Logging master switch (manual). ?on=1 start / ?on=0 stop. GET = state. This is
+    // what the GUI "Record / Logging" button on every device drives. Works in either mode.
+    g_server.on("/api/log", HTTP_ANY, []() {
+        note_web_client();
+        if (g_server.hasArg("on")) set_logging(g_server.arg("on") == "1", millis());
+        char j[192];
+        snprintf(j, sizeof(j),
+                 "{\"logging\":%s,\"frames\":%lu,\"drops\":%lu,\"sessions\":%lu,\"store\":%s}",
+                 g_logging_on ? "true" : "false", (unsigned long)g_al_frames, (unsigned long)g_al_drops,
+                 (unsigned long)g_al_sessions, fab_store_ready() ? "true" : "false");
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/json", j);
+    });
+    // Alias kept for the autolog name: routes through the same master switch.
     g_server.on("/api/autolog", HTTP_ANY, []() {
         note_web_client();
-        if (g_server.hasArg("go"))   autolog_start(millis());
-        if (g_server.hasArg("stop")) autolog_stop(millis());
+        if (g_server.hasArg("go"))   set_logging(true, millis());
+        if (g_server.hasArg("stop")) set_logging(false, millis());
         char j[192];
         snprintf(j, sizeof(j),
                  "{\"on\":%s,\"frames\":%lu,\"drops\":%lu,\"sessions\":%lu,\"buf\":%d,\"store\":%s}",
-                 g_autolog ? "true" : "false", (unsigned long)g_al_frames, (unsigned long)g_al_drops,
+                 g_logging_on ? "true" : "false", (unsigned long)g_al_frames, (unsigned long)g_al_drops,
                  (unsigned long)g_al_sessions, g_al_len, fab_store_ready() ? "true" : "false");
         g_server.sendHeader("Cache-Control", "no-store");
         g_server.send(200, "application/json", j);
@@ -5374,11 +5384,9 @@ void setup() {
     // across reboots - but the default is on so nothing breaks out of the box.
     g_prefs.begin("forzac2_bus", true);
     g_ble_pref_on = g_prefs.getBool("ble_on", true);
-    g_dmode = g_prefs.getUChar("dmode", 0);   // 0 = CAR, 1 = BENCH
     g_prefs.end();
-    g_logging_on = (g_dmode == 0);            // recording only runs in CAR mode
-    Serial.printf("[MODE] %s\n", g_dmode == 1 ? "BENCH (web GUI drives sim; BLE off, logging off)"
-                                              : "CAR (BLE bridge + logging; web GUI idle/standby)");
+    g_logging_on = false;                     // recording is a deliberate switch, never on at boot
+    Serial.println("[MODE] boots VEHICLE-SAFE (passive) + BLE on; logging OFF (manual)");
     Serial.printf("[HEAP] free before BLE: %lu (largest block %lu)\n",
                   (unsigned long)ESP.getFreeHeap(), (unsigned long)ESP.getMaxAllocHeap());
     if (!g_wifi_sta_connected) {
@@ -5386,10 +5394,6 @@ void setup() {
         // OFF so the SoftAP + DHCP + web portal have the full ~37KB heap - with BLE on,
         // a phone associating would run the heap out and freeze the dongle.
         Serial.println("[BLE] held off in AP mode - heap reserved for the WiFi portal");
-    } else if (g_dmode == 1) {
-        // BENCH mode is driven by the web GUI, not the apps - drop BLE so the ~25KB it
-        // uses goes to the web server/sim instead. Switch back with /api/mode?set=car.
-        Serial.println("[BLE] held off in BENCH mode - ~25KB heap handed to the web GUI/sim");
     } else if (g_ble_pref_on) {
         ble_bridge_begin();
         Serial.printf("[HEAP] after BLE init: %lu free\n", (unsigned long)ESP.getFreeHeap());

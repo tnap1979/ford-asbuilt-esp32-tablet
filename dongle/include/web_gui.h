@@ -224,9 +224,13 @@ body { background: var(--bg-color); color: var(--text-main); min-height: 100vh; 
         <div class="status-dot"></div>
         <span id="statusTxt">STANDBY</span>
       </div>
-      <div id="modePill" class="status-pill" onclick="toggleBenchMode()" style="cursor:pointer;" title="Tap to switch between Vehicle-Safe (passive) and Bench Sim (broadcast). Always boots Vehicle-Safe.">
+      <div id="modePill" class="status-pill" onclick="toggleBenchMode()" style="cursor:pointer;" title="One-touch Vehicle-Safe (passive, BLE on) <-> Bench Sim (broadcast, BLE off). Always boots Vehicle-Safe.">
         <div class="status-dot"></div>
         <span id="modeTxt">MODE&hellip;</span>
+      </div>
+      <div id="logPill" class="status-pill" onclick="toggleLogging()" style="cursor:pointer;" title="Manual recording of all CAN traffic + sensors to the SD card (for diagnosis / tracking). Off by default; works in either mode. Tap to start/stop.">
+        <div class="status-dot"></div>
+        <span id="logTxt">LOG OFF</span>
       </div>
       <div id="bus2Pill" class="status-pill" onclick="cycleBus2()" style="cursor:pointer;" title="Second CAN bus (Waveshare transceiver on GPIO17/16). Auto-detects the second OBD pair (listen-only). Tap to switch AUTO / OFF.">
         <div class="status-dot"></div>
@@ -1110,7 +1114,7 @@ async function toggleBenchMode() {
   const currentlyBench = modeTxt && modeTxt.textContent.indexOf('BENCH') !== -1;
   const turnOn = currentlyBench ? 0 : 1;
   if (turnOn === 1) {
-    if (!confirm('Enable BENCH SIM broadcast?\n\nThe dongle will transmit cluster/telemetry frames onto the CAN bus. Use this ONLY on a bench cluster — NEVER while the dongle is plugged into a real vehicle.')) return;
+    if (!confirm('Switch to BENCH SIM mode?\n\n• The dongle will transmit cluster/telemetry frames onto the CAN bus.\n• The app Bluetooth bridge drops (its ~25KB heap goes to the sim/web GUI).\n\nUse this ONLY on a bench cluster — NEVER plugged into a real vehicle. It still always boots back to Vehicle-Safe.')) return;
   }
   try {
     const r = await fetch('/api/benchmode?on=' + turnOn);
@@ -1119,6 +1123,25 @@ async function toggleBenchMode() {
   } catch (e) {
     alert('Mode switch failed: ' + e);
   }
+}
+
+// Manual logging on/off (mirrors GET /api/log). Records all CAN + sensors to SD.
+async function toggleLogging() {
+  const logTxt = document.getElementById('logTxt');
+  const on = logTxt && logTxt.textContent.indexOf('ON') !== -1;
+  try {
+    const r = await fetch('/api/log?on=' + (on ? 0 : 1));
+    const j = await r.json();
+    paintLog(j.logging);
+  } catch (e) { alert('Logging switch failed: ' + e); }
+}
+function paintLog(on) {
+  const p = document.getElementById('logPill'), t = document.getElementById('logTxt');
+  if (!p || !t) return;
+  t.textContent = on ? 'LOG REC' : 'LOG OFF';
+  const c = on ? '#ff6b6b' : '#9ca3af';
+  p.style.background = on ? 'rgba(255,90,90,0.16)' : 'rgba(156,163,175,0.12)';
+  p.style.color = c; p.style.borderColor = c;
 }
 
 // Second CAN bus: AUTO <-> OFF (mirrors GET /api/bus2?cycle=1)
@@ -1143,6 +1166,7 @@ function paintBus2(en, kbps, routes, auto) {
 
 function updateUI(data) {
   if (typeof data.bus2_enabled !== 'undefined') paintBus2(data.bus2_enabled, data.bus2_kbps, data.bus_routes, data.bus2_auto);
+  if (typeof data.logging !== 'undefined') paintLog(data.logging);
   // Update Header & Page Title dynamically from FW version
   if (data.version) {
     const verEl = document.getElementById('fwVersion');
