@@ -12,8 +12,22 @@
 #ifndef LIN_RX_PIN
 #define LIN_RX_PIN 14
 #endif
+// Transceiver sleep control, for later power management. GPIO12 is the only
+// free output pin left, and it is a boot strapping pin (MTDI) - it MUST read LOW
+// at reset or the board mis-selects flash voltage, so wire a 10k pull-down to GND
+// on this line. Firmware drives the "awake" level after boot.
+#ifndef LIN_SLP_PIN
+#define LIN_SLP_PIN 12
+#endif
+// Level that keeps the transceiver awake. Default LOW matches the pull-down (no
+// boot glitch); if LIN comms don't work, flip this to HIGH - the LINTTL3's SLP
+// polarity isn't confirmed yet.
+#ifndef LIN_SLP_AWAKE
+#define LIN_SLP_AWAKE LOW
+#endif
 
 void lin_begin(uint32_t baud = 19200);
+void lin_sleep(bool sleep);     // transceiver power management (true=sleep)
 bool lin_ready();
 uint32_t lin_baud();
 void lin_set_baud(uint32_t baud);
