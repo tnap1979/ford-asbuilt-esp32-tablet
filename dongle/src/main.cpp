@@ -31,8 +31,10 @@
 #include "periph_button.h"                 // shield button (25) + LED (27): programmable action script
 #include "periph_lin.h"                     // LIN master + sniffer on UART1 (TX15/RX14) via LINTTL3
 #include "fab_store.h"                      // shared cross-device record store (JSON-lines on SD)
+#include <ctype.h>                          // isxdigit/tolower for the replay parser
+#include <string.h>                         // strtok_r
 
-#define FIRMWARE_VERSION     "v1.13 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE]"
+#define FIRMWARE_VERSION     "v1.14 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE + BLACKBOX + REPLAY + 2TAP-AUTOLOG]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -766,6 +768,234 @@ static void cap_feed(const twai_message_t& rx, uint32_t now) {
     f.tRel = d > 65535 ? 65535 : (uint16_t)d;
 }
 
+// ===================== v1.14 Black-box recorder (feature 1) =====================
+// A rolling RAM ring of the most recent received frames. On a trigger - a hard
+// motion spike (impact/pothole), a manual /api/blackbox?trig=1, or the button -
+// the ring is dumped to fab_store's "blackbox" collection on SD: pre-roll from the
+// ring plus a ~2 s post-roll so the window around the event lands on the card.
+// Recording is listen-only and never transmits.
+#define BB_CAP 256
+struct BbFrame { uint32_t id; uint32_t t; uint8_t dlc; uint8_t bus; uint8_t data[8]; };
+static BbFrame   g_bb[BB_CAP];
+static uint16_t  g_bb_head = 0;
+static uint16_t  g_bb_count = 0;
+static bool      g_bb_enabled = true;
+static uint32_t  g_bb_events = 0;
+static uint32_t  g_bb_last_trig = 0;
+static uint32_t  g_bb_postroll_at = 0;   // when to run the post-roll flush (0 = none pending)
+static uint32_t  g_bb_trig_t = 0;        // trigger timestamp (ms)
+static float     g_bb_spike_g = 0.90f;   // AC-g deviation that auto-triggers a capture
+
+static inline void bb_feed(uint32_t id, uint8_t dlc, const uint8_t* d, uint8_t bus, uint32_t now) {
+    if (!g_bb_enabled) return;
+    BbFrame& f = g_bb[g_bb_head];
+    f.id = id; f.t = now; f.dlc = dlc <= 8 ? dlc : 8; f.bus = bus;
+    memcpy(f.data, d, f.dlc);
+    g_bb_head = (uint16_t)((g_bb_head + 1) % BB_CAP);
+    if (g_bb_count < BB_CAP) g_bb_count++;
+}
+
+// Walk the ring oldest->newest and write frames with t > after_t (after_t==0 => all)
+// as fab_store records into one RAM block, then one bulk SD append. A non-null
+// reason prepends a trigger marker line (used for the pre-roll pass only).
+static uint32_t bb_flush(uint32_t after_t, const char* reason) {
+    if (!fab_store_ready() || !g_bb_count) return 0;
+    // Scratch is sized to the live ring and taken from the heap for the flush only,
+    // so it never sits in BSS (DRAM is tight once WiFi+BLE are up).
+    size_t cap = (size_t)g_bb_count * 112 + 160;
+    char* block = (char*)malloc(cap);
+    if (!block) return 0;
+    int o = 0; uint32_t n = 0;
+    if (reason) {
+        char body[72];
+        snprintf(body, sizeof(body), "\"ev\":\"trigger\",\"why\":\"%s\",\"frames\":%u", reason, g_bb_count);
+        o += fab_store_format(block + o, (int)cap - o, body);
+        block[o++] = '\n';
+    }
+    uint16_t idx = (uint16_t)((g_bb_head + BB_CAP - g_bb_count) % BB_CAP);   // oldest
+    for (uint16_t i = 0; i < g_bb_count; i++) {
+        BbFrame& f = g_bb[idx];
+        idx = (uint16_t)((idx + 1) % BB_CAP);
+        if (after_t && f.t <= after_t) continue;
+        char hex[17]; int h = 0;
+        for (uint8_t b = 0; b < f.dlc; b++) h += snprintf(hex + h, sizeof(hex) - h, "%02X", f.data[b]);
+        char body[88];
+        snprintf(body, sizeof(body), "\"ms\":%lu,\"bus\":%u,\"id\":\"%03lX\",\"d\":\"%s\"",
+                 (unsigned long)f.t, f.bus, (unsigned long)f.id, hex);
+        if (o > (int)cap - 112) break;
+        o += fab_store_format(block + o, (int)cap - o, body);
+        block[o++] = '\n';
+        n++;
+    }
+    if (o > 0) sdp_append_block("/fab/blackbox.jsonl", block, (size_t)o);
+    free(block);
+    return n;
+}
+
+static void bb_trigger(const char* reason, uint32_t now) {
+    if (!fab_store_ready()) return;
+    if (g_bb_last_trig && (now - g_bb_last_trig) < 3000) return;   // debounce bursts
+    g_bb_last_trig = now; g_bb_trig_t = now; g_bb_events++;
+    bb_flush(0, reason);                 // pre-roll: whole ring + marker
+    g_bb_postroll_at = now + 2000;       // post-roll flush scheduled 2 s out
+    Serial.printf("[BLACKBOX] trigger '%s' - %u frames pre-roll\n", reason, g_bb_count);
+}
+
+static void bb_service(uint32_t now) {
+    if (g_bb_postroll_at && (int32_t)(now - g_bb_postroll_at) >= 0) {
+        uint32_t n = bb_flush(g_bb_trig_t, nullptr);   // post-roll: frames after trigger
+        g_bb_postroll_at = 0;
+        Serial.printf("[BLACKBOX] post-roll %lu frames\n", (unsigned long)n);
+    }
+}
+
+// ===================== v1.14 Frame replay from SD (feature 5) =====================
+// Replays a recorded fab_store collection (e.g. "blackbox") back onto the bus.
+// Every frame goes through send_can_frame(), which is bench-only and suppresses any
+// ID a real node is already sending - so replay cannot disturb a live vehicle and
+// requires bench broadcast to be explicitly enabled first.
+#define REPLAY_MAX 400
+struct RpFrame { uint32_t id; uint32_t ms; uint8_t dlc; uint8_t data[8]; };
+static RpFrame   g_rp[REPLAY_MAX];
+static uint16_t  g_rp_n = 0, g_rp_i = 0;
+static bool      g_rp_on = false;
+static uint32_t  g_rp_start_ms = 0, g_rp_base_ms = 0;
+
+static int rp_hexbytes(const char* s, uint8_t* out, int maxn) {
+    int n = 0;
+    while (n < maxn && isxdigit((unsigned char)s[0]) && isxdigit((unsigned char)s[1])) {
+        auto nib = [](char c)->int { c = (char)tolower((unsigned char)c);
+            return c <= '9' ? c - '0' : c - 'a' + 10; };
+        out[n++] = (uint8_t)((nib(s[0]) << 4) | nib(s[1]));
+        s += 2;
+    }
+    return n;
+}
+
+static int replay_load(const char* coll) {
+    const int CAP = 24576;                 // read window, from the heap (not BSS)
+    char* buf = (char*)malloc(CAP);
+    if (!buf) return 0;
+    int rd = fab_read(coll, buf, CAP);
+    if (rd <= 0) { free(buf); return 0; }
+    g_rp_n = 0;
+    char* save = nullptr;
+    for (char* line = strtok_r(buf, "\n", &save); line && g_rp_n < REPLAY_MAX; line = strtok_r(nullptr, "\n", &save)) {
+        const char* idp = strstr(line, "\"id\":\"");
+        const char* dp  = strstr(line, "\"d\":\"");
+        if (!idp || !dp) continue;                 // skip markers / non-frame records
+        RpFrame& f = g_rp[g_rp_n];
+        f.id  = (uint32_t)strtoul(idp + 6, nullptr, 16);
+        const char* msp = strstr(line, "\"ms\":");
+        f.ms  = msp ? (uint32_t)strtoul(msp + 5, nullptr, 10) : (uint32_t)(g_rp_n * 10);
+        f.dlc = (uint8_t)rp_hexbytes(dp + 5, f.data, 8);
+        g_rp_n++;
+    }
+    free(buf);                             // frames are copied into g_rp; buf no longer needed
+    return g_rp_n;
+}
+
+static void replay_service(uint32_t now) {
+    if (!g_rp_on) return;
+    if (g_rp_i == 0) { g_rp_start_ms = now; g_rp_base_ms = g_rp[0].ms; }
+    while (g_rp_i < g_rp_n) {
+        int32_t rel = (int32_t)(g_rp[g_rp_i].ms - g_rp_base_ms);
+        if (rel < 0) rel = 0;
+        if (rel > 2000) rel = 2000;                // cap long gaps so a stall can't hang replay
+        uint32_t due = g_rp_start_ms + (uint32_t)rel;
+        if ((int32_t)(now - due) < 0) break;       // not due yet
+        send_can_frame(g_rp[g_rp_i].id, g_rp[g_rp_i].data, g_rp[g_rp_i].dlc);
+        g_rp_i++;
+    }
+    if (g_rp_i >= g_rp_n) { g_rp_on = false; Serial.printf("[REPLAY] done %u frames\n", g_rp_n); }
+}
+
+// ============== v1.14 Autolog session: double-tap to record everything ==============
+// A double-tap on the dongle toggles a full logging session: every received CAN
+// frame is streamed to /fab/autolog_can.jsonl (best-effort - buffered in RAM and
+// flushed in bulk) and a once-per-second performance snapshot of every sensor goes
+// to /fab/autolog_perf.jsonl. Double-tap again to stop. Listen-only; never transmits.
+#define AL_CAP 16384
+#define AL_FLUSH_HI 12288
+static bool      g_autolog = false;
+static char*     g_al_buf = nullptr;
+static int       g_al_len = 0;
+static uint32_t  g_al_frames = 0, g_al_drops = 0;
+static uint32_t  g_al_last_flush = 0, g_al_perf_at = 0;
+static uint32_t  g_al_start_ms = 0, g_al_sessions = 0;
+
+static void al_flush(uint32_t now) {
+    if (g_al_buf && g_al_len > 0 && fab_store_ready()) {
+        sdp_append_block("/fab/autolog_can.jsonl", g_al_buf, (size_t)g_al_len);
+        g_al_len = 0;
+    }
+    g_al_last_flush = now;
+}
+
+static inline void al_feed(uint32_t id, uint8_t dlc, const uint8_t* d, uint8_t bus, uint32_t now) {
+    if (!g_autolog || !g_al_buf) return;
+    char hex[17]; int h = 0;
+    for (uint8_t b = 0; b < dlc && b < 8; b++) h += snprintf(hex + h, sizeof(hex) - h, "%02X", d[b]);
+    char body[88];
+    snprintf(body, sizeof(body), "\"ms\":%lu,\"bus\":%u,\"id\":\"%03lX\",\"d\":\"%s\"",
+             (unsigned long)now, bus, (unsigned long)id, hex);
+    char line[160]; int ln = fab_store_format(line, sizeof(line), body); line[ln++] = '\n';
+    if (g_al_len + ln > AL_CAP) { g_al_drops++; return; }   // full until the next flush; count the loss
+    memcpy(g_al_buf + g_al_len, line, ln); g_al_len += ln; g_al_frames++;
+}
+
+static const char* get_twai_state_str();   // defined later; used by the perf snapshot
+
+static void autolog_perf(uint32_t now) {
+    twai_status_info_t st; bool okst = (twai_get_status_info(&st) == ESP_OK);
+    char body[224];
+    snprintf(body, sizeof(body),
+        "\"ev\":\"perf\",\"up\":%lu,\"bus\":\"%s\",\"tx\":%lu,\"rx\":%lu,\"txdrop\":%lu,"
+        "\"tec\":%u,\"rec\":%u,\"rxq\":%u,\"g\":%.2f,\"acg\":%.2f,\"volt\":%.1f,"
+        "\"lin\":%lu,\"heap\":%lu,\"alf\":%lu,\"ald\":%lu",
+        (unsigned long)(now - g_al_start_ms), get_twai_state_str(),
+        (unsigned long)g_can_tx_count, (unsigned long)g_can_rx_count, (unsigned long)g_can_tx_drop,
+        okst ? st.tx_error_counter : 0, okst ? st.rx_error_counter : 0, okst ? (unsigned)st.msgs_to_rx : 0,
+        adxl_mag_g(), adxl_motion_level(), g_supply_v,
+        (unsigned long)lin_sniff_count(), (unsigned long)ESP.getFreeHeap(),
+        (unsigned long)g_al_frames, (unsigned long)g_al_drops);
+    fab_append("autolog_perf", body);
+}
+
+static void autolog_start(uint32_t now) {
+    if (g_autolog) return;
+    if (!fab_store_ready()) { Serial.println("[AUTOLOG] no SD - cannot start"); return; }
+    if (!g_al_buf) g_al_buf = (char*)malloc(AL_CAP);
+    if (!g_al_buf) { Serial.println("[AUTOLOG] no heap - cannot start"); return; }
+    g_al_len = 0; g_al_frames = 0; g_al_drops = 0;
+    g_autolog = true; g_al_start_ms = now; g_al_last_flush = now; g_al_perf_at = now + 1000; g_al_sessions++;
+    led2_set(LED_FAST);
+    char body[64]; snprintf(body, sizeof(body), "\"ev\":\"autolog\",\"state\":\"start\",\"n\":%lu", (unsigned long)g_al_sessions);
+    fab_log("I", "AUTOLOG", "session start");
+    fab_append("autolog_perf", body);
+    Serial.println("[AUTOLOG] START (double-tap) - recording CAN + perf to SD");
+}
+
+static void autolog_stop(uint32_t now) {
+    if (!g_autolog) return;
+    g_autolog = false;
+    al_flush(now);
+    autolog_perf(now);
+    char body[80];
+    snprintf(body, sizeof(body), "\"ev\":\"autolog\",\"state\":\"stop\",\"frames\":%lu,\"drops\":%lu",
+             (unsigned long)g_al_frames, (unsigned long)g_al_drops);
+    fab_append("autolog_perf", body);
+    if (g_al_buf) { free(g_al_buf); g_al_buf = nullptr; }
+    led2_set(LED_OFF);
+    Serial.printf("[AUTOLOG] STOP - %lu frames, %lu drops\n", (unsigned long)g_al_frames, (unsigned long)g_al_drops);
+}
+
+static void autolog_service(uint32_t now) {
+    if (!g_autolog) return;
+    if (g_al_len >= AL_FLUSH_HI || (int32_t)(now - g_al_last_flush) >= 1000) al_flush(now);
+    if ((int32_t)(now - g_al_perf_at) >= 0) { autolog_perf(now); g_al_perf_at = now + 1000; }
+}
+
 static LearnSlot* learn_slot(uint16_t id, bool create) {
     for (int i = 0; i < LEARN_MAX_IDS; i++) if (g_learn[i].used && g_learn[i].id == id) return &g_learn[i];
     if (!create) return nullptr;
@@ -844,6 +1074,8 @@ static void service_twai(uint32_t now) {
         g_can_rx_log_head = (g_can_rx_log_head + 1) % CAN_RX_LOG_CAPACITY;
         if (g_can_rx_log_count < CAN_RX_LOG_CAPACITY) g_can_rx_log_count++;
         bus_seen_mark((uint16_t)rx.identifier);   // always-on live-bus awareness
+        bb_feed(rx.identifier, rx.data_length_code, rx.data, g_can_bus, now);   // black-box ring
+        al_feed(rx.identifier, rx.data_length_code, rx.data, g_can_bus, now);   // autolog stream
         if (g_learn_phase) learn_feed(rx, now);
         if (g_cap_on) cap_feed(rx, now);
         if (g_btx.active) btx_service(&rx, now);
@@ -3584,7 +3816,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 13;           // firmware 1.13
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 14;           // firmware 1.14
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -4832,6 +5064,59 @@ void setup() {
         g_server.sendHeader("Cache-Control", "no-store");
         g_server.send(200, "application/x-ndjson", n > 0 ? buf : "");
     });
+    // Black-box: ?trig=1 force a capture, ?on=0/1 arm/disarm, ?spike=<g> set the
+    // auto-trigger threshold. GET returns current state.
+    g_server.on("/api/blackbox", HTTP_ANY, []() {
+        note_web_client();
+        if (g_server.hasArg("on"))    g_bb_enabled = (g_server.arg("on") == "1");
+        if (g_server.hasArg("spike")) { float s = g_server.arg("spike").toFloat(); if (s >= 0.2f && s <= 4.0f) g_bb_spike_g = s; }
+        if (g_server.hasArg("trig"))  bb_trigger("manual", millis());
+        char j[192];
+        snprintf(j, sizeof(j),
+                 "{\"enabled\":%s,\"ring\":%u,\"cap\":%d,\"events\":%lu,\"spike_g\":%.2f,\"store\":%s}",
+                 g_bb_enabled ? "true" : "false", g_bb_count, BB_CAP,
+                 (unsigned long)g_bb_events, g_bb_spike_g, fab_store_ready() ? "true" : "false");
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/json", j);
+    });
+    // Replay a recorded collection onto the bus. Bench-only: send_can_frame() drops
+    // every frame unless bench broadcast is enabled and no live node owns the ID.
+    g_server.on("/api/replay", HTTP_ANY, []() {
+        note_web_client();
+        if (g_server.hasArg("stop")) { g_rp_on = false; g_server.send(200, "application/json", "{\"replay\":\"stopped\"}"); return; }
+        if (!g_bench_broadcast) { g_server.send(409, "text/plain", "enable bench broadcast first (replay is bench-only)"); return; }
+        String c = g_server.hasArg("file") ? g_server.arg("file") : String("blackbox");
+        for (size_t i = 0; i < c.length(); i++) { char ch = c[i]; if (!((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')||ch=='_')) { g_server.send(400, "text/plain", "bad collection"); return; } }
+        int n = replay_load(c.c_str());
+        if (n <= 0) { g_server.send(404, "text/plain", "no frames in that collection"); return; }
+        g_rp_i = 0; g_rp_on = (g_server.hasArg("go") && g_server.arg("go") == "1");
+        char j[96]; snprintf(j, sizeof(j), "{\"loaded\":%d,\"playing\":%s}", n, g_rp_on ? "true" : "false");
+        g_server.send(200, "application/json", j);
+    });
+    // Autolog: ?go=1 start, ?stop=1 stop (same as a physical double-tap). GET = status.
+    g_server.on("/api/autolog", HTTP_ANY, []() {
+        note_web_client();
+        if (g_server.hasArg("go"))   autolog_start(millis());
+        if (g_server.hasArg("stop")) autolog_stop(millis());
+        char j[192];
+        snprintf(j, sizeof(j),
+                 "{\"on\":%s,\"frames\":%lu,\"drops\":%lu,\"sessions\":%lu,\"buf\":%d,\"store\":%s}",
+                 g_autolog ? "true" : "false", (unsigned long)g_al_frames, (unsigned long)g_al_drops,
+                 (unsigned long)g_al_sessions, g_al_len, fab_store_ready() ? "true" : "false");
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/json", j);
+    });
+    // Time beacon: the dongle NTP-syncs, so the portable/tablet can read epoch here
+    // and stamp their own fab_store records on the same clock.
+    g_server.on("/api/time", HTTP_ANY, []() {
+        note_web_client();
+        uint32_t epoch = g_time_set ? (uint32_t)time(nullptr) : 0;
+        char j[112];
+        snprintf(j, sizeof(j), "{\"epoch\":%lu,\"synced\":%s,\"up_ms\":%lu}",
+                 (unsigned long)epoch, g_time_set ? "true" : "false", (unsigned long)millis());
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/json", j);
+    });
     g_server.on("/api/vsense", HTTP_ANY, []() {
         bool save = false;
         if (g_server.hasArg("on")) {
@@ -5004,6 +5289,27 @@ void loop() {
         g_mode_block = 2;   // surface reason 2 (motion) on the next MODE query
         Serial.printf("[SAFETY] Bench sim AUTO-DISABLED - motion detected (%.2f g AC): vehicle moving\n", adxl_motion_level());
     }
+    // Tamper/transport log (feature 2) + black-box impact auto-trigger (feature 1).
+    {
+        static bool s_moving = false;
+        bool  mv  = adxl_in_motion();
+        float lvl = adxl_motion_level();
+        if (mv && !s_moving) {            // rising edge: motion just started
+            char body[48]; snprintf(body, sizeof(body), "\"ev\":\"motion\",\"g\":%.2f", lvl);
+            fab_append("motion", body);
+            Serial.printf("[TAMPER] motion start %.2f g\n", lvl);
+        }
+        s_moving = mv;
+        // Hard spike auto-triggers a black-box capture - but not during an autolog
+        // session (everything is already being recorded, incl. the stop double-tap).
+        if (lvl >= g_bb_spike_g && !g_autolog) bb_trigger("impact", millis());
+    }
+    // Double-tap the dongle to toggle a full autolog session (feature: tap-to-record).
+    if (adxl_double_tap()) {
+        uint32_t tnow = millis();
+        if (g_autolog) autolog_stop(tnow); else autolog_start(tnow);
+    }
+    autolog_service(millis());
     // Bus 2 AUTO: keep sniffing (listen-only) until the second pair is found, but
     // only while the dongle is idle so it never delays a tablet/web request.
     if (g_bus2_auto && !g_bus2_enabled && !g_bench_broadcast && !g_ota_active &&
@@ -5017,6 +5323,8 @@ void loop() {
 
     // 2. Service TWAI RX Drain & Non-Blocking BUS_OFF Auto-Recovery
     service_twai(now);
+    bb_service(now);        // black-box post-roll flush (feature 1)
+    replay_service(now);    // SD frame replay pacing (feature 5)
 
     // 2b. Service queued Bluetooth UDS bridge frames from the tablet
     fabbr_poll();

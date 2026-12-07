@@ -22,6 +22,10 @@ float adxl_mag_g();        // vector magnitude (~1.0 at rest)
 bool adxl_in_motion();
 float adxl_motion_level();  // current AC deviation in g (for diagnostics)
 
+// True once after the ADXL's hardware tap engine sees a double-tap (self-clearing).
+// Poll it every loop; used to toggle the autolog session.
+bool adxl_double_tap();
+
 // ---- Calibration (built-in offset registers) ----
 void adxl_read_raw(int16_t* x, int16_t* y, int16_t* z);   // raw counts (256/g)
 // Single-point calibration for the current (resting) orientation: zeroes the two

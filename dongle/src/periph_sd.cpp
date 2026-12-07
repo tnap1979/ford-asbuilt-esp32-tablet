@@ -31,6 +31,18 @@ bool sdp_append(const char* path, const char* line) {
     return true;
 }
 
+// Append a whole pre-built block (many lines already separated by '\n') in a
+// SINGLE open/close. Used by the black-box flush so dumping hundreds of frames
+// costs one FAT update instead of one per line.
+bool sdp_append_block(const char* path, const char* buf, size_t len) {
+    if (!s_ok || !buf || !len) return false;
+    File f = SD.open(path, FILE_APPEND);
+    if (!f) return false;
+    size_t w = f.write((const uint8_t*)buf, len);
+    f.close();
+    return w == len;
+}
+
 int sdp_read(const char* path, char* buf, int cap) {
     if (!s_ok || cap <= 0) return -1;
     File f = SD.open(path, FILE_READ);

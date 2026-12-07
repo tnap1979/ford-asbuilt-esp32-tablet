@@ -1,0 +1,11 @@
+# Dongle partition table - single 3MB app, NO OTA slot.
+# The dongle is USB-flashed (its WiFi OTA is unreliable under heap pressure), so the
+# second app/OTA slot in min_spiffs was dead weight. Dropping it takes the app from
+# 1.875MB to 3MB of headroom. NVS stays at 0x9000/0x5000 - identical to min_spiffs -
+# so saved settings (WiFi, ADXL calibration, vsense) survive the re-flash.
+# Name,   Type, SubType, Offset,   Size,     Flags
+nvs,      data, nvs,     0x9000,   0x5000,
+otadata,  data, ota,     0xe000,   0x2000,
+app0,     app,  ota_0,   0x10000,  0x300000,
+spiffs,   data, spiffs,  0x310000, 0xE0000,
+coredump, data, coredump,0x3F0000, 0x10000,

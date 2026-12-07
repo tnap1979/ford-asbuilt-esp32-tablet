@@ -23,4 +23,5 @@ bool     sdp_begin();                 // init SPI + card; true if a card mounted
 bool     sdp_ok();
 uint64_t sdp_size_mb();               // card capacity in MB (0 if none)
 bool     sdp_append(const char* path, const char* line);   // append line + '\n'
+bool     sdp_append_block(const char* path, const char* buf, size_t len);  // append a raw block in ONE open (bulk)
 int      sdp_read(const char* path, char* buf, int cap);    // read up to cap bytes; -1 if absent
