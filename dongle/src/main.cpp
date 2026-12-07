@@ -30,8 +30,9 @@
 #include "periph_sd.h"                     // MicroSD (SPI 18/19/23, CS 13) - record store backend
 #include "periph_button.h"                 // shield button (25) + LED (27): programmable action script
 #include "periph_lin.h"                     // LIN master + sniffer on UART1 (TX15/RX14) via LINTTL3
+#include "fab_store.h"                      // shared cross-device record store (JSON-lines on SD)
 
-#define FIRMWARE_VERSION     "v1.12 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
+#define FIRMWARE_VERSION     "v1.13 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT + FABSTORE]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -1867,7 +1868,8 @@ static void handle_api_status() {
              "\"ap_ip\":\"%s\",\"sta_ip\":\"%s\",\"sta_ok\":%s,"
              "\"udp_pkts\":%lu,\"udp_len\":%d,\"udp_fmt\":\"%s\",\"udp_race\":%ld,"
              "\"bench_broadcast\":%s,\"bus2_auto\":%s,\"bus2_enabled\":%s,\"bus2_kbps\":%u,\"can_bus\":%u,\"bus_routes\":%u,"
-             "\"sd_ok\":%s,\"sd_mb\":%lu,\"adxl\":%s,\"motion\":%s,\"accel_g\":%.2f,\"lin\":%s,\"lin_frames\":%lu}",
+             "\"sd_ok\":%s,\"sd_mb\":%lu,\"adxl\":%s,\"motion\":%s,\"accel_g\":%.2f,\"lin\":%s,\"lin_frames\":%lu,"
+             "\"store\":%s,\"store_v\":%d}",
              FIRMWARE_VERSION,
              BASE_LOCKED_VERSION,
              g_sim_profile,
@@ -1953,7 +1955,8 @@ static void handle_api_status() {
              (unsigned)g_bus2_kbps, (unsigned)g_can_bus, (unsigned)g_route_n,
              sdp_ok() ? "true" : "false", (unsigned long)sdp_size_mb(),
              adxl_present() ? "true" : "false", adxl_in_motion() ? "true" : "false", adxl_mag_g(),
-             lin_ready() ? "true" : "false", (unsigned long)lin_sniff_count());
+             lin_ready() ? "true" : "false", (unsigned long)lin_sniff_count(),
+             fab_store_ready() ? "true" : "false", FAB_SCHEMA_VER);
 
     g_server.sendHeader("Cache-Control", "no-store");
     g_server.send(200, "application/json", json);
@@ -2462,14 +2465,7 @@ static int     g_nShort = 0, g_nLong = 0;
 static bool    g_btn_busy = false;
 
 static void btn_mark(const char* text) {
-    char line[96];
-    if (g_time_set) {
-        time_t tt = time(nullptr); struct tm* lt = localtime(&tt);
-        snprintf(line, sizeof(line), "%02d:%02d:%02d MARK %s", lt->tm_hour, lt->tm_min, lt->tm_sec, text ? text : "");
-    } else {
-        snprintf(line, sizeof(line), "t=%lu MARK %s", (unsigned long)millis(), text ? text : "");
-    }
-    sdp_append("/fab/dongle.log", line);
+    fab_log("I", "BTN", text ? text : "");   // fab_store adds the timestamp + device tag
 }
 
 static void run_button_steps(BtnStep* steps, int n) {
@@ -3588,7 +3584,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 12;           // firmware 1.12
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 13;           // firmware 1.13
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -4823,6 +4819,19 @@ void setup() {
         g_server.sendHeader("Cache-Control", "no-store");
         g_server.send(200, "application/json", j);
     });
+    // Read back a fab_store collection as raw JSON-lines, e.g. /api/store?c=events
+    // or ?c=lin. Same on-disk format every device uses, so a capture is portable.
+    g_server.on("/api/store", HTTP_ANY, []() {
+        note_web_client();
+        if (!fab_store_ready()) { g_server.send(503, "text/plain", "store offline (no SD)"); return; }
+        String c = g_server.hasArg("c") ? g_server.arg("c") : String("events");
+        // keep the collection name to a safe [a-z0-9_] slug so it can't escape /fab/
+        for (size_t i = 0; i < c.length(); i++) { char ch = c[i]; if (!((ch>='a'&&ch<='z')||(ch>='0'&&ch<='9')||ch=='_')) { g_server.send(400, "text/plain", "bad collection"); return; } }
+        static char buf[4096];
+        int n = fab_read(c.c_str(), buf, sizeof(buf));
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/x-ndjson", n > 0 ? buf : "");
+    });
     g_server.on("/api/vsense", HTTP_ANY, []() {
         bool save = false;
         if (g_server.hasArg("on")) {
@@ -4925,9 +4934,14 @@ void setup() {
     // MicroSD on its own SPI bus (SCK18/MISO19/MOSI23/CS25).
     if (sdp_begin()) {
         Serial.printf("[SD] MicroSD mounted: %llu MB\n", sdp_size_mb());
+        // Register this device's SD as the shared fab_store backend. Every device
+        // writes the same JSON-lines format, so captures move between them cleanly.
+        fab_store_set_backend(sdp_append, sdp_read,
+                              [](const char* p) { char b[2]; return sdp_read(p, b, 2) >= 0; }, "dongle");
+        fab_store_set_clock([]() -> uint32_t { return g_time_set ? (uint32_t)time(nullptr) : (uint32_t)millis(); });
         char boot[96];
-        snprintf(boot, sizeof(boot), "# boot fw=%s sd=%lluMB", FIRMWARE_VERSION, sdp_size_mb());
-        sdp_append("/fab/dongle.log", boot);
+        snprintf(boot, sizeof(boot), "fw %s, sd %llu MB", FIRMWARE_VERSION, sdp_size_mb());
+        fab_log("I", "BOOT", boot);
     } else {
         Serial.println("[SD] No MicroSD card (SPI 18/19/23 CS13) - SD storage disabled");
     }
@@ -4976,11 +4990,11 @@ void loop() {
         // produces noise that must never be written to SD or it bogs the loop).
         uint8_t lid = 0, ld[8] = {0}, ln = 0; bool lok = false;
         if (lin_sniff_poll(&lid, ld, &ln, &lok) && lok) {
-            char line[80]; int o = snprintf(line, sizeof(line), "t=%lu id=%02X data=",
-                                            (unsigned long)millis(), lid);
-            for (uint8_t i = 0; i < ln && o < (int)sizeof(line) - 3; i++) o += snprintf(line + o, sizeof(line) - o, "%02X ", ld[i]);
-            Serial.printf("[LIN] %s\n", line);
-            sdp_append("/fab/lin.csv", line);
+            char hex[20]; int h = 0;
+            for (uint8_t i = 0; i < ln && h < (int)sizeof(hex) - 2; i++) h += snprintf(hex + h, sizeof(hex) - h, "%02X", ld[i]);
+            char f[48]; snprintf(f, sizeof(f), "\"id\":%d,\"len\":%d,\"data\":\"%s\"", lid, ln, hex);
+            Serial.printf("[LIN] id=%02X data=%s\n", lid, hex);
+            fab_append("lin", f);
         }
     }
     // Motion interlock: if the dongle feels real driving motion while bench sim is
