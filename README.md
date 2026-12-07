@@ -31,8 +31,9 @@ Wrong as-built values can disable real safety systems; see [Safety](#safety).
 - [Updates](#updates)
 - [Using it](#using-it)
 - [Safety](#safety)
-- [The dongle](#the-dongle)
+- [The dongle](#the-dongle) · [full dongle reference →](docs/dongle.md)
 - [How it works](#how-it-works)
+- [Reverse engineering & sources](#reverse-engineering--sources)
 - [Building from source](#building-from-source)
 - [CI and releases](#ci-and-releases)
 - [Repository layout](#repository-layout)
@@ -198,7 +199,9 @@ disable airbags, ABS and lighting.
 
 ## The dongle
 
-[`dongle/`](dongle/) is a classic ESP32 in the OBD-II port with two jobs:
+[`dongle/`](dongle/) is a classic ESP32 in the OBD-II port. It has a full reference of
+its own — **[docs/dongle.md](docs/dongle.md)** — covering the pin map, peripherals, the
+record store, the HTTP API, the safety model and recovery. In brief, it does three jobs:
 
 1. **UDS bridge.** It runs ISO-TP locally (flow-control timing is too tight for a wireless link)
    and exposes a small framed protocol over **Bluetooth LE** (service `fab10001-…`). The tablet,
@@ -207,14 +210,26 @@ disable airbags, ABS and lighting.
 2. **Cluster bench.** It drives a Ford digital cluster on the bench from racing-sim telemetry
    (Forza, BeamNG, Project CARS 2 / AMS2), with its own web control panel. C2 (2020+ 12.3")
    and CGEA (2013–2020) clusters are supported.
+3. **Data recorder.** Built on the MrDIY dual-CAN shield plus a microSD card, an ADXL345
+   motion sensor, a LIN transceiver and a programmable button/LED, it records to a portable
+   JSON-lines format shared across every device ([`fab_store`](lib/fab_store)):
+   - **Black-box** — rolling CAN capture dumped on a motion spike, a button press or an API call;
+   - **Tamper / transport log** — timestamped motion events while parked;
+   - **SD replay** — play a recorded capture back onto the bus (bench-gated, safe by construction);
+   - **Time beacon** — the dongle's NTP clock, served so the whole fleet timestamps on one clock;
+   - **Double-tap autolog** — physically double-tap the dongle (ADXL hardware tap engine) to
+     record every CAN frame plus a 1 Hz all-sensor snapshot, until you double-tap again.
 
-**Vehicle-safe by default.** The bench role broadcasts simulated vehicle frames. On a live car
-those would collide with real modules, so they are gated behind a mode flag that is
-**off at every boot**. Switch it from the dongle's web page or from any of the apps
-(*Dongle → Bench simulation*). Turning it on asks for confirmation first.
+**Vehicle-safe by default.** The bench and replay roles broadcast frames. On a live car those
+would collide with real modules, so they are gated behind a mode flag that is **off at every
+boot**, with a per-frame no-dual-transmit guard, a live-vehicle auto-disable and an ADXL motion
+interlock on top. Switch bench mode from the dongle's web page or any of the apps
+(*Dongle → Bench simulation*); turning it on asks for confirmation first.
 
-The dongle also measures its supply voltage, runs the battery crank/charging/drain tests,
-and updates itself from GitHub (FOTA).
+The dongle also measures its supply voltage, runs the battery crank/charging/drain tests, and
+updates itself from GitHub (FOTA). If WiFi ever drops, it can be recovered over the USB cable
+with `$SSID` / `$PASS` / `$GO` serial commands, or via its fallback AP portal — see
+[docs/dongle.md](docs/dongle.md#firmware-recovery).
 
 ## How it works
 
@@ -244,6 +259,27 @@ and updates itself from GitHub (FOTA).
 - **Portable hardware.** The display, SD card and CC1101 share one SPI bus and take turns
   through a bus lock. The encoder is detent-accurate, with a calibration screen. The BQ25896
   charger and BQ27220 fuel gauge are configured for a Molicel P45 (4500 mAh).
+
+## Reverse engineering & sources
+
+Nothing here is guessed from memory — every protocol detail is grounded in a captured
+signal, a datasheet or a community database, and the decoders are covered by host tests.
+
+- **Ford module map & as-built definitions** — the [CyanLabs](https://cyanlabs.net/)
+  community databases (55 modules, 5,157 bitmask definitions) and the project's offline
+  [as-built / retrofit compendium](docs/ford_retrofit_compendium.md). Each as-built block
+  is one UDS data identifier (`0xDE00 + block − 1`); lines carry valid FORScan modulo-256
+  checksums and round-trip byte-for-byte with FORScan `.abt` backups.
+- **Aftermarket TPMS sensor** — decoded empirically from captured transmissions (no public
+  spec): an 8-byte FSK/Manchester frame `9F · ID[24] · temp · pressure · FA · checksum`,
+  `checksum = (Σ bytes[0..6] + 6) & 0xFF`, pressure ≈ `4.1 × byte5 − 754` psi. Implemented
+  as `TpmsProto::Aftm9F` in [`lib/fab_core/src/tpms_decode.cpp`](lib/fab_core/src/tpms_decode.cpp).
+- **Hardware integration** — the MrDIY dual-CAN shield pinout (which drove the SD-CS and
+  ADXL-interrupt pin relocations), the NXP TJA1020 LIN transceiver `NSLP` behaviour, and the
+  ADXL345 offset/tap register maps, each taken from the part's own documentation.
+
+The deep detail — pin map, `fab_store` schema, every API endpoint and the memory/heap notes —
+lives in the [dongle reference](docs/dongle.md).
 
 ## Building from source
 
@@ -287,6 +323,7 @@ Release.
 
 ```
 lib/fab_core/        engine core: ISO-TP, UDS, as-built model, databases, VIN, bridge, TPMS decoder
+lib/fab_store/       universal JSON-lines record store, shared by every device
 lib/fab_cluster/     cluster bench: C2 + CGEA encoders, sim telemetry
 lib/fab_sim/         simulated vehicle (demo car + tests)
 src/app/             engine app layer: jobs, Auto-Fix, factory restore, reports, log
@@ -295,7 +332,7 @@ src/tablet/          tablet + shared ESP32 platform: links, OTA, firmware update
 src/embed/           portable hardware: display, encoder, power, LEDs, speaker, SD, CC1101
 src/embed_ui/        portable knob UI
 android/             phone app: Gradle project, JNI platform (cpp/), Kotlin + Compose UI
-dongle/              dongle firmware (UDS bridge + cluster bench)
+dongle/              dongle firmware (UDS bridge + cluster bench + CAN/LIN/SD recorder); see docs/dongle.md
 sim/                 PC simulators and host tests
 data/db/             feature databases (CyanLabs, compiled)
 tools/               database converter
@@ -307,7 +344,8 @@ tools/               database converter
 - **`FW_BUILD`** in `src/app/app.h` is the shared build number. It is shown on every device
   and on `/stat`, and it is the phone app's version (`1.0.<build>`). Bump it on every change
   that ships.
-- The dongle has its own version (`FIRMWARE_VERSION` in `dongle/src/main.cpp`, e.g. `v1.02`).
+- The dongle has its own version (`FIRMWARE_VERSION` in `dongle/src/main.cpp`, currently
+  `v1.21`); its per-version highlights are in the [dongle reference](docs/dongle.md#version-history).
 - Releases are milestones: **2.0** (tablet + dongle), **3.0** (portable + phone app).
 - Every build's changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
 
