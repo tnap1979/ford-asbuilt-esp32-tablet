@@ -31,7 +31,7 @@
 #include "periph_button.h"                 // shield button (25) + LED (27): programmable action script
 #include "periph_lin.h"                     // LIN master + sniffer on UART1 (TX15/RX14) via LINTTL3
 
-#define FIRMWARE_VERSION     "v1.10 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
+#define FIRMWARE_VERSION     "v1.11 [SAFE + DUAL CAN + LIN + OLED + FOTA + POWER + CAPTURE + SIMGUARD + SD + ADXL + BTNSCRIPT]"
 #define BASE_LOCKED_VERSION  "0.10"
 
 // ============================================================================
@@ -3588,7 +3588,7 @@ static void fabbr_serve() {
         g_btn_enabled = false;   // a new session never inherits button emulation
         g_btx.active = false;
         g_cap_on = false;        // and never inherits a running capture
-        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 10;           // firmware 1.10
+        p[0] = FABBR_PROTO; p[1] = 1; p[2] = 11;           // firmware 1.11
         p[3] = (uint8_t)500; p[4] = (uint8_t)(500 >> 8);   // CAN 500 kbps
         fabbr_notify(out, fabbr_build(FABBR_HELLO | 0x80, seq, p, 5, out));
         return;
@@ -4943,11 +4943,12 @@ void loop() {
     power_service();
     adxl_poll();
     button_service();
-    {   // LIN sniffer: log decoded frames to serial + /fab/lin.csv
+    {   // LIN sniffer: log only CHECKSUM-VALID frames (a floating/unwired LIN line
+        // produces noise that must never be written to SD or it bogs the loop).
         uint8_t lid = 0, ld[8] = {0}, ln = 0; bool lok = false;
-        if (lin_sniff_poll(&lid, ld, &ln, &lok)) {
-            char line[80]; int o = snprintf(line, sizeof(line), "t=%lu id=%02X cs=%s data=",
-                                            (unsigned long)millis(), lid, lok ? "ok" : "BAD");
+        if (lin_sniff_poll(&lid, ld, &ln, &lok) && lok) {
+            char line[80]; int o = snprintf(line, sizeof(line), "t=%lu id=%02X data=",
+                                            (unsigned long)millis(), lid);
             for (uint8_t i = 0; i < ln && o < (int)sizeof(line) - 3; i++) o += snprintf(line + o, sizeof(line) - o, "%02X ", ld[i]);
             Serial.printf("[LIN] %s\n", line);
             sdp_append("/fab/lin.csv", line);

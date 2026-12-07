@@ -29,6 +29,9 @@ void lin_begin(uint32_t baud) {
     // SLP is hard-wired to the always-awake level in hardware (no GPIO used),
     // so firmware leaves GPIO12 (a boot strapping pin) untouched.
     s_lin.begin(baud, SERIAL_8N1, LIN_RX_PIN, LIN_TX_PIN);
+    // Hold RX idle-high with the internal pull-up so an unconnected LIN line
+    // doesn't float and feed the UART phantom noise (UART idle state is HIGH).
+    pinMode(LIN_RX_PIN, INPUT_PULLUP);
     s_ready = true;
 }
 
